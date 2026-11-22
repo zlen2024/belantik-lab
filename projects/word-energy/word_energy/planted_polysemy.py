@@ -71,6 +71,52 @@ def make_corpus():
             'splits': splits, 'hashes': hashes}
 
 
+GENERATOR_V2 = 'planted-polysemy-v2-shared'
+V2_N_POLY_CANDIDATES = (8, 6, 4)
+
+
+def make_corpus_v2(n_poly):
+    """Pindaan 3: each sense cluster of a polysemous center is also the only cluster of its own
+    monosemous anchor (2*n_poly anchors), so predicting the center requires separating senses.
+    Other constants as v1. Center ids: poly 0..n_poly-1, anchor of (w, s) = n_poly + 2w + s."""
+    if n_poly not in V2_N_POLY_CANDIDATES:
+        raise ValueError('n_poly outside the frozen candidate set')
+    rng = np.random.default_rng(np.random.SeedSequence([SEED, 2, n_poly]))
+    n_anchor = 2*n_poly; n_centers = n_poly + n_anchor
+    vocab = [f'center_{i:02d}' for i in range(n_poly)] + [f'anchor_{w:02d}_{s}' for w in range(n_poly) for s in range(2)]
+    anchor_cl = []
+    for a in range(n_anchor):
+        start = len(vocab); vocab += [f'cue_a{a:02d}_{j}' for j in range(CLUSTER_SIZE)]
+        anchor_cl.append(np.arange(start, start+CLUSTER_SIZE))
+    clusters = [[anchor_cl[2*w], anchor_cl[2*w+1]] for w in range(n_poly)] + [[c] for c in anchor_cl]
+    noise_start = len(vocab); vocab += [f'noise_{j:02d}' for j in range(N_NOISE_WORDS)]
+    noise_ids = np.arange(noise_start, noise_start+N_NOISE_WORDS)
+    splits = {}
+    for split, n_win in WINDOWS.items():
+        center, sense, k, cues, from_cluster = [], [], [], [], []
+        for c in range(n_centers):
+            for s, cl in enumerate(clusters[c]):
+                made = 0
+                while made < n_win:
+                    kk = int(rng.choice(K_CHOICES)); noisy = rng.random(kk) < NOISE
+                    row = np.where(noisy, rng.choice(noise_ids, kk), rng.choice(cl, kk))
+                    if len(set(row.tolist())) < 2:
+                        continue
+                    center.append(c); sense.append(s); k.append(kk)
+                    cues.append(np.pad(row, (0, 4-kk), constant_values=-1)); from_cluster.append(int((~noisy).sum()))
+                    made += 1
+        splits[split] = {'center': np.array(center), 'sense': np.array(sense), 'k': np.array(k),
+                         'cues': np.stack(cues), 'cluster_cues': np.array(from_cluster)}
+    config = {'version': GENERATOR_V2, 'seed': SEED, 'n_poly': n_poly, 'n_anchor': n_anchor, 'cluster_size': CLUSTER_SIZE,
+              'n_noise_words': N_NOISE_WORDS, 'noise': NOISE, 'windows_per_center_sense': WINDOWS, 'k_choices': list(K_CHOICES),
+              'vocab_size': len(vocab)}
+    hashes = {f'{split}.{name}': _hash(arr) for split, d in splits.items() for name, arr in d.items()}
+    hashes['vocabulary'] = hashlib.sha256(json.dumps(vocab, separators=(',', ':')).encode()).hexdigest()
+    return {'config': config, 'vocabulary': vocab, 'n_centers': n_centers, 'polysemous': np.arange(n_poly),
+            'monosemous': np.arange(n_poly, n_centers), 'clusters': clusters, 'anchor_clusters': anchor_cl,
+            'noise_ids': noise_ids, 'splits': splits, 'hashes': hashes}
+
+
 def window_cues(split, i):
     """Cue ids of window i without padding."""
     row = split['cues'][i]

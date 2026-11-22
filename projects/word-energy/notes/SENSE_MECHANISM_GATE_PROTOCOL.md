@@ -271,3 +271,50 @@ Pindaan ini menetapkan butiran pelaksanaan yang tidak dinyatakan dalam §5.2. Ia
 **Keputusan**
 - `summarize_sense_gate_stage1.py` melaksanakan §5.4.
 - Split test synthetic hanya dibuka selepas ringkasan, sekali sahaja, untuk arm yang lulus.
+
+## Pindaan 3 (22 November 2026): Stage 1 v1 tidak sah dari segi reka bentuk; generator v2 dan semakan keutamaan leksikal
+
+**Status v1.** Kesemua 15 run `stage1-{H,A,B,C,D}-seed{17,29,43}` gagal. Ringkasannya ialah run `0400e5e6791443b6b3b78dcf5e5e44d5`: `S_poly` ≈2e-5 hingga 8e-5 dalam setiap arm, termasuk C/D yang mencapai λ≈5.2–5.5.
+
+[Critic bebas](SENSE_GATE_STAGE1_CRITIC.md) (rekod MLflow `2fba13ea05504e1bbb1b069486d0d737`) mengesahkan perkara berikut:
+- Prosedur sah: source snapshot sepadan, hash init sama, parity ≈1e-16, dan test tidak dibaca.
+- Objective sendiri memilih penyelesaian yang buta-sense. Pada setiap arm, loss train mengikut susunan: unimodal U < checkpoint learned < bimodal Bi < witness.
+- Menyalin parameter kluster s0 ke s1 menurunkan loss.
+- Lean menyemak lema `exchange_le` dan `no_two_context_attain`.
+
+Oleh itu v1 **tidak sah untuk atribusi W/O**. Ia tidak menguji W mahupun O. Kesemua run dan ringkasan itu dikekalkan tanpa suntingan. Tafsiran §5.4 dalam ringkasan v1 ("latihan tidak menemui penyelesaian yang wujud") digantikan dengan pindaan ini: latihan menemui penyelesaian yang **lebih baik menurut objective-nya sendiri**. Pemalar v1 tidak berubah.
+
+**Jurang protokol yang ditutup.** Oracle dan witness hanya menunjukkan bahawa sense boleh dipisahkan dan bahawa penyelesaian wujud. Kedua-duanya tidak menunjukkan bahawa objective lebih memilih penyelesaian pemisah-sense.
+
+**Generator v2** `planted-polysemy-v2-shared` (`make_corpus_v2`):
+- Setiap N_POLY center poly ada dua kluster sense dengan 8 cue setiap satu.
+- Setiap kluster itu juga satu-satunya kluster bagi anchor monosemous miliknya sendiri, jadi terdapat 2·N_POLY anchor. Tiada kluster eksklusif.
+- Pemalar lain sama seperti v1: noise .25, 40 perkataan noise, k∈{2,3,4}, 60/20/20 window bagi setiap (center, sense), seed 20261122 dengan aliran `SeedSequence([seed,2,N_POLY])`.
+- `S_mono` dikira atas anchor.
+
+**Semakan keutamaan leksikal** (`scripts/check_sense_gate_v2_preference.py`, prasyarat sebelum latihan):
+- Parameter dibina tangan, near point mass (`tanh=.999`), `g` seragam, dengan kod max-min Hamming tamak.
+- Pada λ=5.5 (had 6.0), Bi mesti memberi loss train lebih rendah daripada setiap alternatif beku U_own, U_merge dan U_merge3, bagi kedua-dua O0 (jangkaan tepat atas semua negative) dan O1.
+- Kriteria: batas atas bootstrap berpasangan 95% atas window (2,000 resample, seed 20261122) bagi `loss_Bi − min_U loss_U` < 0.
+- Pada λ=1.4 (had 1.5), keputusan yang sama dilapor secara deskriptif sahaja. Ramalan berdaftar: unimodal menang.
+- N_POLY = nilai terbesar dalam {8, 6, 4} yang lulus. Semua calon dilapor.
+
+**Untuk N_POLY terpilih,** dua syarat mesti dipenuhi:
+- oracle cue-bag (NB dan ridge) ≥0.90;
+- witness Bi lulus G1, G2 dan sense ≥0.80 pada λ=5.5.
+
+Jika tiada calon lulus, atau oracle/witness gagal, v2 tidak sah dari segi reka bentuk dan latihan tidak dijalankan.
+
+**Yang tidak berubah:** arm H/A/B/C/D, threshold, bajet 600 update, kawalan readout dan Pindaan 2. Run dinamakan `stage1v2-{arm}-seed{seed}`, dan ringkasannya dibuat oleh `summarize_sense_gate_stage1.py v2 <check_run>`.
+
+**Tambahan pada §5.4:**
+- Syarat kesahan: semakan keutamaan pada λ=5.5 mesti lulus. "H dan A mesti gagal" kekal.
+- Ramalan berdaftar: A, B dan H gagal; C dan/atau D boleh lulus.
+
+**Pendedahan dan had:**
+- Probe reka bentuk critic (scratch `v2_probe.py`, dilampirkan pada `2fba13ea…`) sudah dilihat sebelum pindaan ini. Pada λ≈5.5, Bi menang hanya untuk N_POLY ≤8.
+- N_POLY ≤8 memberi kuasa statistik yang rendah untuk gate berasaskan median.
+- Senarai alternatif unimodal adalah terhingga. Ia semakan perlu, bukan bukti optimum global.
+- Semuanya simulasi CPU klasik.
+
+Pengguna mengarahkan agent supaya meneruskan tanpa meminta keputusan (22 November 2026). Oleh itu pindaan ini dan langkah seterusnya dibuat atas pertimbangan agent, dan direkod di sini.

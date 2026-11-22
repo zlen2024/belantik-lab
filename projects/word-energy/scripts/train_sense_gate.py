@@ -1,6 +1,7 @@
 """Stage 1 trainer: one arm x seed of SENSE_MECHANISM_GATE_PROTOCOL.md §5.2 on planted-polysemy v1.
 
-Usage: python scripts/train_sense_gate.py ARM SEED   (ARM in H,A,B,C,D; SEED in 17,29,43)
+Usage: python scripts/train_sense_gate.py ARM SEED [v1 | v2 N_POLY]   (ARM in H,A,B,C,D; SEED in 17,29,43)
+v1 runs are named stage1-ARM-seedSEED; v2 (Pindaan 3) runs stage1v2-ARM-seedSEED.
 Reads the synthetic train split for training (label-free view), train+validation for the
 fit-only readout. The synthetic test split is not read.
 """
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 from scripts.check_sense_gate_oracle_witness import evaluate
 from scripts.run_ising_corrected_joint import peak_working_set
 from word_energy.ising.exact_training import _imports
-from word_energy.planted_polysemy import make_corpus, pair_view, training_view, window_cues
+from word_energy.planted_polysemy import make_corpus, make_corpus_v2, pair_view, training_view, window_cues
 from word_energy.sense_gate_readout import macro_sense, ridge_predict
 from word_energy.sense_gate_training import (ARMS, BATCH, CLIP, LR, N_NEG, PRIOR_SCALE, SEEDS, UPDATES, as_pair_windows,
                                              batches, center_prior, init_params, make_functions, negatives)
@@ -69,14 +70,15 @@ def cue_mean_readout(q, corpus):
     return macro_sense(poly, f, yf, e, ye, lambda a, y, b: ridge_predict(a, y, b, True))[0]
 
 
-def main(arm, seed):
-    if arm not in ARMS or seed not in SEEDS:
-        raise ValueError('arm or seed outside the frozen set')
+def main(arm, seed, generator='v1', n_poly=None):
+    if arm not in ARMS or seed not in SEEDS or generator not in ('v1', 'v2'):
+        raise ValueError('arm, seed or generator outside the frozen set')
+    prefix = 'stage1' if generator == 'v1' else 'stage1v2'
     data, objective, lam_max = ARMS[arm]; normalise = data == 'windows'
     jax, jnp, optax = _imports()
     if jax.default_backend() != 'cpu':
         raise ValueError('CPU required')
-    started = time.monotonic(); corpus = make_corpus(); V = corpus['config']['vocab_size']; C = corpus['n_centers']
+    started = time.monotonic(); corpus = make_corpus() if generator == 'v1' else make_corpus_v2(n_poly); V = corpus['config']['vocab_size']; C = corpus['n_centers']
     center, cues, k = training_arrays(corpus, data)
     prior = center_prior(center, C)
     order = batches(len(center), seed); neg = negatives(center[order], C, seed)
@@ -104,12 +106,12 @@ def main(arm, seed):
     contract = RunContract('classical', 'cpu_gpu_simulator', f'Ising6 star, arm {arm} ({data}, {objective}, lambda_max {lam_max})',
                            'score(w|ctx)=prior_w+log sum_s q_w(s) prod_c m_c(s); q_w ~ exp(L_w); higher score = lower energy',
                            'spins {-1,+1}', 'beta=1 absorbed', 'exact enumeration of 64 states, no sampler; chain_count/burn_in/sample_count not applicable; Adam .01 clip 5',
-                           seed, corpus['hashes']['train.cues'], 'planted-polysemy v1 train for fitting; validation for gates; test unread',
+                           seed, corpus['hashes']['train.cues'], f"{corpus['config']['version']} train for fitting; validation for gates; test unread",
                            'star: 1 center + k leaves (k=1 pairs for H, 2-4 windows otherwise), 6 spins/node; center spin degree 5+k',
                            'synthetic only; development gates on validation; CPU classical; no THRML or hardware')
     mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(EXPERIMENT)
-    with mlflow.start_run(run_name=f'stage1-{arm}-seed{seed}') as run:
-        mlflow.set_tags({'stage': '1', 'arm': arm, 'seed': str(seed), 'generator': corpus['config']['version'], 'test_split_read': 'false'})
+    with mlflow.start_run(run_name=f'{prefix}-{arm}-seed{seed}') as run:
+        mlflow.set_tags({'stage': prefix, 'arm': arm, 'seed': str(seed), 'generator': corpus['config']['version'], 'test_split_read': 'false'})
         log_contract(mlflow, contract, config)
         history = []
         for u in range(UPDATES):
@@ -154,4 +156,4 @@ def main(arm, seed):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], int(sys.argv[2]))
+    main(sys.argv[1], int(sys.argv[2]), *(sys.argv[3:4] or ['v1']), *([int(sys.argv[4])] if len(sys.argv) > 4 else []))
