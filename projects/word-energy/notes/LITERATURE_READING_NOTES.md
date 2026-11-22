@@ -238,6 +238,11 @@ Dalam bentuk Ising/Boltzmann, k boleh menjadi p-dit atau one-hot dengan tenaga `
   - NP-MSSG lebih teruk daripada MSSG dengan K tetap.
 - Pengarang memilih ARI kerana V-Measure memihak kepada cluster yang banyak, dan F-Score memihak kepada satu cluster (§5.4).
 
+**Lampiran (selepas rujukan; tertinggal dalam bacaan pertama, ditambah selepas semakan silang Astra) [P].**
+- Tab. 8, SCWS AvgSimC: MSSG-300D 69.3; NP-MSSG-300D-6K 69.1; MPSG 65.4; Skip-gram-300D 65.2; **Skip-gram-900D (tanpa konteks) 68.4**; AdaGram 61.2.
+- Pengarang sendiri menyimpulkan SCWS terhad kegunaannya, kerana model tanpa keupayaan membezakan sense hampir menang. Mereka menganggap WSI lebih wajar.
+- §7.2: metrik fuzzy SemEval-2013 juga dimenangi baseline remeh, iaitu satu sense setiap konteks atau satu sense setiap perkataan.
+
 **Had [P/T].**
 - [P] Skor SemEval jauh lebih rendah daripada WWSI, kerana domain dan inventori sense berbeza.
 - [T] ARI pada SemEval yang mutlaknya kecil (.06–.10) menunjukkan penjajaran dengan sense manusia masih lemah walaupun dengan model yang "berjaya".
@@ -283,6 +288,8 @@ Dalam bentuk Ising/Boltzmann, k boleh menjadi p-dit atau one-hot dengan tenaga `
 - Perkataan dengan kurang daripada 100 kemunculan dibuang (vocabulary 314k).
 - Korpus UKWAC + Wackypedia, sekitar 3.5B token.
 
+**Lampiran A.2 [P].** Taburan **input dan output berasingan** (`q_I`, `q_O`), iaitu peranan diasingkan seperti Du. Skor campuran bermula 0, jadi pemberat sama rata. Varians awal 0.05. Adagrad (Adam sekitar 10 kali lebih perlahan), margin m = 1, batch 128.
+
 **Pencegah runtuh [P/T].**
 - [P] Tiada mekanisme eksplisit selain K tetap dan init rawak.
 - [T] Runtuh dielakkan kerana kedua-dua komponen menerima isyarat awal, dan pasangan (w,c) simetri memberi ganjaran apabila komponen berbeza padan dengan perkataan konteks yang berbeza.
@@ -290,7 +297,7 @@ Dalam bentuk Ising/Boltzmann, k boleh menjadi p-dit atau one-hot dengan tenaga `
 
 **Keputusan [P].**
 - WordSim-353 (Tab. 2–3): w2gm/mc 73.5; w2g 71.5; MSSG-300D 71.2; Huang 64.2.
-- SCWS (Tab. 4): w2gm-50d MaxSim 63.6 berbanding w2g-50d 64.7; pada 200d, w2gm 66.2 sama dengan w2g 66.2.
+- SCWS (Tab. 4), **dibetulkan selepas semakan silang Astra**: w2gm MaxSim 62.7 (50d) dan 65.5 (200d), berbanding w2g 64.7 (50d) dan 66.2 (200d). Multimodaliti **lebih rendah** pada SCWS. Nilai 63.6 ialah Tian-M, bukan w2gm.
 - **Pengarang mengakui** bahawa pada SCWS, keuntungan daripada perwakilan ketumpatan mendominasi kesan multi-prototaip (§4.5).
 - Entailment AP (Tab. 5): w2gm 75.7 berbanding w2g 73.7.
 - Contoh kualitatif (Tab. 1): rock (batuan / muzik), bank (sungai / kewangan), cell (telefon / biologi).
@@ -443,6 +450,8 @@ Dalam bentuk Ising/Boltzmann, k boleh menjadi p-dit atau one-hot dengan tenaga `
   - Analog KL annealing: jadualkan pemberat prior center, atau penalti entropi `q_w`, supaya sense bertapak dahulu.
   - Model tanpa input yang "terhad kepada unigram" ialah baseline unigram yang kita terlepas.
 
+**Lampiran [P].** Hiperparameter ditala dengan pengoptimuman Bayesian: 200 run × 10 jam pada set dev (Tab. 11). Keep rate word dropout yang dipilih ialah .62–.66.
+
 **Perangkap [T].**
 - Memilih hiperparameter yang "menggunakan laten" (KL tidak remeh) ialah pemilihan **bersyarat pada hasil yang dikehendaki**. Jika kita meniru ini, ia mesti dilakukan pada validation sahaja dan dilaporkan dengan jelas.
 - Model dengan laten boleh sedikit lebih teruk dari segi likelihood (101 berbanding 100) walaupun lebih berguna. Likelihood sahaja bukan kriteria.
@@ -517,7 +526,11 @@ Dalam bentuk Ising/Boltzmann, k boleh menjadi p-dit atau one-hot dengan tenaga `
 - Sense ditugaskan secara rawak, sama ada seragam atau berat sebelah, dengan pelbagai K. Keputusannya hanya berbeza sedikit antara keadaan.
 - Model Li & Jurafsky dan Mancini dijalankan dengan label sense yang dikocok.
 - Keuntungan "sense" muncul dengan magnitud yang sama dalam keadaan rawak. Kesan Neelakantan 2014 hampir direplikasi dengan sense rawak.
-- Angka tepat Tab. 3 sukar dibaca daripada ekstrak PDF, jadi tidak dipetik [?].
+- Tab. 3, dibaca semula selepas semakan silang Astra. Susun atur ekstrak konsisten dengan bacaan Astra. Format GLOBAL / AVERAGE:
+  - SCWS replika Li: asal 58.9 / 66.2, rawak 57.4 / **66.2**;
+  - Mancini: 57.2 / 62.1 berbanding 62.4 / 65.2;
+  - WS-353 embedding biasa dengan sense rawak: 70.0 / 69.8.
+  - Kesan sense **sama besar** dengan sense rawak dalam replika Li.
 
 **Teori [P] (§5).**
 - `E[X_i·X_j] = E[X_i]·E[X_j] + cov(X_i, X_j)` (Eq. 1). Kosinus antara vector purata ialah penganggar berat sebelah bagi persamaan purata.
@@ -686,3 +699,31 @@ Frasa (Tab. 3): HS dengan subsampling 47% berbanding 19% tanpa subsampling. Mode
 
 - Jika A memberi gain khusus-window sekitar .04 nats walaupun kekerapan sudah diserap, dan pseudoword pun **tidak** menghasilkan anjakan, maka star Ising6 dengan objective ini tidak mampu memodelkan sense.
 - Jika B (sense eksplisit) pada bentuk Ising juga gagal pada pseudoword, sedangkan baseline MSSG/AdaGram pada window yang sama berjaya, maka kekangan Ising itulah halangannya.
+
+
+---
+
+# Semakan silang dengan Astra (GPT-6.2), 22 November 2026
+
+Sumber: [ASTRA_FULL_TEXT_REVIEW.md](ASTRA_FULL_TEXT_REVIEW.md). Setiap dakwaan Astra yang mengubah keputusan disemak semula pada teks atau kod.
+
+**Disahkan dan diterima:**
+- **Lampiran AdaGram Tab. 8** (SG-900D 68.4 berbanding MSSG 69.3). Bacaan pertama Claude terlepas lampiran ini.
+- **Pembetulan SCWS Word2GM.**
+- **Tab. 3 Dubossarsky** (66.2 asal = 66.2 rawak).
+- **Kebocoran prior.** Disahkan dalam kod: `build_sense_gate_windows.py:64` mengira `pool_center_counts` atas **semua** window pool sebelum pembahagian TRAIN/GATE, dan `train_sense_gate_stage2.py:105` memakainya sebagai prior. Jadi prior mengandungi kiraan marginal GATE.
+- **Invarians G2 di bawah pengocokan dalam satu target.** Pengocokan turutan posterior bagi satu target tidak mengubah multiset jarak pasangan. Jadi `S_real / S_shuffle` tidak sah sebagai null.
+- **Contoh balas Lean.** Ranking yang bersilang tidak mencukupi untuk menolak point mass (purata nisbah .95). Syarat iff ialah purata nisbah ≤ 1.
+
+**Tambahan Claude yang tiada dalam Astra:**
+- T6, G2 median bagi dua sense (`1 − 2p(1−p) ≥ ½`, dengan simulasi). Ini alasan **kedua**, bebas daripada alasan invarians Astra, untuk tidak memakai G2 sebagai gate.
+- Ramalan cerun `(1 − α)` daripada optimum softmax O1 (Levy & Goldberg Eq. 8, kes `p(w|c)`). Ia sepadan dengan ukuran .68–.76 pada α = .25.
+- Amaran skala data (Mikolov).
+- Lampiran Word2GM: input dan output berasingan.
+- Lampiran Bowman: penalaan 200 run.
+
+**Percanggahan kecil yang belum selesai [?].**
+- Bowman Tab. 4. Bacaan Claude terhadap susun atur ekstrak, dengan lajur unigram / LSTM:
+  - RNNLM 28.32 / 38.92;
+  - VAE 22.39 / 35.59.
+- Astra menulis "LSTM 35.59 untuk RNNLM dan 22.39 untuk VAE". Ini mungkin campuran lajur. Ia tidak menjejaskan keputusan, tetapi perlu disemak pada PDF asal sebelum dipetik.
