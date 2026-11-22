@@ -48,3 +48,23 @@
 - **[Ukur] Pasangan sukar** ≈ .5 untuk semua kaedah. Ia memang sukar, atau proksi distributional memilih pasangan yang konteksnya tidak boleh dibezakan.
 
 **Keputusan menurut protokol:** semakan pra-daftar gagal, jadi checkpoint critic dipanggil (AGENT.md). Reka bentuk A (Du-f) dan B ditangguhkan sehingga ada kawalan positif yang sah atau tafsiran yang disemak.
+
+## Keputusan critic (run `93c51a94849a49f6883d7771950378ce`)
+
+Butiran penuh dalam [PSEUDOWORD_V3_CRITIC.md](PSEUDOWORD_V3_CRITIC.md).
+
+**Alat ukur AUC sah.** Kegagalan V3 berpunca daripada kawalan positif k-means K=2 yang lemah, bukan daripada ralat pengukuran.
+
+**Bukti:**
+- **k-means sentiasa membahagi hampir sama rata.** Cluster besarnya memegang .57–.60 occurrence, berbanding prevalens sebenar .52/.69/.87. ARI dengan asal ialah .14/.05/.01.
+- **Pembahagian sebenar bukan optimum k-means.** Objektif k-means bagi pembahagian sebenar lebih rendah daripada bagi pembahagian yang k-means temui.
+- **Vector memang membawa isyarat.** Probe logistik berlabel PW-TRAIN mencapai AUC .64/.67/.74. Ini siling diskriptif dengan maklumat oracle, bukan kawalan positif.
+- **Kenapa AUC runtuh pada sense condong.** Pada 90:10, 98% pasangan asal-sama ialah pasangan majoriti–majoriti.
+- **Kenapa `ctx_cos` naik dengan kecondongan.** Strata 90:10 bercampur dengan jenis perkataan, kerana kata fungsi mendominasi strata itu.
+
+**Lean:** [PseudowordV3Critic.lean](../theory/PseudowordV3Critic.lean) mengandungi 7 teorem. Ia lulus dengan exit 0, tiada `sorry`, dan hanya axiom standard.
+
+**V3 kekal GAGAL.** Tindakan seterusnya yang dicadangkan ialah V3b yang dipradaftar:
+- pasangan dan split baharu;
+- AUC majoriti-pasangan dan minoriti-pasangan bagi setiap strata;
+- probe PW-TRAIN sebagai siling diskriptif.
