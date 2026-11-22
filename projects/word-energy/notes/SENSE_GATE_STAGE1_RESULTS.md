@@ -152,3 +152,29 @@ Run MLflow `4d2ee9411a254f088c16ee9638d16fa5`, evaluator beku `c70ff6d`. Checkpo
 **Tafsiran:** keputusan ini menolak setup ini (code kongsi + objektif ramalan center) pada teks semula jadi. Ia **tidak** menguji polisemi secara langsung, kerana tiada label dipakai.
 
 **Cadangan seterusnya (belum diterima pengguna):** cabangkan hipotesis dengan arm D-u yang dipradaftar. D-u sama dengan D kecuali code center dan code cue diasingkan. Laporkan `S` pada parameter awal dan vector arm bersama-sama. SemCor kekal tertutup.
+
+## Pindaan 7: arm Du (code center dan cue diasingkan), 22 November 2026
+
+**Run MLflow:** ringkasan `cd0730d5504c42969a63c7c2ffe186fe`, **verdict: ambiguous**.
+
+| Arm | Seed | λ | G1 | `S_init` | Trajektori `S` (update 0, 1000, …, 6000) | `S_native` akhir | `S_uniform_center` | Loss (purata 100 terakhir) |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| Du | 17 | 3.68 | .159 | .156 | .156 .112 .082 .067 .060 .060 .064 | .064 | .228 | 5.81 |
+| Du | 29 | 3.83 | .174 | .152 | .152 .136 .085 .078 .056 .086 .100 | .100 | .242 | 5.82 |
+| Du | 43 | 3.54 | .121 | .149 | .149 .099 .056 .066 .055 .067 .088 | .088 | .211 | 5.82 |
+
+**Loss perbandingan** (purata 100 terakhir, seed 17/29/43):
+
+| Arm | Loss |
+|---|---|
+| D | 6.34 / 6.35 / 6.39 |
+| V1 | 5.44 / 5.44 / 5.47 |
+| V1u | 5.34 / 5.34 / 5.38 |
+
+**Keputusan:**
+- 0/3 seed lulus.
+- Median `S` = .088, iaitu antara .05 dan .10, jadi keputusan "ambiguous" mengikut peraturan beku.
+- Dalam semua seed, `S` akhir < `S_init`: latihan sendiri mengurangkan anjakan konteks.
+- Du mencapai loss lebih rendah daripada D, tetapi masih lebih tinggi daripada V1u.
+- λ menurun daripada 5.5 ke sekitar 3.7.
+- SemCor kekal tertutup. Critic punca dipanggil (`stage2-du-critic`), dan literatur dirujuk dalam [LITERATURE_POLYSEMY_AND_TYING.md](LITERATURE_POLYSEMY_AND_TYING.md).
