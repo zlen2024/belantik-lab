@@ -119,3 +119,36 @@ Run MLflow `4d2ee9411a254f088c16ee9638d16fa5`, evaluator beku `c70ff6d`. Checkpo
 - Kawalan g=0 memberi sense .50 tepat, seperti yang dijangka.
 
 **Skop:** keputusan ini mengesahkan, pada window synthetic yang belum dilihat, bahawa mekanisme pemisahan sense terbentuk apabila λ bermula tinggi, dalam generator v2 ini. Ia **bukan** bukti untuk teks semula jadi, kerana Stage 2 belum dibuat, dan **bukan** bukti pada THRML atau hardware. Test synthetic kini sudah dipakai, jadi ia tidak boleh dipakai lagi untuk pemilihan.
+
+## Stage 2: teks semula jadi WikiText (Pindaan 6), 22 November 2026
+
+**Run MLflow:**
+- Data: `3ee7af80e7734913a622d451a349a6c0`.
+- Ringkasan gate: `2355fddcbd1d47eba2ceef9e02a10225`, dengan `gate_passing_arms = []`.
+- Critic: `4b87b63bca1348b691cccaafe2e35b6f`.
+
+| Arm | Seed | λ | G1 | `S_native` (G2, ambang .10) | G3 `S_zero` | Loss awal → akhir |
+|---|---:|---:|---:|---:|---:|---|
+| C | 17 | 5.83 | .988 | .0016 | 2e-19 | .926 → .556 |
+| C | 29 | 5.71 | .976 | .0018 | 3e-19 | .908 → .687 |
+| C | 43 | 5.83 | .986 | .0011 | 2e-19 | .938 → .618 |
+| D | 17 | 6.00 | .9995 | .036 | 3e-18 | 6.98 → 6.25 |
+| D | 29 | 6.00 | .9995 | .046 | 4e-18 | 6.95 → 6.47 |
+| D | 43 | 6.00 | .9995 | .017 | 2e-18 | 6.98 → 6.39 |
+
+**Vector baseline** (tiada gate):
+- V0 mencapai loss .31–.38, lebih rendah daripada C.
+- V1 mencapai loss 5.29–5.47, lebih rendah daripada D.
+
+**Keputusan:** C 0/3 dan D 0/3. Mengikut Pindaan 6, Stage 2 berhenti dan SemCor **tidak dibuka**. Evaluator `evaluate_sense_gate_stage2_semcor.py` tidak dijalankan.
+
+**Ringkasan critic** (butiran dalam [SENSE_GATE_STAGE2_CRITIC.md](SENSE_GATE_STAGE2_CRITIC.md)):
+- Pengukuran sah, kerana `S_native` dikira semula secara bebas dan sepadan.
+- Kegagalan disebabkan code center yang tajam dan sejajar dengan medan konteks tipikal. Cue yang rata bukan puncanya.
+- G2 lemah sebagai saringan positif, kerana parameter awal yang belum dilatih sudah memberi `S` ≈ .15.
+- Hipotesis bersaing terkecil ialah R (role-tying). Satu code per perkataan dipakai untuk dua peranan, iaitu prior center dan mesej cue, dan konflik peranan ini menghalang anjakan.
+- Lean: tiga lemma, dengan `window_tv_le` membataskan TV antara window. Semuanya kernel-checked dan tiada `sorry`.
+
+**Tafsiran:** keputusan ini menolak setup ini (code kongsi + objektif ramalan center) pada teks semula jadi. Ia **tidak** menguji polisemi secara langsung, kerana tiada label dipakai.
+
+**Cadangan seterusnya (belum diterima pengguna):** cabangkan hipotesis dengan arm D-u yang dipradaftar. D-u sama dengan D kecuali code center dan code cue diasingkan. Laporkan `S` pada parameter awal dan vector arm bersama-sama. SemCor kekal tertutup.
