@@ -1,0 +1,70 @@
+# Keputusan Stage 1 gate mekanisme sense: TIDAK LULUS (peraturan berhenti terpicu)
+
+22 November 2026. Protokol: [SENSE_MECHANISM_GATE_PROTOCOL.md](SENSE_MECHANISM_GATE_PROTOCOL.md), Pindaan 1–4, branch `sense-mechanism-gate`. Semua keputusan ialah simulasi CPU klasik pada data synthetic. Split test synthetic **tidak dibuka**, SemCor tidak disentuh, dan tiada THRML atau hardware digunakan. Kesemua 45 run latihan dan run semakan berada dalam MLflow experiment `word-energy-sense-mechanism-gate`.
+
+## Ringkasan tiga larian
+
+| Larian | Generator / bajet | Ringkasan MLflow | Lulus (H/A/B/C/D, daripada 3) | Status |
+|---|---|---|---|---|
+| v1 | eksklusif, 600 update | `0400e5e6791443b6b3b78dcf5e5e44d5` | 0/0/0/0/0 | Tidak sah dari segi reka bentuk ([critic](SENSE_GATE_STAGE1_CRITIC.md)): objective lebih memilih penyelesaian buta-sense |
+| v2 | kluster dikongsi dengan anchor, N_POLY=8, 600 update | `081f8dce544948ddbd473c8c9c56bb2a` | 0/0/0/0/1 | Sah. C/D belum dilatih secukupnya ([critic](SENSE_GATE_STAGE1_V2_CRITIC.md)) |
+| v2x6k | v2, 6000 update | `5d8017953c164ee29fcccef0c4bbbbe3` | 0/0/0/0/1 | Sah. Rung reproduksi max abs = 0 dalam 15/15 run |
+
+Semakan pra-latihan v2 (`bf81a580c5314d439bbe85b5e79a8225`):
+- Oracle .981.
+- Witness Bi: `S_poly` .597, sense .981.
+- Pada λ=5.5, Bi mengalahkan U_own, U_merge dan U_merge3 (CI < 0).
+- Pada λ=1.4, unimodal menang, seperti yang diramal.
+
+## v2x6k: checkpoint akhir (validation)
+
+| Arm | Seed | λ | Loss learned | Loss Bi (`g` sama) | U_merge3 | `S_poly` beku | Median `S_poly` atas 100 pensampel | Target dengan TV antara sense ≥.1 (/8) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| C (O0) | 17 | 5.99 | .1772 | .1904 | .2216 | .0045 | .005 | 3 |
+| C | 29 | 5.99 | .2014 | .1971 | .2303 | 2e-5 | .000 | 3 |
+| C | 43 | 5.99 | .1897 | .1980 | .2305 | 1e-5 | .000 | 3 |
+| D (O1) | 17 | 6.00 | 1.1548 | 1.1063 | 1.3323 | .0108 | .011 | 3 |
+| D | 29 | 6.00 | 1.1222 | 1.1180 | 1.3368 | .0004 | .000 | 3 |
+| D | 43 | 6.00 | 1.1529 | 1.1019 | 1.3212 | **.1741 (lulus)** | .173 | 5 |
+| H | 43 | 1.50 | .7170 (O0) | .7895 | .7390 | .0896 | .116 | 5 |
+
+Arm lain (H17/29, A dan B): `S_poly` ≤1.5e-4, dan loss learned di bawah kedua-dua Bi dan U_merge3.
+
+## Fakta yang diukur
+
+1. **Ramalan berdaftar** "A, B dan H gagal" **dipenuhi** pada gate. Ramalan "C dan/atau D lulus dalam ≥2/3 seed" **gagal**. C mendapat 0/3 dan D 1/3. Seed D yang lulus berubah antara larian: seed 17 pada 600 update (`S_poly` .214, merosot ke .011 pada 6000), dan seed 43 pada 6000.
+2. **Mengikut jadual tafsiran beku Pindaan 4:**
+   - **C → (ii).** Pada 2/3 seed, loss learned berakhir **di bawah** Bi sementara `S_poly` ≈0. Objective menemui penyelesaian buta-sense (atau separa-sense) yang lebih baik daripada Bi, dan penyelesaian itu tiada dalam senarai U. Semakan keutamaan Pindaan 3 (Bi lawan senarai U terhingga) **tidak mencukupi**.
+   - **D → (iii).** Loss learned kekal di atas Bi pada 3/3 seed, dan masih menurun perlahan. Tidak konklusif.
+3. **Pemisahan separa.** Dalam setiap run C/D, 3–5 daripada 8 target mempunyai TV antara sense ≥.1. Gate median memerlukan sekurang-kurangnya separuh target, jadi ia gagal. Model memisahkan sense bagi sebahagian center sahaja.
+4. **H43** (pasangan k=1 tanpa `/k`, λ≤1.5) memisahkan 5/8 target. Ia hampir lulus (beku .0896; median pensampel .116). Ramalan "unimodal menang pada λ≤1.5" diturunkan daripada konvensyen window `g/k`. Bagi H, pengaruh pasangan setiap cue tidak dibahagi dengan k, jadi ramalan itu tidak tepat untuk H.
+5. Gate sense (ridge) hampir tidak mendiskriminasi. Ia bernilai .78–.96 dalam semua arm walaupun `S_poly` ≈1e-6. Ini mengesahkan Pindaan 1: hanya G2 yang membawa syarat anjakan bermakna.
+
+## Tafsiran (inferens)
+
+- **W (bajet coupling):** λ≤1.5 dengan `/k` konsisten dengan kegagalan, dan ini sudah diramal oleh semakan keutamaan. λ≈6 perlu tetapi **tidak cukup** dengan trainer ini. Ambang λ\* berpunca daripada kesesakan kod dalam 64 state. Ia bukan sifat umum pemisahan sense (Lean, critic v2).
+- **O (objective):** belum dapat dibezakan. Bagi C, O0 menemui penyelesaian dengan loss di bawah Bi tanpa memisahkan sense. Bagi D, O1 tidak sampai ke Bi. Kedua-duanya gagal dengan cara yang berbeza.
+- **Gambaran umum:** objective ramalan center tanpa label, bersama kod 6-spin, memberi tekanan pemisahan sense yang lemah dan tidak stabil. Hasilnya pemisahan separa (3–5/8 target) yang bergantung pada seed. Di bawah peraturan berhenti yang dibekukan, ini bukan bukti bahawa mekanisme sense terbentuk.
+
+## Status dan apa yang tidak dibuat
+
+- **Peraturan berhenti Pindaan 4 terpicu** oleh keputusan (ii) dan (iii). Latihan synthetic dihentikan: tiada v3, dan tiada perubahan LR, init, λ awal, bajet atau N_POLY.
+- **Stage 2 tidak dimulakan**, dan test synthetic tidak dibuka.
+- Keputusan seterusnya ialah milik pengguna.
+
+## Pilihan untuk pengguna (bukan cadangan yang dilaksanakan)
+
+1. **Ujian P (histeresis λ):** λ awal 5.5, supaya kod tidak terkunci semasa λ<λ\*. Ini ujian satu pemboleh ubah yang dinamakan critic v2.
+2. **Gate per-target dan bukan median:** contohnya bilangan target dengan TV antara sense ≥.1. Ini perubahan definisi gate, dan mesti dipra-daftar sebagai eksperimen baharu, bukan ditukar retroaktif.
+3. **Kapasiti kod:** lebih banyak spin, atau coupling padat/bertanda, untuk mengurangkan kesesakan kod. Ini mengubah seni bina dan graph (kesan pada laluan THRML).
+4. **Objective dengan tekanan sense eksplisit** (contohnya latent mixture / EM per center), atau kembali kepada model vector dan Gaussian sebagai baseline.
+5. **Hentikan cabang Ising-sense** dan rekod keputusan negatif ini.
+
+## Jejak
+
+Kod dan protokol berada dalam commit `8efbcde`, `09be72d`, `d5dd4b0`, `4a7e9bb` dan `0df2969`. Rekod MLflow:
+- critic: `2fba13ea05504e1bbb1b069486d0d737` (v1), `ceed0662362d4515ab21e6939780a84f` (v2);
+- audit asal: `63ba435a0478407193b1b63bb90d59d7`;
+- oracle/witness v1: `625db83cad404377b51cfaf038fd7429`.
+
+Fail Lean daripada ketiga-tiga critic dilampirkan pada rekod tersebut. Setiap fail Lean menyemak pernyataan model ideal yang dikodkan; ia tidak mengesahkan kod, tingkah laku optimizer atau semantik.
