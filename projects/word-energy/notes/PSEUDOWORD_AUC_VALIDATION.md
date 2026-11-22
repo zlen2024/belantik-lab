@@ -108,3 +108,39 @@ Jadi `validated = false`. Skop strata secara mekanikal ialah `full` untuk ketiga
 - Kontras dengan V3: 70:30 dan 90:10 kini lepas null, dan AUC_bb paling jelas (.602 dan .568). Kesan `bal` 90:10 pula sangat kecil (had bawah .002) dan dikelirukan dengan majoriti kata fungsi.
 
 Critic checkpoint dipanggil (AGENT.md). Rujuk [PSEUDOWORD_V3B_CRITIC.md](PSEUDOWORD_V3B_CRITIC.md).
+
+## Critic V3b dan V2b: ujian pseudoword kini sah, dengan had
+
+**Critic** (run `84eeb2e759ed450dbf0e39be83e36d1f`, [PSEUDOWORD_V3B_CRITIC.md](PSEUDOWORD_V3B_CRITIC.md)):
+- **[Ukur] Kegagalan V2 berpunca daripada kriteria, bukan kebocoran.**
+  - Bootstrap atas 3 target mengabaikan hingar pensampelan pasangan. SD bootstrapnya .00085, sedangkan SD null sebenar ialah .012.
+  - Di bawah null tulen, peraturan V2 beku akan gagal ~59% masa sekurang-kurangnya satu daripada tiga kumpulan.
+- **[Lean]** 8 teorem (B1–B3) dalam [PseudowordV3bCritic.lean](../theory/PseudowordV3bCritic.lean): exit 0, tiada `sorry`, axiom standard sahaja.
+  - Jika ketiga-tiga AUC kawalan berada pada sisi yang sama dengan .5, V2 gagal secara automatik.
+  - Kebarangkalian sekurang-kurangnya satu kumpulan gagal ialah 37/64.
+- **[Ukur] Kekukuhan.**
+  - 50:50 `bal` dan 90:10 `bb` kukuh: leave-one-out dan bootstrap hierarki masih > 0.
+  - 70:30 `bal` sederhana.
+  - 90:10 `bal` dan `aa` **rapuh**: had bawah hierarki < 0.
+  - Probe bukan siling sah bagi `bb` pada 90:10 (.475).
+
+**V2b** (spec beku `acc1ca9`, run `1bfefd214c84410fb1b8d9357bb88fde`):
+- Kawalan ialah 10 perkataan baharu bagi setiap p. Kriterianya: makro AUC mesti berada dalam selang null permutasi pusat (1 − .05/3).
+
+| p | n | MSSG makro | selang null | p dua hujung |
+|---|---:|---:|---|---:|
+| .5 | 10 | .497 | [.484, .513] | .66 |
+| .7 | 10 | .501 | [.484, .516] | .90 |
+| .9 | 9 (`guitar` dikecualikan) | .502 | [.479, .521] | .82 |
+
+V1c lulus dan V2b lulus, jadi **`validated_v3b_v2b = true`**. V2 asal kekal direkod sebagai GAGAL.
+
+**Skop yang boleh dipakai untuk model seterusnya (Du-f, B):**
+
+| Strata | Boleh dilapor | Status |
+|---|---|---|
+| 50:50 | AUC `bal`, `aa`, `bb` | sah |
+| 70:30 | `bal` dan `bb` sah; `aa` rapuh | `bal` sederhana |
+| 90:10 | **`bb` sahaja** sebagai bukti kepekaan; `bal` dan `aa` hanya deskriptif (rapuh) | majoriti semuanya kata fungsi (dikelirukan) |
+
+Model mesti dibanding dengan kawalan K=2 k-means pada fixture V3b yang sama. Model yang memisahkan sense dijangka sekurang-kurangnya menyamai kawalan ini.

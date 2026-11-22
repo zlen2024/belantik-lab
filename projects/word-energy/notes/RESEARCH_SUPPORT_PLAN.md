@@ -172,3 +172,25 @@ Langkah 1 dan 2 telah siap. Butiran ada dalam [R4A_MEASUREMENT_AUDIT.md](R4A_MEA
   - Du **tidak** mengatasi unigram TRAIN-sahaja: `L_real − L_uni` = +.010 [.005, .015].
   - W Du negatif bagi perkataan jarang (kuintil Q1–Q3).
 - **Seterusnya:** langkah 3 (set data pseudoword dan pengesahan AUC) atau pradaftar Du-f, mengikut keputusan pengguna.
+
+### 7.7 Status langkah 3 (22 November 2026)
+
+Langkah 3 kini siap, dengan had. Butiran penuh dalam [PSEUDOWORD_AUC_VALIDATION.md](PSEUDOWORD_AUC_VALIDATION.md).
+
+**Sejarah keputusan:**
+
+| Pengesahan | Run | Keputusan |
+|---|---|---|
+| V3 | `12450c5e…` | GAGAL. Punca: kawalan k-means lemah |
+| V3b | `de1e0710…` | V1 dan primary lulus. V2 gagal kerana kriterianya cacat (critic `84eeb2e7…`) |
+| V2b | `1bfefd21…` | Lulus. Gabungan V3b + V2b disahkan |
+
+**Skop pakai:**
+- 50:50: penuh.
+- 70:30: `bal` dan `bb`.
+- 90:10: `bb` sahaja.
+
+**Seterusnya: langkah 4.** Pradaftar pindaan Du-f, kemudian jalankan Du-f bersama V1u(α=1). Ramalan yang dipradaftar:
+- cerun bias ≈ 0;
+- W pada GATE, termasuk mengikut kuintil kekerapan;
+- AUC pseudoword pada fixture V3b, dalam skop di atas, berbanding kawalan k-means.
