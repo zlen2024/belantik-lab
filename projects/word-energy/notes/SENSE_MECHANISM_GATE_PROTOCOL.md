@@ -430,3 +430,8 @@ Stage 1 lulus melalui ujian P: validation 6/6 dan test synthetic 6/6 (`4d2ee9411
 - Domain WikiText berbeza daripada SemCor.
 - Readout standardized boleh membaca anjakan kecil (Pindaan 1), jadi tafsiran mesti merujuk G2.
 - Ini bukan dakwaan pengganti embedding. Tiada THRML atau hardware.
+
+**Pindaan 6, ID data (direkod sebelum latihan):** `3ee7af80e7734913a622d451a349a6c0`.
+- Pool: 1,114,382 window daripada 540 artikel fit, dengan 0 artikel holdout ditokenkan.
+- Kiraan k dalam TRAIN: k=2: 6,272; k=3: 14,156; k=4: 179,572.
+- Semua 2,000 perkataan muncul sebagai center dalam pool.
