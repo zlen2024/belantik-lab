@@ -8,6 +8,7 @@
   1. Commit ini membekukan reka bentuk, gate, threshold, arm dan tafsiran.
   2. Commit kedua membekukan kod `star_posterior.py`, `planted_polysemy.py` (termasuk nilai N dan nisbah noise), ujian §3, oracle dan witness, sebelum sebarang latihan model.
 - Perubahan reka bentuk selepas ini memerlukan pindaan bertarikh yang eksplisit, bukan suntingan senyap.
+- **Pindaan 1** (di hujung dokumen): kawalan λ=ε menjadi deskriptif, dengan persetujuan pengguna. Langkah kedua dibekukan bersamanya.
 
 **Perubahan daripada v2:**
 1. Faktor U (τ) digantikan dengan faktor W (had λ).
@@ -140,7 +141,7 @@ Enam spin, seed 17/29/43, 15 run. Unary kekal 2.5/2 dalam semua arm.
 ### 5.3 Kawalan readout
 
 Ridge fit-only, alpha 1.0, tanpa tuning, standardize dengan lantai std `1e-6`. Kawalan bagi setiap checkpoint:
-- **λ=ε** (`1e-3·λ_native`, melalui laluan kernel). Lulus: sense ≤ **0.60**. Jika lebih, readout sedang membesarkan anjakan kecil, dan keputusan sense arm itu tidak sah.
+- **λ=ε** (`1e-3·λ_native`, melalui laluan kernel). **Deskriptif sahaja, bukan gate** (Pindaan 1). Sense dan `S_poly` pada λ=ε dilapor bersebelahan dengan nilai native. Syarat anjakan bermakna dibawa oleh G2.
 - **Ridge pada purata spin cue 6-d,** `Σ_c E_{q_c}[u]/k`. Ini dilapor, bukan gate. Jika ia menyamai readout posterior, maklumat sense berada dalam kod cue, dan pemilihan basin center tidak ditunjukkan. Tafsiran mesti menyatakannya.
 - **g=0** melalui kernel. Ia memberi ramalan tetap.
 
@@ -149,7 +150,7 @@ Ridge fit-only, alpha 1.0, tanpa tuning, standardize dengan lantai std `1e-6`. K
 - **Syarat kesahan:**
   - **H dan A mesti gagal** (G2 atau sense) dalam ≥2/3 seed.
   - Jika H atau A lulus, synthetic tidak mereplikasi kegagalan sejarah. Kesimpulannya: hipotesis data/cue disokong, dan kesimpulan tentang W/O tidak dibuat. Berhenti dan picu critic.
-- **Lulus arm:** G1, G2 (dengan selektiviti), sense ≥ **0.80**, dan kawalan λ=ε ≤0.60, dalam ≥2/3 seed. Test synthetic dibuka sekali sahaja untuk arm terpilih.
+- **Lulus arm:** G1, G2 (dengan selektiviti) dan sense ≥ **0.80**, dalam ≥2/3 seed. G2 dan sense mesti lulus pada seed yang sama. Test synthetic dibuka sekali sahaja untuk arm terpilih.
 - **Tafsiran yang dibekukan (jika syarat kesahan dipenuhi):**
   - C lulus, B gagal: W cukup, O tidak.
   - B lulus, C gagal: O cukup, W tidak.
@@ -207,6 +208,32 @@ Di luar skop: faktor τ/unary (calon Stage 3 hanya jika W gagal tetapi witness l
 
 1. **Diterima:** threshold
    - G1 0.50; G2 `S_poly` 0.10 dan selektiviti 2×;
-   - sense 0.80; oracle 0.90; λ=ε ≤0.60.
+   - sense 0.80; oracle 0.90.
+   - Ambang λ=ε ≤0.60 asal ditarik balik oleh Pindaan 1.
 2. **Diterima:** `λ_max = 6.0` untuk faktor W.
-3. **Belum ditetapkan:** nisbah noise dan saiz N generator. Nilai ini ditetapkan dalam kod dan dibekukan dalam commit langkah kedua. Ia hanya boleh disemak semula berdasarkan oracle §5.1, sebelum latihan model.
+3. **Ditetapkan dalam langkah kedua:** generator `planted-polysemy-v1`:
+   - N_POLY=20, N_MONO=20;
+   - 8 cue setiap kluster, 40 perkataan noise, NOISE=0.25;
+   - 60/20/20 window bagi setiap (center, sense);
+   - k ∈ {2,3,4}, seed 20261122.
+
+## Pindaan 1 (22 November 2026): kawalan λ=ε menjadi deskriptif
+
+**Bukti.** Run pra-latihan `625db83cad404377b51cfaf038fd7429` (`stage1-oracle-witness-planted-polysemy-v1`) menjalankan semakan pra-latihan sahaja; tiada model dilatih dan split test synthetic tidak dibaca. Keputusannya:
+- Oracle NB dan ridge cue-bag: .989 dan .990 (lulus ≥0.90).
+- Witness yang dibina tangan lulus G1, G2 dan sense pada kedua-dua had:
+  - λ≤1.5: `S_poly` .377, `S_mono` 4e-7, sense .990;
+  - λ≤6.0: `S_poly` .500, sense .991.
+- Tetapi pada λ=ε, witness memberi sense **.991** walaupun `S_poly` hanya .0005.
+
+**Sebab.** Posterior adalah tepat dan bebas noise. Anjakan sekecil 1e-3 masih membawa maklumat sense yang lengkap, dan ridge yang di-standardize membacanya sepenuhnya. Ambang ≤0.60 itu akan menggagalkan **setiap** model yang mempunyai isyarat konteks, termasuk witness. Kawalan itu tidak membezakan apa-apa, jadi ia cacat reka bentuk.
+
+**Pindaan.**
+- λ=ε dilapor secara deskriptif sahaja.
+- Syarat anjakan bermakna kekal dalam G2 (`S_poly ≥ 0.10` dan selektiviti 2×). G2 memang gagal pada λ=ε, seperti yang dikehendaki.
+- Medan `lambda_eps_control_pass` dalam run `625db83…` ditafsir sebagai deskriptif.
+- Tiada threshold lain, arm atau tafsiran yang berubah.
+
+**Penemuan berkaitan.** Witness lulus pada λ≤1.5, jadi had 1.5 bukan halangan prinsip dalam kelas model ini untuk generator ini. Jika H atau A gagal, tafsirannya ialah baris "witness lulus" dalam §5.4: latihan atau objective tidak menemui penyelesaian yang wujud.
+
+Pindaan ini dibuat sebelum sebarang latihan model.
