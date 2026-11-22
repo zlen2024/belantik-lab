@@ -207,3 +207,12 @@ Langkah 4 siap. Butiran ada dalam [DUF_RESULTS.md](DUF_RESULTS.md) dan [DUF_CRIT
 ### 7.9 Langkah 5: B dipradaftar (22 November 2026)
 
 Pindaan 9 dalam [SENSE_MECHANISM_GATE_PROTOCOL.md](SENSE_MECHANISM_GATE_PROTOCOL.md) dibekukan. B ialah campuran sense → cue klasik, dengan arm K=2 berbanding K=1 dan K=1 parameter-matched. Ia dijalankan mengikut urutan: R1 (Lean), R2 (fixture), R3 (sintetik dengan jawapan diketahui), kemudian R4 (pseudoword V3b). Pemetaan Ising memerlukan pindaan baharu selepas rujukan klasik lulus.
+
+### 7.10 Status langkah 5 (23 November 2026)
+
+B siap melalui R1–R4 ([SENSE_B_RESULTS.md](SENSE_B_RESULTS.md)). Verdict beku ialah `b_separates_senses` (run `85338be6…`).
+
+- **Pemisahan asal pseudoword:** B2 mendapat .580 pada 50:50, berbanding Du-f .515 (+.065 [.030, .104]). Ia juga mengesan asal minoriti pada 70:30 dan 90:10.
+- **Ramalan cue:** B2 lebih baik daripada K=1 parameter-matched (+.059 nats).
+- **Berbanding k-means K=2:** setara, tetapi tidak lebih baik.
+- **Seterusnya:** pindaan baharu untuk pemetaan Ising (selector spin) bagi B. SemCor menunggu keputusan pengguna.
