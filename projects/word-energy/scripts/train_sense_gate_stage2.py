@@ -22,21 +22,25 @@ from word_energy.tracking import RunContract, log_contract, sha256_file, trackin
 
 EXPERIMENT = 'word-energy-sense-mechanism-gate'
 ARMS2 = {'C': ('ising', 'O0'), 'D': ('ising', 'O1'), 'V0': ('vector', 'O0'), 'V1': ('vector', 'O1'),
-         'Du': ('ising_untied', 'O1'), 'V1u': ('vector_untied', 'O1')}   # Pindaan 7
+         'Du': ('ising_untied', 'O1'), 'V1u': ('vector_untied', 'O1'),    # Pindaan 7
+         'Duf': ('ising_untied', 'O1'), 'V1uf': ('vector_untied', 'O1')}  # Pindaan 8: as Du / V1u with full prior
+PRIOR_BY_ARM = {'Duf': 1.0, 'V1uf': 1.0}   # Pindaan 8 (alpha = 1); every other arm keeps PRIOR_SCALE = .25
+DATA_FAMILIES = {'sense_gate_windows': 'stage2', 'pseudoword_train_windows': 'pw3b'}   # run-name prefix per data family
 UPDATES2, LAM_MAX, LAM0, VEC_DIM = 6000, 6.0, 5.5, 21
 GATE_EVERY = 1000; MIN_GATE_WINDOWS = 20; N_PAIRS = 200; GATE_SEED = 20261123
 
 
 def load_windows(client, data_run):
     run = client.get_run(data_run)
-    if run.info.status != 'FINISHED' or run.data.tags.get('model_family') != 'sense_gate_windows':
-        raise ValueError('not a finished stage-2 window data run')
+    if run.info.status != 'FINISHED' or run.data.tags.get('model_family') not in DATA_FAMILIES:
+        raise ValueError('not a finished stage-2 / pseudoword window data run')
     root = artifact_dir(client, data_run); cfg = json.loads((root/'config.json').read_text())
     with np.load(root/'dataset/windows.npz', allow_pickle=False) as z:
         data = {k: z[k] for k in z.files}
     from word_energy.text8_development import sha_array
     if any(sha_array(v) != cfg['hashes'][k] for k, v in data.items()):
         raise ValueError('window data hash mismatch')
+    cfg['run_prefix'] = DATA_FAMILIES[run.data.tags['model_family']]
     return data, cfg
 
 
@@ -102,8 +106,9 @@ def main(arm, seed, data_run):
     if jax.default_backend() != 'cpu':
         raise ValueError('CPU required')
     started = time.monotonic(); client = MlflowClient(tracking_uri()); data, dcfg = load_windows(client, data_run)
-    V = len(data['pool_center_counts']); prior = PRIOR_SCALE*np.log(data['pool_center_counts'] + 1.0)
-    src = json.loads((artifact_dir(client, dcfg['source_run'])/'config.json').read_text()); stop_ids = np.arange(30)
+    alpha = PRIOR_BY_ARM.get(arm, PRIOR_SCALE); prefix = dcfg['run_prefix']
+    V = len(data['pool_center_counts']); prior = alpha*np.log(data['pool_center_counts'] + 1.0)
+    stop_ids = np.arange(30)   # (unused source-config read removed in Pindaan 8)
     center, cues, k = data['train_center'], data['train_cues'], data['train_k']
     order = batches(len(center), seed, UPDATES2); neg = negatives(center[order], V, seed)
     untied = family.endswith('_untied'); family = family.replace('_untied', '')
@@ -139,17 +144,17 @@ def main(arm, seed, data_run):
 
     config = {'arm': arm, 'family': family, 'objective': objective, 'seed': seed, 'data_run': data_run, 'data_hashes': dcfg['hashes'],
               'vocabulary_sha256': dcfg['vocabulary_sha256'], 'updates': UPDATES2, 'batch': BATCH, 'lr': LR, 'clip': CLIP, 'n_negatives': N_NEG,
-              'prior': 'PRIOR_SCALE*log(pool_count+1)', 'lambda_max': LAM_MAX if family == 'ising' else None, 'initial_lambda': LAM0 if family == 'ising' else None,
+              'prior': 'alpha*log(pool_count+1)', 'prior_alpha': alpha, 'run_prefix': prefix, 'lambda_max': LAM_MAX if family == 'ising' else None, 'initial_lambda': LAM0 if family == 'ising' else None,
               'vector_dim': VEC_DIM if family == 'vector' else None, 'untied_center_cue': untied, 'preflight': checks, 'semcor_read': False,
               'versions': {'jax': jax.__version__, 'optax': optax.__version__, 'numpy': np.__version__, 'scipy': scipy.__version__, 'sklearn': sklearn.__version__}}
     contract = RunContract('classical', 'cpu_gpu_simulator', f'stage2 {family} arm {arm} ({objective})',
                            'score(w|ctx)=prior_w+log sum_s q_w(s) prod_c m_c(s) (Ising) or prior_w+s e_w.mean(e_c) (vector); higher score = lower energy',
                            'spins {-1,+1} (Ising) / real vectors', 'beta=1 absorbed', 'exact enumeration of 64 states, no sampler; chain_count/burn_in/sample_count not applicable; Adam .01 clip 5',
-                           seed, dcfg['hashes']['train_cues'], f'stage2 fit windows {data_run}: train 200k, gate 20k disjoint; holdout and SemCor untouched',
+                           seed, dcfg['hashes']['train_cues'], f'{prefix} fit windows {data_run}: train {len(center)}, gate {len(data["gate_center"])} disjoint; holdout and SemCor untouched',
                            'star: 1 center + k in {2,3,4} leaves, 6 spins/node, center degree 5+k (Ising)', 'natural-text development; WikiText paragraphs; CPU classical; no THRML or hardware')
     mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(EXPERIMENT)
-    with mlflow.start_run(run_name=f'stage2-{arm}-seed{seed}') as run:
-        mlflow.set_tags({'stage': 'stage2', 'arm': arm, 'seed': str(seed), 'semcor_read': 'false'}); log_contract(mlflow, contract, config)
+    with mlflow.start_run(run_name=f'{prefix}-{arm}-seed{seed}') as run:
+        mlflow.set_tags({'stage': prefix, 'arm': arm, 'seed': str(seed), 'semcor_read': 'false', 'prior_alpha': str(alpha), 'data_run': data_run}); log_contract(mlflow, contract, config)
         history, gates = [], []
         if untied and family == 'ising':
             gates.append({'update': 0, **ising_gates(p, fns, data, stop_ids)}); mlflow.log_dict(gates, 'gate_trajectory.json')

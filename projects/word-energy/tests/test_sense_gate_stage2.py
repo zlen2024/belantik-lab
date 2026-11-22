@@ -63,6 +63,25 @@ class Stage2Test(unittest.TestCase):
         np.testing.assert_allclose(float(sum(jnp.vdot(g[q], v[q]) for q in p)), fd, rtol=1e-6)
         self.assertGreater(float(jnp.abs(g['ctx_emb']).sum()), 0)
 
+    def test_pindaan8_arms_and_pseudoword_posterior_parity(self):
+        from scripts.train_sense_gate_stage2 import ARMS2, PRIOR_BY_ARM
+        from scripts.evaluate_pseudoword_models import posterior, aucs
+        from scripts.validate_pseudoword_v3b import sample_typed
+        from scripts.validate_pseudoword_auc import sample_pairs
+        self.assertEqual(ARMS2['Duf'], ARMS2['Du']); self.assertEqual(ARMS2['V1uf'], ARMS2['V1u'])
+        self.assertEqual(PRIOR_BY_ARM, {'Duf': 1.0, 'V1uf': 1.0})
+        jax, jnp, _ = _imports(); V = 30; rng = np.random.default_rng(7)
+        p = init_params(17, V, 6.0, 5.5); un = make_functions(6.0, V, np.zeros(V), True, True)
+        q = dict(p, cue_biases=jnp.asarray(rng.normal(size=p['biases'].shape)), cue_internal=jnp.asarray(rng.normal(size=p['internal'].shape)),
+                 interaction=jnp.asarray(rng.normal(size=6)))
+        n = 40; c = rng.integers(V, size=n); k = rng.integers(2, 5, size=n)
+        u = np.array([list(rng.choice(V, size=kk, replace=False)) + [-1]*(4-kk) for kk in k])
+        ref = np.asarray(un['center_posterior'](q, jnp.asarray(c), jnp.asarray(u), jnp.asarray(k)))
+        np.testing.assert_allclose(posterior({a: np.asarray(b) for a, b in q.items()}, c, u, k), ref, atol=1e-10)
+        o = (rng.random(n) < .5).astype(int); doc = np.arange(n)
+        pairs = (sample_pairs(o, doc, rng), sample_typed(o, doc, rng))
+        z = aucs(posterior({a: np.asarray(b) for a, b in q.items()}, np.full(n, 3), u, k, zero_g=True), pairs)   # one target center
+        self.assertTrue(all(abs(v - .5) < 1e-12 for v in z.values()))
 
 if __name__ == '__main__':
     unittest.main()

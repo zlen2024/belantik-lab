@@ -465,3 +465,51 @@ Stage 2 gagal: C 0/3 dan D 0/3 (`2355fddcbd1d47eba2ceef9e02a10225`). Critic (`4b
 - Pada laluan THRML, nod center dan leaf bagi perkataan yang sama akan mempunyai bias berlainan. Ia masih star tetap per window.
 - Semuanya simulasi CPU klasik. Tiada THRML atau hardware.
 - Ambang, penapis target dan definisi G2 tidak diubah secara retroaktif.
+
+## Pindaan 8 (22 November 2026): Du-f, iaitu prior penuh α = 1 (langkah 4 RESEARCH_SUPPORT_PLAN §7.4)
+
+**Latar.** Du ambigu (`cd0730d5…`). Critic (`b6ac455a…`) dan audit R4a (`7c19a1a9…`) menunjukkan *frequency hijack*: cerun bias Du ialah .68–.77, sepadan dengan ramalan Lean L1 `1 − α` = .75. Langkah 3 (pseudoword V3b + V2b, `de1e0710…` / `1bfefd21…`) telah mengesahkan ujian AUC dengan skop terhad. Pengguna memilih untuk meneruskan ke langkah 4. Pindaan ini dibekukan sebelum sebarang run Du-f. Keputusan Pindaan 7 tidak diubah.
+
+**Arm (satu pemboleh ubah sahaja).** Duf = Du dan V1uf = V1u, dengan prior `1.0·log(pool_count+1)` menggantikan `0.25·log(pool_count+1)`. Data, init, update, optimizer, λ dan seed 17/29/43 tidak diubah.
+- Kodnya: `PRIOR_BY_ARM` dalam `scripts/train_sense_gate_stage2.py`.
+- Prior masih berasaskan pool count (termasuk GATE), sama seperti Du, supaya kontras kekal satu pemboleh ubah.
+
+**A1: ramalan kekerapan** (Stage 2 `3ee7af80…`, [audit_sense_gate_duf.py](../scripts/audit_sense_gate_duf.py))
+- **P1:** cerun bias Duf terhadap log(count TRAIN + 1) berada dalam [−.25, .25] dalam ≥ 2/3 seed.
+- **P2:** had bawah 95% bootstrap artikel GATE bagi W(Duf) − W(Du) > 0.
+- **Deskriptif:** P3 (W mengikut kuintil kekerapan), P4 (`L_real − L_uni`, dan kontras V1uf − V1u) serta gate Pindaan 7. G2 bukan ukuran sense (Lean L2).
+- `F_pass = P1 ∧ P2`.
+
+**A2: ramalan sense pada pseudoword** ([build_pseudoword_training_windows.py](../scripts/build_pseudoword_training_windows.py) dan [evaluate_pseudoword_models.py](../scripts/evaluate_pseudoword_models.py))
+- **Data.** Du dan Duf × 3 seed dilatih pada 200k window PW-TRAIN bergabung V3b (seed 20261128). Gate deskriptif menggunakan subsampel 20k PW-EVAL. Pool ialah PW-TRAIN sahaja.
+- **Skor.** Posterior tepat 64 state bagi setiap occurrence target PW-EVAL, dengan similarity `1 − TV`. AUC `bal`/`aa`/`bb` diukur pada pasangan yang sama dengan kawalan k-means K=2. Null ialah 200 permutasi dalam target, dan bootstrap 1,000 atas target.
+- **Skop (V3b + V2b):**
+
+  | Strata | Sel dalam skop |
+  |---|---|
+  | 50:50 | `bal`, `aa`, `bb` |
+  | 70:30 | `bal`, `bb` |
+  | 90:10 | `bb` |
+
+  Sel lain hanya deskriptif.
+- **Ramalan:**
+  - `S_primary`: had bawah Duf `bal` 50:50 − null > 0.
+  - `S_skew`: dilapor sel demi sel.
+  - `S_vs_Du`: had bawah Duf − Du (`bal` 50:50) > 0.
+  - Semakan kewarasan g = 0: setiap AUC mesti tepat .5.
+- `S_pass = S_primary ∧ g0`.
+
+**Peraturan keputusan beku** ([run_duf.py](../scripts/run_duf.py)):
+
+| Keadaan | Keputusan | Tafsiran dan tindakan |
+|---|---|---|
+| `F_pass ∧ S_pass` | `hijack_cause_and_sense_signal` | Teruskan ke perbandingan B (R0–R3) dengan fixture yang sama |
+| `F_pass ∧ ¬S_pass` | `hijack_removed_no_sense_signal` | Star posterior dengan prior penuh tidak memisahkan asal. Pindah ke B (pemboleh ubah sense eksplisit), tanpa lelaran Du lanjut |
+| `¬F_pass` | `frequency_prediction_failed` | Checkpoint critic sebelum A2 ditafsir |
+
+SemCor kekal tertutup dalam semua kes.
+
+**Had:**
+- Skala 200k window. GATE dan PW-EVAL ialah data pembangunan.
+- Majoriti 90:10 ialah kata fungsi.
+- Semuanya simulasi CPU klasik; tiada THRML, Torx atau hardware.
