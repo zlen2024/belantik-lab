@@ -2,7 +2,8 @@
 
 Usage: python scripts/train_sense_gate.py ARM SEED [v1 | v2 N_POLY]   (ARM in H,A,B,C,D; SEED in 17,29,43)
 v1 runs are named stage1-ARM-seedSEED; v2 (Pindaan 3) runs stage1v2-ARM-seedSEED;
-v2x6k (Pindaan 4: 6000 updates, reproduction rung, descriptive diagnostics) runs stage1v2x6k-ARM-seedSEED.
+v2x6k (Pindaan 4: 6000 updates, reproduction rung, descriptive diagnostics) runs stage1v2x6k-ARM-seedSEED;
+v2p (Pindaan 5, test P: as v2x6k but initial λ 5.5, arms C/D only) runs stage1v2p-ARM-seedSEED.
 Reads the synthetic train split for training (label-free view), train+validation for the
 fit-only readout. The synthetic test split is not read.
 """
@@ -23,7 +24,9 @@ from word_energy.sense_gate_readout import g2_selectivity
 from mlflow.tracking import MlflowClient
 from scripts.audit_text8_canonical_evaluator import artifact_dir
 
-PREFIX = {'v1': 'stage1', 'v2': 'stage1v2', 'v2x6k': 'stage1v2x6k'}
+PREFIX = {'v1': 'stage1', 'v2': 'stage1v2', 'v2x6k': 'stage1v2x6k', 'v2p': 'stage1v2p'}
+P_LAMBDA0 = 5.5
+LONG = ('v2x6k', 'v2p')
 EXTENDED_UPDATES = 6000
 REPRO_AT = 600
 DIAG_EVERY = 600
@@ -115,15 +118,18 @@ def extended_diagnostics(jnp, p, fns_window, corpus, lam_max):
 def main(arm, seed, generator='v1', n_poly=None):
     if arm not in ARMS or seed not in SEEDS or generator not in PREFIX:
         raise ValueError('arm, seed or generator outside the frozen set')
-    prefix = PREFIX[generator]; updates = EXTENDED_UPDATES if generator == 'v2x6k' else UPDATES
+    if generator == 'v2p' and arm not in ('C', 'D'):
+        raise ValueError('test P is defined for arms C and D only')
+    prefix = PREFIX[generator]; updates = EXTENDED_UPDATES if generator in LONG else UPDATES
+    lam0 = P_LAMBDA0 if generator == 'v2p' else .8
     data, objective, lam_max = ARMS[arm]; normalise = data == 'windows'
     jax, jnp, optax = _imports()
     if jax.default_backend() != 'cpu':
         raise ValueError('CPU required')
     started = time.monotonic(); corpus = make_corpus() if generator == 'v1' else make_corpus_v2(n_poly);
-    if generator == 'v2x6k':
+    if generator in LONG:
         client = MlflowClient(tracking_uri()); exp = client.get_experiment_by_name(EXPERIMENT)
-        name = f"stage1v2-{arm}-seed{seed}"
+        name = f"stage1v2-{arm}-seed{seed}" if generator == 'v2x6k' else f"stage1v2x6k-{arm}-seed{seed}"
         src = client.search_runs([exp.experiment_id], f"tags.mlflow.runName = '{name}' and attributes.status = 'FINISHED'", order_by=['start_time DESC'])
         with np.load(artifact_dir(client, src[0].info.run_id)/'results/checkpoint.npz', allow_pickle=False) as z:
             repro_ref = {key: z[key] for key in z.files}
@@ -133,12 +139,18 @@ def main(arm, seed, generator='v1', n_poly=None):
     prior = center_prior(center, C)
     order = batches(len(center), seed, updates); neg = negatives(center[order], C, seed)
     fns = make_functions(lam_max, C, prior, normalise)
-    fns['alt'] = make_functions(6.0 if lam_max == 1.5 else 1.5, C, prior, normalise)
+    fns['alt'] = make_functions(6.0 if lam_max == 1.5 else 1.5, C, prior, normalise) if generator != 'v2p' else fns
     fns['window_posterior'] = make_functions(lam_max, C, prior, True)['center_posterior']
     loss = fns[objective]
-    p = init_params(seed, V, lam_max); alt_p = init_params(seed, V, 6.0 if lam_max == 1.5 else 1.5)
+    p = init_params(seed, V, lam_max, lam0)
+    alt_p = init_params(seed, V, 6.0 if lam_max == 1.5 else 1.5) if generator != 'v2p' else init_params(seed, V, lam_max, lam0)
     first = tuple(jnp.asarray(x) for x in (center[order[0]], cues[order[0]], k[order[0]], neg[0]))
     checks = preflight(jax, jnp, fns, p, alt_p, loss, first, corpus, normalise)
+    if generator == 'v2p':
+        ref_hash = json.loads((artifact_dir(client, src[0].info.run_id)/'config.json').read_text())['preflight']['init_param_hash']
+        if checks['init_param_hash'] != ref_hash:
+            raise RuntimeError('test P init (unary, r) differs from the matched v2x6k run')
+        checks['matched_v2x6k_run'] = src[0].info.run_id
     optimizer = optax.chain(optax.clip_by_global_norm(CLIP), optax.adam(LR)); state = optimizer.init(p)
 
     @jax.jit
@@ -150,7 +162,7 @@ def main(arm, seed, generator='v1', n_poly=None):
 
     config = {'arm': arm, 'seed': seed, 'data': data, 'objective': objective, 'lambda_max': lam_max, 'normalise_by_k': normalise,
               'updates': updates, 'batch': BATCH, 'lr': LR, 'clip': CLIP, 'n_negatives': N_NEG, 'prior_scale': PRIOR_SCALE,
-              'unary_scales': [2.5, 2.0], 'initial_lambda': .8, 'generator': corpus['config'], 'generator_hashes': corpus['hashes'],
+              'unary_scales': [2.5, 2.0], 'initial_lambda': lam0, 'generator': corpus['config'], 'generator_hashes': corpus['hashes'],
               'training_rows': int(len(center)), 'preflight': checks, 'test_split_read': False,
               'versions': {'jax': jax.__version__, 'optax': optax.__version__, 'numpy': np.__version__, 'scipy': scipy.__version__, 'sklearn': sklearn.__version__}}
     contract = RunContract('classical', 'cpu_gpu_simulator', f'Ising6 star, arm {arm} ({data}, {objective}, lambda_max {lam_max})',
@@ -164,7 +176,7 @@ def main(arm, seed, generator='v1', n_poly=None):
         mlflow.set_tags({'stage': prefix, 'arm': arm, 'seed': str(seed), 'generator': corpus['config']['version'], 'test_split_read': 'false'})
         log_contract(mlflow, contract, config)
         history = []; diagnostics = []; repro = None
-        window_fns = make_functions(lam_max, C, prior, True) if generator == 'v2x6k' else None
+        window_fns = make_functions(lam_max, C, prior, True) if generator in LONG else None
         for u in range(updates):
             ix = order[u]
             p, state, value, norm, g = step(p, state, jnp.asarray(center[ix]), jnp.asarray(cues[ix]), jnp.asarray(k[ix]), jnp.asarray(neg[u]))
@@ -183,7 +195,7 @@ def main(arm, seed, generator='v1', n_poly=None):
                 mlflow.log_dict(repro, 'reproduction_rung.json')
                 if repro['max_abs'] > 1e-10:
                     raise RuntimeError(f'reproduction rung failed: {repro}')
-            if generator == 'v2x6k' and (u+1) % DIAG_EVERY == 0:
+            if generator in LONG and (u+1) % DIAG_EVERY == 0:
                 diagnostics.append({'update': u+1, **extended_diagnostics(jnp, p, window_fns, corpus, lam_max)})
                 mlflow.log_dict(diagnostics, 'extended_diagnostics.json')
         logits = unary_logits(np.asarray(p['biases']), np.asarray(p['internal'])); g = np.asarray(fns['coupling'](p))
@@ -201,7 +213,7 @@ def main(arm, seed, generator='v1', n_poly=None):
                   'loss_first_last': [history[0][0], history[-1][0]], 'lambda_trajectory': [h[2] for h in history[19::20]],
                   'elapsed_seconds': time.monotonic()-started, 'peak_working_set_bytes': int(peak_working_set())}
         result['arm_seed_pass'] = bool(all(result['gate'].values()))
-        if generator == 'v2x6k':
+        if generator in LONG:
             result['reproduction_rung'] = repro; result['extended_diagnostics'] = diagnostics
         assert zero['G2']['S_poly'] < 1e-12 and zero['G1_poly'] == 0
         config.update({'result': result, 'run_complete': True}); log_contract(mlflow, contract, config)

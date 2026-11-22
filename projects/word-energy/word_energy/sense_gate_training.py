@@ -24,12 +24,14 @@ CLIP = 5.
 N_NEG = 5
 
 
-def init_params(seed, vocab_size, lam_max):
-    """Same biases/internal for every arm of a seed; r=0; a chosen so that λ starts at 0.8."""
+def init_params(seed, vocab_size, lam_max, lam0=LAMBDA0):
+    """Same biases/internal for every arm of a seed; r=0; a chosen so that λ starts at lam0 (0.8; 5.5 in Pindaan 5)."""
     _, jnp, _ = _imports()
     p = dict(initial('ising6', seed, vocab_size))
     p['interaction'] = jnp.zeros((D,), dtype=jnp.float64)
-    p['strength'] = jnp.asarray(np.log(LAMBDA0/(lam_max-LAMBDA0)), dtype=jnp.float64)
+    if not 0 < lam0 < lam_max:
+        raise ValueError('initial lambda must lie inside the cap')
+    p['strength'] = jnp.asarray(np.log(lam0/(lam_max-lam0)), dtype=jnp.float64)
     return p
 
 

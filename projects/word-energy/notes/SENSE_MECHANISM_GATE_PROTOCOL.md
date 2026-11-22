@@ -359,3 +359,25 @@ Pengguna mengarahkan agent supaya meneruskan tanpa meminta keputusan (22 Novembe
 Ujian P (contohnya λ awal 5.5) hanya boleh dibuat dengan keputusan eksplisit pengguna.
 
 Bajet dijangka kira-kira 300 s setiap run, di bawah had 900 s dan 2 GiB. Test synthetic belum dibuka, dan SemCor tidak terlibat.
+
+## Pindaan 5 (22 November 2026): ujian P, histeresis λ (keputusan eksplisit pengguna)
+
+Selepas Stage 1 ditolak ([keputusan](SENSE_GATE_STAGE1_RESULTS.md), rekod `ff05523fd42e4f44bf39f7f5b8cdf5bd`), pengguna memilih ujian P secara eksplisit. Ini ujian yang dinamakan oleh critic v2 dan dibenarkan oleh peraturan berhenti Pindaan 4 hanya dengan keputusan pengguna.
+
+**Hipotesis P.** Kod yang terbentuk semasa λ < λ\* (λ\* ≈3.58 untuk O0 dan ≈2.56 untuk O1, mengikut critic v2) terkunci, lalu menghalang penyelesaian pemisah-sense.
+
+**Satu-satunya perubahan berbanding v2x6k:** λ awal = **5.5**, dan bukan 0.8.
+- Arm **C dan D sahaja** (had 6.0; λ awal 5.5 tidak mungkin di bawah had 1.5).
+- Seed 17/29/43, jadi 6 run `stage1v2p-{C,D}-seed{seed}`.
+- Kekal sama: generator v2 N_POLY=8, 6000 update, batch 128, Adam .01, clip 5, prior, negatives, unary dan `r` awal, readout, threshold §5.4, dan diagnostik deskriptif setiap 600 update.
+- Rung pra-latihan: hash param awal bukan-`a` mesti sama dengan run `stage1v2x6k` yang sepadan. Rung reproduksi update 600 tidak berkenaan, kerana laluan λ sengaja berbeza.
+- Gate hanya pada checkpoint akhir.
+
+**Ramalan P:** C dan/atau D lulus §5.4 dalam ≥2/3 seed.
+
+**Tafsiran beku, per arm** (`scripts/run_sense_gate_p.py`):
+- **(a)** ≥2/3 seed lulus → P disokong. Laluan λ (histeresis) ialah punca kegagalan v2x6k bagi arm itu.
+- **(b)** Gagal, dengan loss learned < Bi dalam ≥2/3 seed → Q disokong. Walaupun bermula di atas λ\*, objective memilih penyelesaian tanpa pemisahan sense.
+- **(c)** Gagal dalam keadaan lain → tidak konklusif.
+
+**Peraturan berhenti:** selepas ujian ini, latihan synthetic berhenti semula tanpa mengira keputusan. Test synthetic dibuka hanya jika (a) berlaku, dan hanya dengan keputusan pengguna. Stage 2 tidak dimulakan tanpa keputusan pengguna.
