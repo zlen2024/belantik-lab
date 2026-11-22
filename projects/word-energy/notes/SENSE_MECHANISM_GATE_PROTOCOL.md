@@ -513,3 +513,120 @@ SemCor kekal tertutup dalam semua kes.
 - Skala 200k window. GATE dan PW-EVAL ialah data pembangunan.
 - Majoriti 90:10 ialah kata fungsi.
 - Semuanya simulasi CPU klasik; tiada THRML, Torx atau hardware.
+
+## Pindaan 9 (22 November 2026): pradaftar B, iaitu pemboleh ubah sense eksplisit sense → cue (keputusan pengguna "Ya, pradaftar B")
+
+**Latar.** Langkah 4 telah siap ([DUF_RESULTS.md](DUF_RESULTS.md), critic `079b5c0b…`).
+- Frequency hijack telah dibaiki pada skor center.
+- Posterior Du-f masih hampir sama dengan code center: pseudoword 50:50 `bal` .515, iaitu ≈⅙ kawalan K=2. Du-f − Du tidak signifikan.
+- Hipotesis bersaing terkecil ialah **center-code bottleneck**.
+- RESEARCH_SUPPORT_PLAN §5 dan §7.4 menetapkan B melalui R0–R3 sebelum pseudoword (R4).
+
+Pindaan ini dibekukan sebelum sebarang kod atau latihan B. Keputusan Pindaan 1–8 tidak diubah.
+
+### 9.1 Soalan dan tier
+
+**Soalan.** Jika sense dijadikan **punca** cue, seperti dalam AdaGram dan MSSG, adakah model dua komponen memisahkan asal pseudoword lebih baik daripada satu komponen, pada objektif dan data yang sama?
+
+**Tier.** B ialah **rujukan klasik** (enumerasi tepat atas K komponen, JAX/numpy CPU). Pemetaan Ising (selector spin `h·s_i`, §5 pelan) dan THRML **bukan sebahagian** pindaan ini. Ia hanya dipertimbangkan selepas rujukan klasik B lulus, dengan pindaan baharu, mengikut urutan AGENT.md: classical, kemudian THRML/Torx, kemudian hardware.
+
+**Sebab arah sense → cue.**
+- Dalam star O1, keadaan center hanya meramal identiti center. Konteks hanya pembolehubah bersyarat, jadi likelihood tidak memberi ganjaran untuk memecahkan sense (kad AdaGram F3).
+- Dalam B, setiap komponen meramal cue yang berlainan, jadi pemecahan sense memberi likelihood secara langsung.
+
+### 9.2 Model (beku)
+
+Bagi center `w`, komponen `z ∈ {1..K}`:
+- **Prior komponen:** `ρ_w(z) = softmax(π_w)_z`.
+- **Taburan cue:** `p(c | w, z) = softmax_c(e_c · t_{w,z} + b_c)`, dinormalkan tepat atas semua cue V. Vector output cue `e_c` diasingkan daripada vector sense `t_{w,z}`.
+- **Posterior bagi set cue X:** `r(z | w, X) ∝ ρ_w(z) Π_{c∈X} p(c | w, z)`.
+- **Objektif latihan.** Bagi setiap window (k ∈ {2,3,4} cue) dan setiap posisi j, `y = c_j` ialah sasaran dan `X = cue lain`. Loss bagi setiap window ialah `mean_j −log Σ_z r(z | w, X) p(y | w, z)`, iaitu leave-one-out predictive. Kes ulangan leksikal (`y ∈ X`) kekal dalam loss, tetapi pecahannya dilapor.
+- **Bacaan sense.** Posterior `r(z | w, semua cue window)`. Similarity pasangan ialah `1 − TV` atas K komponen.
+
+**Arm (seed 17/29/43):**
+
+| Arm | K | d (e dan t) | Parameter / perkataan (≈) | Peranan |
+|---|---:|---:|---:|---|
+| **B2** | 2 | 21 | 21 + 2·21 + 2 + 1 = 66 | Ujian |
+| **B1** | 1 | 21 | 21 + 21 + 1 = 43 | Lantai: posterior malar, jadi AUC = .5 tepat |
+| **B1w** | 1 | 32 | 32 + 32 + 1 = 65 | Kawalan parameter-matched (Li & Jurafsky, AdaGram Tab. 2) |
+
+**Init.** Init normal 0.1 berseed bagi e, t dan b. π = 0.
+- **B2:** `t_{w,2} = t_{w,1} + 0.01·ε` (ε normal berseed). Komponen hampir sama memecahkan simetri tanpa memaksa pemisahan. Komponen yang tepat sama akan kekal sama di bawah gradient yang simetri (dibuktikan dalam R1).
+
+**Latihan.** 6000 update, batch 128 window, Adam .01, clip 5, CPU. Had 1800 s dan 2 GiB setiap run. Tiada tuning.
+
+### 9.3 Peringkat dan gate (dijalankan mengikut urutan; satu kegagalan menghentikan peringkat seterusnya)
+
+**R1, Lean (tiada latihan).** Fail `theory/SenseMixtureB.lean`. Bagi campuran terhingga dengan berat positif:
+- **(B-L4a)** Pertukaran nama komponen bersama parameter mengekalkan loss marginal, dan posterior ikut bertukar label.
+- **(B-L4b)** Jika semua komponen mempunyai taburan cue yang sama, posterior = prior dan loss = loss K=1.
+- **(B-L4c)** Jika semua komponen sama, terbitan loss terhadap parameter setiap komponen adalah sama. Ini bermakna simetri tidak pecah dengan sendiri. Claim boleh dinyatakan atas fungsi terbeza yang setara jika versi penuhnya tidak praktikal, dan skopnya dilapor.
+
+**Gate R1:** build exit 0, tiada `sorry`, axiom standard sahaja.
+
+**R2, fixture enumerasi (unit test, tiada latihan).**
+- **(a)** Komponen serupa → `r = ρ`, dan loss B2 = loss B1.
+- **(b)** Dua cue bertentangan, setiap satu hanya mungkin di bawah satu komponen → posterior memilih komponen yang betul (≥ .99 pada fixture).
+- **(c)** Tukar nama komponen → loss sama dan posterior bertukar (toleransi 1e-12).
+- **(d)** Gradient: finite difference sama dengan autodiff (rtol 1e-6).
+- **(e)** Normalisasi `Σ_c p(c|w,z) = 1`, dan loss = −log kebarangkalian tepat, disemak dengan pengiraan brute force.
+- **(f)** Multiset TV tidak berubah di bawah permutasi occurrence (L3).
+
+**Gate R2:** semua ujian lulus.
+
+**R3, sintetik dengan jawapan diketahui.** Fail `scripts/build_sense_b_synthetic.py` dan `scripts/run_sense_b.py`.
+
+*Generator* (seed 20261130):
+- 300 perkataan cue dan 30 center.
+- Setiap sense mempunyai set topik 30 cue (cabutan seragam berseed). Taburan cue: .8 seragam atas set topik, dan .2 atas latar Zipf(1) bagi semua 300 cue.
+- Kumpulan: 10 center satu-sense, 10 dua-sense 50:50, dan 10 dua-sense 90:10.
+- Setiap center ada 600 occurrence TRAIN dan 300 occurrence EVAL. k seragam dalam {2,3,4}, dan cue iid daripada sense occurrence tersebut. Setiap occurrence ialah dokumen sendiri.
+
+*Rujukan oracle:* posterior dikira dengan parameter generator sebenar, kemudian diberi AUC yang sama.
+
+*Gate R3* (dalam ≥ 2/3 seed):
+- **(i)** Pada dua-sense 50:50, AUC_bal makro B2 − .5 ≥ .5·(AUC oracle − .5).
+- **(ii)** Pada kumpulan dua-sense, CE held-out-cue EVAL B2 < B1w (purata atas target).
+- **(iii)** B1 memberi AUC .5 tepat.
+
+*Deskriptif:* 90:10 `bb`, penggunaan komponen, cosine `t_{w,1}·t_{w,2}`, kesan mematikan selector (`r = ρ`) terhadap CE, dan perpecahan palsu pada center satu-sense.
+
+**R4, pseudoword V3b** (data pw3b `f65d6702…`, sama dengan A2; skor atas semua occurrence target PW-EVAL).
+
+*Pasangan, null dan bootstrap:* sama seperti evaluator A2, dengan seed 20261131.
+
+*Kawalan K=2 k-means:*
+- RNG per-target bebas label (`SeedSequence([20261131, target_id])`).
+- Dua varian: PPMI-SVD daripada seluruh PW-TRAIN, dan exposure-matched (subsampel 200k).
+
+*Skop:* sama seperti V3b + V2b (50:50 penuh; 70:30 `bal` dan `bb`; 90:10 `bb`).
+
+*Ramalan:*
+- **`B_primary`:** had bawah 95% bagi B2 AUC_bal 50:50 − null > 0, **dan** B2 di atas null dalam ≥ 2/3 seed secara individu.
+- **`B_vs_floor`:** B2 − B1 = B2 − .5, kerana B1 malar (sama dengan `B_primary`, dilapor untuk lengkap).
+- **`B_pred`:** CE held-out-cue PW-EVAL bagi B1w − B2 > 0 (had bawah, bootstrap artikel).
+- **Deskriptif dalam skop:** sel skop yang lain, B2 − K=2 (kedua-dua varian) dan B2 − Du-f (A2).
+
+### 9.4 Peraturan keputusan (beku)
+
+| Keadaan | Keputusan | Tindakan |
+|---|---|---|
+| R1 atau R2 gagal | `b_mechanism_defect` | Baiki kod atau claim, kemudian ulang R1/R2 sebelum sebarang latihan. Bukan keputusan saintifik |
+| R3 gagal | `b_cannot_recover_known_senses` | Checkpoint critic. Jangan jalankan R4 |
+| R3 lulus dan `B_primary` lulus | `b_separates_senses` | Rujukan klasik B memisahkan asal pseudoword. Seterusnya, **pindaan baharu** untuk pemetaan Ising/selector spin (R1–R3 semula), dan bandingkan dengan B2. SemCor (R5) hanya dengan keputusan pengguna yang berasingan |
+| R3 lulus dan `B_primary` gagal | `b_fails_on_text` | Checkpoint critic. Calon C (hasil negatif) |
+| Seed berselisih atau selang melintasi sempadan | `ambiguous` | Checkpoint critic |
+
+`B_pred` dan B2 − K=2 tidak menentukan cabang. Ia dilapor sebagai bukti berasingan, tentang sama ada sense membantu ramalan dan sama ada B2 lebih baik daripada kawalan tanpa label.
+
+### 9.5 Bajet, had dan larangan
+
+- **Run:** R3 dan R4 masing-masing 3 arm × 3 seed = 9 run. Jumlah 18 latihan CPU, tiada run tambahan tanpa pindaan.
+- **Had:**
+  - K tetap = 2, tiada prior DP (berbeza dengan AdaGram);
+  - skala 200k window;
+  - PW-EVAL ialah data pembangunan;
+  - majoriti 90:10 ialah kata fungsi;
+  - B ialah rujukan klasik, bukan Ising.
+- **Larangan:** SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada PW-EVAL. Tiada cloud atau hardware.

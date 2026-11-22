@@ -203,3 +203,7 @@ Langkah 4 siap. Butiran ada dalam [DUF_RESULTS.md](DUF_RESULTS.md) dan [DUF_CRIT
 - **A2 lulus secara mekanikal sahaja:** isyarat sense kecil (≈⅙ kawalan K=2), dan tiada peningkatan berbanding Du.
 - **Critic:** bukan artifak RNG, exposure atau readout. Posterior Du-f hampir sama dengan code center (hipotesis center-code bottleneck).
 - **Seterusnya:** langkah 5, iaitu B (pemboleh ubah sense eksplisit) melalui R0–R3 pada fixture V3b yang sama. Kawalan K=2 guna RNG bebas label serta varian exposure-matched. Pradaftar B menunggu keputusan pengguna. SemCor kekal tertutup.
+
+### 7.9 Langkah 5: B dipradaftar (22 November 2026)
+
+Pindaan 9 dalam [SENSE_MECHANISM_GATE_PROTOCOL.md](SENSE_MECHANISM_GATE_PROTOCOL.md) dibekukan. B ialah campuran sense → cue klasik, dengan arm K=2 berbanding K=1 dan K=1 parameter-matched. Ia dijalankan mengikut urutan: R1 (Lean), R2 (fixture), R3 (sintetik dengan jawapan diketahui), kemudian R4 (pseudoword V3b). Pemetaan Ising memerlukan pindaan baharu selepas rujukan klasik lulus.
