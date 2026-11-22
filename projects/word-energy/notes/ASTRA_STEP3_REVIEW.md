@@ -1,4 +1,6 @@
-# Audit bebas Astra bagi Langkah 3 dan bacaan sementara Langkah 4
+# Audit bebas Astra bagi Langkah 3 dan keputusan Langkah 4
+
+**[Inferens] Kesimpulan Langkah 4 selepas A2 selesai.** Memberi Du-f prior kekerapan penuh membantu model menggunakan konteks untuk meneka perkataan tengah. Pada ujian berasingan yang meminta model mengumpulkan penggunaan pseudo-word mengikut asal, Du-f hanya sedikit melepasi rawak. Peningkatan pemisahan berbanding Du masih belum ditunjukkan. [Keputusan A1 dan A2](DUF_RESULTS.md)
 
 **[Inferens] Keputusan.** Terima V3b + V2b sebagai alat pembangunan untuk menguji sama ada **dua konteks daripada perkataan asal yang sama cenderung berkumpul**. Ukuran utama yang paling defensibel ialah AUC 50:50 pada fixture ini. Pengesahan pada kata polisemi semula jadi, pengesanan token minoriti dan dakwaan bahawa prior penuh memperbaiki pemilihan makna masing-masing memerlukan bukti berasingan.
 
@@ -51,6 +53,25 @@
 **[Ukur] A1 selesai, F_pass=true.** Cerun bias bagi seed 17/29/43 berubah daripada .771/.768/.680 kepada −.00078/+.00238/−.00143. Ketiga-tiganya dalam julat beku [−.25,+.25]. Pada GATE, gain konteks W Du .0150, Du-f .0896, V1u .3493 dan V1u-f .3411 nats per center. **ΔW Du-f−Du +.0746 [+.0685,+.0810]**. CE Du-f mengatasi unigram TRAIN-only sebanyak .0941 nats. Gate lama G1/G2 gagal untuk ketiga-tiga seed dan G3 lulus. Pembanding Du↔Du-f menggunakan sumber kiraan pool sama termasuk GATE. Ini penilaian pembangunan. [Run A1 dan results.json](http://127.0.0.1:5000/#/experiments/36/runs/62d3841b48694ccebf68964f7f18e4da)
 
 **[Ukur] A2, snapshot 21:05 MYT.** Enam fit A1 selesai. Daripada enam fit A2, Du dan Duf seed 17 sudah selesai, Du seed 29 sedang berjalan dan tiga fit lain belum direkod. Evaluator A2 dan keputusan akhir belum muncul. Maka tiada AUC Du-f untuk dibandingkan dengan .597 setakat semakan ini. [Du seed 17](http://127.0.0.1:5000/#/experiments/36/runs/5da6383d6ba547b2b1d1a8dc46855c31) · [Du-f seed 17](http://127.0.0.1:5000/#/experiments/36/runs/357a5dffc21d4eaab16a413ffa12249a) · [Du seed 29](http://127.0.0.1:5000/#/experiments/36/runs/63f61bdc64ec4ab88daa9ed39342d503)
+
+### Ulasan akhir A2 selepas keenam-enam fit selesai
+
+**[Ukur]** Evaluator A2 dan run keputusan berstatus FINISHED. Pindaan 8 memberi `F_pass=true`, `S_primary=true` dan semakan g=0 lulus, maka verdict beku ialah `hijack_cause_and_sense_signal`. Ujian berpasangan `S_vs_Du` memberi **false**. Verdict itu memerlukan Du-f mengatasi null pada ujian utama. Ia tidak mensyaratkan Du-f mengatasi Du. [A2 dan results.json](http://127.0.0.1:5000/#/experiments/36/runs/8815aebebbff491daf5d2a1578350bd7) · [Keputusan beku](http://127.0.0.1:5000/#/experiments/36/runs/29a302b6ef6c48f6aaea46ce96781e86)
+
+**[Ukur]** AUC ialah purata merentas target selepas mempuratakan tiga seed per target. Selang 95% menggunakan bootstrap target. Untuk `bb`, soalan ialah sama ada dua konteks asal b lebih serupa daripada satu konteks a dipasangkan dengan satu konteks b.
+
+| Kumpulan dan ukuran | Du-f | K-means K=2 | Selang 95% Du-f tolak null | Bacaan |
+|---|---:|---:|---:|---|
+| [Ukur] 50:50 bal, 15 target (utama) | .5148 | .5940 | [+.00418, +.02474] | Du-f melepasi null dengan kesan kecil. |
+| [Ukur] 70:30 bal, 14 target | .5326 | .5687 | [+.01161, +.05819] | Isyarat wujud pada perbandingan keseluruhan. |
+| [Ukur] 70:30 bb, 14 target | .5138 | .5976 | [−.00045, +.02856] | Had bawah sedikit negatif. Pemisahan asal minoriti belum melepasi gate. |
+| [Ukur] 90:10 bb, 15 target | .5090 | .5801 | [−.00097, +.01741] | Pemisahan asal minoriti juga belum melepasi gate. |
+
+**[Ukur]** Pada 50:50 bal, lebihan AUC daripada null masing-masing ialah .01491 untuk Du-f dan .09429 untuk K=2. Nisbahnya **15.8%, kira-kira satu perenam**. Angka “kira-kira satu perempat” sesuai untuk ukuran **A1** yang lain, iaitu W Du-f .0896 berbanding W vector .3411 (26.3%). Nisbah A2 ini deskriptif dan khusus kepada fixture. Ia tidak mengukur peratus makna bahasa yang dipelajari.
+
+**[Inferens]** Perbandingan paling penting ialah Du-f lawan Du pada pasangan sama. Bezanya **+.0063 AUC**, dengan selang 95% **[−.0043, +.0173]**. Oleh itu kita boleh mengatakan Du-f ada sedikit isyarat asal. Bukti bahawa menukar prior **menambah** isyarat itu masih belum cukup. Untuk Du-f lawan K=2, beza utama ialah **−.0792 [−.1239, −.0407]**. K=2 turut melepasi null pada kedua-dua sel minoriti. Pada 70:30 bal, selang beza Du-f−K=2 merangkumi sifar. Saiz data latihan K=2 dan perkongsian RNG yang diterangkan dalam §3–4 masih mengehadkan kesimpulan tentang kelebihan seni bina.
+
+**[Inferens]** Contohnya, petunjuk seperti *river* boleh membantu meneka perkataan *bank* walaupun keadaan dalaman model belum konsisten membezakan *river bank* daripada *bank loan*. A1 dan A2 menyokong perbezaan itu. A2 menggunakan perkataan yang digabungkan secara buatan. Untuk B, soalan yang berbaloi ialah sama ada selector dua komponen mengatasi satu komponen dengan data dan objektif sama, terutama pada pasangan minoriti. Audit RNG yang dicadangkan di akhir laporan masih berasingan daripada keputusan beku ini.
 
 ## 6. Apa yang Lean sahkan?
 

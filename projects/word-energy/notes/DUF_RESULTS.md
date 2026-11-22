@@ -59,8 +59,8 @@ Nilai ialah AUC makro, dengan had bawah 95% bagi (AUC − null) dalam kurungan. 
 **Verdict mekanikal:** `hijack_cause_and_sense_signal`.
 
 **[Inferens, menunggu critic]** Label verdict itu terlalu kuat berbanding bukti:
-- Isyarat sense Du-f hanya di atas null pada 50:50: AUC .515, kira-kira ¼ jarak kawalan K=2 daripada null.
-- Du-f **jauh di bawah** kawalan K=2 dalam semua sel skop kecuali 50:50 `bb`.
+- Pada ujian utama 50:50 `bal`, AUC Du-f .515 mewakili kira-kira **16%** lebihan AUC K=2 di atas null masing-masing. Du-f turut melepasi null pada 50:50 `bb` dan 70:30 `bal`.
+- Anggaran titik Du-f lebih rendah daripada K=2 dalam kesemua enam sel skop. Selang 95% bagi beza berpasangan merangkumi sifar pada **50:50 `bb` dan 70:30 `bal`**. [Ulasan akhir Astra](ASTRA_STEP3_REVIEW.md#ulasan-akhir-a2-selepas-keenam-enam-fit-selesai)
 - Ia tidak mengesan pemisahan minoriti pada 70:30 dan 90:10.
 - Prior penuh tidak terbukti memperbaiki pemisahan berbanding Du.
 - Bacaan paling jujur: masalah kekerapan selesai, tetapi star posterior Ising6 hampir tidak memisahkan asal pada skala ini. Ini lebih dekat kepada cabang `hijack_removed_no_sense_signal`, iaitu pindah ke B.
