@@ -318,3 +318,44 @@ Jika tiada calon lulus, atau oracle/witness gagal, v2 tidak sah dari segi reka b
 - Semuanya simulasi CPU klasik.
 
 Pengguna mengarahkan agent supaya meneruskan tanpa meminta keputusan (22 November 2026). Oleh itu pindaan ini dan langkah seterusnya dibuat atas pertimbangan agent, dan direkod di sini.
+
+## Pindaan 4 (22 November 2026): lanjutan bajet 6000 update dan peraturan berhenti keras
+
+**Keputusan Stage 1 v2** (ringkasan `081f8dce544948ddbd473c8c9c56bb2a`, semakan `bf81a580c5314d439bbe85b5e79a8225`, N_POLY=8):
+- Bilangan lulus: H 0, A 0, B 0, C 0, D 1.
+- `S_poly`: C .095/.0004/.0006; D .214/.0004/.019. H/A/B semuanya ≤4e-4.
+
+[Critic v2](SENSE_GATE_STAGE1_V2_CRITIC.md) (rekod MLflow `ceed0662362d4515ab21e6939780a84f`) mendapati run ini sah. Penemuannya:
+- Loss train penuh bagi checkpoint C/D masih **di atas** Bi pada `g` yang sama. C: learned .276–.291 berbanding Bi .227–.234 (O0). D: 1.294–1.354 berbanding 1.166–1.212 (O1).
+- Loss masih menurun pada update 600, dan λ belum tepu.
+- A/B dekat plateau dan konsisten dengan ramalan "unimodal menang pada λ≤1.5".
+- Ambang λ\* datang daripada kesesakan kod. Ia bukan sifat dalaman pemisahan sense (Lean: model ideal tiga-center, Bi menang untuk setiap λ>0).
+- Ringkasan beku v2 menggabungkan A/B (had W yang diramal) dengan C/D (optimisasi belum selesai).
+
+**Satu-satunya perubahan:** `UPDATES=6000` (`generator=v2x6k` dalam `train_sense_gate.py`). Run dinamakan `stage1v2x6k-{H,A,B,C,D}-seed{17,29,43}`, 15 run. Yang lain semuanya kekal: generator `planted-polysemy-v2-shared` dengan N_POLY=8, batch 128, Adam .01, clip 5, λ awal 0.8, λ_max {1.5, 6.0}, prior, negatives, init, readout dan threshold §5.4. Gate hanya pada checkpoint akhir (update 6000). Pemilihan checkpoint pertengahan dilarang.
+
+**Rung reproduksi.** Aliran `batches()` untuk 6000 update mengandungi aliran 600 sebagai prefix (disemak bagi ketiga-tiga seed). Pada update 600, parameter mesti sama dengan checkpoint `stage1v2-{arm}-seed{seed}` (max abs ≤1e-10). Jika tidak, run gagal dan dianggap tidak sah.
+
+**Diagnostik deskriptif setiap 600 update** (bukan gate):
+- loss O0/O1 train penuh bagi learned, Bi dan U_merge3 pada `g` learned;
+- median `S_poly` dan pecahan ≥.10 atas 100 seed pensampel pasangan;
+- bilangan target dengan TV antara sense ≥.1;
+- λ.
+
+**Ramalan:** C dan/atau D lulus §5.4 dalam ≥2/3 seed; A, B dan H gagal.
+
+**Tafsiran yang dibekukan sebelum larian:**
+- **(i)** C/D lulus dan A/B/H gagal: guna jadual §5.4. Laporan wajib menyatakan bahawa W perlu **untuk generator ini**, kerana kesesakan kod. Buka test synthetic sekali sahaja, kemudian berhenti untuk keputusan pengguna sebelum Stage 2.
+- **(ii)** C/D gagal dengan loss learned < Bi: menyokong Q (objective memilih penyelesaian buta-sense di luar senarai U). Semakan keutamaan Pindaan 3 tidak mencukupi.
+- **(iii)** C/D gagal dengan loss ≥ Bi dan loss masih menurun: tidak konklusif. P (histeresis λ) atau optimisasi kekal sebagai penjelasan.
+- **(iv)** A, B atau H lulus: ramalan semakan keutamaan pada λ=1.4 salah bagi trainer. Lapor "O cukup" atau INVALID mengikut §5.4.
+
+**Peraturan berhenti (keras).** Ini lelaran latihan synthetic yang **terakhir** di bawah pertimbangan agent. Jika keputusan (ii), (iii) atau (iv) berlaku, atau rung reproduksi gagal:
+- hentikan latihan synthetic: tiada v3, dan tiada perubahan LR, init, λ awal, bajet atau N_POLY;
+- rekod Stage 1 sebagai tidak lulus, bersama sebabnya;
+- jangan mulakan Stage 2;
+- kembalikan keputusan kepada pengguna.
+
+Ujian P (contohnya λ awal 5.5) hanya boleh dibuat dengan keputusan eksplisit pengguna.
+
+Bajet dijangka kira-kira 300 s setiap run, di bawah had 900 s dan 2 GiB. Test synthetic belum dibuka, dan SemCor tidak terlibat.

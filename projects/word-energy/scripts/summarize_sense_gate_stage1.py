@@ -26,7 +26,8 @@ def interpret(passed, witness_ok):
 
 
 def main(generator='v1', check_run=None):
-    prefix = 'stage1' if generator == 'v1' else 'stage1v2'; witness_run = WITNESS_RUN if generator == 'v1' else check_run
+    prefix = {'v1': 'stage1', 'v2': 'stage1v2', 'v2x6k': 'stage1v2x6k'}[generator]
+    witness_run = WITNESS_RUN if generator == 'v1' else check_run
     mlflow.set_tracking_uri(tracking_uri()); client = MlflowClient()
     exp = client.get_experiment_by_name('word-energy-sense-mechanism-gate')
     rows = {}
@@ -45,7 +46,7 @@ def main(generator='v1', check_run=None):
     passed = {arm: counts[arm] >= 2 for arm in ARMS}
     w = json.loads((artifact_dir(client, witness_run)/'results.json').read_text())
     witness_ok = all(v['witness_pass'] for v in w['witness'].values())
-    if generator == 'v2' and not w.get('design_valid'):
+    if generator != 'v1' and not w.get('design_valid'):
         raise RuntimeError('v2 design-validity check did not pass; Stage 1 v2 must not be interpreted')
     decision = {'generator': generator, 'witness_run': witness_run, 'pass_counts': counts, 'arm_pass': passed, 'validity_H_A_fail': not (passed['H'] or passed['A']), 'witness_pass': witness_ok,
                 'interpretation': interpret(passed, witness_ok), 'selected_arms_for_test': [a for a in 'BCD' if passed[a]] if not (passed['H'] or passed['A']) else [],

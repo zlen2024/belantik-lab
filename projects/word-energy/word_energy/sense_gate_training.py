@@ -40,12 +40,13 @@ def center_prior(centers, n_centers):
     return PRIOR_SCALE*np.log(counts)
 
 
-def batches(n_rows, seed):
-    """Deterministic stream of UPDATES index batches built from successive permutations."""
+def batches(n_rows, seed, updates=UPDATES):
+    """Deterministic stream of `updates` index batches built from successive permutations.
+    A longer stream has the shorter one as its prefix (Pindaan 4 reproduction rung)."""
     rng = np.random.default_rng(np.random.SeedSequence([seed, 7])); stream = []
-    while sum(map(len, stream)) < UPDATES*BATCH:
+    while sum(map(len, stream)) < updates*BATCH:
         stream.append(rng.permutation(n_rows))
-    return np.concatenate(stream)[:UPDATES*BATCH].reshape(UPDATES, BATCH)
+    return np.concatenate(stream)[:updates*BATCH].reshape(updates, BATCH)
 
 
 def negatives(centers_by_batch, n_centers, seed):
