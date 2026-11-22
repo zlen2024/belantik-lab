@@ -68,3 +68,43 @@ Butiran penuh dalam [PSEUDOWORD_V3_CRITIC.md](PSEUDOWORD_V3_CRITIC.md).
 - pasangan dan split baharu;
 - AUC majoriti-pasangan dan minoriti-pasangan bagi setiap strata;
 - probe PW-TRAIN sebagai siling diskriptif.
+
+## V3b: pengukuran dibaiki dan dipradaftar (run `de1e071003594d52a4f055e71a885cfd`)
+
+**Spec.** Dibekukan dalam [validate_pseudoword_v3b.py](../scripts/validate_pseudoword_v3b.py), commit `eed7326`, sebelum run.
+- Split baharu `pseudoword-split-v3b:`.
+- Seed 20261126.
+- 15 pasangan rawak bagi setiap strata. Semua perkataan V3 dikecualikan, kecuali ahli majoriti 90:10.
+  - **Pengecualian itu ditetapkan sebelum skor dikira**, berdasarkan kiraan PW-TRAIN sahaja. Pasangan 90:10 memerlukan majoriti ≥ ~1,140 kemunculan, dan kesemua 17 perkataan sekerap itu sudah dipakai oleh V3.
+  - Akibatnya, kesemua 15 majoriti 90:10 ialah perkataan V3 dan kata fungsi/kerap (one, have, not, its, been…).
+- AUC dilaporkan dalam tiga bentuk: seimbang (`bal`), `aa` (majoriti–majoriti lawan `ab`) dan `bb` (minoriti–minoriti lawan `ab`).
+- Probe berlabel ialah siling deskriptif sahaja.
+
+**[Ukur] Keputusan.** MSSG − null dilapor dengan had bawah 95%.
+
+| Kumpulan | n | prevalens | MSSG bal | had bawah | MSSG aa | had bawah | MSSG bb | had bawah | probe bal | `ctx_cos` bal |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| rawak 50:50 | 15 | .53 | .597 | .054 | .585 | .040 | .587 | .034 | .661 | .550 |
+| rawak 70:30 | 14 | .72 | .569 | .016 | .565 | .007 | .602 | .052 | .669 | .579 |
+| rawak 90:10 | 15 | .88 | .520 | .002 | .516 | .001 | .568 | .043 | .696 | .556 |
+| kawalan p=.5 | 3 | .50 | .503 (CI [.5014, .5049]) | | .490 | | .490 | | .497 | .495 |
+| kawalan p=.7 | 3 | .71 | .475 (CI [.444, .493]) | | .488 | | .497 | | .514 | .504 |
+| kawalan p=.9 | 3 | .90 | .495 (CI [.476, .505]) | | .483 | | .499 | | .510 | .481 |
+
+- Null bagi setiap kumpulan ialah .498–.502.
+- `however/haifa` dikecualikan kerana ada 0 kemunculan minoriti dalam PW-EVAL.
+
+**Semakan beku:**
+- V1 **lulus**.
+- V3b primary (50:50) **lulus**.
+- V2 **GAGAL**. Kawalan p=.5 (AUC per target .504/.501/.505) dan p=.7 (.487/.493/.444) mempunyai CI bootstrap target yang tidak merangkumi .5.
+
+Jadi `validated = false`. Skop strata secara mekanikal ialah `full` untuk ketiga-tiga strata, tetapi peraturan beku menyatakan **AUC pseudoword belum boleh ditafsir** apabila `validated` palsu.
+
+**[Inferens, menunggu critic]**
+- Sisihan kawalan sangat kecil (≤ .006 pada p=.5), dan semuanya jauh di bawah q97.5 null permutasi (.52).
+- Bootstrap atas 3 target hanya mengambil kira variasi antara target. Variasi pensampelan pasangan dalam target diabaikan, jadi CI-nya terlalu sempit.
+- Ini kelihatan seperti kecacatan kriteria V2, bukan kebocoran. Namun ia belum disahkan.
+- Kontras dengan V3: 70:30 dan 90:10 kini lepas null, dan AUC_bb paling jelas (.602 dan .568). Kesan `bal` 90:10 pula sangat kecil (had bawah .002) dan dikelirukan dengan majoriti kata fungsi.
+
+Critic checkpoint dipanggil (AGENT.md). Rujuk [PSEUDOWORD_V3B_CRITIC.md](PSEUDOWORD_V3B_CRITIC.md).
