@@ -237,3 +237,37 @@ Di luar skop: faktor τ/unary (calon Stage 3 hanya jika W gagal tetapi witness l
 **Penemuan berkaitan.** Witness lulus pada λ≤1.5, jadi had 1.5 bukan halangan prinsip dalam kelas model ini untuk generator ini. Jika H atau A gagal, tafsirannya ialah baris "witness lulus" dalam §5.4: latihan atau objective tidak menemui penyelesaian yang wujud.
 
 Pindaan ini dibuat sebelum sebarang latihan model.
+
+## Pindaan 2 (22 November 2026): spesifikasi trainer Stage 1
+
+Pindaan ini menetapkan butiran pelaksanaan yang tidak dinyatakan dalam §5.2. Ia dibekukan sebelum sebarang latihan. Kodnya ialah `word_energy/sense_gate_training.py`, `scripts/train_sense_gate.py`, `scripts/run_sense_gate_stage1.py` dan `scripts/summarize_sense_gate_stage1.py`.
+
+**Bajet latihan**
+- 600 update bagi setiap arm.
+- Batch 128.
+- Adam .01, global-norm clip 5.
+- Urutan data datang daripada permutasi berturut-turut dengan `SeedSequence([seed,7])`. Arm A–D bagi satu seed berkongsi urutan yang sama.
+- Bajet update yang sama dipakai untuk H, walaupun H dilatih pada ≈10.5k pasangan dan arm lain pada 3,600 window.
+
+**Prior dan negatives**
+- Prior center `0.25·log count` daripada train, sama dalam semua arm (nilai sejarah).
+- O0 memakai 5 negative center seragam, berbeza daripada center sebenar, daripada `SeedSequence([seed,8])`.
+- O1 ternormal tepat atas 40 center.
+
+**Inisialisasi**
+- Unary dan `r` sama merentas arm bagi seed yang sama: `initial('ising6', seed, V)`, dengan `r=0`.
+- `a = log(0.8/(λ_max−0.8))`, jadi λ awal ialah 0.8 dalam semua arm.
+
+**Rung pra-latihan, diperiksa dalam setiap run**
+- Autodiff dibanding directional finite difference (rtol 1e-5).
+- Skor awal sama di bawah kedua-dua had λ (1e-12), dan hash param bukan-`a` sama.
+- Posterior JAX sepadan dengan `StarPosterior` (≤1e-10).
+
+**Penilaian**
+- Readout guna konvensyen window `g/k` untuk semua arm, termasuk H.
+- Metrik dikira pada validation dengan `evaluate()` daripada skrip oracle/witness yang dibekukan.
+- g=0 mesti memberi `S_poly=0` dan G1=0.
+
+**Keputusan**
+- `summarize_sense_gate_stage1.py` melaksanakan §5.4.
+- Split test synthetic hanya dibuka selepas ringkasan, sekali sahaja, untuk arm yang lulus.
