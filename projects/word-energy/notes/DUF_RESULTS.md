@@ -70,3 +70,33 @@ Nilai ialah AUC makro, dengan had bawah 95% bagi (AUC − null) dalam kurungan. 
 - 200k window latihan, manakala kawalan K=2 menggunakan PPMI-SVD daripada **seluruh** PW-TRAIN (Astra §4).
 - Kawalan K=2 dalam evaluator berkongsi aliran RNG dengan pensampelan pasangan berlabel (Astra §3). Ini tidak menyentuh checkpoint Ising.
 - PW-EVAL dan GATE ialah data pembangunan.
+
+## Tafsiran disemak selepas critic (run `079b5c0bd1744fc6abe3e1793f66312c`)
+
+Butiran penuh dalam [DUF_CRITIC.md](DUF_CRITIC.md). Audit RNG Astra direkod dalam run berasingan `83f88ef8104b4f73854fecb27a21e5c3`. Verdict beku (`29a302b6…`) dan protokol **tidak diubah**. Bahagian ini ialah tafsiran yang disemak, bukan verdict baharu.
+
+**[Ukur]**
+- **F disahkan pada skor center:** cerun ≈ 0 dan ΔW = +.075.
+- **Isyarat sense star posterior wujud, tetapi kecil secara praktikal:**
+  - Du-f − null = +.015 [+.004, +.025];
+  - Du-f − Du = +.006 [−.004, +.017];
+  - Du-f − K=2 (RNG bebas label) = **−.086 [−.131, −.043]**.
+- **Bukan artifak ukuran.** Isyarat tetap lemah apabila setiap penjelasan alternatif diuji:
+  - **RNG:** K=2 berubah .594 → .600 sahaja.
+  - **Exposure:** K=2 yang dipadankan pada subsampel 200k masih mencapai .586.
+  - **Readout:** bacaan 2-arah, cosine min spin dan PC1 semuanya ≤ .53. Medan mesej tanpa code center mencapai .547, masih di bawah K=2.
+- **Posterior Du-f hampir sama dengan code center:**
+  - median TV ke code center ialah .036, berbanding .171 bagi Du;
+  - kebarangkalian state teratas ialah .86.
+  - Jadi Du-f **kurang** sensitif konteks dalam posterior berbanding Du, walaupun W naik.
+
+**[Lean]** [DufCritic.lean](../theory/DufCritic.lean) mengandungi 4 teorem (D1–D4). Ia lulus dengan exit 0, tiada `sorry`, dan hanya axiom standard.
+- Posterior center tidak berubah apabila pemalar per-center ditambah. Maksudnya, prior α·log count tidak boleh secara langsung mencipta atau menghapus variasi posterior. Ia hanya berkesan melalui latihan.
+- Coarse-graining tidak boleh menambah jarak L1.
+
+**[Inferens]**
+- Frequency hijack menerangkan kegagalan *skor* Du, tetapi bukan kerataan *posterior* Du.
+- Hipotesis bersaing terkecil ialah **center-code bottleneck**. Medan per-dimensi h = g/k ≈ .1–.2 terlalu lemah untuk menggerakkan code center yang tajam.
+- Kedua-dua cabang beku membawa kepada B. **Tindakan:** B pada fixture yang sama, tanpa lelaran Du lanjut.
+- Kawalan K=2 untuk B mesti menggunakan RNG per-target yang bebas label, serta varian yang dipadankan dari segi exposure.
+- Pradaftar B ialah keputusan pengguna yang berasingan.

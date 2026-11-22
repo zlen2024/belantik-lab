@@ -194,3 +194,12 @@ Langkah 3 kini siap, dengan had. Butiran penuh dalam [PSEUDOWORD_AUC_VALIDATION.
 - cerun bias ≈ 0;
 - W pada GATE, termasuk mengikut kuintil kekerapan;
 - AUC pseudoword pada fixture V3b, dalam skop di atas, berbanding kawalan k-means.
+
+### 7.8 Status langkah 4 (22 November 2026)
+
+Langkah 4 siap. Butiran ada dalam [DUF_RESULTS.md](DUF_RESULTS.md) dan [DUF_CRITIC.md](DUF_CRITIC.md).
+
+- **A1 lulus:** frequency hijack disahkan dan dibaiki pada skor center.
+- **A2 lulus secara mekanikal sahaja:** isyarat sense kecil (≈⅙ kawalan K=2), dan tiada peningkatan berbanding Du.
+- **Critic:** bukan artifak RNG, exposure atau readout. Posterior Du-f hampir sama dengan code center (hipotesis center-code bottleneck).
+- **Seterusnya:** langkah 5, iaitu B (pemboleh ubah sense eksplisit) melalui R0–R3 pada fixture V3b yang sama. Kawalan K=2 guna RNG bebas label serta varian exposure-matched. Pradaftar B menunggu keputusan pengguna. SemCor kekal tertutup.
