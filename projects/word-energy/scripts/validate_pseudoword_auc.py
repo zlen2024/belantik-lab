@@ -65,7 +65,7 @@ def sample_pairs(origin, doc, rng):
 
 def kmeans2(X, rng, iters=50):
     X = X/np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-12)
-    c0 = X[rng.integers(len(X))]; d = 1 - X@c0; c1 = X[rng.choice(len(X), p=d/d.sum())] if d.sum() > 0 else X[rng.integers(len(X))]
+    c0 = X[rng.integers(len(X))]; d = np.clip(1 - X@c0, 0, None); c1 = X[rng.choice(len(X), p=d/d.sum())] if d.sum() > 0 else X[rng.integers(len(X))]
     C = np.stack([c0, c1])
     for _ in range(iters):
         a = np.argmax(X@C.T, axis=1)
