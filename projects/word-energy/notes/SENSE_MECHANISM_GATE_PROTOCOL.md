@@ -435,3 +435,33 @@ Stage 1 lulus melalui ujian P: validation 6/6 dan test synthetic 6/6 (`4d2ee9411
 - Pool: 1,114,382 window daripada 540 artikel fit, dengan 0 artikel holdout ditokenkan.
 - Kiraan k dalam TRAIN: k=2: 6,272; k=3: 14,156; k=4: 179,572.
 - Semua 2,000 perkataan muncul sebagai center dalam pool.
+
+## Pindaan 7 (22 November 2026): arm D-u, iaitu code center dan cue diasingkan (ujian hipotesis R; keputusan pengguna)
+
+Stage 2 gagal: C 0/3 dan D 0/3 (`2355fddcbd1d47eba2ceef9e02a10225`). Critic (`4b87b63bca1348b691cccaafe2e35b6f`, [SENSE_GATE_STAGE2_CRITIC.md](SENSE_GATE_STAGE2_CRITIC.md)) mencadangkan hipotesis R. Hipotesis R: code tunggal per perkataan dipakai untuk dua peranan, iaitu prior center dan mesej cue, dan konflik kedua-dua peranan inilah yang menghalang anjakan konteks. Pengguna memilih untuk menguji R ("Ya, buat D-u"). Pindaan ini dibekukan sebelum kod D-u ditulis dan dijalankan. Keputusan Stage 2 bagi C dan D tidak diubah.
+
+**Arm baharu** (`scripts/train_sense_gate_stage2.py`, seed 17/29/43):
+- **Du:** sama dengan arm D. Satu-satunya perubahan ialah dua unary Ising6 bagi setiap perkataan:
+  - `q_w^ctr` (`biases`, `internal`), untuk prior center dalam skor dan posterior;
+  - `q_w^cue` (`cue_biases`, `cue_internal`), untuk mesej `m_c`.
+  - Kedua-duanya bermula dengan nilai init D yang sama, disalin. Jadi pada update 0, skor dan posterior Du sama tepat dengan D.
+- **V1u:** matched vector V1 dengan embedding center dan embedding konteks yang berasingan (21+21 = 42 dimensi/perkataan, setara dengan 42 parameter unary Du). Kedua-duanya bermula dengan nilai init V1 yang sama, disalin. Tiada gate.
+- **Kekal:** data `3ee7af80…`, 6000 update, batch 128, Adam .01, clip 5, λ_max 6, λ awal 5.5, O1 tepat, prior, had 1800 s / 2 GiB, dan definisi G1/G2/G3 (80 target yang sama, ≥20 window GATE, 200 pasangan, seed 20261123).
+- **G1** dikira atas `q^ctr`, iaitu code yang perlu beralih.
+
+**Laporan deskriptif wajib (Du):**
+- `S_init`: G2 pada update 0, parameter init (rujukan ≈.15).
+- Trajektori G2 setiap 1000 update.
+- `S` counterfactual dengan `q_t^ctr` seragam pada checkpoint akhir.
+- Loss Du berbanding D (Stage 2), dan loss Du berbanding V1u.
+
+**Ramalan R dan peraturan keputusan (beku):**
+- **Du lulus:** dalam ≥2/3 seed, G1, G2 (`S_native` ≥ .10) dan G3 lulus, **dan** `S_native` akhir > `S_init` dalam seed yang sama. Ini bermaksud R disokong. SemCor sekali boleh dipertimbangkan, tetapi hanya dengan keputusan pengguna yang berasingan, dan reka bentuk evaluator mesti dipinda dan dibekukan sebelum dijalankan.
+- **Du gagal:** median `S_native` atas 3 seed ≤ .05. Tolak mekanisme star dengan objective ramalan center bagi teks semula jadi. Tiada lelaran lanjut tanpa objective baharu yang dipradaftar.
+- **Selain itu, termasuk G2 lulus tetapi `S` ≤ `S_init`:** keputusan ambigu. Panggil checkpoint critic dan jangan buka SemCor.
+
+**Had:**
+- Pemisahan code menggandakan parameter unary.
+- Pada laluan THRML, nod center dan leaf bagi perkataan yang sama akan mempunyai bias berlainan. Ia masih star tetap per window.
+- Semuanya simulasi CPU klasik. Tiada THRML atau hardware.
+- Ambang, penapis target dan definisi G2 tidak diubah secara retroaktif.
