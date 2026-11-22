@@ -68,3 +68,34 @@ Kod dan protokol berada dalam commit `8efbcde`, `09be72d`, `d5dd4b0`, `4a7e9bb` 
 - oracle/witness v1: `625db83cad404377b51cfaf038fd7429`.
 
 Fail Lean daripada ketiga-tiga critic dilampirkan pada rekod tersebut. Setiap fail Lean menyemak pernyataan model ideal yang dikodkan; ia tidak mengesahkan kod, tingkah laku optimizer atau semantik.
+
+## Kemas kini: ujian P, λ awal 5.5 (Pindaan 5, pilihan pengguna) — **LULUS 6/6**
+
+Ringkasan MLflow `0d9cb658bfb144058ee541297602b1bd`, commit beku `65743ff`. Ujian ini sama dengan v2x6k, kecuali λ awal 5.5 dan bukan 0.8. Hash param awal bukan-`a` sama dengan run v2x6k yang sepadan. Keputusan berikut ialah pada validation, checkpoint update 6000:
+
+| Arm | Seed | `S_poly` beku | Median pensampel | Target terpisah (/8) | G1 | Sense | Loss learned | Bi | U_merge3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| C (O0) | 17 | .268 | .218 | 5 | .625 | .944 | .1913 | .1915 | .2200 |
+| C | 29 | .369 | .370 | 8 | 1.0 | .978 | .1745 | .1892 | .2203 |
+| C | 43 | .196 | .202 | 5 | .625 | .938 | .2035 | .1919 | .2248 |
+| D (O1) | 17 | .289 | .277 | 6 | .75 | .972 | 1.0985 | 1.1039 | 1.3279 |
+| D | 29 | .207 | .319 | 6 | .75 | .966 | 1.0985 | 1.1049 | 1.3225 |
+| D | 43 | .246 | .320 | 6 | .75 | .972 | 1.1213 | 1.1049 | 1.3287 |
+
+`S_mono` ialah 4e-6 hingga 2e-5 dalam semua run, jadi syarat selektiviti dipenuhi dengan selesa.
+
+**Fakta diukur:**
+- Mengikut tafsiran beku (a), **P disokong bagi C dan D**.
+- Berbanding v2x6k pada bajet dan seed yang sama, perubahan λ awal sahaja menaikkan bilangan lulus C daripada 0/3 kepada 3/3, dan D daripada 1/3 kepada 3/3. Bilangan target terpisah naik daripada 3–5 kepada 5–8.
+- Loss akhir D juga lebih rendah: 1.10–1.12, berbanding 1.12–1.15 dalam v2x6k.
+- Loss learned berada dalam ±.015 daripada Bi, dan jauh di bawah U_merge3.
+
+**Inferens dan had:**
+- Kegagalan v2x6k bagi C/D berpunca daripada **laluan λ (histeresis)**. Kod center yang terbentuk semasa λ < λ\* terkunci dalam lembangan buta-sense.
+- Dalam model dan generator ini, **W ialah syarat perlu yang bergantung pada laluan**. Kekuatan coupling mesti sudah tinggi semasa kod terbentuk, bukan sekadar mencapai nilai tinggi pada akhir latihan.
+- **O tidak membezakan:** O0 dan O1 kedua-duanya lulus.
+- Ini keputusan synthetic, pada set validation yang sudah dipakai dalam beberapa pusingan (v2 dan v2x6k). Ujian P dibuat selepas kegagalan, jadi ia eksploratori walaupun dibekukan sebelum larian.
+- λ\* dan N_POLY=8 berkait dengan kesesakan kod dalam generator ini.
+- Split test synthetic **belum dibuka**. Mengikut Pindaan 5, ia dibuka sekali sahaja dengan keputusan pengguna.
+- Stage 2 (teks semula jadi) belum dimulakan.
+- Semuanya simulasi CPU klasik. Tiada THRML, Torx atau hardware.
