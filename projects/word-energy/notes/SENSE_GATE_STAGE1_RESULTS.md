@@ -99,3 +99,23 @@ Ringkasan MLflow `0d9cb658bfb144058ee541297602b1bd`, commit beku `65743ff`. Ujia
 - Split test synthetic **belum dibuka**. Mengikut Pindaan 5, ia dibuka sekali sahaja dengan keputusan pengguna.
 - Stage 2 (teks semula jadi) belum dimulakan.
 - Semuanya simulasi CPU klasik. Tiada THRML, Torx atau hardware.
+
+## Test synthetic (dibuka sekali, keputusan pengguna) — **LULUS 6/6**
+
+Run MLflow `4d2ee9411a254f088c16ee9638d16fa5`, evaluator beku `c70ff6d`. Checkpoint akhir `stage1v2p` dinilai pada split test v2 (N_POLY=8). Readout di-fit pada train, gate sama seperti §5.4. Evaluator menolak larian kedua.
+
+| Arm | Seed | `S_poly` test (validation) | `S_mono` | G1 | Sense test | Sense g=0 |
+|---|---:|---|---:|---:|---:|---:|
+| C | 17 | .137 (.268) | 6e-6 | .625 | .963 | .50 |
+| C | 29 | .278 (.369) | 6e-6 | 1.0 | .984 | .50 |
+| C | 43 | .115 (.196) | 6e-6 | .625 | .925 | .50 |
+| D | 17 | .159 (.289) | 6e-6 | .75 | .956 | .50 |
+| D | 29 | .240 (.207) | 5e-6 | .75 | .972 | .50 |
+| D | 43 | .255 (.246) | 1.5e-5 | .75 | .988 | .50 |
+
+**Fakta:**
+- C 3/3 dan D 3/3 lulus pada test.
+- `S_poly` pada test lebih rendah daripada validation bagi 4/6 run. Dua run C (.137 dan .115) hampir dengan ambang 0.10.
+- Kawalan g=0 memberi sense .50 tepat, seperti yang dijangka.
+
+**Skop:** keputusan ini mengesahkan, pada window synthetic yang belum dilihat, bahawa mekanisme pemisahan sense terbentuk apabila λ bermula tinggi, dalam generator v2 ini. Ia **bukan** bukti untuk teks semula jadi, kerana Stage 2 belum dibuat, dan **bukan** bukti pada THRML atau hardware. Test synthetic kini sudah dipakai, jadi ia tidak boleh dipakai lagi untuk pemilihan.
