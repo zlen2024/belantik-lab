@@ -630,3 +630,139 @@ Bagi center `w`, komponen `z ∈ {1..K}`:
   - majoriti 90:10 ialah kata fungsi;
   - B ialah rujukan klasik, bukan Ising.
 - **Larangan:** SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada PW-EVAL. Tiada cloud atau hardware.
+
+## Pindaan 10 (23 November 2026): pradaftar Ising B (IB), iaitu selector spin dengan code cue Ising6 (keputusan pengguna "Ya, pradaftar Ising B")
+
+**Latar.** B klasik lulus R1–R4 dengan verdict `b_separates_senses` (`85338be6…`, [SENSE_B_RESULTS.md](SENSE_B_RESULTS.md)). B2 memberi .580 pada 50:50, berbanding Du-f .515, dan ia mengesan asal minoriti. Peraturan Pindaan 9 §9.4 menetapkan pindaan baharu untuk pemetaan Ising. Pindaan ini dibekukan sebelum sebarang kod IB ditulis. Keputusan Pindaan 1–9 tidak diubah.
+
+### 10.1 Soalan dan tier
+
+**Soalan.** Jika vector cue `e_c` B2 diganti dengan code Ising6 bagi setiap perkataan, dan komponen sense diganti dengan **selector spin** `h ∈ {−1, +1}` yang berinteraksi secara pairwise dengan spin leaf, adakah pemisahan asal pseudoword B2 dikekalkan?
+
+**Tier:**
+
+| Peringkat | Tier |
+|---|---|
+| R1–R4 | Rujukan klasik (enumerasi tepat 2 × 64 state bagi setiap cue) |
+| R5 | **Simulator THRML** (block Gibbs, CPU) untuk semakan persetujuan dengan enumerasi tepat |
+
+**Tiada hardware fizikal.** Sebarang run cip memerlukan kebenaran eksplisit yang berasingan.
+
+### 10.2 Model IB (beku)
+
+**Spin.** Spin {−1, +1}, dan β = 1 diserap.
+
+**Parameter per perkataan cue c:**
+- code Ising6 `q_c(u) = softmax_u(L_c(u))`, dengan `L_c` = `unary_logits(biases_c, internal_c)` (21 parameter, sama dengan Du);
+- bias `b_c`.
+
+**Parameter per center w:**
+- medan leaf `a_w ∈ ℝ⁶`;
+- coupling selector–leaf `κ_w ∈ ℝ⁶`;
+- medan selector `π_w`, dengan `ρ_w(h) = σ(h·π_w)`, iaitu `ρ(+1) = σ(π)`.
+
+**Tenaga satu cue j** (pairwise sepenuhnya; tanda: tenaga rendah = lebih serasi):
+`E_j(h, u_j) = −Σ_i (a_{w,i} + h κ_{w,i}) u_{j,i} − L_{c_j}(u_j)`
+
+**Emisi cue (klasik, ternormal atas V):**
+- `score(c | w, h) = b_c + logsumexp_u [L̃_c(u) + (a_w + h κ_w)·u]`, dengan `L̃` = log q ternormal;
+- `p(c | w, h) = softmax_c score`.
+
+**Hubungan dengan B.** IB ialah campuran B dua komponen dengan `t_{w,±} = a_w ± κ_w`. Ciri cue ialah tenaga bebas code Ising6, bukan `e_c·t`.
+
+**Posterior selector, objektif dan bacaan:**
+- `r(h | w, X) ∝ ρ_w(h) Π_{c∈X} p(c | w, h)`.
+- Objektif: leave-one-out held-out-cue CE, sama dengan B (Pindaan 9 §9.2).
+- Bacaan: `r(h | semua cue)`, dengan similarity `1 − TV`.
+
+**Graf THRML (R5).** Bagi window dengan k cue yang diklamp, taburan bersama `p(h, u_1..u_k | X) ∝ ρ(h) Z_w(h)^{−k} Π_j q_{c_j}(u_j) exp((a_w + h κ_w)·u_j)` ialah star Ising:
+- satu spin selector `h`;
+- k blok leaf 6 spin, dengan medan, coupling dalaman (daripada `L_c`) dan coupling `h–u_{j,i}` = κ_{w,i};
+- medan tambahan pada `h` ialah `log ρ(h) − k log Z_w(h)`. `Z_w(h)` ialah partition atas V cue, dikira secara klasik.
+
+Marginal `h` bagi graf ini sama dengan `r(h | X)` (claim Lean IB-L2).
+
+**Arm (seed 17/29/43):**
+
+| Arm | Penerangan | Parameter / perkataan (≈) | Peranan |
+|---|---|---:|---|
+| **IB2** | Model penuh | 21 + 1 + 6 + 6 + 1 = 35 | Ujian |
+| **IB1** | κ = 0 tetap, π = 0 | 28 | Lantai: posterior malar, jadi AUC = .5 tepat |
+| **B1m** | B klasik K = 1, d = 17 | 17 + 17 + 1 = 35 | Kawalan K = 1 parameter-matched |
+
+**Rujukan utama:** B2 dan Du-f, iaitu checkpoint sedia ada R4/A2, **tanpa latihan semula**.
+
+**Init dan latihan:**
+- Init: code cue dan `b_c` menggunakan `initial('ising6', seed, V)` seperti Du. `a = .1·N(0, 1)`, `κ = .01·N(0, 1)` (memecahkan simetri, B-L4c), dan `π = 0`.
+- Latihan: 6000 update, batch 128, Adam .01, clip 5, CPU. Had 1800 s dan 2 GiB setiap run.
+- **Pengiraan (bukan sains):** jika ingatan > 2 GiB, `score` dikira secara berpotongan atas cue. Hasil matematiknya sama, dan disemak dengan ujian R2.
+
+### 10.3 Peringkat dan gate (mengikut urutan; satu kegagalan menghentikan peringkat seterusnya)
+
+**R1, Lean** (`theory/IsingSelectorB.lean`):
+- **IB-L1:** `h ↦ −h` bersama `κ ↦ −κ` dan `π ↦ −π` mengekalkan ramalan (oleh itu loss), dan posterior ikut terbalik. Ini kes khas B-L4a.
+- **IB-L2:** Untuk k blok leaf terhingga, `Σ_{u_1..u_k} Π_j f_j(h, u_j) = Π_j Σ_u f_j(h, u)`. Marginal `h` bagi star Ising (dengan medan `log ρ − k log Z`) adalah sama dengan posterior campuran `r(h | X)`.
+- **IB-L3:** κ = 0 menyebabkan posterior = prior. Ini kes khas B-L4b.
+
+**Gate R1:** exit 0, tiada `sorry`, axiom standard sahaja.
+
+**R2, fixture** (unit test):
+- **(a)** Enumerasi bersama `(h, u_1, u_2)` (2 × 64² state) memberi marginal `h` yang sama dengan `r(h | X)` (toleransi 1e-12).
+- **(b)** Flip `h` (κ, π dinegatifkan) memberi loss sama dan posterior terbalik.
+- **(c)** κ = 0 memberi `r = ρ`.
+- **(d)** Finite difference sama dengan autodiff.
+- **(e)** Loss dan score sama dengan pengiraan brute force gelung; `Σ_c p = 1`.
+- **(f)** Tanda tenaga: `E` lebih rendah bagi `u` yang sejajar dengan `a + hκ`.
+
+**Gate R2:** semua ujian lulus.
+
+**R3, sintetik:** data `949e3308…`, generator dan pasangan yang sama dengan B R3.
+- **Gate (dalam ≥ 2/3 seed):**
+  - (i) IB2 AUC_bal 50:50 − .5 ≥ .5·(oracle − .5);
+  - (ii) CE held-out-cue dua-sense IB2 < IB1;
+  - (iii) IB1 = .5 tepat.
+- **Deskriptif:** IB2 berbanding B2 R3, B1m, 90:10 `bb`, dan perpecahan palsu satu-sense.
+
+**R4, pseudoword:** data pw3b `f65d6702…`, penilai yang sama dengan B R4 (pasangan, null dan bootstrap seed 20261131), serta kawalan K=2 bebas label (`k2_full`, `k2_exp`).
+
+*Ramalan:*
+
+| Ramalan | Takrif | Menentukan verdict? |
+|---|---|---|
+| `IB_primary` | Had bawah gabungan IB2 AUC_bal 50:50 − null > 0, **dan** ≥ 2/3 seed > q97.5 null masing-masing | Ya |
+| `IB_vs_B2` | Had bawah 95% bagi IB2 − B2 (50:50 `bal`, berpasangan atas target) > −.03. Margin .03 ≈ ⅜ lift B2 di atas null | Tidak |
+| `IB_vs_Duf` | Had bawah IB2 − Du-f (50:50 `bal`) > 0 | Tidak |
+| `IB_pred` | Had bawah CE B1m − IB2 (semua window PW-EVAL, bootstrap artikel) > 0 | Tidak |
+
+*Deskriptif:* sel skop yang lain dan IB2 − K=2.
+
+**R5, persetujuan THRML** (simulator; hanya jika R4 `IB_primary` lulus):
+- **Checkpoint:** IB2 seed 17.
+- **Window:** 50 window PW-EVAL bagi target rawak 50:50, dipilih secara seragam (seed 20261132) daripada window yang k ≥ 2.
+- **Sampler:** block Gibbs THRML (selector dan blok leaf, dengan pewarnaan graf). 64 chain, 1,000 sweep burn-in, kemudian 2,000 sampel bagi setiap chain.
+- **Gate:** `|P̂(h = +1) − r_exact(+1)| ≤ 4·SE` (SE = sisihan piawai antara min chain / √64) dalam ≥ 95% window, **dan** R-hat ≤ 1.05 bagi `h` dalam ≥ 95% window.
+- **Rekod:** `execution_tier = thrml_simulator` dan `device_class = cpu_gpu_simulator`.
+
+### 10.4 Peraturan keputusan (beku)
+
+| Keadaan | Keputusan | Tindakan |
+|---|---|---|
+| R1 atau R2 gagal | `ib_mechanism_defect` | Baiki, kemudian ulang. Bukan keputusan saintifik |
+| R3 gagal | `ib_cannot_recover_known_senses` | Critic. Jangan jalankan R4 |
+| R3 lulus, `IB_primary` lulus, R5 lulus | `ib_separates_senses_thrml_agrees` | Hasil simulator: posterior selector Ising memisahkan asal pseudoword dan THRML mereproduksinya. Seterusnya ialah keputusan pengguna: SemCor (R5 pelan), skala, atau hardware (perlukan kebenaran) |
+| R3 lulus, `IB_primary` lulus, R5 gagal | `ib_separates_senses_sampler_issue` | Critic sampler (mixing, init), tanpa menukar model |
+| R3 lulus, `IB_primary` gagal | `ib_fails_on_text` | Critic: code Ising6 sebagai bottleneck berbanding B2 |
+| Seed berselisih (satu bahagian `IB_primary` sahaja lulus) | `ambiguous` | Critic |
+
+### 10.5 Bajet, had dan larangan
+
+- **Run:**
+  - R3 dan R4: masing-masing 3 arm × 3 seed = 9 latihan, jumlah 18 latihan CPU;
+  - R5: satu run sampler THRML pada CPU.
+- **Had:**
+  - softmax atas V cue kekal klasik (bukan Ising);
+  - code Ising6 enumerasi tepat;
+  - skala 200k;
+  - PW-EVAL ialah data pembangunan;
+  - majoriti 90:10 ialah kata fungsi.
+- **Larangan:** SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada PW-EVAL. Tiada cloud, Extropic atau hardware.

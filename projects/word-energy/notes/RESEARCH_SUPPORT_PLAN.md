@@ -216,3 +216,7 @@ B siap melalui R1–R4 ([SENSE_B_RESULTS.md](SENSE_B_RESULTS.md)). Verdict beku 
 - **Ramalan cue:** B2 lebih baik daripada K=1 parameter-matched (+.059 nats).
 - **Berbanding k-means K=2:** setara, tetapi tidak lebih baik.
 - **Seterusnya:** pindaan baharu untuk pemetaan Ising (selector spin) bagi B. SemCor menunggu keputusan pengguna.
+
+### 7.11 Langkah 6: Ising B dipradaftar (23 November 2026)
+
+Pindaan 10 dibekukan. IB ialah selector spin dengan code cue Ising6 (pairwise), dibanding dengan B2, Du-f dan K=1 parameter-matched. Urutannya R1 (Lean), R2 (fixture), R3 (sintetik), R4 (pseudoword), kemudian R5 (persetujuan simulator THRML). Tiada hardware.
