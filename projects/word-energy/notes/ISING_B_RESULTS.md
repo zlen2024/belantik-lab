@@ -126,3 +126,32 @@ Butiran penuh dalam [ISING_B_CRITIC.md](ISING_B_CRITIC.md). Verdict R3 (`ib_cann
 - **Preflight:** objektif data tak terhingga.
 - **Jika lulus:** H_opt disokong, dan R4 diteruskan.
 - **Jika gagal:** pindaan berasingan untuk IB8 atau beberapa blok leaf.
+
+## Audit Astra berbanding critic Claude
+
+Audit penuh: [ASTRA_ISING_B_AUDIT.md](ASTRA_ISING_B_AUDIT.md). Run diagnostik Astra `cd1c1c51a8854b5ab71fab6f1b2b1afb` wujud dalam MLflow (FINISHED, artifact `config.json`, `diagnostic.json`, `run_contract.json`, `source_snapshot`). Nombor dalam run itu tidak diulang semula oleh Claude.
+
+**Sepakat (dua audit bebas):**
+- Bukan bug: exp-matmul = logsumexp (< 1e−14), 7 fixture lulus semula.
+- Bukan `tanh` tepu: ~1.5–3% parameter |tanh| > .95.
+- Bukan kapasiti: emisi Ising6 yang difit kepada taburan sebenar memberi AUC 50:50 .985 (Claude) / .987–.989 (Astra).
+- Komponen IB2 kurang berbeza (TV .49–.53 berbanding B2 .75) dan senget sebelah (prior dominan .72–.81).
+- Punca paling kuat ialah pengoptimuman/init. Verdict R3 kekal gagal 0/3.
+
+**Tambahan daripada Astra:**
+- [Ukur] Gradient awal κ 32–47 kali lebih kecil daripada gradient `a`. Ini menyokong mekanisme "satu komponen menyerap marginal sebelum κ aktif".
+- [Ukur] Pada perkataan satu-sense, selector membantu TRAIN tetapi memburukkan CE EVAL sebanyak .042–.061. κ besar pada satu-sense ialah perpecahan palsu (overfit), bukan sense.
+- [Ukur] Loss IB2 masih turun .010–.012 antara dua blok 1,000 update terakhir, jadi latihan belum mendatar sepenuhnya.
+- [Ukur] Vector klasik 6-d hanya mencapai AUC .87–.89: code Ising6 (21 pekali per cue) lebih kaya daripada embedding linear 6-d.
+- [Inferens] Had eksperimen populasi critic: ia guna dua cue sahaja, sedangkan R3 bercampur 2–4 cue.
+
+**Berbeza: reka bentuk langkah seterusnya.**
+
+| | Critic Claude | Astra |
+|---|---|---|
+| Diubah | warm start daripada IB1 + κ init lebih besar + R restart (pilih ikut loss TRAIN) | warm start daripada IB1 **sahaja** |
+| Kekal | model, objektif, data, gate, seed | sama, ditambah init κ dan bilangan update |
+| Kelebihan | peluang lulus lebih tinggi | satu pemboleh ubah: jika lulus, puncanya jelas |
+| Kelemahan | jika lulus, tak tahu perubahan mana yang membantu | jika gagal, κ kecil masih calon punca |
+
+[Inferens] Cadangan Claude: ikut reka bentuk Astra sebagai arm utama yang menentukan gate (satu pemboleh ubah, selaras dengan §5 ebm-training). Gabungan penuh critic boleh dipradaftar sebagai pindaan berasingan jika warm start sahaja gagal.
