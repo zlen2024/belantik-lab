@@ -1,0 +1,50 @@
+# R4a langkah 3: fixture pseudoword dan pengesahan ujian AUC
+
+22 November 2026. **Tiada latihan model Ising atau vector.** SemCor tidak dibaca.
+- Spesifikasi dibekukan dalam commit `0642a49`.
+- Pembaikan bug seeding k-means++ dalam commit seterusnya: `1 − cos` diclip ke ≥ 0. Spesifikasi tidak berubah.
+- Run MLflow: fixture `1bc4d785bb8a4ca2a92fbf596a5b59c1`, validasi `12450c5e37a9481893b2be0da2ece40f`.
+- Skrip: [build_pseudoword_fixture.py](../scripts/build_pseudoword_fixture.py), [validate_pseudoword_auc.py](../scripts/validate_pseudoword_auc.py).
+
+## Fixture
+
+- **Artikel:** 540 artikel fit dibahagi 270 PW-TRAIN / 270 PW-EVAL. Bilangan window: 574,640 / 539,627.
+- **Pseudoword:**
+  - 15 pasangan "sukar" (kosinus PPMI-SVD tinggi), contohnya united/states, road/highway, km/miles, two/four;
+  - 30 pasangan rawak (10 bagi setiap strata 50:50, 70:30 dan 90:10, mengikut kiraan PW-TRAIN).
+- **Kawalan label rawak:** 9 perkataan tunggal dengan label rawak, p = .5, .7 dan .9.
+- **Had:** tiada POS dan WordNet. Pasangan sukar ialah proksi distributional, dan kebanyakannya ialah kolokasi atau kata fungsi. Pasangan rawak 90:10 sering menggabungkan kata fungsi kerap dengan kata kandungan.
+
+## Keputusan (AUC makro; null = permutasi label dalam target)
+
+| Kumpulan | n | Oracle | Blind | ctx_cos | MSSG (K=2) | MSSG − null, CI 95% | Median TV G2 oracle |
+|---|---:|---:|---:|---:|---:|---|---:|
+| rawak 50:50 | 9 | 1 | .5 | .549 | **.584** | [.055, .116] | .333 |
+| rawak 70:30 | 10 | 1 | .5 | .555 | .524 | [−.005, .055] | 0 |
+| rawak 90:10 | 10 | 1 | .5 | .581 | .507 | [−.014, .032] | 0 |
+| sukar 50:50 | 5 | 1 | .5 | .509 | .496 | [−.036, .025] | 0 |
+| sukar 70:30 | 4 | 1 | .5 | .496 | .510 | [.006, .017] | 0 |
+| sukar 90:10 | 5 | 1 | .5 | .500 | .512 | [−.016, .035] | 0 |
+| kawalan p = .5 | 3 | 1 | .5 | .511 | .507 | [−.006, .020] | 0 |
+| kawalan p = .7 | 3 | 1 | .5 | .512 | .491 | [−.036, .011] | .333 |
+| kawalan p = .9 | 3 | 1 | .5 | .498 | .516 | [−.009, .060] | 0 |
+
+**Semakan beku:**
+- **V1 (oracle = 1, blind = .5): lulus.**
+- **V2 (kawalan rawak mengandungi .5): lulus.**
+- **V3 (MSSG > null dalam ketiga-tiga strata rawak): GAGAL.** MSSG lulus hanya pada 50:50.
+- Oleh itu `validated = false`. Mengikut spesifikasi, ujian AUC **belum boleh ditafsir** dengan kawalan positif ini.
+
+## Tafsiran
+
+- **[Ukur] Alat ukur AUC sendiri berkelakuan betul.** Oracle = 1 dan blind = .5 dalam semua kumpulan. Kawalan label rawak memberi ≈ .5. Null tertumpu sekitar .50 (q97.5 ≈ .51–.54).
+- **[Ukur] G2 median disahkan gagal secara empirik**, selaras dengan Lean L2. Malah oracle yang **sempurna** mendapat median TV = 0 pada 70:30 dan 90:10, dan hanya ⅓ target 50:50 mendapat median 1.
+- **[Ukur] Kawalan positif MSSG (k-means K=2) lemah, dan gagal pada sense condong.**
+  - AUC .58 pada 50:50, tetapi ≈ null pada 70:30 dan 90:10.
+  - Sebaliknya, `ctx_cos` (tanpa clustering) **naik** dengan kecondongan: .55 → .58.
+- **[Inferens]** Dua punca yang mungkin:
+  1. k-means K=2 cenderung memisahkan data kepada dua bahagian bersaiz hampir sama. Ia tidak menangkap sense minoriti 10%.
+  2. Vector PPMI-SVD daripada 270 artikel lemah, dan pasangan rawak kerap melibatkan kata fungsi yang konteksnya kabur.
+- **[Ukur] Pasangan sukar** ≈ .5 untuk semua kaedah. Ia memang sukar, atau proksi distributional memilih pasangan yang konteksnya tidak boleh dibezakan.
+
+**Keputusan menurut protokol:** semakan pra-daftar gagal, jadi checkpoint critic dipanggil (AGENT.md). Reka bentuk A (Du-f) dan B ditangguhkan sehingga ada kawalan positif yang sah atau tafsiran yang disemak.
