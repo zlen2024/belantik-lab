@@ -381,3 +381,52 @@ Selepas Stage 1 ditolak ([keputusan](SENSE_GATE_STAGE1_RESULTS.md), rekod `ff055
 - **(c)** Gagal dalam keadaan lain → tidak konklusif.
 
 **Peraturan berhenti:** selepas ujian ini, latihan synthetic berhenti semula tanpa mengira keputusan. Test synthetic dibuka hanya jika (a) berlaku, dan hanya dengan keputusan pengguna. Stage 2 tidak dimulakan tanpa keputusan pengguna.
+
+## Pindaan 6 (22 November 2026): spesifikasi Stage 2 pada teks semula jadi (keputusan pengguna)
+
+Stage 1 lulus melalui ujian P: validation 6/6 dan test synthetic 6/6 (`4d2ee9411a254f088c16ee9638d16fa5`). Pengguna memilih untuk memulakan Stage 2. Pindaan ini menggantikan butiran §6 yang belum ditetapkan, dan dibekukan sebelum data dibina.
+
+**Data** (`scripts/build_sense_gate_windows.py`):
+- Sumber: 540 artikel fit `3387fc4fb99646f1b7aacd518f39bf10` sahaja, vocabulary sha `49d34305…`. Artikel holdout tidak ditokenkan.
+- Peraturan cue sama seperti `collect` SemCor: ±8 token, tertib (|d|, d>0), dalam vocabulary, bukan 30 perkataan teratas, bukan center, ambil 4 pertama, sekurang-kurangnya 2 cue unik. Unitnya **perenggan** WikiText; SemCor memakai ayat.
+- Setiap token vocabulary ialah calon center.
+- 200,000 window TRAIN dan 20,000 window GATE, disampel tanpa penggantian (seed 20261123). Kedua-dua set disjoint.
+- ID run data direkod dalam pindaan ini **sebelum** latihan.
+
+**Arm** (`scripts/train_sense_gate_stage2.py`, seed 17/29/43, 12 run):
+- C: Ising6, O0.
+- D: Ising6, O1 dengan softmax tepat atas 2,000 center.
+- Kedua-dua C dan D memakai λ_max 6.0 dan λ awal 5.5 (tetapan ujian P).
+- V0/V1: matched vector dengan 21 dimensi bagi setiap perkataan (sama dengan bilangan parameter unary Ising per perkataan). Satu embedding dikongsi untuk center dan konteks: `score = prior + 6σ(a)·e_w·mean_c e_c`. Objective O0/O1.
+
+**Latihan:** 6000 update, batch 128, Adam .01, clip 5, 5 negative seragam (O0). Prior ialah `0.25·log(count+1)` daripada kiraan center dalam pool. Had masa dinaikkan kepada **1800 s/run** kerana vocabulary 2,000 (had memori kekal 2 GiB).
+
+**Rung pra-latihan:**
+- autodiff dibanding finite difference (rtol 1e-5);
+- posterior JAX sepadan dengan `StarPosterior` (≤1e-10);
+- λ awal 5.5.
+
+**Gate tanpa label** (arm Ising; dikira pada window GATE setiap 1000 update; keputusan pada update 6000):
+- **G1:** pecahan perkataan bukan-stop yang boleh beralih ≥0.50.
+- **G2:** median, atas target dengan ≥20 window GATE, bagi median TV antara 200 pasangan window rawak ≥0.10. Selektiviti tidak dipakai, kerana label sense tiada (§6).
+- **G3:** g=0 melalui kernel memberi TV=0.
+- Arm lulus jika G1, G2 dan G3 lulus dalam ≥2/3 seed (`scripts/run_sense_gate_stage2.py`).
+- Jika tiada arm Ising yang lulus, berhenti: SemCor tidak disentuh.
+
+**SemCor** (`scripts/evaluate_sense_gate_stage2_semcor.py`, sekali sahaja, hanya untuk arm yang lulus):
+- Split inner 225/57, 146 target dan 1,279 baris, disemak baris demi baris terhadap `70f04e462a774756915b9fe0951c8686`.
+- Readout ridge fit-only, standardized, alpha 1.
+- Ciri yang dibandingkan:
+  - posterior Ising pada `g` native, 1e-3·g (deskriptif) dan g=0;
+  - purata embedding konteks vector;
+  - ridge cue-bag;
+  - rujukan NB .5513.
+- Bootstrap dokumen 2,000 (seed 20261122) bagi Ising native dibanding g=0, ridge cue-bag dan vector sepadan (C↔V0, D↔V1).
+- 70 fail outer-reserved kekal tertutup.
+
+**Had tafsiran:**
+- SemCor inner-dev sudah dipakai berulang kali, jadi keputusan ini eksploratori.
+- Siling NB .55.
+- Domain WikiText berbeza daripada SemCor.
+- Readout standardized boleh membaca anjakan kecil (Pindaan 1), jadi tafsiran mesti merujuk G2.
+- Ini bukan dakwaan pengganti embedding. Tiada THRML atau hardware.
