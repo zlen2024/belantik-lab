@@ -2,7 +2,7 @@
 
 22 November 2026. Nota ini menjawab soalan pengguna: adakah word2vec dan kerja lain pernah menghadapi masalah yang sama dengan Stage 2 (C, D dan Du gagal G2 pada WikiText)?
 
-**Status bukti.** Setiap rujukan disahkan pada peringkat metadata dan abstrak sahaja (ACL Anthology, arXiv, PMLR), melalui carian web pada tarikh ini. Teks penuh **belum** dibaca. Dakwaan di bawah ialah dakwaan pengarang seperti dalam abstrak. Tafsiran kita untuk projek ini ditanda **[Tafsiran]**. Sebelum mana-mana rujukan dipakai untuk menyokong keputusan reka bentuk, baca bahagian berkaitan dalam teks penuh menggunakan `paper-reader`.
+**Status bukti (dikemas kini).** Kesemua 13 rujukan kini dibaca **penuh**. Nota terperinci dengan lokasi seksyen, persamaan dan jadual ada dalam [LITERATURE_READING_NOTES.md](LITERATURE_READING_NOTES.md), dan nota itu menggantikan ringkasan peringkat abstrak di bawah jika ada percanggahan. Tafsiran kita untuk projek ini ditanda **[Tafsiran]**.
 
 ## 1. Ya, masalah ini terkenal
 
