@@ -40,4 +40,48 @@
 
 **Nota pelaksanaan.** Pindaan 10 menyatakan "code cue dan `b_c` daripada `initial('ising6', …)`". Namun `initial()` tidak menyediakan bias cue, jadi `b_c = 0` pada init. Code cue tetap diambil daripada `initial()`. Ini butiran pelaksanaan; keluarga model dan objektif tidak berubah.
 
-**Seterusnya:** R3 (sintetik, 9 latihan), kemudian R4 (pseudoword, 9 latihan), kemudian R5 (persetujuan THRML).
+## R3: sintetik dengan jawapan diketahui — GAGAL (`ib_cannot_recover_known_senses`)
+
+**Run.**
+
+| Perkara | Id / commit |
+|---|---|
+| Gate | `c40657b86c924543b02c814518d4d7d6` |
+| Data | `949e3308…` (sama dengan B R3) |
+| Kod | `f5bfcbe` (di-commit sebelum run) |
+
+- **Latihan:** 9 run `ising-b-r3-{IB2,IB1,B1m}-seed{17,29,43}`, masing-masing 13–39 s.
+- **Pasangan:** sama dengan B R3.
+
+**Amaran awal yang direkod sebelum run.** Ujian asap pada generator seed 1 (1,500 update; bukan data R3) memberi IB2 AUC 50:50 .535, berbanding B2 .71. Loss IB juga lebih teruk daripada B1m. Spec tidak diubah kerana amaran ini.
+
+**[Ukur] Gate beku.**
+
+| Seed | IB2 AUC_bal 50:50 | Ambang (i) | (i) | CE IB1 − IB2 (dua-sense) | (ii) | IB1 = .5 (iii) |
+|---|---:|---:|---|---:|---|---|
+| 17 | .624 | .747 | gagal | −.009 | gagal | ya |
+| 29 | .617 | .747 | gagal | −.005 | gagal | ya |
+| 43 | .664 | .747 | gagal | −.004 | gagal | ya |
+
+Gate (i) gagal 0/3 dan (ii) gagal 0/3, jadi **`R3_pass = false`**. R4 dan R5 tidak dijalankan.
+
+**[Ukur] Deskriptif.** Nilai ialah julat atas seed.
+
+| Ukuran | IB2 | B2 (R3 B) | Oracle |
+|---|---|---|---|
+| AUC_bal 50:50 | .62–.66 | .81–.83 | .99 |
+| AUC_bal 90:10 | .936–.939 | .975–.978 | .997 |
+| AUC_bb 90:10 | .84–.89 | .87–.91 | .98 |
+| CE dua-sense: IB2 − B2 | **+.22 hingga +.24** (IB2 lebih teruk) | | |
+| CE dua-sense: B1m − IB2 | **−.09 hingga −.10** (K=1 klasik lebih baik daripada IB2) | | |
+| Penggunaan komponen dominan: satu / 50:50 / 90:10 | .94–.96 / **.71–.80** / .86–.88 | .89–.95 / .66 / .90 | — / .5 / .9 |
+| ‖κ‖ purata: satu / 50:50 / 90:10 | 3.6–4.0 / 2.0–2.8 / 3.8–3.9 | | |
+
+**[Inferens, menunggu critic]**
+- **Selector spin memisahkan sense dengan baik pada 90:10**, hampir setara B2, termasuk sense minoriti.
+- **Pada 50:50, pemisahannya separa.** Penggunaan komponen condong ke satu komponen (.71–.80, berbanding sebenar .5).
+- **Selector tidak memperbaiki ramalan cue** (CE IB2 ≈ IB1).
+- **IB secara keseluruhan meramal cue jauh lebih buruk daripada model klasik.**
+  - Calon punca terkecil: **code cue Ising6 sebagai bottleneck kapasiti.** Ciri cue ialah tenaga bebas 6 spin di bawah medan `t`, jadi keluarga taburan cue `p(c | h)` yang boleh dicapai jauh lebih sempit daripada `e_c · t` (21-d).
+  - Calon lain: pengoptimuman. Contohnya, `tanh` pada code cue dan κ yang besar pada perkataan satu-sense (perpecahan palsu yang tidak membantu CE).
+- Mengikut §10.4, **critic checkpoint dipanggil**. Tiada lelaran IB tanpa pindaan baharu.
