@@ -40,4 +40,46 @@
 | (f) multiset TV tidak berubah di bawah permutasi occurrence | `test_f_…` | lulus |
 | Peraturan init §9.2 | `test_init_rule` | lulus |
 
-**Seterusnya:** R3, iaitu data sintetik dengan jawapan diketahui (9 latihan CPU). Ia diikuti R4 (pseudoword, 9 latihan) hanya jika R3 lulus.
+## R3: sintetik dengan jawapan diketahui — LULUS
+
+**Run.**
+
+| Perkara | Id / commit |
+|---|---|
+| Data | `949e330871cf411db861e4129bcc2eb3` |
+| Gate | `0774e3697d4a42f1ac55493b0ea89823` |
+| Kod | `c83aba3` (di-commit sebelum run) |
+
+- **Latihan:** 9 run, iaitu `sense-b-r3-{B2,B1,B1w}-seed{17,29,43}`.
+- **Ujian asap:** hanya pada generator seed 1, bukan data R3.
+- **Pasangan:** dicabut sekali (seed 20261130), bebas daripada model, dan dipakai semula oleh semua arm, seed dan oracle.
+
+**[Ukur] Gate beku.**
+
+| Seed | B2 AUC_bal 50:50 | Oracle | Ambang (i): .5 + .5·(oracle − .5) | (i) | CE B1w − B2 (dua-sense) | (ii) | B1 = .5 tepat (iii) |
+|---|---:|---:|---:|---|---:|---|---|
+| 17 | .829 | .994 | .747 | lulus | +.107 | lulus | ya |
+| 29 | .813 | .994 | .747 | lulus | +.100 | lulus | ya |
+| 43 | .834 | .994 | .747 | lulus | +.104 | lulus | ya |
+
+`R3_pass = true` (3/3, 3/3, iii), jadi menurut peraturan beku kita **teruskan ke R4**.
+
+**[Ukur] Deskriptif.** Nilai ditunjukkan untuk seed 17/29/43. Setiap kumpulan ada 10 center.
+
+| Ukuran | Satu-sense | Dua-sense 50:50 | Dua-sense 90:10 |
+|---|---|---|---|
+| AUC_bal B2 (oracle) | — | .81–.83 (.99) | .975–.978 (.997) |
+| AUC_bb B2 (oracle) | — | .83–.84 (.99) | **.87–.91** (.98) |
+| Penggunaan komponen dominan (purata posterior) | .89–.95 | .66 (sebenar .5) | .90 (sebenar .9) |
+| cos(t₁, t₂) | .43–.56 | .30–.32 | −.00–.06 |
+| Purata TV antara pasangan occurrence | .08–.13 | .40 (bal) | |
+| CE: mematikan selector (`r = ρ`) − CE asal | −.02 hingga −.04 | +.13 (dua-sense, gabungan) | |
+| CE B1w − B2 | −.06 hingga −.07 (B2 lebih teruk sedikit) | +.10 (gabungan) | |
+
+**[Inferens]**
+- **B menemui semula sense yang diketahui.** Ini termasuk sense minoriti 10%: AUC_bb .87–.91. Pemilih sense membantu ramalan cue sebanyak ~.13 nats bagi perkataan dua-sense.
+- **Perpecahan palsu kecil bagi perkataan satu-sense.**
+  - Satu komponen mendominasi (~.9), dan kedua-dua komponen kekal serupa (cos ~.5).
+  - Kosnya ialah ~.06 nats CE berbanding B1w, iaitu harga parameter tambahan.
+- **Pada 50:50, penggunaan komponen tidak seimbang (.66 berbanding .5).** Ini menunjukkan pemisahan yang separa sahaja, dan ia selaras dengan AUC .82 berbanding oracle .99.
+- **Had.** Generator ini iid, dengan topik terpisah yang jelas (.8 jisim topik). Teks sebenar jauh lebih sukar, jadi R3 hanya menunjukkan bahawa mekanisme dan pengoptimuman B *boleh* berfungsi.
