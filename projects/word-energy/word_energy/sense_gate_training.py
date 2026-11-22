@@ -64,15 +64,16 @@ def as_pair_windows(pairs):
     return pairs[:, 0].astype(np.int64), cues, np.ones(len(pairs), dtype=np.int64)
 
 
-def make_functions(lam_max, n_centers, prior, normalise):
+def make_functions(lam_max, n_centers, prior, normalise, untied=False):
+    """untied=True (Pindaan 7 arm Du): messages use cue_biases/cue_internal; center prior uses biases/internal."""
     jax, jnp, _ = _imports()
     n = jnp.arange(1 << D)
     S = (2*((n[:, None] >> jnp.arange(D)) & 1) - 1).astype(jnp.float64)
     iu = np.triu_indices(D, 1); P = S[:, iu[0]]*S[:, iu[1]]
     prior = jnp.asarray(prior)
 
-    def logq(p):
-        L = (2.5*jnp.tanh(p['biases']))@S.T + (2*jnp.tanh(p['internal']))@P.T
+    def logq(p, prefix=''):
+        L = (2.5*jnp.tanh(p[prefix+'biases']))@S.T + (2*jnp.tanh(p[prefix+'internal']))@P.T
         return L - jax.scipy.special.logsumexp(L, axis=1, keepdims=True)
 
     def coupling(p):
@@ -82,7 +83,7 @@ def make_functions(lam_max, n_centers, prior, normalise):
         lq = logq(p); g = coupling(p)
         h = g[None, :]/k[:, None] if normalise else jnp.broadcast_to(g[None, :], (cues.shape[0], D))
         kernel = jnp.einsum('bi,si,ui->bsu', h, S, S)
-        lqc = lq[jnp.maximum(cues, 0)]
+        lqc = (logq(p, 'cue_') if untied else lq)[jnp.maximum(cues, 0)]
         lm = jax.scipy.special.logsumexp(lqc[:, :, None, :] + kernel[:, None, :, :], axis=-1)
         return jnp.sum(lm*(cues >= 0)[..., None], axis=1), lq
 

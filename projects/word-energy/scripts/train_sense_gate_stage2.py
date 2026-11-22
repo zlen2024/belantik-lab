@@ -17,11 +17,12 @@ from scripts.audit_text8_canonical_evaluator import artifact_dir
 from scripts.run_ising_corrected_joint import peak_working_set
 from word_energy.ising.exact_training import _imports
 from word_energy.sense_gate_training import BATCH, CLIP, LR, N_NEG, PRIOR_SCALE, SEEDS, batches, init_params, make_functions, negatives
-from word_energy.star_posterior import StarPosterior, between_window_tv, displaceable, unary_logits
+from word_energy.star_posterior import StarPosterior, UntiedStarPosterior, between_window_tv, displaceable, unary_logits
 from word_energy.tracking import RunContract, log_contract, sha256_file, tracking_uri
 
 EXPERIMENT = 'word-energy-sense-mechanism-gate'
-ARMS2 = {'C': ('ising', 'O0'), 'D': ('ising', 'O1'), 'V0': ('vector', 'O0'), 'V1': ('vector', 'O1')}
+ARMS2 = {'C': ('ising', 'O0'), 'D': ('ising', 'O1'), 'V0': ('vector', 'O0'), 'V1': ('vector', 'O1'),
+         'Du': ('ising_untied', 'O1'), 'V1u': ('vector_untied', 'O1')}   # Pindaan 7
 UPDATES2, LAM_MAX, LAM0, VEC_DIM = 6000, 6.0, 5.5, 21
 GATE_EVERY = 1000; MIN_GATE_WINDOWS = 20; N_PAIRS = 200; GATE_SEED = 20261123
 
@@ -39,11 +40,12 @@ def load_windows(client, data_run):
     return data, cfg
 
 
-def vector_functions(n_centers, prior):
+def vector_functions(n_centers, prior, untied=False):
     jax, jnp, _ = _imports(); prior = jnp.asarray(prior)
 
     def center_scores(p, cues, k):
-        ctx = jnp.sum(p['emb'][jnp.maximum(cues, 0)]*(cues >= 0)[..., None], axis=1)/k[:, None]
+        e = p['ctx_emb'] if untied else p['emb']
+        ctx = jnp.sum(e[jnp.maximum(cues, 0)]*(cues >= 0)[..., None], axis=1)/k[:, None]
         return prior[None, :] + 6.0*jax.nn.sigmoid(p['scale'])*ctx@p['emb'][:n_centers].T
 
     def o0(p, center, cues, k, neg):
@@ -61,16 +63,27 @@ def vector_init(seed, vocab_size):
     return {'emb': .1*jax.random.normal(key, (vocab_size, VEC_DIM), dtype=jnp.float64), 'scale': jnp.asarray(np.log(1/5), dtype=jnp.float64)}
 
 
-def ising_gates(p, fns, data, stop_ids, rng_seed=GATE_SEED):
-    """G1 over non-stop vocabulary; G2 median between-window TV over targets with >= 20 gate windows; G3 g=0 kernel."""
+def make_posterior(p, g, tag, uniform_center=False):
+    """Exact posterior for tied arms (C, D) or the untied arm Du (Pindaan 7)."""
+    logits = unary_logits(np.asarray(p['biases']), np.asarray(p['internal']))
+    if not uniform_center and 'cue_biases' not in p:
+        return StarPosterior(logits, g, tag)
+    cue = unary_logits(np.asarray(p['cue_biases']), np.asarray(p['cue_internal'])) if 'cue_biases' in p else logits
+    return UntiedStarPosterior(np.zeros_like(logits) if uniform_center else logits, cue, g, tag)
+
+
+def ising_gates(p, fns, data, stop_ids, rng_seed=GATE_SEED, counterfactual=False):
+    """G1 over non-stop vocabulary (center code); G2 median between-window TV over targets with >= 20 gate windows;
+    G3 g=0 kernel. counterfactual=True adds S with a uniform center code (Pindaan 7, descriptive)."""
     logits = unary_logits(np.asarray(p['biases']), np.asarray(p['internal'])); g = np.asarray(fns['coupling'](p))
     keep = np.setdiff1d(np.arange(len(logits)), stop_ids)
-    tag = hashlib.sha256(logits.tobytes()).hexdigest()[:16]
+    tag = hashlib.sha256(logits.tobytes() + (np.asarray(p['cue_biases']).tobytes() if 'cue_biases' in p else b'')).hexdigest()[:16]
     out = {'lambda': float(g.sum()), 'G1': float(np.mean(displaceable(logits[keep], g)))}
     center, cues = data['gate_center'], data['gate_cues']
     targets = [t for t in np.unique(center) if t not in set(stop_ids) and np.sum(center == t) >= MIN_GATE_WINDOWS]
-    for name, gg in (('native', g), ('zero', 0*g)):
-        model = StarPosterior(logits, gg, f'{tag}-{name}'); rng = np.random.default_rng(rng_seed); per = []
+    conds = [('native', g, False), ('zero', 0*g, False)] + ([('uniform_center', g, True)] if counterfactual else [])
+    for name, gg, uni in conds:
+        model = make_posterior(p, gg, f'{tag}-{name}', uni); rng = np.random.default_rng(rng_seed); per = []
         for t in targets:
             idx = np.flatnonzero(center == t)
             posts = model.batch([t]*len(idx), [[c for c in row if c >= 0] for row in cues[idx]])
@@ -93,10 +106,15 @@ def main(arm, seed, data_run):
     src = json.loads((artifact_dir(client, dcfg['source_run'])/'config.json').read_text()); stop_ids = np.arange(30)
     center, cues, k = data['train_center'], data['train_cues'], data['train_k']
     order = batches(len(center), seed, UPDATES2); neg = negatives(center[order], V, seed)
+    untied = family.endswith('_untied'); family = family.replace('_untied', '')
     if family == 'ising':
-        fns = make_functions(LAM_MAX, V, prior, True); p = init_params(seed, V, LAM_MAX, LAM0)
+        fns = make_functions(LAM_MAX, V, prior, True, untied); p = init_params(seed, V, LAM_MAX, LAM0)
+        if untied:
+            p['cue_biases'] = jnp.array(p['biases']); p['cue_internal'] = jnp.array(p['internal'])
     else:
-        fns = vector_functions(V, prior); p = vector_init(seed, V)
+        fns = vector_functions(V, prior, untied); p = vector_init(seed, V)
+        if untied:
+            p['ctx_emb'] = jnp.array(p['emb'])
     loss = fns[objective]
     # Preflight: directional finite difference vs autodiff; posterior parity with StarPosterior (Ising).
     first = tuple(jnp.asarray(x) for x in (center[order[0]], cues[order[0]], k[order[0]], neg[0]))
@@ -107,7 +125,7 @@ def main(arm, seed, data_run):
     checks = {'initial_loss': float(value), 'finite_difference': fd, 'autodiff': ad}
     if family == 'ising':
         idx = np.arange(16); g0 = np.asarray(fns['coupling'](p))
-        ref = StarPosterior(unary_logits(np.asarray(p['biases']), np.asarray(p['internal'])), g0, f'stage2-pre-{arm}-{seed}').batch(
+        ref = make_posterior(p, g0, f'stage2-pre-{arm}-{seed}').batch(
             center[idx], [[c for c in row if c >= 0] for row in cues[idx]])
         ours = np.asarray(fns['center_posterior'](p, jnp.asarray(center[idx]), jnp.asarray(cues[idx]), jnp.asarray(k[idx])))
         np.testing.assert_allclose(ours, ref, rtol=0, atol=1e-10); checks['posterior_parity_max_abs'] = float(np.abs(ours-ref).max())
@@ -122,7 +140,7 @@ def main(arm, seed, data_run):
     config = {'arm': arm, 'family': family, 'objective': objective, 'seed': seed, 'data_run': data_run, 'data_hashes': dcfg['hashes'],
               'vocabulary_sha256': dcfg['vocabulary_sha256'], 'updates': UPDATES2, 'batch': BATCH, 'lr': LR, 'clip': CLIP, 'n_negatives': N_NEG,
               'prior': 'PRIOR_SCALE*log(pool_count+1)', 'lambda_max': LAM_MAX if family == 'ising' else None, 'initial_lambda': LAM0 if family == 'ising' else None,
-              'vector_dim': VEC_DIM if family == 'vector' else None, 'preflight': checks, 'semcor_read': False,
+              'vector_dim': VEC_DIM if family == 'vector' else None, 'untied_center_cue': untied, 'preflight': checks, 'semcor_read': False,
               'versions': {'jax': jax.__version__, 'optax': optax.__version__, 'numpy': np.__version__, 'scipy': scipy.__version__, 'sklearn': sklearn.__version__}}
     contract = RunContract('classical', 'cpu_gpu_simulator', f'stage2 {family} arm {arm} ({objective})',
                            'score(w|ctx)=prior_w+log sum_s q_w(s) prod_c m_c(s) (Ising) or prior_w+s e_w.mean(e_c) (vector); higher score = lower energy',
@@ -133,6 +151,8 @@ def main(arm, seed, data_run):
     with mlflow.start_run(run_name=f'stage2-{arm}-seed{seed}') as run:
         mlflow.set_tags({'stage': 'stage2', 'arm': arm, 'seed': str(seed), 'semcor_read': 'false'}); log_contract(mlflow, contract, config)
         history, gates = [], []
+        if untied and family == 'ising':
+            gates.append({'update': 0, **ising_gates(p, fns, data, stop_ids)}); mlflow.log_dict(gates, 'gate_trajectory.json')
         for u in range(UPDATES2):
             ix = order[u]
             p, state, value, norm = step(p, state, jnp.asarray(center[ix]), jnp.asarray(cues[ix]), jnp.asarray(k[ix]), jnp.asarray(neg[u]))
@@ -154,6 +174,9 @@ def main(arm, seed, data_run):
                   'peak_working_set_bytes': int(peak_working_set())}
         if family == 'ising':
             final = gates[-1]; result['gates'] = final; result['gate_trajectory'] = gates
+            if untied:
+                final['S_uniform_center'] = ising_gates(p, fns, data, stop_ids, counterfactual=True)['S_uniform_center']
+                result['S_init'] = gates[0]['S_native']; result['S_above_init'] = bool(final['S_native'] > gates[0]['S_native'])
             result['gate_pass'] = bool(final['G1_pass'] and final['G2_pass'] and final['G3_pass'])
             mlflow.log_metrics({'G1': final['G1'], 'S_native': final['S_native'], 'final_lambda': final['lambda'], 'gate_pass': float(result['gate_pass'])})
         config.update({'result': result, 'run_complete': True}); log_contract(mlflow, contract, config)

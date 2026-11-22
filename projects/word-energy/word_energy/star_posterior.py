@@ -73,6 +73,22 @@ class StarPosterior:
         return np.stack([self.posterior(t, c) for t, c in zip(targets, cue_lists)])
 
 
+class UntiedStarPosterior(StarPosterior):
+    """Pindaan 7 arm Du: center prior from q^ctr (center_logits), messages from q^cue (cue_logits)."""
+
+    def __init__(self, center_logits, cue_logits, g, checkpoint_id):
+        super().__init__(cue_logits, g, f'{checkpoint_id}-cue')
+        c = np.asarray(center_logits, np.float64)
+        if c.shape != self.logits.shape:
+            raise ValueError('center and cue logits must have the same shape')
+        self.center_logq = c - logsumexp(c, axis=1, keepdims=True)
+
+    def log_posterior(self, target, cues):
+        cues = [int(c) for c in cues]
+        lp = self.center_logq[int(target)] + self.log_messages(len(cues))[cues].sum(axis=0)
+        return lp - logsumexp(lp)
+
+
 def displaceable(logits, g):
     """G1 necessary condition: some s' has unary gap below B(s*, s') = Σ_{i∈D} 2|g_i|."""
     logits = np.asarray(logits, np.float64); d = len(g); S = states(d)
