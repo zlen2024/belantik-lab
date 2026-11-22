@@ -159,3 +159,16 @@ Lean hanya menyemak claim yang dikodkan. Kapasiti Ising6, dinamik Adam dan data 
 
 - **Skala.** 200k window daripada 540 artikel. Mikolov #12 menunjukkan saiz data sangat mempengaruhi kualiti, jadi setiap kesimpulan dihadkan kepada skala ini.
 - **Rujukan SCWS dalam literatur bukan bukti sense.** AdaGram Tab. 8: Skip-gram-900D tanpa konteks mendapat 68.4 berbanding MSSG 69.3. Dubossarsky Tab. 3: sense rawak sama dengan sense asal.
+
+### 7.6 Status langkah 1–2 (22 November 2026)
+
+Langkah 1 dan 2 telah siap. Butiran ada dalam [R4A_MEASUREMENT_AUDIT.md](R4A_MEASUREMENT_AUDIT.md); run MLflow `7c19a1a92eba4efe9502d8e63fa39c26`.
+
+- **R1.** L1 dan L2 kernel-checked: 8 teorem, tiada `sorry`, axiom standard sahaja.
+- **R4a.** Alat ukur mereproduksi nilai critic 2.
+- **Cerun bias Du** ialah .68–.77, sepadan dengan ramalan `1 − α` = .75.
+- **Pada GATE:**
+  - W Du = .015 [.010, .020], berbanding V1u = .349 [.325, .377].
+  - Du **tidak** mengatasi unigram TRAIN-sahaja: `L_real − L_uni` = +.010 [.005, .015].
+  - W Du negatif bagi perkataan jarang (kuintil Q1–Q3).
+- **Seterusnya:** langkah 3 (set data pseudoword dan pengesahan AUC) atau pradaftar Du-f, mengikut keputusan pengguna.
