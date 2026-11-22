@@ -1,0 +1,212 @@
+# Gate mekanisme sense dan bajet coupling: protokol DRAF
+
+**Status: v3 DIBEKUKAN (protokol), 22 November 2026. Belum ada kod latihan.**
+
+- v2 disemak oleh [critic bebas](SENSE_MECHANISM_GATE_PROTOCOL_CRITIC.md). Pengguna menerima keempat-empat item semakannya, dan v3 melaksanakannya.
+- Pengguna bersetuju dengan threshold §4/§5 dan `λ_max = 6.0` (lihat §8).
+- Pembekuan berlaku dalam **dua langkah**:
+  1. Commit ini membekukan reka bentuk, gate, threshold, arm dan tafsiran.
+  2. Commit kedua membekukan kod `star_posterior.py`, `planted_polysemy.py` (termasuk nilai N dan nisbah noise), ujian §3, oracle dan witness, sebelum sebarang latihan model.
+- Perubahan reka bentuk selepas ini memerlukan pindaan bertarikh yang eksplisit, bukan suntingan senyap.
+
+**Perubahan daripada v2:**
+1. Faktor U (τ) digantikan dengan faktor W (had λ).
+2. Tambah oracle, existence witness, kawalan λ=ε, readout purata-spin cue, dan arm sejarah H. Syarat kesahan "H dan A mesti gagal" dibekukan.
+3. G2 ditakrif semula sebagai TV antara window dengan syarat selektiviti. G3 kini melalui laluan kernel.
+4. Pelaksanaan posterior baharu dengan assertion k dan cache per checkpoint.
+5. Data Stage 2 ditentukan.
+6. Medan kontrak dilengkapkan.
+
+## 1. Bukti yang mencetuskan protokol ini
+
+Semua probe sense 19–22 November (TWSI, SWORDS, WiC, SemCor centroid, learned W) memakai posterior star tepat yang sama:
+
+`p(s|ctx) ∝ q_t(s) Π_{c=1..k} m_c(s)`, `m_c(s) = Σ_u q_c(u) exp(Σ_i (g_i/k) s_i u_i)`, `q_w(s) ∝ exp(L_w(s))`, `L_w(s) = 2.5 tanh(b_w)·s + 2 tanh(J_w)·(s_i s_j)_{i<j}`, `g = λ softmax(r)`, `λ = 1.5 sigmoid(a)`.
+
+Audit post-hoc tanpa label, dalam MLflow `word-energy-sense-mechanism-gate`, run `63ba435a0478407193b1b63bb90d59d7` (`scripts/audit_sense_mechanism_posthoc.py`). Critic mengira semula semua angka secara bebas dengan tertib state lain, dan semuanya sepadan:
+
+| Checkpoint | λ | H median | jisim teratas | jurang top−kedua | G1 (/2000) | TV cue rawak k=2/4 |
+|---|---:|---:|---:|---:|---:|---|
+| 17 fixed | 0.80 | 0.441 | 0.918 | 3.24 | 106 | .0082/.0062 |
+| 17 learned | 1.35 | 0.401 | 0.926 | 3.34 | 165 | .0126/.0099 |
+| 29 fixed | 0.80 | 0.458 | 0.913 | 3.18 | 119 | .0084/.0064 |
+| 29 learned | 1.33 | 0.401 | 0.926 | 3.34 | 189 | .0122/.0095 |
+| 43 fixed | 0.80 | 0.452 | 0.914 | 3.21 | 125 | .0093/.0063 |
+| 43 learned | 1.35 | 0.417 | 0.922 | 3.22 | 180 | .0140/.0112 |
+
+Fakta tambahan daripada critic:
+- State kedua terbaik ialah jiran satu-flip bagi 98–99% perkataan. Bound berkesan ialah `2g_i ≤ 0.39–0.66` nat, berbanding jurang ≈3.2.
+- `|tanh b|` median ≈0.19, dan tiada yang >0.95. Had unary **tidak mengikat**.
+- λ learned naik secara monotonik ke arah had 1.5 (contohnya 0.87 → 1.19 → 1.35), dan loss masih turun.
+
+**Had audit `63ba435a…`:**
+- Semakan λ=0 di sana tautologi, kerana `posterior()` memulangkan prior sebelum laluan kernel.
+- Teks `data_hash` menyatakan sha256 checkpoint ada dalam `results.json`, sedangkan ia hanya di-assert semasa run.
+- Versi SciPy tidak dicatat.
+- Cue rawak bukan bound atas bagi cue semula jadi.
+
+Kegagalan serupa dilihat pada corpus toy 227 ([audit feasibility](ISING_CAPACITY_FEASIBILITY_AUDIT_RESULTS.md), [galakan entropy](ISING_ENTROPY_INTERVENTION_RESULTS.md)).
+
+**Hipotesis bersaing (semuanya inferens):**
+- **W, bajet coupling (utama):** had λ≤1.5, pembahagian `/k` dan coupling diagonal menghadkan jumlah pengaruh konteks pada `e^{2λ}`, tak kira bilangan cue. λ yang menekan had ialah bukti langsung.
+- **O, objective:** pair margin dengan negatives tetap tiada tekanan untuk bimodality `q_w`. Ini munasabah, tetapi belum ditunjukkan. Ia juga serasi dengan latihan yang pendek (237 update).
+- **U, unary dominance struktur:** **tidak disokong**, kerana had unary tidak mengikat. Ia digugurkan sebagai faktor.
+- **Kapasiti 6-spin diagonal, atau data/cue lemah:** belum diuji. Ini dikawal oleh oracle, witness dan arm H/A dalam Stage 1.
+
+Draf [SEMCOR_LINEAR_READOUT_PROTOCOL.md](SEMCOR_LINEAR_READOUT_PROTOCOL.md) tidak dijalankan sebagai run berasingan. Reka bentuk ridge fit-only itu diserap ke Stage 2, berserta kawalan §5.
+
+## 2. Kad claim matematik: bound G1 (Lean kernel-checked)
+
+- **Jenis:** ketaksamaan matematik tepat.
+- **Domain:** spin `{-1,+1}^d`; `q_c ≥ 0` dengan `Σ q_c = 1` pada sebarang set state leaf terhingga; `g ∈ ℝ^d` (bertanda dibenarkan); `n ≥ 1` cue, setiap satu berkekuatan `g/n`; β=1 diserap; `Z > 0`.
+- **Pernyataan:** `log[p(s|ctx)/p(s'|ctx)] − [L(s) − L(s')] ≤ B(s,s') := Σ_{i: s_i≠s'_i} 2|g_i|`.
+- **Akibat:** jika `L_t(s*) − L_t(s') ≥ B(s*,s')` untuk setiap `s'≠s*`, tiada konteks boleh menjadikan `s'` **mengatasi atau menyamai** `s*`. G1 mengira perkataan yang tidak dikecualikan; ia syarat perlu sahaja.
+- **Kesamaan:** dicapai apabila `q_c` disokong pada set pemaksimum `{u : u_i = sign(g_i(s_i−s'_i)), i∈D}` (`2^{d−|D|}` state), tidak semestinya point mass. Dengan softmax positif, λ>0 dan `s≠s'`, ketaksamaan adalah ketat. Ketatnya ini **tidak** dibuktikan dalam Lean.
+- **Lean:** `WordEnergy.SenseGateCritic.posterior_logratio_le` disemak dalam `projects/word-energy/theory` (Lean v4.36.0, Mathlib `fc4f59e5`):
+  - `lake env lean SenseGateBound.lean` EXIT 0, tanpa `sorry`.
+  - `#print axioms` = `propext, Classical.choice, Quot.sound`.
+  - Lema `message_le` dan `product_le`, serta satu contoh yang menunjukkan bound dicapai.
+  - Fail (sha256 `5bbffab2…3cfe`) dilampirkan pada run `63ba435a…` sebagai `critic/lean/`.
+  - Lean **tidak** mengesahkan bahawa kod NumPy sepadan dengan formula.
+- **Kod:** `kernel = exp((STATES*(lam*relative/k))@STATES.T)` dalam `scripts/evaluate_learnable_w_semcor.py`. Fixture enumerasi bebas `k=2` sepadan sehingga `5.6e-16`. Latihan pasangan memakai `k=1` tanpa `/k`. Jika cue tidak dinormalkan, bound menjadi `k·B`.
+
+## 3. Pelaksanaan posterior baharu (sebelum mana-mana stage)
+
+Tulis `word_energy/star_posterior.py`. Jangan ubah evaluator sejarah. Syarat:
+- **Tiada jalan pintas λ=0:** g=0 tetap melalui kernel.
+- **Assert `k ∈ {2,3,4}`:** window lain ditolak dengan error, bukan diberi prior secara senyap.
+- **Cache per checkpoint:** dikunci oleh `(checkpoint sha256, λ, k)`.
+- **Ujian bebas:**
+  - enumerasi bersama penuh untuk `d=6, k=2` (64³) dan `k=3` (64⁴);
+  - untuk `k=4`, enumerasi pada model rawak `d=3` (8⁵);
+  - toleransi `1e-12`;
+  - g=0 mesti memberi `p(s|ctx) = q_t` dan TV antara window = 0 melalui laluan kernel.
+- Ujian-ujian ini di-commit bersama pembekuan.
+
+## 4. Gate mekanisme (Stage 0 definisi)
+
+Semua gate tanpa label dan dikira pada window **fit** sahaja.
+
+- **G1, flippability:** pecahan perkataan sasaran yang tidak dikecualikan oleh bound §2 pada kekuatan native. Lulus ≥ **0.50**. G1 ialah syarat perlu. Ia boleh lulus secara remeh, jadi ia tidak pernah cukup sendirian.
+- **G2, TV antara window dengan selektiviti:**
+  - Bagi setiap target, ambil 200 pasangan window rawak bagi target yang sama, dan kira median `TV(p(s|ctx₁), p(s|ctx₂))`.
+  - `S_poly` = median merentas target polysemous; `S_mono` = median bagi monosemous.
+  - Lulus: `S_poly ≥ 0.10` **dan** `S_poly ≥ 2·S_mono`.
+  - Pada synthetic, lapor juga TV antara kluster bagi polysemous.
+  - Pada teks semula jadi tanpa label sense, hanya TV antara window keseluruhan dilapor (§6).
+- **G3, kawalan laluan kernel:** g=0 melalui kernel mesti memberi TV=0 dan G1=0 sehingga `1e-12`. Gagal G3 bermaksud bug.
+- **Deskriptif:** entropy `q_w`, jisim teratas, jurang satu-flip, dan pecahan ≥2 mod tempatan bagi poly berbanding mono.
+
+## 5. Stage 1 — synthetic planted polysemy
+
+### 5.1 Generator, oracle dan witness (sebelum latihan model)
+
+- **Generator** (`word_energy/planted_polysemy.py`, deterministik):
+  - N center: separuh polysemous (dua kluster konteks berasingan), separuh monosemous (satu kluster).
+  - Setiap window ada tepat 2–4 cue, termasuk cue noise. Nisbah noise ditetapkan dalam kod sebelum pembekuan. Window dengan k di luar {2,3,4} tidak boleh dijana.
+  - Split train/validation/test.
+  - Latihan model tanpa label sense.
+- **Oracle:** NB dan ridge pada cue-bag (alpha 1.0) pada validation, dilatih fit-only.
+  - Syarat: kedua-duanya ≥ **0.90** sense balanced accuracy.
+  - Jika tidak, generator terlalu sukar. Revise **generator sahaja**, sebelum sebarang latihan model, berdasarkan oracle sahaja. Rekod setiap versi.
+- **Existence witness:** parameter dibina tangan dalam kelas model yang sama.
+  - Center polysemous: ferromagnet simetri dengan mod antipodal `±1`, jadi `B = 2λ`.
+  - Cue: point mass sejajar dengan setiap mod.
+  - Mesti lulus G1, G2 dan sense ≥0.80 bagi **kedua-dua** had λ (1.5 dan 6.0).
+  - Jika witness gagal pada λ≤1.5, kelas model dengan had itu tidak berupaya secara prinsip. Rekod ini sebagai keputusan tersendiri; ia menyokong W.
+
+### 5.2 Arm latihan
+
+Enam spin, seed 17/29/43, 15 run. Unary kekal 2.5/2 dalam semua arm.
+
+| Arm | Data latihan | Objective | Had λ |
+|---|---|---|---|
+| H, rujukan sejarah | pasangan k=1, tanpa `/k` | O0 | 1.5 |
+| A | window 2–4 cue, `g/k` | O0 | 1.5 |
+| B | sama | O1 | 1.5 |
+| C | sama | O0 | **6.0** |
+| D | sama | O1 | **6.0** |
+
+- **Faktor W:** `λ = λ_max sigmoid(a)` dengan `λ_max ∈ {1.5, 6.0}`. λ awal sama (0.8) dalam semua arm. Ini satu pemboleh ubah sahaja: cue tidak diratakan dan unary tidak berubah.
+- **Faktor O, keluarga objective** (bentuk loss dan set negatives berubah bersama, dinamakan begitu):
+  - O0: softplus margin 1 dengan 5 noise center tetap, seperti `train_learnable_w_strength.py`.
+  - O1: likelihood bersyarat ternormal tepat, `log p(w|ctx) = prior_w + log Σ_s q_w(s) Π_c m_c(s) − logsumexp_{w'}(…)`.
+- **Risiko collapse yang dinamakan:** normalisasi O1 merentas perkataan, bukan state. Tiada apa yang menghalang `q_w` menjadi point mass secara langsung. Bahagian konteks setiap skor terhad pada `[−λ, λ]`, jadi tekanan bimodality dalam mana-mana objective berskala dengan λ.
+- **Rung pengesahan sebelum latihan:**
+  - gradient autodiff vs finite difference bagi O0 dan O1 pada batch fit sebenar;
+  - ujian §3;
+  - initial params, skor dan urutan data serupa merentas arm bagi setiap seed.
+
+### 5.3 Kawalan readout
+
+Ridge fit-only, alpha 1.0, tanpa tuning, standardize dengan lantai std `1e-6`. Kawalan bagi setiap checkpoint:
+- **λ=ε** (`1e-3·λ_native`, melalui laluan kernel). Lulus: sense ≤ **0.60**. Jika lebih, readout sedang membesarkan anjakan kecil, dan keputusan sense arm itu tidak sah.
+- **Ridge pada purata spin cue 6-d,** `Σ_c E_{q_c}[u]/k`. Ini dilapor, bukan gate. Jika ia menyamai readout posterior, maklumat sense berada dalam kod cue, dan pemilihan basin center tidak ditunjukkan. Tafsiran mesti menyatakannya.
+- **g=0** melalui kernel. Ia memberi ramalan tetap.
+
+### 5.4 Keputusan dan tafsiran (validation synthetic)
+
+- **Syarat kesahan:**
+  - **H dan A mesti gagal** (G2 atau sense) dalam ≥2/3 seed.
+  - Jika H atau A lulus, synthetic tidak mereplikasi kegagalan sejarah. Kesimpulannya: hipotesis data/cue disokong, dan kesimpulan tentang W/O tidak dibuat. Berhenti dan picu critic.
+- **Lulus arm:** G1, G2 (dengan selektiviti), sense ≥ **0.80**, dan kawalan λ=ε ≤0.60, dalam ≥2/3 seed. Test synthetic dibuka sekali sahaja untuk arm terpilih.
+- **Tafsiran yang dibekukan (jika syarat kesahan dipenuhi):**
+  - C lulus, B gagal: W cukup, O tidak.
+  - B lulus, C gagal: O cukup, W tidak.
+  - D sahaja lulus: kedua-dua W dan O diperlukan.
+  - B dan C lulus: kedua-duanya cukup secara berasingan.
+  - Semua gagal tetapi witness lulus: latihan tidak menemui penyelesaian yang wujud (optimisasi atau kapasiti latihan).
+  - Witness juga gagal: kelas model tidak berupaya.
+- Jika tiada arm lulus, critic checkpoint dipicu mengikut AGENT.md. Jangan tala λ_max, threshold atau generator selepas latihan model bermula.
+
+## 6. Stage 2 — teks semula jadi (hanya jika Stage 1 lulus)
+
+**Data.** Tiada set sedia ada yang sesuai:
+- `f1b7db5231ed4a5788b566e388f8e731` (window 200k) memakai vocabulary sha `da8e3793…`, berbeza daripada vocabulary SemCor `49d34305…`, jadi ia ditolak.
+- `3387fc4fb99646f1b7aacd518f39bf10` hanya mengandungi pasangan.
+
+Bina dataset baharu `build_sense_gate_windows.py`:
+- Artikel **fit** `3387fc…` sahaja, vocabulary sha `49d34305ba735823dbaacdbcc86732ba6284a80715c16c20c88092a5b50f46a6`.
+- Peraturan cue sama seperti `collect` SemCor: ±8 token, 4 cue terdekat dalam vocabulary dan bukan stopword (30 teratas), ≥2 cue unik.
+- Artikel holdout `3387fc…` tidak dibaca.
+
+Run binaan data dijalankan selepas pembekuan, dan ID runnya direkod dalam pindaan protokol **sebelum** latihan Stage 2 bermula.
+
+**Latihan dan gate:**
+- Arm terpilih ditambah matched vector (objective, budget dan bilangan parameter sepadan), 3 seed.
+- G1 dan G3 pada window fit. G2 hanya sebagai TV antara window keseluruhan, kerana label sense tiada; ambang 0.10 dikekalkan, tanpa syarat selektiviti.
+- Jika gate gagal, berhenti dan jangan sentuh SemCor.
+
+**SemCor:**
+- Inner-development sekali, dengan split 225/57 dan 1,279 baris run `70f04e462a774756915b9fe0951c8686`.
+- Readout ridge fit-only bersama kawalan §5.3.
+- Bandingkan dengan g=0, λ=ε, matched vector, NB .5513, ridge cue-bag dan centroid lama.
+- Bootstrap dokumen 2,000, seed 20261122.
+- Had tafsiran: inner-dev sudah dipakai berulang kali, jadi ia eksploratori. Siling NB .55 menunjukkan isyarat cue SemCor lemah, jadi mekanisme yang betul pun mungkin tidak jauh melepasinya.
+- 70 fail outer-reserved **kekal tertutup**.
+
+## 7. Kontrak rekod (setiap run, mengikut AGENT.md)
+
+MLflow experiment `word-energy-sense-mechanism-gate`, URI SQLite daripada [TRACKING_DECISION.md](../TRACKING_DECISION.md). Medan wajib:
+
+- `execution_tier=classical`, `device_class=cpu_gpu_simulator`; backend JAX CPU; versi JAX/Optax/NumPy/**SciPy**/sklearn.
+- Git commit pembekuan atau dirty-tree snapshot, **dan** hash fail untracked yang dipakai (source snapshot setiap skrip dan modul).
+- `model_family` per arm (H/A/B/C/D, witness, oracle, matched vector). Energy convention: skor tinggi bermaksud tenaga rendah, `q_w ∝ exp(L_w)`. Encoding `{-1,+1}`; β=1 diserap; `λ_max`; unary 2.5/2.
+- Sampler: enumerasi tepat 64 state, tiada sampler. `chain_count`, `burn_in` dan `sample_count` dicatat sebagai tidak berkenaan. Optimizer: Adam .01, clip 5, batch, epoch, bilangan update.
+- Graph: star, 1 center + k≤4 leaf, 6 spin setiap node. Setiap spin ada 5 coupling dalaman dan k coupling silang (center) atau 1 (leaf). **Darjah spin center = 5+k.**
+- Nota THRML: `g/k` bermaksud kekuatan coupling dikonfigurasi semula setiap window, bukan graph Ising tetap. Ini perlu ditangani sebelum laluan THRML.
+- Seed; hash array generator synthetic dan versi `planted_polysemy.py`; hash data/split; pemilihan negatives; **sha256 checkpoint disimpan dalam `results.json`**; config/environment artifact.
+- Metrik: G1, G2 (`S_poly`, `S_mono`, antara kluster), G3, deskriptif, sense dan semua kawalan, loss train, norm gradient, trajektori λ, dan peak RAM numerik.
+- Had yang diketahui; semua run FAILED dikekalkan.
+
+CPU sahaja, ≤900 s dan ≤2 GiB setiap run.
+
+Di luar skop: faktor τ/unary (calon Stage 3 hanya jika W gagal tetapi witness lulus), W padat/bertanda, bilangan spin, Gaussian joint, parity THRML, Torx, cip fizikal, vocabulary 10k, dan dakwaan pengganti embedding. Semua keputusan ialah simulasi CPU klasik.
+
+## 8. Keputusan pengguna (22 November 2026)
+
+1. **Diterima:** threshold
+   - G1 0.50; G2 `S_poly` 0.10 dan selektiviti 2×;
+   - sense 0.80; oracle 0.90; λ=ε ≤0.60.
+2. **Diterima:** `λ_max = 6.0` untuk faktor W.
+3. **Belum ditetapkan:** nisbah noise dan saiz N generator. Nilai ini ditetapkan dalam kod dan dibekukan dalam commit langkah kedua. Ia hanya boleh disemak semula berdasarkan oracle §5.1, sebelum latihan model.
