@@ -85,3 +85,44 @@ Gate (i) gagal 0/3 dan (ii) gagal 0/3, jadi **`R3_pass = false`**. R4 dan R5 tid
   - Calon punca terkecil: **code cue Ising6 sebagai bottleneck kapasiti.** Ciri cue ialah tenaga bebas 6 spin di bawah medan `t`, jadi keluarga taburan cue `p(c | h)` yang boleh dicapai jauh lebih sempit daripada `e_c · t` (21-d).
   - Calon lain: pengoptimuman. Contohnya, `tanh` pada code cue dan κ yang besar pada perkataan satu-sense (perpecahan palsu yang tidak membantu CE).
 - Mengikut §10.4, **critic checkpoint dipanggil**. Tiada lelaran IB tanpa pindaan baharu.
+
+## Tafsiran disemak selepas critic (run `25757e201ec7410c97a59a57b8d8022f`)
+
+Butiran penuh dalam [ISING_B_CRITIC.md](ISING_B_CRITIC.md). Verdict R3 (`ib_cannot_recover_known_senses`) **tidak diubah**. Semua diagnostik di bawah adalah post hoc.
+
+**[Ukur, post hoc] Kegagalan berpunca daripada pengoptimuman, bukan kapasiti atau data.**
+- **Bukan bug.** Exp-matmul sama dengan logsumexp langsung pada checkpoint terlatih (beza 7e-15).
+- **Bukan `tanh` tepu atau tetapan latihan.** Hanya 1.5–3% parameter hampir tepu, dan tiada update yang di-clip.
+- **Bukan kapasiti.** Apabila emisi difit terus kepada taburan cue sebenar generator, code Ising6 mencapai KL .146 dan AUC 50:50 **.985** (B21: .052 / .988).
+- **Bukan data terhingga.** Dengan objektif data tak terhingga tepat (k = 2):
+  - IB2 dari init beku kekal .51–.63, dengan komponen dominan .75–.95;
+  - B2 naik ke .96.
+- **Objektif sebenarnya memihak penyelesaian yang sejajar dengan sense.** Titik IB2 yang dibina daripada fit sense sebenar memberi objektif 4.258, lebih baik daripada 4.261–4.279 yang dicapai dari init, dengan AUC .984. Latihan tanpa label dari titik itu kekal sejajar (4.223, AUC .983).
+- **Checkpoint terlatih senget sebelah.**
+  - TV antara komponen ialah .49–.53, berbanding sebenar .72.
+  - KL marginal ialah .26–.32, malah lebih buruk daripada IB1 (.22–.26). Ini menerangkan kegagalan gate (ii).
+
+**[Lean]** [IsingBCritic.lean](../theory/IsingBCritic.lean) mengandungi 7 teorem. Ia lulus dengan exit 0, tiada `sorry`, dan hanya axiom standard.
+- **C1:** setiap emisi IB ialah campuran cembung 64 taburan topik yang sama, dan hanya beratnya bergantung pada medan.
+- **C2:** `F_c` adalah 1-Lipschitz (ℓ₁), jadi |score(+) − score(−)| ≤ 2‖κ‖₁. Checkpoint mencapai had ini, tetapi had ini tidak menyekat pemisahan.
+- **C3:** dua cue dengan code yang sama tidak boleh dipisahkan oleh selector.
+
+**[Inferens] Pembetulan tafsiran awal.** Tafsiran dalam §R3 yang menyebut "code Ising6 sebagai bottleneck kapasiti" **tidak disokong sebagai punca utama**. Kapasiti hanya menerangkan sebahagian jurang CE berbanding B2.
+
+| Hipotesis | Status |
+|---|---|
+| "Selector spin Ising boleh membawa pemboleh ubah sense" | Tidak ditolak, selaras dengan IB-L2 |
+| "Code Ising6 mencukupi untuk pemisahan" | Tidak ditolak |
+| "Resipi Pindaan 10 menemui sense" | **Ditolak** |
+
+**Hipotesis bersaing H_opt:** init membawa model ke lembah yang buruk. κ bermula kecil (.01), code cue rawak dengan `b_c = 0`, dan satu komponen menyerap marginal sebelum code menjadi bermaklumat.
+
+**Tindakan yang dicadangkan critic (keputusan pengguna).** Buat pindaan baharu yang **hanya mengubah pengoptimuman**:
+- **Kekal:** keluarga IB2, objektif, data R3, pasangan, gate dan seed.
+- **Diubah:**
+  - warm-start code cue dan `b_c` daripada IB1 terlatih;
+  - init κ lebih besar;
+  - bilangan restart tetap, dipilih menggunakan loss TRAIN sahaja.
+- **Preflight:** objektif data tak terhingga.
+- **Jika lulus:** H_opt disokong, dan R4 diteruskan.
+- **Jika gagal:** pindaan berasingan untuk IB8 atau beberapa blok leaf.
