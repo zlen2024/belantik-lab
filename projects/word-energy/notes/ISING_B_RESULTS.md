@@ -207,3 +207,46 @@ Butiran penuh: [ISING_B_P11_CRITIC.md](ISING_B_P11_CRITIC.md). Verdict `ib_opt_n
 - **[Inferens] Hipotesis H_code:** bottleneck ialah mempelajari code cue Ising6 yang bermaklumat sense. Code daripada init rawak atau IB1 tersangkut dalam lembah fit marginal yang κ, restart dan Adam tidak dapat keluar.
 
 **Tindakan dicadangkan critic (keputusan pengguna): pradaftar "IB2-distill".** Init code Ising6, b, a dan κ dengan fit IB6 kepada emisi per-komponen checkpoint B2 bebas label (dilatih pada TRAIN), π daripada B2. Kawalan wajib: fit sama dengan κ = draw .01 dan π = 0. Lapor gain co-occurrence, bukan CE sahaja. Model akhir kekal Ising sepenuhnya; yang hilang ialah dakwaan latihan hujung-ke-hujung dalam keluarga Ising, kerana latihan memerlukan guru B2 klasik.
+
+## Pindaan 12 R3: IB2-distill — LULUS (`ib_codes_recover_senses`)
+
+- **Spec:** Pindaan 12, commit `c7a3e8f` (dibekukan sebelum kod). **Kod:** `de6e536` (5 ujian baharu + 12 lama lulus sebelum run).
+- **Gate:** run `d9c277f6840c401981c79307428c26b1`. Latihan `ising-b-r3-{IB2d,IB2d0}-seed{17,29,43}`. Guru: `sense-b-r3-B2-seed*` (parameter sahaja). Data dan pasangan sama dengan Pindaan 10. SemCor/holdout tidak dibaca.
+- **Persekitaran:** rujukan klasik CPU (enumerasi tepat). Bukan THRML, bukan hardware.
+
+**[Ukur] Gate beku (IB1 = .5 tepat: ya).**
+
+| Seed | IB2d AUC_bal 50:50 | CE IB1 − IB2d | IB2d0 AUC_bal 50:50 | CE IB1 − IB2d0 | (i) / (ii) kedua-dua arm |
+|---|---:|---:|---:|---:|---|
+| 17 | .840 | +.166 | .837 | +.161 | lulus / lulus |
+| 29 | .830 | +.141 | .799 | +.123 | lulus / lulus |
+| 43 | .842 | +.179 | .782 | +.116 | lulus / lulus |
+
+Ambang (i) ialah .747. IB2d: (i) 3/3, (ii) 3/3. IB2d0 (kawalan yang menentukan): (i) 3/3, (ii) 3/3. Mengikut §12.4: **`ib_codes_recover_senses`**.
+
+**[Ukur] Deskriptif** (julat atas seed).
+
+| Ukuran | IB2d | IB2d0 | B2 | IB2 (P10) / IB2ws (P11) |
+|---|---|---|---|---|
+| AUC_bal 50:50 | .83–.84 | .78–.84 | .81–.83 | .62–.66 / .52–.55 |
+| AUC_bal 90:10 | .95–.97 | .95–.97 | .98 | .94 / .64–.71 |
+| AUC_bb 90:10 | .81–.88 | .81–.88 | .87–.91 | .84–.89 / .53–.59 |
+| AUC 50:50 pada **init** (sebelum latihan) | .82–.84 | .60–.61 | | |
+| Gain co-occurrence EVAL dua-sense: init → akhir | .12–.13 → .12–.13 | **.0001–.0002 → .10–.13** | | |
+| CE dua-sense arm − B2 | +.05 hingga +.08 | +.07 hingga +.12 | | +.22 hingga +.24 (IB2) |
+| CE B1m − arm | **+.06 hingga +.08** | +.02 hingga +.07 | | −.09 hingga −.10 (IB2) |
+| TV antara komponen 50:50 | .68–.75 | .63–.70 | .75 | .49–.53 / .17–.26 |
+| Prior dominan 50:50 | .67–.68 | .65–.71 | | .72–.81 |
+| Loss TRAIN penuh: init → akhir | 4.210–4.223 → 4.191–4.202 | 5.10–5.40 → 4.216–4.254 | | 4.304–4.314 |
+| Objektif fit distill (KL berwajaran, terpilih) | .110–.122 | sama | | |
+
+**[Inferens]**
+- **H_code disokong.** Dengan code Ising6 yang difit kepada guru B2, kawalan simetri IB2d0 (κ kecil, π = 0, gain co-occurrence ≈ 0 pada init) **menemui sense sendiri** semasa latihan beku: AUC 50:50 .60 → .78–.84, gain co-occurrence ≈ 0 → .10–.13. Selector tidak disalin; ia dipelajari.
+- Kegagalan Pindaan 10 dan 11 berpunca daripada code cue, bukan selector spin, objektif atau kapasiti Ising6.
+- IB2d setara B2 pada pemisahan (.83–.84 berbanding .81–.83) dan kini **meramal cue lebih baik daripada B1m klasik** (K = 1, parameter-matched), walaupun masih .05–.08 nats di belakang B2.
+- Latihan mengekalkan code yang baik (IB2d: init .82–.84 → akhir .83–.84).
+
+**Had yang mesti dilaporkan:**
+- Resipi kini memerlukan **guru klasik B2** (softmax d = 21). Model akhir IB adalah Ising sepenuhnya (selector + blok leaf Ising6), tetapi dakwaan "IB boleh dilatih hujung ke hujung dalam keluarga Ising sahaja" **tidak** disokong.
+- Data sintetik sahaja, 3 seed. Pseudoword (R4) dan THRML (R5) belum diuji; Pindaan 12 hanya meliputi R3. R4 memerlukan pindaan baharu (guru B2 R4 pw3b) dan keputusan pengguna.
+- IB2d0 seed 43 paling dekat dengan ambang (.782) dan CE B1m − arm paling kecil (+.02).
