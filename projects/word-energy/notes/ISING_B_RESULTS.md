@@ -437,3 +437,28 @@ Jadi verdict beku ialah **`transfer_not_specific`**: pelajar membaca pecahan sen
 - M0 dan R0, yang tidak mewarisi pecahan guru, juga di atas null. Ini selaras dengan bacaan bahawa sebahagian besar isyarat datang daripada latihan selector IB atas teks itu sendiri, bukan daripada pecahan yang di-distill.
 - Dakwaan yang dibenarkan: pada R4 pseudoword, selector IB (distill atau dari kosong) memisahkan sense pseudoword di atas null pada tahap guru B2. Dakwaan "IB memindahkan pecahan sense guru secara khusus" **tidak** disokong oleh aturan beku.
 - Hanya 15 sasaran, jadi CI lebar. Beza antara arm ±.02 tidak dapat dibezakan selain IB2d0 − IB2s.
+
+## Pindaan 15: tafsiran disemak selepas critic Opus (run `ising-b-r4-p15-critic` = `a274f99bc2a942a9b992da93cbaccc8c`)
+
+Nota: [ISING_B_P15_CRITIC.md](ISING_B_P15_CRITIC.md). Lean: `theory/IsingBP15Critic.lean`, 7 teorem; `lake env lean` exit 0, tiada `sorry`, aksiom standard sahaja. Lean hanya menyemak peraturan keputusan yang ditranskripsi, bukan Python atau AUC. **Verdict beku `transfer_not_specific` tidak berubah.** Pengiraan, evaluator (B2 sama tepat dengan P9) dan log semuanya bersih.
+
+**Pembetulan kepada bahagian di atas [Ukur, disahkan Claude daripada `results.json` run keputusan]:** sel 70:30 dan 90:10 **sudah dikira** dan dilog. Hanya ringkasan aku yang tidak melaporkannya, jadi tiada penyimpangan pelaksanaan. Sel-sel itu:
+
+| Sel | B2 | IB2d0 | M0 | R0 | IB2s | IB2d0 − B2 (CI95) |
+|---|---|---|---|---|---|---|
+| 70:30 bal (14 sasaran) | .565 | .543 | .548 | .523 | .555 | −.022 [−.050, −.001] |
+| 70:30 bb | .575 | .534 | .553 | .517 | .551 | −.042 [−.078, −.008] |
+| 90:10 bb | .555 | .539 | .542 | .542 | .548 | −.017 [−.034, −.000] |
+
+Pada sel tidak seimbang, IB2d0 lebih rendah daripada guru secara konsisten. IB2d0 − M0 tetap tidak jelas (−.019 hingga +.002).
+
+**Tafsiran yang dipinda:**
+1. [Inferens] **Pemindahan khusus guru tidak dapat dikenal pasti pada R4.** IB dari kosong sudah setara guru (IB2s .583 berbanding B2 .580), jadi tiada ruang untuk pemindahan kelihatan. T3 ialah ujian null pada kawalan, bukan ujian berpasangan IB2d0 berbanding M0 [Lean: dua contoh balas]. Dengan 15 sasaran, beza minimum yang boleh dikesan (kuasa 80%) ≈ .023 bagi IB2d0 − M0.
+2. [Ukur] **M0 ialah kawalan "tanpa pecahan" yang adil.** Tiada arm mewarisi κ guru (`init_from_fit`: κ = draw .01, π = 0), jadi pemisahan selector datang daripada latihan IB. M0 masih mewarisi geometri cue korpus guru. Korelasi AUC per sasaran IB2d0–IB2s ialah r = .98.
+3. [Ukur] **Distill merugikan pada R4:** IB2d0 − IB2s = −.013 [−.022, −.005], dan CE IB2d0 lebih teruk .069 daripada IB2s. Objektif fit ≈ 2.7× nilai R3.
+4. [Ukur + Inferens] **Kesimpulan program "IB tidak mempelajari code sendiri dengan resipi yang diuji" dihadkan** kepada R3 sintetik dengan topik sense bebas per center. Ia tidak dibawa ke teks.
+5. **Hipotesis bersaing H_shared [Inferens]:** resipi IB P10 mempelajari code bermaklumat sense apabila profil cue setiap sense juga muncul pada center lain dalam korpus. Kegagalan R3 berpunca daripada generator (topik unik per sense), bukan daripada keluarga IB. Bukti awal [Ukur, **post hoc**, 2 seed, seed 4242, critic]: IB2 dari kosong .61–.62 dengan topik bebas, .935–.968 dengan topik dikongsi. Ini **bukan** keputusan beku. Ujian H_shared yang sah memerlukan pradaftar baharu (≥ 3 seed, tahap perkongsian dikawal; ramalan: lulus .747 pada shared dan gagal pada independent).
+
+**Dakwaan yang dibenarkan selepas P15:** pada R4 pseudoword, selector IB (distill atau dari kosong) memisahkan sense pseudoword di atas null pada tahap hampir sama dengan guru klasik B2. Peranan khusus guru tidak dapat dikenal pasti. **Tidak dibenarkan:** "IB memindahkan pecahan guru secara khusus" dan "Ising tidak boleh mempelajari sense" (di luar R3 topik bebas).
+
+**Pilihan seterusnya (keputusan pengguna):** (a) pradaftar ujian H_shared pada sintetik, murah dan pada CPU; (b) R5 THRML dengan IB2s, yang tidak memerlukan guru, sebagai calon; (c) hentikan barisan IB. Semuanya memerlukan pindaan berasingan.
