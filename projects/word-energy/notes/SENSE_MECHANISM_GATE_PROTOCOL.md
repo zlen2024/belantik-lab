@@ -859,3 +859,47 @@ Gate R3 Pindaan 10 dikenakan pada setiap arm: (i) AUC_bal 50:50 − .5 ≥ .5·(
 - 3 fit distill × 3 restart, kemudian 6 latihan CPU (2 arm × 3 seed).
 - R4/R5 tidak dijalankan tanpa keputusan pengguna.
 - SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
+
+## Pindaan 13 (28 November 2026): lengkung kebergantungan guru untuk IB2-distill (keputusan pengguna "Ujian guru dulu")
+
+**Latar.** Pindaan 12 lulus (`ib_codes_recover_senses`, gate `d9c277f6…`). Critic Opus ([ISING_B_P12_CRITIC.md](ISING_B_P12_CRITIC.md)) mendapati pecahan sense diwarisi daripada guru B2 melalui code, dan mengemukakan **H_copy**: IB2d0 sebahagian besarnya melatih semula selector B2 di atas mampatan Ising6 emisi B2, jadi prestasinya mengikut kualiti guru. Pindaan ini menguji H_copy sebelum sebarang R4. Ia dibekukan sebelum kod ditulis. Verdict Pindaan 10–12 tidak diubah.
+
+### 13.1 Soalan
+
+Jika guru B2 dilemahkan, adakah AUC IB2d0 jatuh bersama guru (H_copy), kekal di atas guru (latihan IB menambah nilai, H_add), atau jatuh di bawah guru?
+
+### 13.2 Guru yang dilemahkan (tombol tunggal: bilangan update guru)
+
+- Guru `B2_U`: model B Pindaan 9 (K = 2, d = 21), init `Bm.init_params(seed, N_c, V, 2, 21)`, Adam .01, clip 5, batch 128, susunan batch `batches(n, seed, U)` pada TRAIN R3 `949e3308…`.
+- **U ∈ {100, 200, 400, 800, 1600}**, ditambah **U = 6000** yang menggunakan semula guru dan IB2d0 Pindaan 12 (tiada latihan semula).
+- Kerana `batches(n, seed, U)` ialah awalan aliran 6000, `B2_U` sama dengan checkpoint awal run B2 Pindaan 9. **Preflight:** latih semula U = 6000 bagi seed 17 dan banding dengan `sense-b-r3-B2-seed17`; beza parameter maksimum mesti ≤ 1e-8, jika tidak run dihentikan.
+- Grid U dipilih sebelum melihat sebarang AUC guru awal.
+
+### 13.3 Pelajar
+
+Bagi setiap (seed, U): fit distill tepat seperti Pindaan 12 §12.2 kepada `B2_U` (3 restart, pilih objektif fit terendah), kemudian arm **IB2d0** (κ = draw `.01·N` Pindaan 10, π = 0) dengan resipi beku 6000 update. Seed 17/29/43. Jumlah 15 guru baharu + 15 pelajar baharu.
+
+### 13.4 Ukuran
+
+Pada EVAL R3 dengan pasangan Pindaan 10 (seed 20261130):
+- `A_T` = AUC_bal 50:50 makro guru, `A_S` = AUC_bal 50:50 makro pelajar IB2d0, dan `Δ = A_S − A_T` bagi setiap (seed, U).
+- **Titik guru lemah:** (seed, U) dengan `A_T < .75`.
+
+### 13.5 Aturan keputusan (beku)
+
+| Keadaan (atas titik guru lemah) | Verdict | Bacaan |
+|---|---|---|
+| Kurang daripada 3 titik guru lemah | `teacher_range_insufficient` | Tidak konklusif; grid tidak cukup lemah |
+| min Δ ≥ +.03 **dan** Δ > 0 dalam ≥ 2/3 titik | `ib_adds_beyond_teacher` | H_add: latihan IB menambah pemisahan melebihi guru |
+| min Δ ≤ −.03 | `ib_below_teacher` | IB kehilangan sebahagian isyarat guru |
+| selain itu | `ib_tracks_teacher` | H_copy disokong: IB2d0 mengikut guru |
+
+Margin .03 sama dengan margin `IB_vs_B2` Pindaan 10 dan setanding dengan beza antara seed B2 bebas (.81–.83).
+
+**Deskriptif:** cerun OLS `A_S − .5` terhadap `A_T − .5` atas semua 18 titik; Δ bagi setiap titik; objektif fit distill; TV komponen guru; CE pelajar − CE guru; gain co-occurrence EVAL pelajar.
+
+### 13.6 Bajet, had dan larangan
+
+- 15 latihan guru (≤ 1600 update) + 15 fit distill + 15 latihan IB, CPU, masing-masing ≤ 1800 s dan 2 GiB.
+- Hanya data sintetik R3; tiada R4/R5.
+- SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
