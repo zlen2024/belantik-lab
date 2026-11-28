@@ -766,3 +766,43 @@ Marginal `h` bagi graf ini sama dengan `r(h | X)` (claim Lean IB-L2).
   - PW-EVAL ialah data pembangunan;
   - majoriti 90:10 ialah kata fungsi.
 - **Larangan:** SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada PW-EVAL. Tiada cloud, Extropic atau hardware.
+
+## Pindaan 11 (28 November 2026): IB pengoptimuman sahaja, dua arm warm start (keputusan pengguna: dua arm dalam satu pradaftar)
+
+**Latar.** Pindaan 10 R3 gagal 0/3 (`ib_cannot_recover_known_senses`, gate `c40657b8…`). Verdict itu **tidak diubah**. Critic Claude ([ISING_B_CRITIC.md](ISING_B_CRITIC.md)) dan audit Astra ([ASTRA_ISING_B_AUDIT.md](ASTRA_ISING_B_AUDIT.md)) bersetuju bahawa puncanya bukan bug, bukan `tanh` tepu dan bukan kapasiti, tetapi init/pengoptimuman (hipotesis **H_opt**). Pindaan ini dibekukan sebelum kod warm start ditulis atau dijalankan.
+
+### 11.1 Yang kekal (sama dengan Pindaan 10)
+
+- Keluarga model IB2 (Ising6, `tanh`, `word_energy/ising_selector_b.py` tidak diubah), objektif LOO held-out-cue CE.
+- Data R3 `949e330871cf411db861e4129bcc2eb3`, pasangan (seed 20261130), seed 17/29/43.
+- Setiap latihan: 6000 update, batch 128, Adam .01, clip 5, susunan batch `batches(n, seed, 6000)`, CPU, had 1800 s dan 2 GiB.
+- Gate R3 (i)–(iii) dengan ambang yang sama. Rujukan IB1 untuk gate (ii) dan (iii) ialah checkpoint `ising-b-r3-IB1-seed{s}` Pindaan 10 (tiada latihan semula).
+
+### 11.2 Arm
+
+**Sumber warm start.** Checkpoint IB1 Pindaan 10 bagi seed yang sama (dilatih pada TRAIN sahaja). Semua parameternya diambil: `biases`, `internal`, `b` dan `a`. Kosnya (6000 update IB1, masa dari `results.json` run IB1) direkod berasingan dalam run setiap arm. Pada κ = 0 dan π = 0, IB2 dengan parameter ini memberi ramalan sama tepat dengan IB1 (dua komponen identik).
+
+| Arm | Peranan | Init κ | π | Restart |
+|---|---|---|---|---|
+| **IB2ws** | **utama** (menentukan verdict) | `.01·N(0,1)`: draw yang sama dengan Pindaan 10 (`SeedSequence([seed, 10])`, selepas draw `a`) | 0 | 1 |
+| **IB2wsk** | sekunder | `.5·N(0,1)`, draw `SeedSequence([seed, 11, r])` bagi restart r = 0..3 | 0 | **R = 4** |
+
+**Pemilihan restart IB2wsk.** Bagi setiap seed, restart yang dipilih ialah yang mempunyai **min CE held-out-cue atas semua window TRAIN** (loss objektif penuh, satu laluan deterministik) paling rendah. EVAL tidak dibaca semasa pemilihan. Seri dipecah oleh r terkecil. Semua 4 checkpoint dan loss TRAIN mereka disimpan.
+
+### 11.3 Gate dan aturan bacaan (beku)
+
+Gate R3 Pindaan 10 dikenakan pada setiap arm secara berasingan (IB2 digantikan dengan arm itu): (i) AUC_bal 50:50 − .5 ≥ .5·(oracle − .5); (ii) CE dua-sense arm < IB1; (iii) IB1 = .5 tepat. Lulus jika (i) dan (ii) dalam ≥ 2/3 seed dan (iii).
+
+| IB2ws | IB2wsk | Verdict | Bacaan | R4? |
+|---|---|---|---|---|
+| lulus | apa-apa | `ib_ws_recovers_senses` | H_opt disokong: init code cue ialah punca utama | Ya (keputusan pengguna), guna IB2ws |
+| gagal | lulus | `ib_wsk_recovers_senses` | Warm start tidak cukup; κ besar dan/atau restart diperlukan ("resipi berbilang perubahan"; tidak dapat dipisahkan) | Ya (keputusan pengguna), guna IB2wsk |
+| gagal | gagal | `ib_opt_not_sufficient` | H_opt dilemahkan | Tidak. Critic; seterusnya pindaan berasingan (IB8 / beberapa blok leaf) |
+
+**Deskriptif:** TV antara dua komponen dan prior dominan (50:50), CE arm − B2 dan B1m − arm, perpecahan palsu satu-sense, 90:10 `bb`, κ norm, dan bagi IB2wsk loss TRAIN keempat-empat restart dengan AUC masing-masing (dilaporkan sahaja, bukan untuk pemilihan).
+
+### 11.4 Bajet dan larangan
+
+- Latihan: 3 (IB2ws) + 12 (IB2wsk) = 15 latihan CPU, masing-masing ≈ 15–40 s.
+- R4/R5 tidak dijalankan tanpa keputusan pengguna selepas R3.
+- SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
