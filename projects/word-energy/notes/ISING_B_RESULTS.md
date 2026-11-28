@@ -193,3 +193,17 @@ Kedua-dua arm: (i) 0/3, (ii) 3/3, jadi `R3_pass = false` bagi IB2ws **dan** IB2w
 - Calon penjelasan terkecil: code Ising6 tidak dapat memodelkan marginal cue dengan baik (IB1 kira-kira .06 nats lebih buruk daripada B1m pada TRAIN), dan komponen kedua lebih menguntungkan jika digunakan untuk menampal misfit marginal itu, berbanding untuk memisahkan sense. Warm start daripada IB1 memulakan latihan tepat di titik misfit itu.
 - Ini **bercanggah sebahagian** dengan dapatan critic sebelum ini, bahawa titik sejajar sense mempunyai objektif lebih baik. Dapatan itu menggunakan objektif populasi dua cue dan code yang difit kepada taburan per-sense sebenar (maklumat istimewa), jadi kedua-duanya boleh benar serentak. Ini perlu disemak oleh critic.
 - Hipotesis H_opt dalam bentuk "init code cue ialah punca utama" **dilemahkan**. Mengikut §11.3, critic checkpoint dipanggil, dan langkah seterusnya memerlukan pindaan berasingan.
+
+## Tafsiran Pindaan 11 selepas critic (run `2b850aa8d8354f4d8b2171ffe521bc24`)
+
+Butiran penuh: [ISING_B_P11_CRITIC.md](ISING_B_P11_CRITIC.md). Verdict `ib_opt_not_sufficient` **tidak diubah**. Semua diagnostik post hoc; EVAL R3, SemCor dan holdout tidak dibaca oleh diagnostik baharu.
+
+- **[Ukur] Bukan bug.** Warm start, draw κ, pasangan, `component_stats` dan pemilihan restart semuanya disemak bebas (beza ≤ 1e-14).
+- **[Ukur] Tafsiran "misfit global" ditolak.** Pada objektif TRAIN R3 sebenar, titik IB2 sejajar sense (dibina daripada fit sense sebenar) memberi loss 4.228, dan selepas resipi beku 4.193–4.202 (AUC .98). Ini jauh lebih rendah daripada IB2ws/IB2wsk (4.291–4.300) dan B1m (4.271–4.276). "Loss lebih rendah tetapi pemisahan lebih buruk" hanya perbandingan setempat dalam lembah code yang buruk.
+- **[Ukur] Misfit setempat disokong.** Bermula daripada code IB1, komponen kedua menampal misfit marginal (korelasi perpecahan dengan misfit .28–.42, dengan sense .14–.24). Pada κ = 0 gradient tepat sifar dan lengkungan negatif hampir di semua center, termasuk satu-sense, jadi arah pecahan dipacu misfit dan hingar sampel.
+- **[Ukur] Kekuatan code ialah kuncinya.** Dengan code daripada fit sense dan κ kecil simetri (seperti IB2ws), latihan beku tetap memulihkan sense (AUC .94–.98).
+- **[Ukur] Had gate (ii):** ia lulus hampir sepenuhnya melalui CE marginal; gain co-occurrence populasi IB2ws/wsk hanya −.003 hingga +.001.
+- **[Lean]** [IsingBP11Critic.lean](../theory/IsingBP11Critic.lean): `pred_perm` (label komponen tidak mengubah ramalan, jadi objektif genap dalam κ apabila π = 0) dan `pred_identical` (komponen identik memberi gain co-occurrence tepat sifar). Disahkan semula oleh Claude: exit 0, axiom standard sahaja, tiada `sorry`.
+- **[Inferens] Hipotesis H_code:** bottleneck ialah mempelajari code cue Ising6 yang bermaklumat sense. Code daripada init rawak atau IB1 tersangkut dalam lembah fit marginal yang κ, restart dan Adam tidak dapat keluar.
+
+**Tindakan dicadangkan critic (keputusan pengguna): pradaftar "IB2-distill".** Init code Ising6, b, a dan κ dengan fit IB6 kepada emisi per-komponen checkpoint B2 bebas label (dilatih pada TRAIN), π daripada B2. Kawalan wajib: fit sama dengan κ = draw .01 dan π = 0. Lapor gain co-occurrence, bukan CE sahaja. Model akhir kekal Ising sepenuhnya; yang hilang ialah dakwaan latihan hujung-ke-hujung dalam keluarga Ising, kerana latihan memerlukan guru B2 klasik.
