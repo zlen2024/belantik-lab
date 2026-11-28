@@ -20,10 +20,72 @@ image = (modal.Image.debian_slim(python_version='3.13').pip_install(*PINS).env({
 app = modal.App('word-energy-p16-hshared', image=image)
 
 
+vol = modal.Volume.from_name('word-energy-p16-data', create_if_missing=True)
+
+
 @app.function(cpu=2.0, memory=2048, timeout=1200, retries=0)
 def train_remote(arm, seed, center, cues, n_c, n_q):
     from word_energy.shared_topics_training import train_core
     return train_core(arm, seed, center, cues, n_c, n_q)
+
+
+@app.function(cpu=2.0, memory=2048, timeout=1200, retries=0, volumes={'/data': vol})
+def train_remote_key(g, cond, arm, seed, sha, n_c, n_q):
+    """Same training core; TRAIN arrays read once from the volume (uploaded by the local entrypoint) and hash-checked."""
+    import hashlib
+    from word_energy.shared_topics_training import train_core
+    with np.load(f'/data/{g}_{cond}.npz') as z:
+        center, cues = z['train_center'].astype(np.int64), z['train_cues'].astype(np.int64)
+    if hashlib.sha256(center.tobytes() + cues.tobytes()).hexdigest() != sha:
+        raise ValueError('volume data hash mismatch')
+    return (g, cond, arm, seed), train_core(arm, seed, center, cues, n_c, n_q)
+
+
+@app.function(cpu=2.0, memory=2048, timeout=1200, retries=0, volumes={'/data': vol})
+def train_to_volume(g, cond, arm, seed, sha, n_c, n_q):
+    """Detached variant: writes params (npz) and history/cost/env (json) to the volume, so a dropped client loses nothing."""
+    import io, os
+    (key, res) = train_remote_key.local(g, cond, arm, seed, sha, n_c, n_q)
+    os.makedirs('/data/out', exist_ok=True); name = f'{arm}_{g}_{cond}_{seed}'
+    np.savez_compressed(f'/data/out/{name}.npz', **res['params'])
+    with open(f'/data/out/{name}.json', 'w') as fh:
+        json.dump({k: res[k] for k in ('history', 'seconds', 'peak_rss_bytes', 'env')}, fh)
+    vol.commit()
+    return name
+
+
+def _upload(H, todo):
+    import hashlib, io
+    shas = {}
+    with vol.batch_upload(force=True) as batch:
+        for g, c in sorted({(j[0], j[1]) for j in todo}):
+            d = H.generate16(g, c); ce, cu = d['train_center'].astype(np.int64), d['train_cues'].astype(np.int64)
+            shas[(g, c)] = hashlib.sha256(ce.tobytes() + cu.tobytes()).hexdigest(); buf = io.BytesIO()
+            np.savez_compressed(buf, train_center=ce.astype(np.int16), train_cues=cu.astype(np.int16)); buf.seek(0)
+            batch.put_file(buf, f'/{g}_{c}.npz')
+    return shas
+
+
+def collect():
+    """Plain local process (no app): log every finished volume result not yet in MLflow."""
+    import io
+    H = _local()
+    from mlflow.tracking import MlflowClient
+    from word_energy.tracking import tracking_uri
+    client = MlflowClient(tracking_uri()); exp = client.get_experiment_by_name(H.EXPERIMENT)
+    done = {r.data.tags['mlflow.runName'] for r in client.search_runs([exp.experiment_id], "tags.stage = 'pindaan16' and attributes.status = 'FINISHED'",
+                                                                      max_results=1000)}
+    have = {e.path.split('/')[-1] for e in vol.listdir('/out')}; n = 0
+    for g, c, a, s in H.jobs():
+        name = f'{a}_{g}_{c}_{s}'
+        if H.run_name(a, g, c, s) in done or f'{name}.json' not in have or f'{name}.npz' not in have:
+            continue
+        meta = json.loads(b''.join(vol.read_file(f'/out/{name}.json')))
+        with np.load(io.BytesIO(b''.join(vol.read_file(f'/out/{name}.npz')))) as z:
+            params = {k: z[k] for k in z.files}
+        H.log_training(a, g, c, s, dict(meta, params=params), 'remote_simulator', f"Modal CPU container (2 cores, 2 GiB), {meta['env']['platform']}"); n += 1
+    missing = [H.run_name(a, g, c, s) for g, c, a, s in H.jobs() if H.run_name(a, g, c, s) not in done]
+    print(json.dumps({'logged_now': n, 'not_in_mlflow_before': len(missing)}))
 
 
 def _local():
@@ -70,10 +132,34 @@ def main(mode: str = 'equiv'):
         done = {r.data.tags['mlflow.runName'] for r in client.search_runs([exp.experiment_id], "tags.stage = 'pindaan16' and attributes.status = 'FINISHED'",
                                                                           max_results=1000)}
         todo = [j for j in H.jobs() if H.run_name(j[2], j[0], j[1], j[3]) not in done]
-        datas = {(g, c): H.generate16(g, c) for g, c in {(j[0], j[1]) for j in todo}}
-        args = [(a, s, datas[(g, c)]['train_center'], datas[(g, c)]['train_cues'], H.N_C, H.N_Q) for g, c, a, s in todo]
-        print(f'{len(todo)} jobs on Modal', flush=True)
-        for (g, c, a, s), res in zip(todo, train_remote.starmap(args)):
+        import hashlib, io
+        shas = {}
+        with vol.batch_upload(force=True) as batch:
+            for g, c in sorted({(j[0], j[1]) for j in todo}):
+                d = H.generate16(g, c); ce, cu = d['train_center'].astype(np.int64), d['train_cues'].astype(np.int64)
+                shas[(g, c)] = hashlib.sha256(ce.tobytes() + cu.tobytes()).hexdigest(); buf = io.BytesIO()
+                np.savez_compressed(buf, train_center=ce.astype(np.int16), train_cues=cu.astype(np.int16)); buf.seek(0)
+                batch.put_file(buf, f'/{g}_{c}.npz')
+        print(f'uploaded {len(shas)} datasets; {len(todo)} jobs on Modal', flush=True)
+        args = [(g, c, a, s, shas[(g, c)], H.N_C, H.N_Q) for g, c, a, s in todo]; failed = []
+        for out in train_remote_key.starmap(args, order_outputs=False, return_exceptions=True):
+            if isinstance(out, BaseException):
+                failed.append(repr(out)); print('FAILED', repr(out), flush=True); continue
+            (g, c, a, s), res = out
             H.log_training(a, g, c, s, res, 'remote_simulator', f"Modal CPU container (2 cores, 2 GiB), {res['env']['platform']}")
+        print(json.dumps({'failed': failed}), flush=True)
+    elif mode == 'spawn':
+        eq = client.search_runs([exp.experiment_id], "tags.mlflow.runName = 'ising-b-p16-modal-equivalence'", order_by=['start_time DESC'])
+        if not eq or eq[0].data.tags.get('equivalent') != 'True':
+            raise SystemExit('equivalence check missing or failed')
+        done = {r.data.tags['mlflow.runName'] for r in client.search_runs([exp.experiment_id], "tags.stage = 'pindaan16' and attributes.status = 'FINISHED'",
+                                                                          max_results=1000)}
+        todo = [j for j in H.jobs() if H.run_name(j[2], j[0], j[1], j[3]) not in done]; shas = _upload(H, todo)
+        calls = [train_to_volume.spawn(g, c, a, s, shas[(g, c)], H.N_C, H.N_Q) for g, c, a, s in todo]
+        print(f'spawned {len(calls)} detached jobs', flush=True)
     else:
-        raise SystemExit('mode must be equiv or all')
+        raise SystemExit('mode must be equiv, all or spawn')
+
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'collect':
+    collect()

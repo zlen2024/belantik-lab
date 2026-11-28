@@ -477,3 +477,51 @@ Ulasan: [TERRA_ISING_B_P15_REVIEW.md](TERRA_ISING_B_P15_REVIEW.md). Terra menjal
 - **Terra mengakui** cadangan R4 asalnya (T3 berasaskan M0 gagal null) mempunyai had reka bentuk yang kini terdedah.
 
 **Tindakan seterusnya (Opus dan Terra bersetuju):** pradaftar eksperimen sintetik H_shared berpasangan. Generator independent dan shared dipadankan (bilangan center, vocab, window, prevalens, bajet), dengan ≥ 3 seed generator bebas × 3 seed latihan berpasangan, analisis berkelompok mengikut seed generator, serta sel 50:50 dan minoriti. Memerlukan keputusan pengguna.
+
+## Pindaan 16: ujian sintetik H_shared — `h_shared_supported` (kawalan dalaman 90:10 juga bergerak, critic dipanggil)
+
+Run keputusan `ising-b-p16-decision` = `2e4812f06884497bbcd07c72eec0d74d`. Terdapat 60 latihan (`ising-b-p16-{IB2,B2}-g{G}-{cond}-seed{s}`):
+- 2 dijalankan di CPU laptop (`cpu_gpu_simulator`), termasuk latihan kesetaraan.
+- 58 dijalankan di Modal CPU (`remote_simulator`, 2 core, 2 GiB, Linux gVisor), dengan imej dipin kepada JAX 0.12.0.1, numpy 2.5.4, optax 0.2.9 dan scipy 1.18.1.
+
+Persekitaran: rujukan klasik float64. Tiada THRML atau hardware.
+
+**Kesetaraan Modal berbanding laptop [Ukur]** (run `ising-b-p16-modal-equivalence`): beza loss akhir 3.2e-12, beza AUC 0, beza parameter maksimum 5.8e-10, semuanya dalam toleransi 1e-6. Oleh itu Modal digunakan untuk baki latihan.
+
+**Kos [Ukur]:** latihan 8–37 s setiap satu (median 17 s), jumlah ≈ 20 min CPU. Masa sebenar di Modal ±3 minit (detached, serentak). Anggaran kos Modal < $0.10.
+
+**Insiden pelaksanaan [Ukur]:** dua cubaan awal `--mode all` gagal kerana sambungan klien terputus (`StreamTerminatedError: Connection lost`) sebelum ada latihan yang dilog. Cara pelaksanaan kemudian ditukar:
+- Data TRAIN dimuat naik sekali ke Volume, dengan semakan hash di container.
+- Latihan dijalankan secara detached dan menulis hasil ke Volume, kemudian dikutip dan dilog di laptop.
+
+Teras latihan, data dan aturan tidak berubah. Ini perubahan pengangkutan sahaja.
+
+**Gate beku [Ukur]:** oracle AUC_bal 50:50 ialah .992–.994 pada semua sel, jadi generator sah.
+
+| Generator | IB2s independent | IB2s shared | Δ_g | Gate (i) ind / sh |
+|---|---|---|---|---|
+| 20261201 | .556 | .981 | +.426 | gagal / lulus |
+| 20261202 | .574 | .952 | +.379 | gagal / lulus |
+| 20261203 | .564 | .944 | +.380 | gagal / lulus |
+| 20261204 | .554 | .981 | +.427 | gagal / lulus |
+| 20261205 | .548 | .960 | +.412 | gagal / lulus |
+
+Keputusan: shared lulus 5/5, independent lulus 0/5, Δ_g > 0 bagi 5/5, dan min Δ = +.405 (≥ .10). Verdict beku: **`h_shared_supported`**. Semua 15 pasangan (generator, seed) mempunyai Δ antara +.315 dan +.453.
+
+**Deskriptif [Ukur]** (min atas 5 generator × 3 seed):
+
+| | IB2s ind | IB2s sh | B2 ind | B2 sh |
+|---|---|---|---|---|
+| 50:50 bal | .559 | .964 | .879 | .984 |
+| 90:10 bal (**tidak dikongsi**) | .840 | .982 | .950 | .992 |
+| 90:10 bb | .717 | .947 | .883 | .953 |
+| CE semua window | 4.680 | 4.418 | 4.333 | 4.209 |
+| Perpecahan palsu satu-sense (center 0–9) | .099 | .133 | .086 | .075 |
+
+- B2 juga naik dalam keadaan shared: Δ 50:50 ialah +.040 hingga +.153 mengikut generator.
+- **Penting [Ukur]:** kumpulan 90:10, yang sengaja **tidak** dikongsi dan sepatutnya menjadi kawalan dalaman, turut naik bagi IB2s (.840 → .982). Kesan perkongsian bukan terhad kepada center yang dikongsi. Ia mengubah pembelajaran code secara global.
+
+**Bacaan awal (sebelum critic) [Inferens]:**
+- Dalam keadaan shared, IB dari kosong benar-benar mempelajari sense (≈ .96, hampir oracle), dan dalam independent ia gagal (≈ .56). Ini menghasilkan semula kegagalan R3 dan menunjukkan generator, bukan keluarga IB, yang menentukannya.
+- Tetapi kawalan 90:10 juga naik. Mekanismenya mungkin bukan "sense yang dikongsi mudah dipelajari" secara tempatan. Penjelasan alternatif: keadaan shared mempunyai **lebih sedikit topik berbeza** (60 topik dua-sense, berbanding 100 dalam independent), jadi beban code Ising6 untuk 300 cue lebih ringan, dan setiap topik dilihat 3× lebih banyak. Ini **beban/kekerapan topik**, satu pengacau yang tidak dikawal oleh reka bentuk beku. Ia perlu dibezakan sebelum dakwaan "perkongsian merentas center" dibuat dengan kuat.
+- Dakwaan beku yang dibenarkan (§16.4) kekal: pada generator ini, perkongsian membolehkan resipi P10 dari kosong lulus gate R3, dan tanpa perkongsian ia gagal. Mekanisme khususnya belum dikenal pasti.
