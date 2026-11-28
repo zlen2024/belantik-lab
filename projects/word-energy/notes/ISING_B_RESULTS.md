@@ -250,3 +250,26 @@ Ambang (i) ialah .747. IB2d: (i) 3/3, (ii) 3/3. IB2d0 (kawalan yang menentukan):
 - Resipi kini memerlukan **guru klasik B2** (softmax d = 21). Model akhir IB adalah Ising sepenuhnya (selector + blok leaf Ising6), tetapi dakwaan "IB boleh dilatih hujung ke hujung dalam keluarga Ising sahaja" **tidak** disokong.
 - Data sintetik sahaja, 3 seed. Pseudoword (R4) dan THRML (R5) belum diuji; Pindaan 12 hanya meliputi R3. R4 memerlukan pindaan baharu (guru B2 R4 pw3b) dan keputusan pengguna.
 - IB2d0 seed 43 paling dekat dengan ambang (.782) dan CE B1m − arm paling kecil (+.02).
+
+## Pindaan 12: tafsiran disemak selepas critic Opus (run `ising-b-r3-p12-critic` = `6646fdb7b5e7493399c8de6d1329a81c`)
+
+Butiran penuh: [ISING_B_P12_CRITIC.md](ISING_B_P12_CRITIC.md). Verdict `ib_codes_recover_senses` **tidak diubah**. Diagnostik baharu adalah post hoc, menggunakan window generator segar (seed 99991); EVAL beku, SemCor dan holdout tidak dibaca.
+
+- **[Ukur] Keputusan lulus adalah tulen.** Tiada kebocoran: guru B2 hanya dilatih pada TRAIN, fit distill hanya membaca parameter B2, dan pasangan sama dengan Pindaan 10. Pada window segar, IB2d0 memberi .838 / .799 / .788 (seed 43 kekal ≈ .04 di atas ambang). Gain co-occurrence window segar IB2d0 ialah .115–.136 (B2 .14).
+- **[Lean]** [IsingBP12Critic.lean](../theory/IsingBP12Critic.lean): pemetaan (t0, t1) ↔ (a, κ) ialah bijeksi yang mengekalkan emisi, tanda prior `π = pi_B0 − pi_B1` betul, dan posterior pada κ = 0, π = 0 tepat 1/2. Disahkan semula oleh Claude (exit 0, tiada `sorry`).
+- **[Ukur] Kawalan post hoc** (resipi beku, AUC 50:50 pada window segar):
+  - **C0** (code distill kekal, `a` daripada draw P10): .77 / .79 / .84, tetapi CE TRAIN lebih buruk daripada IB1 dalam 2/3 seed. Maklumat sense berada dalam code.
+  - **M0** (code difit kepada marginal campuran B2, tanpa pecahan): .62 / .51 / .51. Kembali kepada kegagalan P10.
+  - **R0** (pecahan guru diganti pecahan rawak sama saiz): .52 / .53 / .52. Latihan tidak menemui sense dan tidak mengekalkan pecahan itu. Kaveat: guru R0 lebih sukar difit (KL .24–.30).
+- **[Ukur] Selepas latihan, κ IB2d0 sejajar dengan κ guru** (|cos| .75–.87, berbanding .31–.47 bagi draw awal). IB2d0 mewarisi kesilapan gurunya lebih kerap daripada seed B2 bebas (.58 berbanding .41–.51 bagi seed 17 dan 29; tiada lebihan pada seed 43).
+
+**Pindaan tafsiran (menggantikan dua dakwaan dalam bahagian Pindaan 12 R3 di atas):**
+- Ayat "IB2d0 **menemui sense sendiri**" dan "selector tidak disalin; ia dipelajari" adalah **dakwaan berlebihan**. Yang betul: pada κ = 0 posterior tepat 1/2, tetapi maklumat sense sudah berada dalam code dan `a` yang diwarisi daripada pecahan komponen guru. Latihan mempelajari κ dan π ke arah pecahan guru itu.
+- **Tafsiran yang disokong:** dengan code Ising6 yang mewarisi pecahan komponen B2, IB mempelajari selector sehingga setara B2. Code yang hanya fit marginal (M0) atau mempunyai pecahan rawak (R0) tidak mencukupi.
+- **H_code (versi sempit) disokong:** bottleneck P10/P11 ialah struktur pecahan dalam code, bukan kualiti fit marginal dan bukan sekadar sebarang pecahan.
+- **Tidak disokong:** IB dilatih hujung ke hujung dalam keluarga Ising.
+- **Hipotesis bersaing H_copy:** IB2d0 sebahagian besarnya melatih semula selector B2 di atas mampatan Ising6 emisi B2, jadi hasilnya mengikut kualiti guru. Ujian pembeza (belum dijalankan, perlu pradaftar): lengkung kebergantungan guru, iaitu distill daripada guru B2 yang dilemahkan (AUC guru ≈ .6–.83). Cerun ≈ 1 bermaksud H_copy; IB2d0 yang konsisten mengatasi guru lemah bermaksud latihan IB menambah nilai.
+
+**Syarat untuk pradaftar R4 (cadangan critic):** IB2d0 kekal arm penentu; M0 (dan/atau R0) sebagai kawalan wajib, dengan lulus hanya jika IB2d0 lulus **dan** M0 gagal; lapor AUC/CE guru dan nisbah IB2d0/B2; baseline Ising hujung ke hujung (resipi IB2 P10 pada pw3b); deskriptif κ berbanding guru, pewarisan kesilapan, dan gain co-occurrence init/akhir; dakwaan ditulis sebagai "IB distill daripada guru klasik". Untuk R5, checkpoint ditag `trained_with_classical_teacher=true`.
+
+**Ulasan Astra:** tertangguh kerana had penggunaan; rujuk [ASTRA_ISING_B_P12_REVIEW.md](ASTRA_ISING_B_P12_REVIEW.md) kemudian.
