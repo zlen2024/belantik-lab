@@ -806,3 +806,56 @@ Gate R3 Pindaan 10 dikenakan pada setiap arm secara berasingan (IB2 digantikan d
 - Latihan: 3 (IB2ws) + 12 (IB2wsk) = 15 latihan CPU, masing-masing ≈ 15–40 s.
 - R4/R5 tidak dijalankan tanpa keputusan pengguna selepas R3.
 - SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
+
+## Pindaan 12 (28 November 2026): IB2-distill, code Ising6 daripada guru B2 bebas label (keputusan pengguna "Ya, pradaftar")
+
+**Latar.** Pindaan 11 gagal (`ib_opt_not_sufficient`, gate `6dd1fe40…`). Critic ([ISING_B_P11_CRITIC.md](ISING_B_P11_CRITIC.md), run `2b850aa8…`) mendapati tiada bug, dan mencadangkan **H_code**: bottleneck IB ialah mempelajari code cue Ising6 yang bermaklumat sense. Titik IB2 dengan code yang baik memulihkan sense walaupun bermula simetri, tetapi code daripada init rawak atau IB1 tersangkut dalam lembah fit marginal. Verdict Pindaan 10 dan 11 tidak diubah. Pindaan ini dibekukan sebelum kod distill ditulis.
+
+### 12.1 Yang kekal
+
+Sama dengan Pindaan 11 §11.1: keluarga IB2 (Ising6, `tanh`, model tidak diubah), objektif LOO, data R3 `949e3308…`, pasangan seed 20261130, seed 17/29/43, resipi latihan 6000 update / batch 128 / Adam .01 / clip 5 / `batches(n, seed, 6000)`, had 1800 s dan 2 GiB, gate R3 (i)–(iii) dengan rujukan IB1 Pindaan 10.
+
+### 12.2 Distill (init sahaja, tanpa label dan tanpa window data)
+
+**Guru.** Checkpoint `sense-b-r3-B2-seed{s}` (Pindaan 9, K = 2, d = 21, dilatih pada TRAIN tanpa label sense) bagi seed yang sama. Hanya parameter B2 dibaca.
+
+**Sasaran.** Bagi setiap center w dan komponen z ∈ {0, 1}: `p_B(c | w, z) = softmax_c(e_c · t_{w,z} + b_c)` dan berat `ρ_B(z | w) = softmax(pi_w)_z`.
+
+**Fit.** Keluarga emisi IB6 (parametrisasi beku: `2.5 tanh` / `2 tanh`), dengan code `biases`, `internal`, bias `b` dikongsi dan medan bebas `t_{w,z} ∈ ℝ⁶`, meminimumkan
+`(1/N_c) Σ_w Σ_z ρ_B(z|w) · KL(p_B(·|w,z) ‖ p_IB(·|t_{w,z}))`.
+- Init: `biases`, `internal` ~ .1·N, `b` = 0, `t` ~ N(0, 1), daripada `jax.random.key(1000·s + r)`.
+- Adam dengan cosine decay daripada .03 ke .05 × .03, 6000 langkah full batch (resipi `family_fit` critic).
+- 3 restart r = 0, 1, 2; pilih objektif fit terendah. Pemilihan ini hanya membaca guru B2.
+
+**Pemetaan ke IB2** (z = 0 ↔ h = +1): `a_w = (t_{w,0} + t_{w,1})/2`, `κ_w = (t_{w,0} − t_{w,1})/2`.
+
+### 12.3 Arm
+
+| Arm | Peranan | Code, `b`, `a` | κ | π |
+|---|---|---|---|---|
+| **IB2d** | distill penuh | daripada fit | daripada fit | `pi_B[w,0] − pi_B[w,1]` |
+| **IB2d0** | **kawalan wajib** (menentukan H_code) | daripada fit | draw Pindaan 10 (`.01·N`, `SeedSequence([seed, 10])`) | 0 |
+
+Kedua-dua arm kemudian dilatih dengan resipi beku (6000 update). IB2d0 memisahkan "code yang baik" daripada "selector disalin daripada B2".
+
+### 12.4 Gate dan aturan bacaan (beku)
+
+Gate R3 Pindaan 10 dikenakan pada setiap arm: (i) AUC_bal 50:50 − .5 ≥ .5·(oracle − .5); (ii) CE dua-sense arm < IB1; (iii) IB1 = .5 tepat. Lulus jika (i) dan (ii) dalam ≥ 2/3 seed dan (iii).
+
+| IB2d0 | IB2d | Verdict | Bacaan | R4? |
+|---|---|---|---|---|
+| lulus | apa-apa | `ib_codes_recover_senses` | H_code disokong: dengan code yang baik, IB memulihkan sense sendiri. Guru klasik ialah sebahagian resipi latihan yang mesti dilaporkan | Keputusan pengguna |
+| gagal | lulus | `ib_needs_teacher_selector` | Code sahaja tidak cukup; pemisahan bergantung pada selector yang disalin. H_code dilemahkan | Keputusan pengguna (dilabel "distill penuh") |
+| gagal | gagal | `ib_distill_fails` | Keluarga emisi Ising6 dengan resipi ini tidak memadai walaupun dengan guru. Critic; cabang ke keluarga emisi lain | Tidak |
+
+**Deskriptif (bukan gate):**
+- objektif fit distill (KL berwajaran) bagi setiap seed dan restart;
+- AUC 50:50 dan 90:10 **sebelum** latihan (titik init) dan selepas latihan;
+- **gain co-occurrence EVAL** = CE marginal (selector-off) − CE LOO pada window dua-sense, kerana critic mendapati gate (ii) lulus terutamanya melalui CE marginal;
+- TV antara komponen, prior dominan, CE arm − B2, B1m − arm, 90:10 `bb`, loss TRAIN penuh.
+
+### 12.5 Bajet dan larangan
+
+- 3 fit distill × 3 restart, kemudian 6 latihan CPU (2 arm × 3 seed).
+- R4/R5 tidak dijalankan tanpa keputusan pengguna.
+- SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
