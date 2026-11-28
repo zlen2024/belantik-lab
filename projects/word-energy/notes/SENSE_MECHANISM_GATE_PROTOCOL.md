@@ -1001,3 +1001,59 @@ Selain `ib_transfers_teacher_senses`, critic Opus dipanggil.
 - 9 fit distill (≈ 20 min setiap fit split, ≈ 10 min fit M0) + 12 latihan IB (≈ 1 min setiap satu), CPU. Had setiap run 2 jam dan 2 GiB, termasuk fasa fit.
 - R5 (THRML) tidak dijalankan tanpa keputusan pengguna dan pindaan berasingan.
 - SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada PW-EVAL. Tiada cloud, Extropic atau hardware.
+
+## Pindaan 16 (28 November 2026): ujian sintetik H_shared untuk IB dari kosong (keputusan pengguna "Ya, pradaftar H_shared")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan" berasingan. Verdict Pindaan 9–15 tidak diubah.
+
+**Latar.** Pada P15 R4, IB dari kosong (IB2s, resipi P10) setara guru B2 (.583 berbanding .580), sedangkan pada R3 sintetik ia gagal (.62–.66). Critic Opus P15 dan Terra mencadangkan **H_shared**: resipi IB P10 mempelajari code bermaklumat sense apabila profil cue setiap sense juga muncul pada center lain dalam korpus. Generator R3 memberi setiap (center, sense) topik unik yang tidak dikongsi. Ujian post hoc critic (seed 4242, 2 seed model) memberi IB2 .61–.62 apabila topik bebas dan .935–.968 apabila dikongsi. Ujian itu **tidak dipradaftar** dan tidak digunakan dalam keputusan ini. Terra menekankan penjelasan lain yang masih terbuka (saiz data, vocab, kesukaran, kriteria gate). Pindaan ini menguji H_shared secara prospektif dengan generator terkawal. Ia **hanya sintetik** dan tidak menyentuh PW-EVAL, SemCor atau holdout.
+
+### 16.1 Generator (dipadankan; satu-satunya beza ialah perkongsian topik)
+
+Asas: generator beku R3 (`scripts/build_sense_b_synthetic.py`, Pindaan 9 §9.3), dengan parameter yang sama: 300 cue, topik 30 cue, .8 seragam atas topik + .2 latar Zipf(1), k seragam {2,3,4}, 600 TRAIN dan 300 EVAL kejadian setiap center, setiap kejadian dokumen sendiri.
+
+- Center 0–29: kumpulan R3 asal (0–9 satu sense; 10–19 dua sense 50:50; 20–29 dua sense 90:10), topik dicabut seperti R3.
+- **Center 30–69 (tambahan, satu sense, kumpulan 3):** 40 center, masing-masing 600/300 kejadian.
+  - **independent:** setiap center tambahan menerima topik baharu yang dicabut bebas (seperti R3).
+  - **shared:** center tambahan `30 + j` menyalin tepat taburan cue sense `j mod 2` bagi center `10 + ⌊j/2⌋`. Setiap sense bagi setiap center 50:50 dikongsi oleh tepat dua center satu-sense. Kumpulan 90:10 **tidak** dikongsi dan menjadi kawalan dalaman (deskriptif).
+- Kedua-dua keadaan mempunyai bilangan center, vocab, bilangan window, prevalens dan bajet latihan yang sama. Aliran RNG: generator yang sama digunakan untuk kumpulan 0–29 dalam kedua-dua keadaan (topik, prevalens dan window center 0–29 sama tepat), dan aliran berasingan (`SeedSequence([g, 16, 1])`) untuk topik dan window center tambahan. Ini diuji dengan fixture.
+- **Seed generator:** g ∈ {20261201, 20261202, 20261203, 20261204, 20261205}. Seed ini baharu: bukan seed R3 20261130 dan bukan seed post hoc 4242.
+
+### 16.2 Model dan latihan
+
+- **IB2s (penentu):** resipi beku Pindaan 10 tepat (`IBm.init_params(seed, 70, 300, 'IB2')` dan `optimise` dalam `run_ising_b.py`, 6000 update, batch 128, Adam .01, clip 5), seed latihan 17/29/43. Tiada guru dan tiada warm start.
+- **B2 (deskriptif):** resipi beku B2 (d = 21), seed yang sama. Ia menunjukkan sama ada keadaan juga mengubah kesukaran bagi model klasik.
+- **Oracle:** posterior generator sebenar (seperti R3).
+- Jumlah: 5 generator × 2 keadaan × 3 seed × 2 model = **60 latihan**.
+
+### 16.3 Penilaian (per generator, per keadaan)
+
+Seperti R3 (`r3()` dalam `run_ising_b.py`): bacaan posterior selector, similarity 1 − TV, pasangan `sample_pairs` dan `sample_typed` dengan `PAIR_SEED`, center satu-sense tidak dinilai. AUC_bal 50:50 per seed = min atas center 10–19.
+
+**Gate R3 (i) bagi (g, keadaan):** min-seed AUC_bal 50:50 IB2s − .5 ≥ .5 · (oracle − .5) (sama dengan R3).
+
+**Kontras utama:** `Δ_g` = min-seed AUC_bal 50:50 IB2s(shared) − IB2s(independent), berpasangan mengikut generator g. Unit analisis ialah **generator** (5 kelompok). Seed latihan dipuratakan dalam generator, dan tiada bootstrap merentas seed latihan sebagai unit bebas.
+
+### 16.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Oracle AUC_bal 50:50 < .90 dalam mana-mana (g, keadaan) | `generator_invalid` (tiada kesimpulan) |
+| 1 | Gate (i) lulus pada keadaan **independent** bagi ≥ 3/5 generator | `independent_also_passes`: kegagalan R3 tidak dihasilkan semula dengan 70 center; H_shared tidak diperlukan untuk menerangkan R4 |
+| 2 | Gate (i) lulus pada **shared** bagi ≥ 4/5 generator, gagal pada **independent** bagi ≥ 4/5 generator, `Δ_g` > 0 bagi 5/5 generator, dan min `Δ_g` ≥ .10 | `h_shared_supported` |
+| 3 | `Δ_g` > 0 bagi ≥ 4/5 generator dan min `Δ_g` ≥ .05, tetapi syarat 2 tidak penuh | `sharing_helps_partially` |
+| 4 | Selainnya | `h_shared_not_supported` |
+
+Selain `h_shared_supported`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif:** `Δ_g` per generator dan per seed; 90:10 (bal, aa, bb) dalam kedua-dua keadaan, iaitu kawalan dalaman kerana 90:10 tidak dikongsi; B2 dan oracle per keadaan; B2 shared − independent; CE held-out-cue IB2s dan B2; perpecahan palsu pada center satu-sense (termasuk center tambahan); kos.
+
+**Dakwaan yang dibenarkan jika `h_shared_supported`:** "Pada generator sintetik terkawal, perkongsian profil cue sense merentas center membolehkan resipi IB P10 dari kosong melepasi gate R3; tanpa perkongsian ia gagal." **Tidak dibenarkan:** bahawa perkongsian ialah *satu-satunya* sebab kejayaan R4, atau apa-apa tentang SemCor, THRML atau hardware.
+
+### 16.5 Persekitaran, bajet dan larangan
+
+- **Tier:** rujukan klasik (float64, enumerasi tepat 2 × 64 state per cue). Tiada THRML atau hardware.
+- **Pelaksanaan:** dijangka > 30 min CPU tempatan (60 latihan × ≈ 1–1.5 min), jadi mengikut arahan pengguna run dicadangkan di **Modal (CPU, selari)**. Dalam MLflow: `device_class = remote_simulator`, imej dipin kepada versi JAX/numpy `.venv`. **Semakan kesetaraan sebelum ukuran:** satu latihan (g = 20261201, independent, IB2s, seed 17) dijalankan secara tempatan dan di Modal. Loss akhir dan AUC mesti sama dalam toleransi 1e-6; jika tidak, run Modal dihentikan dan semuanya dijalankan secara tempatan. Semua run dilog dalam MLflow SQLite tempatan. Modal hanya mengembalikan checkpoint dan sejarah, dan tiada data selain generator sintetik dihantar.
+- **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB; jumlah kos Modal mengikut anggaran yang diluluskan pengguna semasa "Ya, jalankan".
+- SemCor (termasuk 70 fail outer-reserved), holdout dan PW-EVAL tidak disentuh. Tiada tuning: hiperparameter dan generator tetap seperti di atas. Ujian post hoc critic (seed 4242) tidak digunakan.
+- R5 (THRML) tidak dijalankan tanpa keputusan pengguna dan pindaan berasingan.
