@@ -903,3 +903,40 @@ Margin .03 sama dengan margin `IB_vs_B2` Pindaan 10 dan setanding dengan beza an
 - 15 latihan guru (≤ 1600 update) + 15 fit distill + 15 latihan IB, CPU, masing-masing ≤ 1800 s dan 2 GiB.
 - Hanya data sintetik R3; tiada R4/R5.
 - SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
+
+## Pindaan 14 (28 November 2026): ujian putaran θ pecahan guru untuk IB2-distill (keputusan pengguna "Ujian putaran θ")
+
+**Latar.** Pindaan 13 memberi verdict beku `ib_adds_beyond_teacher`, tetapi critic Opus ([ISING_B_P13_CRITIC.md](ISING_B_P13_CRITIC.md), run `9e254034…`) mendapati ia artifak: guru early stopping berada pada tahap peluang dengan pecahan yang tidak berkaitan sense, dan data menyokong **H_copy+b** (`A_S ≈ .5 + α(A_T − .5) + b`, α ≈ .8–1, b ≈ +.04–.06). Pindaan ini menguji **H_add** (latihan IB menguatkan guru separa) dengan tombol yang meliputi julat guru separa. Ia dibekukan sebelum kod ditulis. Verdict Pindaan 10–13 tidak diubah.
+
+### 14.1 Guru diputar (tanpa label)
+
+- Asas: checkpoint guru penuh `sense-b-r3-B2-seed{s}` (Pindaan 9) bagi setiap seed 17/29/43. Hanya parameter B2 dibaca.
+- Bagi setiap center w: `m_w = (t_w0 + t_w1)/2`, `Δ_w = (t_w0 − t_w1)/2`, `u_w = Δ_w/|Δ_w|`. `r_w` ialah vektor unit rawak ortogonal kepada `u_w` (21-d), daripada `np.random.default_rng(777 + s)` (draw normal, unjuran Gram–Schmidt, dinormalkan), sama dengan semakan kebolehlaksanaan critic.
+- Guru diputar: `t_wz = m_w ± |Δ_w|(cos θ·u_w + sin θ·r_w)`. Parameter lain (`e`, `b`, `pi`) tidak berubah. Magnitud pecahan dan TV komponen hampir tidak berubah; hanya arahnya.
+- **θ ∈ {45°, 55°, 65°, 75°}**, dipilih daripada kebolehlaksanaan critic pada guru sahaja (A_T ≈ .78 / .68 / .57 pada 45 / 60 / 75°), sebelum sebarang pelajar dilatih.
+
+### 14.2 Pelajar dan baseline
+
+- Bagi setiap (seed, θ): fit distill Pindaan 12 §12.2 kepada guru diputar (3 restart, pilih objektif fit terendah), kemudian **IB2d0** (κ = draw `.01·N` Pindaan 10, π = 0) dengan resipi beku 6000 update.
+- Baseline "IB dari kosong": checkpoint `ising-b-r3-IB2-seed{s}` Pindaan 10 (tiada latihan semula).
+- Jumlah: 12 fit distill + 12 latihan IB, CPU.
+
+### 14.3 Ukuran
+
+Pada EVAL R3 dengan pasangan Pindaan 10 (seed 20261130), AUC_bal 50:50 makro: `A_T` (guru diputar), `A_S` (pelajar), `A_0` (IB2 P10 seed yang sama). **Titik separa:** (seed, θ) dengan `A_T ∈ [.60, .80]`.
+
+### 14.4 Aturan keputusan (beku)
+
+| Keadaan (atas titik separa) | Verdict | Bacaan |
+|---|---|---|
+| Kurang daripada 3 titik separa | `teacher_range_insufficient` | Tidak konklusif |
+| min(A_S − A_T) ≥ +.03 **dan** min(A_S − max(A_T, A_0)) ≥ +.03 | `ib_adds_beyond_teacher` | H_add: latihan IB menguatkan guru separa melebihi guru dan IB dari kosong |
+| min(A_S − A_T) ≤ −.03 | `ib_below_teacher` | IB kehilangan isyarat guru |
+| selain itu | `ib_tracks_teacher` | H_copy+b disokong |
+
+**Deskriptif:** semua titik (termasuk di luar julat separa); cerun OLS `A_S − .5` terhadap `A_T − .5`; bilangan center yang diselesaikan (AUC center > .8) oleh guru dan pelajar, center tambahan pelajar dan pertindihan; objektif fit distill; TV komponen guru diputar; CE pelajar − guru; gain co-occurrence EVAL pelajar.
+
+### 14.5 Bajet dan larangan
+
+- 12 titik, masing-masing ≈ 2 minit, CPU, ≤ 1800 s dan 2 GiB setiap titik. Hanya data sintetik R3; tiada R4/R5.
+- SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
