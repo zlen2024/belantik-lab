@@ -273,3 +273,30 @@ Butiran penuh: [ISING_B_P12_CRITIC.md](ISING_B_P12_CRITIC.md). Verdict `ib_codes
 **Syarat untuk pradaftar R4 (cadangan critic):** IB2d0 kekal arm penentu; M0 (dan/atau R0) sebagai kawalan wajib, dengan lulus hanya jika IB2d0 lulus **dan** M0 gagal; lapor AUC/CE guru dan nisbah IB2d0/B2; baseline Ising hujung ke hujung (resipi IB2 P10 pada pw3b); deskriptif κ berbanding guru, pewarisan kesilapan, dan gain co-occurrence init/akhir; dakwaan ditulis sebagai "IB distill daripada guru klasik". Untuk R5, checkpoint ditag `trained_with_classical_teacher=true`.
 
 **Ulasan Astra:** tertangguh kerana had penggunaan; rujuk [ASTRA_ISING_B_P12_REVIEW.md](ASTRA_ISING_B_P12_REVIEW.md) kemudian.
+
+## Pindaan 13: lengkung kebergantungan guru — verdict beku `ib_adds_beyond_teacher` (tafsiran samar, critic dipanggil)
+
+- **Spec:** Pindaan 13, commit `64596d7`. **Kod:** `d3659b3` (3 ujian baharu lulus sebelum run).
+- **Run keputusan:** `b1c68f1bdedf4e0eaeeba86da6018a34` (`ising-b-r3-pindaan13-curve`). 15 titik `ising-b-r3-tcurve-U{U}-seed{s}`, masing-masing ≈ 105 s. U = 6000 menggunakan semula Pindaan 12.
+- **Preflight:** replay guru U = 6000 seed 17 = `sense-b-r3-B2-seed17` tepat (beza maksimum 0.0).
+- Rujukan klasik CPU; EVAL R3 dengan pasangan Pindaan 10. SemCor/holdout tidak dibaca.
+
+**[Ukur] Titik** (`A_T` = AUC_bal 50:50 guru, `A_S` = pelajar IB2d0, Δ = A_S − A_T):
+
+| U | seed 17: A_T → A_S (Δ) | seed 29 | seed 43 |
+|---|---|---|---|
+| 100 | .498 → .595 (+.097) | .505 → .572 (+.067) | .497 → .510 (+.014) |
+| 200 | .496 → .516 (+.020) | .505 → .557 (+.052) | .501 → .555 (+.055) |
+| 400 | .502 → .514 (+.012) | .507 → .503 (−.005) | .500 → .654 (+.154) |
+| 800 | .548 → .643 (+.095) | .572 → .539 (−.034) | .503 → .531 (+.028) |
+| 1600 | .603 → .629 (+.026) | .645 → .659 (+.014) | .601 → .658 (+.057) |
+| 6000 (P12) | .829 → .837 (+.008) | .813 → .799 (−.013) | .834 → .782 (−.052) |
+
+**[Ukur] Aturan beku:** 15 titik guru lemah (A_T < .75); min Δ = **+.043**; Δ > 0 dalam 13/15 (.87). Jadi **`ib_adds_beyond_teacher`**. Cerun OLS (deskriptif) = .78. Objektif fit distill meningkat dengan U (.015–.019 pada U = 100 hingga .083–.093 pada U = 1600; P12 .11–.12).
+
+**[Inferens, menunggu critic] Mengapa tafsiran ini samar:**
+- **Julat guru tidak seperti yang diharapkan.** 12/15 guru lemah berada hampir pada peluang (A_T .50–.57); hanya U = 1600 memberi guru separa (.60–.65). Tiada guru dalam .65–.80.
+- **"Menambah nilai" di atas guru peluang mungkin hanya keupayaan IB sendiri.** Pelajar daripada guru peluang mencapai .50–.65, iaitu setanding IB2 hujung ke hujung Pindaan 10 (.62–.66). Ini kawalan yang sepadan dengan isyarat yang didakwa.
+- **Pada guru separa (U = 1600), pelajar sedikit di atas guru** (+.014 hingga +.057, min +.032) tetapi kekal jauh di bawah ambang R3 (.747). Tiada bukti IB menguatkan guru separa ke tahap B2.
+- **Pada guru kuat (6000), pelajar sama atau sedikit di bawah guru** (−.05 hingga +.01).
+- Bacaan sementara: IB mengikut guru pada skala besar (cerun .78, ditambah keupayaan asas kecil sendiri), bukan menemui sense secara bebas. Verdict beku tidak diubah; critic Opus dipanggil kerana kawalan (IB P10) sepadan dengan isyarat yang didakwa.
