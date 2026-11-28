@@ -525,3 +525,34 @@ Keputusan: shared lulus 5/5, independent lulus 0/5, Δ_g > 0 bagi 5/5, dan min �
 - Dalam keadaan shared, IB dari kosong benar-benar mempelajari sense (≈ .96, hampir oracle), dan dalam independent ia gagal (≈ .56). Ini menghasilkan semula kegagalan R3 dan menunjukkan generator, bukan keluarga IB, yang menentukannya.
 - Tetapi kawalan 90:10 juga naik. Mekanismenya mungkin bukan "sense yang dikongsi mudah dipelajari" secara tempatan. Penjelasan alternatif: keadaan shared mempunyai **lebih sedikit topik berbeza yang digunakan** (50, berbanding 90 dalam independent: 10 + 20 + 20 daripada center 0–29, ditambah 40 topik baharu dalam independent sahaja). Jadi beban code Ising6 untuk 300 cue lebih ringan. Setiap sense 50:50 pula dilihat ≈ 5× lebih banyak dalam TRAIN (300 + 2 × 600 kejadian berbanding 300). Ini **beban/kekerapan topik**, satu pengacau yang tidak dikawal oleh reka bentuk beku. Ia perlu dibezakan sebelum dakwaan "perkongsian merentas center" dibuat dengan kuat.
 - Dakwaan beku yang dibenarkan (§16.4) kekal: pada generator ini, perkongsian membolehkan resipi P10 dari kosong lulus gate R3, dan tanpa perkongsian ia gagal. Mekanisme khususnya belum dikenal pasti.
+
+## Pindaan 16: tafsiran disemak selepas critic Opus (run `ising-b-p16-critic` = `d5ecac5da2d9420fa60707f3d510bb9c`)
+
+Nota: [ISING_B_P16_CRITIC.md](ISING_B_P16_CRITIC.md). Lean: `theory/IsingBP16Critic.lean`, 7 teorem; Claude menjalankan semula `lake env lean`, exit 0, tiada `sorry`, aksiom standard. **Verdict beku `h_shared_supported` tidak berubah.** Pengiraan, padanan antara keadaan dan pengangkutan Modal disahkan bersih (60 checkpoint dinilai semula; loss konsisten dengan log).
+
+**Erratum (disahkan Claude) [Ukur]:**
+1. **Kumpulan 90:10 bukan kawalan.** Formula beku `10 + ⌊j/2⌋` untuk j < 40 merangkumi center **10–29** (disahkan: set = {10, …, 29}). Jadi setiap sense 50:50 **dan** 90:10 (termasuk sense minoriti) dikongsi oleh **satu** center tambahan. Ayat prosa dalam spesifikasi §16.1 ("setiap sense center 50:50 dikongsi oleh tepat dua center; 90:10 tidak dikongsi") bercanggah dengan formula. Kod dan fixture mengikut formula. Ini kesilapan Claude semasa menulis spesifikasi. Aturan gate hanya menggunakan 50:50, jadi verdict tidak terjejas, tetapi bacaan "kawalan 90:10 turut naik" dalam bahagian keputusan di atas **tidak sah**.
+2. **Pendedahan:** sense 50:50 dilihat ≈ **3×** (300 + 600 kejadian TRAIN), bukan 5×. Sense minoriti 90:10 dilihat ≈ 11× (60 + 600).
+3. **Pembahagian latihan:** **1** di laptop (seed 17 kesetaraan) dan **59** di Modal. Latihan seed 29 g20261201 independent datang daripada cubaan Modal pertama (`train_remote`, teras yang sama), bukan dari laptop.
+
+**Diagnostik post hoc critic** [Ukur, post hoc, generator segar 99161–99163 × 3 seed, 45 latihan IB2 tempatan; bukan keputusan beku]:
+
+| Keadaan | AUC_bal 50:50 |
+|---|---|
+| independent | .588 |
+| shared (seperti dijalankan) | .955 |
+| shared50 (seperti prosa: hanya 50:50, dua kali) | .988 |
+| relabel50 (cue dan pendedahan sama, tetapi dilabel semula ke center sendiri, tanpa center lain) | .620 |
+| base30 (50 topik, tiada data tambahan) | .650 |
+
+- Apabila 90:10 benar-benar tidak dikongsi (shared50), ia **tidak** naik (.809 berbanding .867 independent).
+- Lebih banyak data per sense (relabel50) dan lebih sedikit topik (base30) **tidak** menerangkan kesan itu.
+
+**Tafsiran yang dipinda [Inferens]:**
+- Syak pengacau "bilangan topik / beban code" dalam bahagian keputusan **ditolak** oleh diagnostik post hoc. Mekanisme yang paling selaras ialah **anchor**: sesuatu sense juga muncul sebagai satu-satunya sense bagi center lain. Center satu-sense itu "mengajar" code Ising untuk topik tersebut, dan center dua-sense kemudian boleh membezakannya.
+- H_shared disokong dalam bentuk **anchor yang lebih sempit**, pada data sintetik bersih sahaja. B2 juga mendapat manfaat, jadi kesan ini tidak khusus kepada Ising.
+- Kesimpulan P10–P14 "IB tidak boleh belajar code sendiri" dihadkan kepada data **tanpa anchor satu-sense**.
+- Bacaan R4 (IB2s ≈ B2) selaras dengannya, tetapi belum disahkan. Ia memerlukan semakan sama ada perkataan komponen pseudoword kekal sebagai center (anchor) dalam data pw3b.
+- **Pesaing yang tinggal:** ketulenan anchor. Jika anchor hanya bertindih sebahagian dengan sense, AUC sepatutnya jatuh. Ini belum diuji.
+
+**Satu tindakan seterusnya (critic): revise explanation**, iaitu erratum ini. Ujian ketulenan anchor atau semakan anchor dalam pw3b memerlukan keputusan pengguna dan pindaan berasingan.
