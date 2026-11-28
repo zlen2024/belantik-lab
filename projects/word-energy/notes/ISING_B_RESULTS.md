@@ -328,3 +328,31 @@ Butiran penuh: [ISING_B_P13_CRITIC.md](ISING_B_P13_CRITIC.md). Verdict beku `ib_
 **Ujian pembeza yang dicadangkan critic (belum dijalankan, perlu pradaftar):** putaran pecahan guru tanpa label, `t_wz = m_w ± |Δ_w|(cos θ·u_w + sin θ·r_w)`, yang mengekalkan magnitud pecahan dan TV komponen. Kebolehlaksanaan (guru sahaja): θ = 0/30/45/60/75/90° memberi A_T ≈ .84/.83/.78/.68/.57/.51. Reka bentuk: θ ∈ {45, 55, 65, 75}°, 3 seed, dengan aturan H_add hanya jika, atas titik A_T ∈ [.6, .8], min(A_S − A_T) ≥ .03 **dan** min(A_S − max(A_T, A_IB2 dari kosong)) ≥ .03.
 
 **Syarat tambahan untuk R4 (jika diteruskan):** R4 ialah ujian pemindahan guru sahaja. Ukuran utama A_S/A_T atau Δ, dengan aturan lulus gaya H_copy (contohnya A_S ≥ A_T − .03 **dan** M0 gagal); IB2 dari kosong sebagai baseline; kiraan center yang diselesaikan dan pertindihan pelajar–guru sebagai deskriptif; R5 ditag `trained_with_classical_teacher=true`.
+
+## Pindaan 14: ujian putaran θ guru — `ib_tracks_teacher` (seed berselisih, critic dipanggil)
+
+- **Spec:** Pindaan 14, commit `35b7cba`. **Kod:** `c8a37ef` (3 ujian baharu lulus sebelum run).
+- **Run keputusan:** `c7f07cf106944eaaaa25cad444aa8459` (`ising-b-r3-pindaan14-rotation`). 12 titik `ising-b-r3-rot{θ}-seed{s}`, ditag `trained_with_classical_teacher=true`.
+- Rujukan klasik CPU; EVAL R3 dengan pasangan Pindaan 10. SemCor/holdout tidak dibaca.
+
+**[Ukur] Titik** (A_T guru diputar → A_S pelajar IB2d0; A_0 = IB2 dari kosong P10: .624 / .617 / .664; center diselesaikan guru / pelajar / pelajar sahaja, daripada 20 center 50:50):
+
+| θ | seed 17 | seed 29 | seed 43 |
+|---|---|---|---|
+| 45° | .766 → **.861** (6/7/2) | .752 → .738 (6/5/0) | .773 → .726 (6/5/0) |
+| 55° | .705 → .717 (4/4/1) | .697 → .671 (3/3/1) | .715 → .742 (3/5/2) |
+| 65° | .629 → .715 (0/4/4) | .628 → .575 (1/1/1) | .636 → .693 (0/4/4) |
+| 75° | .555 → .675 (0/3/3) | .560 → .564 (0/0/0) | .564 → .646 (0/2/2) |
+
+**[Ukur] Aturan beku:** 9 titik separa (A_T ∈ [.60, .80], iaitu θ = 45/55/65°); min(A_S − A_T) = **+.015**; min(A_S − max(A_T, A_0)) = **+.012**. Kedua-duanya di bawah +.03, dan yang pertama di atas −.03, jadi **`ib_tracks_teacher`** (H_copy+b). Cerun OLS (deskriptif) = .71.
+
+**[Ukur] Deskriptif lain:**
+- Min Δ titik separa mengikut seed: seed 17 **+.065**, seed 29 **−.031**, seed 43 +.012. Seed berselisih.
+- Pelajar kadangkala menyelesaikan center yang guru tidak selesaikan: sehingga 4 center pada θ = 65° (seed 17 dan 43), tetapi 0–1 pada seed 29.
+- CE pelajar − guru: −.43 hingga −1.05 nats. Guru yang diputar meramal cue dengan buruk (putaran merosakkan emisinya); latihan pelajar pada TRAIN membetulkan sebahagian besar ramalan itu.
+- Gain co-occurrence pelajar menurun dengan θ: .06–.10 (45°) → .01–.04 (75°).
+
+**[Inferens, menunggu critic]**
+- Mengikut aturan beku, H_add **tidak disokong**: secara purata IB mengikut guru separa ditambah sedikit (+.01 hingga +.02), bukan menguatkan guru.
+- Tetapi kesan ini tidak seragam. Pada seed 17 (dan sebahagiannya seed 43), pelajar menemui center yang guru tidak selesaikan, kerana latihan pada data membetulkan sebahagian arah pecahan yang diputar. Seed 29 tidak.
+- Mengikut AGENT.md (seed berselisih), critic Opus dipanggil. Verdict beku tidak diubah.
