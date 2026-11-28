@@ -940,3 +940,64 @@ Pada EVAL R3 dengan pasangan Pindaan 10 (seed 20261130), AUC_bal 50:50 makro: `A
 
 - 12 titik, masing-masing ≈ 2 minit, CPU, ≤ 1800 s dan 2 GiB setiap titik. Hanya data sintetik R3; tiada R4/R5.
 - SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada EVAL. Tiada cloud, Extropic atau hardware.
+
+## Pindaan 15 (28 November 2026): R4 pseudoword untuk IB2-distill sebagai ujian pemindahan guru (keputusan pengguna "Ya, pradaftar R4")
+
+**Latar.** Pindaan 12 lulus R3 sintetik (`ib_codes_recover_senses`). Critic Opus P12–P14 dan ulasan Terra ([ISING_B_RESULTS.md](ISING_B_RESULTS.md), bahagian akhir) bersetuju bahawa dakwaan yang disokong ialah: **selector Ising dengan code Ising6 yang di-distill daripada guru klasik B2 bebas label boleh membaca pecahan sense guru**; IB tidak mempelajari code sendiri dengan resipi yang diuji, dan H_add tidak disokong. R4 ini menguji dakwaan itu pada teks pseudoword. Ia **hanya ujian pemindahan guru**, bukan ujian pembelajaran sense Ising-native. Dibekukan sebelum kod ditulis. Verdict Pindaan 9–14 tidak diubah.
+
+### 15.1 Data, guru dan tier
+
+- Data latihan: pw3b `f65d6702dc5e44618f3780a704514fc6` (200k window PW-TRAIN, 2000 center, 2000 cue). Penilaian: semua window PW-EVAL korpus V3b (run `de1e0710…`), seperti Pindaan 9 R4. PW-EVAL ialah data pembangunan.
+- Guru: `sense-b-r4-B2-seed{s}` (Pindaan 9 R4, `b_separates_senses`), s = 17/29/43. Hanya parameter guru dibaca. Kos latihan guru diambil daripada run tersebut dan dilaporkan.
+- Tier: rujukan klasik CPU (enumerasi tepat 2 × 64 state setiap cue). Tiada THRML, Torx atau hardware. Semua run ditag `trained_with_classical_teacher=true` (kecuali baseline dari kosong).
+
+### 15.2 Arm (seed 17/29/43; semua latihan IB: resipi beku Pindaan 10, 6000 update, batch 128, Adam .01, clip 5, `batches(n, seed, 6000)` pada pw3b TRAIN)
+
+| Arm | Peranan | Init sebelum latihan IB |
+|---|---|---|
+| **IB2d0** | **penentu** | Fit distill split (Pindaan 12 §12.2) kepada guru; `a = (t0 + t1)/2`; κ = draw `.01·N` Pindaan 10 (`init_params(seed, 2000, 2000, 'IB2')`); π = 0 |
+| **M0** | kawalan wajib (tanpa pecahan) | Fit IB6 dengan **satu** medan `t_w` setiap center kepada marginal guru `Σ_z ρ_B(z|w) p_B(c|w,z)`; `a = t_w`; κ dan π seperti IB2d0 |
+| **R0** | kawalan deskriptif (pecahan rawak) | Seperti IB2d0 tetapi guru diputar 90° (`rotate_teacher(B2, 90, seed)` Pindaan 14, r daripada `default_rng(777 + seed)`): pecahan sama magnitud, arah rawak ortogonal |
+| **IB2s** | baseline IB dari kosong | Resipi Pindaan 10 tepat (`run_ising_b.py train IB2`), tanpa guru |
+
+**Fit distill pada skala R4 (perbezaan pelaksanaan daripada P12, diisytiharkan):**
+- Emisi dikira dengan exp-matmul berganjak-max (matematik sama dengan `ib_emission_logp`; ujian kesamaan ≤ 1e-10) kerana bentuk langsung memerlukan ≈ 4 GB.
+- **1 restart** (key `1000·s`), bukan 3, kerana kos ≈ 0.19 s/langkah × 6000 langkah. Fit dijalankan **sekali setiap (guru, sasaran)**, tidak diulang antara arm.
+- Objektif, init, Adam cosine .03 → .05 × .03 dan 6000 langkah tidak berubah.
+
+### 15.3 Penilaian
+
+Sama seperti Pindaan 9 R4 (`evaluate_sense_b_r4.py`), dengan susunan sasaran dan aliran RNG yang sama supaya pasangan dan null **sama tepat** dengan run B R4:
+- Sasaran: pasangan rawak dan kawalan V3b, sokongan minimum `MIN_SUPPORT`.
+- Bacaan: posterior selector IB `r(h | a, semua cue)`, similarity 1 − TV. Guru: posterior B2.
+- Pasangan: satu draw setiap sasaran (seed 20261131), bal + aa/bb/ab, digunakan oleh semua skorer.
+- Null: 200 permutasi label dalam sasaran (seed 20261131). Bootstrap: 1000 sampel semula sasaran dalam kumpulan (seed 20261131).
+- Kumpulan utama: `random:50:50`, AUC_bal.
+
+### 15.4 Ujian dan aturan keputusan (beku)
+
+Bagi skorer X, **`primary(X)`** = (had bawah 95% gabungan min-seed AUC_bal 50:50 − null > 0) **dan** (≥ 2/3 seed dengan AUC_bal 50:50 makro > q97.5 null seed itu). `primary_any(X)` = sekurang-kurangnya satu bahagian benar.
+
+- **(G) Guru sah:** `primary(B2)` benar. Jika tidak → `teacher_not_valid`, tiada kriteria pemindahan digunakan.
+- **(T1) Pelajar di atas null:** `primary(IB2d0)`.
+- **(T2) Pemindahan:** had bawah 95% bootstrap sasaran berpasangan bagi (IB2d0 − B2) AUC_bal 50:50 (min-seed) > −.03.
+- **(T3) Kekhususan:** `primary(M0)` palsu.
+
+| Keadaan | Verdict |
+|---|---|
+| (G) gagal | `teacher_not_valid` |
+| (G), T1, T2, T3 | `ib_transfers_teacher_senses` |
+| (G), T1, T2, bukan T3 | `transfer_not_specific` (M0 juga memisahkan; pecahan yang diwarisi tidak diperlukan) |
+| (G), T1, bukan T2 | `ib_partial_transfer` (di atas null tetapi kehilangan > .03 berbanding guru) |
+| (G), hanya satu bahagian T1 | `ambiguous` |
+| (G), tiada bahagian T1 | `ib_transfer_fails` |
+
+Selain `ib_transfers_teacher_senses`, critic Opus dipanggil.
+
+**Deskriptif:** IB2s, R0 dan M0 berbanding null serta IB2d0 − IB2s, IB2d0 − M0, IB2d0 − R0 (berpasangan); nisbah `(A_S − .5)/(A_T − .5)`; sel 70:30 (bal, bb) dan 90:10 (bb); kiraan sasaran dengan AUC > .6 bagi guru dan pelajar serta pertindihan; CE held-out-cue IB2d0, M0, IB2s berbanding B2 dan B1w pada semua window PW-EVAL (bootstrap artikel); objektif fit; kos (masa latihan guru, fit, IB).
+
+### 15.5 Bajet, had dan larangan
+
+- 9 fit distill (≈ 20 min setiap fit split, ≈ 10 min fit M0) + 12 latihan IB (≈ 1 min setiap satu), CPU. Had setiap run 2 jam dan 2 GiB, termasuk fasa fit.
+- R5 (THRML) tidak dijalankan tanpa keputusan pengguna dan pindaan berasingan.
+- SemCor, termasuk 70 fail outer-reserved, dan holdout kekal tertutup. Tiada tuning pada PW-EVAL. Tiada cloud, Extropic atau hardware.
