@@ -155,3 +155,41 @@ Audit penuh: [ASTRA_ISING_B_AUDIT.md](ASTRA_ISING_B_AUDIT.md). Run diagnostik As
 | Kelemahan | jika lulus, tak tahu perubahan mana yang membantu | jika gagal, κ kecil masih calon punca |
 
 [Inferens] Cadangan Claude: ikut reka bentuk Astra sebagai arm utama yang menentukan gate (satu pemboleh ubah, selaras dengan §5 ebm-training). Gabungan penuh critic boleh dipradaftar sebagai pindaan berasingan jika warm start sahaja gagal.
+
+## Pindaan 11 R3: warm start daripada IB1 — GAGAL (`ib_opt_not_sufficient`)
+
+- **Spec:** Pindaan 11, commit `39d7dbb` (dibekukan sebelum kod). **Kod:** `eab0913` (5 ujian baharu + 7 lama lulus sebelum run).
+- **Gate:** run `6dd1fe40fc4646bda57b1d2b24719eb9`. Latihan: `ising-b-r3-IB2ws-seed*` (3 run), `ising-b-r3-IB2wsk-seed*` (3 run × 4 restart). Data dan pasangan sama dengan Pindaan 10. SemCor/holdout tidak dibaca.
+
+**[Ukur] Gate beku (IB1 = .5 tepat: ya, semua seed).**
+
+| Seed | IB2ws AUC_bal 50:50 | (i) ≥ .747 | CE IB1 − IB2ws | (ii) | IB2wsk AUC_bal 50:50 | (i) | CE IB1 − IB2wsk | (ii) |
+|---|---:|---|---:|---|---:|---|---:|---|
+| 17 | .524 | gagal | +.009 | lulus | .566 | gagal | +.016 | lulus |
+| 29 | .535 | gagal | +.017 | lulus | .543 | gagal | +.019 | lulus |
+| 43 | .552 | gagal | +.014 | lulus | .547 | gagal | +.014 | lulus |
+
+Kedua-dua arm: (i) 0/3, (ii) 3/3, jadi `R3_pass = false` bagi IB2ws **dan** IB2wsk. Mengikut §11.3: **`ib_opt_not_sufficient`**. R4 tidak dijalankan.
+
+**[Ukur] Deskriptif** (julat atas seed).
+
+| Ukuran | IB2ws | IB2wsk | IB2 (Pindaan 10) | B2 |
+|---|---|---|---|---|
+| AUC_bal 50:50 | .52–.55 | .54–.57 | .62–.66 | .81–.83 |
+| AUC_bal 90:10 | .64–.71 | .64–.71 | .94 | .98 |
+| AUC_bb 90:10 | .53–.59 | .54–.60 | .84–.89 | .87–.91 |
+| TV antara komponen (50:50) | .17–.26 | .24–.26 | .49–.53 | .75 |
+| Prior dominan (50:50) | .62–.66 | .60–.66 | .72–.81 | |
+| CE dua-sense arm − B2 | +.20 hingga +.22 | +.20 hingga +.22 | +.22 hingga +.24 | |
+| CE B1m − arm | −.07 hingga −.08 | −.07 hingga −.08 | −.09 hingga −.10 | |
+| Loss TRAIN penuh | 4.292–4.300 | 4.291–4.300 | 4.304–4.314 (post hoc) | |
+
+- **Restart IB2wsk** (deskriptif, pemilihan ikut loss TRAIN): 12 restart semua memberi AUC 50:50 .528–.566. Beza loss TRAIN antara restart ≤ .003. Tiada restart yang berhampiran ambang.
+- **[Ukur, post hoc, TRAIN sahaja]** Loss TRAIN penuh checkpoint Pindaan 10: IB1 4.327–4.336, IB2 4.304–4.314, B1m 4.271–4.276.
+
+**[Inferens, menunggu critic]**
+- **Warm start memburukkan pemisahan**, termasuk pada 90:10 (.94 → .64–.71), walaupun ia memberi loss TRAIN yang lebih rendah dan selector kini membantu CE (gate (ii) lulus 3/3, kali pertama).
+- Ini bermakna, dalam keluarga IB pada data terhingga, **loss TRAIN yang lebih rendah tidak sejajar dengan pemisahan sense**. Selector digunakan untuk menampal sesuatu yang lain, bukan sense.
+- Calon penjelasan terkecil: code Ising6 tidak dapat memodelkan marginal cue dengan baik (IB1 kira-kira .06 nats lebih buruk daripada B1m pada TRAIN), dan komponen kedua lebih menguntungkan jika digunakan untuk menampal misfit marginal itu, berbanding untuk memisahkan sense. Warm start daripada IB1 memulakan latihan tepat di titik misfit itu.
+- Ini **bercanggah sebahagian** dengan dapatan critic sebelum ini, bahawa titik sejajar sense mempunyai objektif lebih baik. Dapatan itu menggunakan objektif populasi dua cue dan code yang difit kepada taburan per-sense sebenar (maklumat istimewa), jadi kedua-duanya boleh benar serentak. Ini perlu disemak oleh critic.
+- Hipotesis H_opt dalam bentuk "init code cue ialah punca utama" **dilemahkan**. Mengikut §11.3, critic checkpoint dipanggil, dan langkah seterusnya memerlukan pindaan berasingan.
