@@ -335,7 +335,7 @@ Butiran penuh: [ISING_B_P13_CRITIC.md](ISING_B_P13_CRITIC.md). Verdict beku `ib_
 - **Run keputusan:** `c7f07cf106944eaaaa25cad444aa8459` (`ising-b-r3-pindaan14-rotation`). 12 titik `ising-b-r3-rot{θ}-seed{s}`, ditag `trained_with_classical_teacher=true`.
 - Rujukan klasik CPU; EVAL R3 dengan pasangan Pindaan 10. SemCor/holdout tidak dibaca.
 
-**[Ukur] Titik** (A_T guru diputar → A_S pelajar IB2d0; A_0 = IB2 dari kosong P10: .624 / .617 / .664; center diselesaikan guru / pelajar / pelajar sahaja, daripada 20 center 50:50):
+**[Ukur] Titik** (A_T guru diputar → A_S pelajar IB2d0; A_0 = IB2 dari kosong P10: .624 / .617 / .664; center diselesaikan guru / pelajar / pelajar sahaja, daripada 10 center 50:50 [dibetulkan selepas critic: asalnya ditulis "20"]):
 
 | θ | seed 17 | seed 29 | seed 43 |
 |---|---|---|---|
@@ -356,3 +356,20 @@ Butiran penuh: [ISING_B_P13_CRITIC.md](ISING_B_P13_CRITIC.md). Verdict beku `ib_
 - Mengikut aturan beku, H_add **tidak disokong**: secara purata IB mengikut guru separa ditambah sedikit (+.01 hingga +.02), bukan menguatkan guru.
 - Tetapi kesan ini tidak seragam. Pada seed 17 (dan sebahagiannya seed 43), pelajar menemui center yang guru tidak selesaikan, kerana latihan pada data membetulkan sebahagian arah pecahan yang diputar. Seed 29 tidak.
 - Mengikut AGENT.md (seed berselisih), critic Opus dipanggil. Verdict beku tidak diubah.
+
+## Pindaan 14: tafsiran disemak selepas critic Opus (run `ising-b-r3-p14-critic` = `1c1a14ceea47411f9a11b736158b1a91`)
+
+Butiran penuh: [ISING_B_P14_CRITIC.md](ISING_B_P14_CRITIC.md). Verdict beku `ib_tracks_teacher` **kekal**. Ukuran baharu menggunakan window generator segar (seed 99991) dan latihan baharu pada TRAIN dengan resipi beku; EVAL beku, SemCor dan holdout tidak dibaca.
+
+- **[Ukur] Tiada bug.** A_0 sama tepat dengan IB2 P10, init semua titik betul, dan `teacher.npz` = `rotate_teacher(B2, θ, s)` tepat. Pembetulan: AUC 50:50 dikira atas **10** center (bukan 20).
+- **[Ukur] Pelajar tidak menerima pecahan guru.** IB2d0 membuang pecahan distill (κ ditetapkan semula ke draw P10, π = 0); pelajar hanya mewarisi code Ising6, `b` dan titik tengah `a`, kemudian mempelajari semula pecahan daripada TRAIN. Jadi θ menguji kualiti asas code yang diwarisi.
+- **[Ukur] Guru diputar adalah rosak, bukan "separa sedar sense".** Penjajaran sense emisi guru jatuh daripada .66–.67 (tanpa putaran) ke .23–.54. Pelajar lebih sejajar daripada guru dalam 9/12 titik, tetapi sentiasa di bawah .66. corr(A_S, penjajaran pelajar) = .99, berbanding corr(A_S, A_T) = .72. [Inferens] Kes ketiga, **H_refit**: code membawa asas yang mengandungi sebahagian arah sense, dan IB memfit semula pecahan daripada data di dalam asas itu.
+- **[Ukur] Perselisihan seed berpunca daripada sensitiviti code distill terhadap draw r**, bukan hingar pengoptimuman (menukar κ/susunan batch mengubah A_S ≤ .05, tetapi menukar code mengubahnya besar: θ = 65°, code s29 .56–.59 berbanding code s17 .72–.76) dan bukan draw r yang "buruk" bagi seed 29. Dua draw r tambahan bagi setiap seed (θ = 55/65°, 18 titik): seed 29 menjadi positif dengan satu draw baharu (+.06), seed 43 menjadi negatif (−.07/−.08); hanya seed 17 konsisten. **Min Δ atas 18 titik = +.008**, SD dalam seed .045 (≈ satu center).
+- **[Ukur] Kuasa ujian rendah.** CI90 bootstrap kluster seed bagi min Δ separa beku ialah [−.017, +.047], meliputi 0 dan .03. Rekaan beku menggunakan satu r bagi setiap seed untuk semua θ, jadi tiga titik separa setiap seed tidak bebas.
+- **[Ukur] Bila guru membantu:** A_S − A_0 positif dalam semua 6 titik θ ≤ 55° (+.05 hingga +.24), bercampur pada θ = 65/75°. Pelajar mengatasi IB dari kosong hanya apabila A_T ≳ .70. OLS: `A_S − .5 = .71(A_T − .5) + .076`.
+- **[Lean]** [IsingBP14Critic.lean](../theory/IsingBP14Critic.lean): putaran mengekalkan norma pecahan, titik tengah dan sudut θ dengan u (dalam ruang medan 21-d sahaja); menutup jurang .015 ke margin memerlukan sekurang-kurangnya 3 flip daripada 90 AUC per-center; min pooled = min purata seed. Disahkan semula oleh Claude (exit 0, tiada `sorry`).
+
+**Pindaan tafsiran:**
+- **H_add tidak disokong; barisan ujian penguatan IB ditutup.** IB kadang-kadang membaiki guru separa (sehingga 4 center), tetapi tidak boleh dipercayai: tanda Δ bertukar dengan draw r.
+- **Bacaan program P10–P14 (rujukan klasik CPU, sintetik R3):** IB hujung ke hujung gagal; dengan code Ising6 yang di-distill daripada guru klasik bebas label, selector Ising mencapai .78–.86 (setara guru); kualiti pelajar ditentukan oleh code yang diwarisi. **Dakwaan yang dibenarkan:** "selector Ising dengan code yang di-distill daripada guru klasik bebas label boleh mewakili dan membaca pecahan sense guru." **Tidak dibenarkan:** "model Ising mempelajari sense" atau "latihan Ising menambah melebihi guru". Tiada apa-apa dalam P10–P14 dijalankan pada THRML atau hardware.
+- **Pilihan arah (keputusan pengguna):** (a) R4 pseudoword sebagai ujian pemindahan guru sahaja, dengan kawalan critic P12–P14 (IB2d0 penentu, M0/R0, laporan guru, aturan lulus `A_S ≥ A_T − .03` dan M0 gagal, IB2 dari kosong sebagai baseline, kiraan center, ≥ 2 draw bebas bagi sebarang tombol rawak, tag `trained_with_classical_teacher=true`); (b) laluan berbeza untuk pembelajaran code Ising-native (contohnya latihan sampler/PCD), soalan penyelidikan baharu yang memerlukan pradaftar sendiri; (c) hentikan barisan IB.
