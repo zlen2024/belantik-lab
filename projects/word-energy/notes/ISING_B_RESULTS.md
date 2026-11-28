@@ -300,3 +300,31 @@ Butiran penuh: [ISING_B_P12_CRITIC.md](ISING_B_P12_CRITIC.md). Verdict `ib_codes
 - **Pada guru separa (U = 1600), pelajar sedikit di atas guru** (+.014 hingga +.057, min +.032) tetapi kekal jauh di bawah ambang R3 (.747). Tiada bukti IB menguatkan guru separa ke tahap B2.
 - **Pada guru kuat (6000), pelajar sama atau sedikit di bawah guru** (−.05 hingga +.01).
 - Bacaan sementara: IB mengikut guru pada skala besar (cerun .78, ditambah keupayaan asas kecil sendiri), bukan menemui sense secara bebas. Verdict beku tidak diubah; critic Opus dipanggil kerana kawalan (IB P10) sepadan dengan isyarat yang didakwa.
+
+## Pindaan 13: tafsiran disemak selepas critic Opus (run `ising-b-r3-p13-critic` = `9e25403436c048d591e3915df3540785`)
+
+Butiran penuh: [ISING_B_P13_CRITIC.md](ISING_B_P13_CRITIC.md). Verdict beku `ib_adds_beyond_teacher` **kekal dalam rekod**, tetapi ia **artifak rekaan**. Ukuran baharu menggunakan window generator segar (seed 99991); EVAL beku, SemCor dan holdout tidak dibaca.
+
+- **[Ukur] Tiada bug.** Pasangan sama dengan P10; init semua titik betul (κ draw P10, π = 0); hash sepadan.
+- **[Ukur] Early stopping ialah tombol pelemahan yang buruk.** Pada U ≤ 400, pecahan guru sudah TV .21–.24 tetapi arahnya tidak berkaitan sense (korelasi dengan oracle .13–.21), jadi guru awal menyerupai kawalan R0 (pecahan rawak), bukan "guru sense yang lemah". AUC_bal hampir tidak bergantung pada magnitud pecahan, hanya arahnya.
+- **[Lean]** [IsingBP13Critic.lean](../theory/IsingBP13Critic.lean): apabila semua titik lemah mempunyai A_T = c, aturan beku hanya menguji pelajar (tiada sebutan guru lagi); offset `.01ε` ialah satu-satunya pemecah simetri (dengan andaian Adam ekuivarian, tidak dibuktikan). Disahkan semula oleh Claude: exit 0, tiada `sorry`.
+- **[Ukur] Pelajar daripada guru peluang berada di bawah IB hujung ke hujung P10**: −.077, CI90 [−.105, −.049]. Jadi "+.043 di atas guru" bukan nilai tambah sebenar.
+- **[Ukur] Hingar Δ** datang daripada sensitiviti code terhadap guru peluang mana yang di-distill (SD .047 setiap titik), bukan hingar pengoptimuman (draw κ alternatif mengubah AUC ≤ .006). AUC makro bersifat bimodal setiap center: satu center tambahan yang diselesaikan ≈ +.045, lebih besar daripada margin .03.
+
+**[Ukur] Gain pelajar mengikut kekuatan guru** (EVAL, bootstrap kluster seed, CI90):
+
+| A_T guru | Gain berbanding guru | Gain berbanding IB dari kosong (P10) |
+|---|---|---|
+| ≈ .51 (U ≤ 800) | +.046 [+.018, +.075] | −.077 [−.105, −.049] |
+| ≈ .62 (U = 1600) | +.032 [+.018, +.047] | +.014 [−.002, +.030] |
+| ≈ .83 (U = 6000) | −.019 [−.039, +.001] | +.171 [+.140, +.203] |
+
+- **[Ukur] Tiada penguatan guru separa:** pelajar menyelesaikan 7/9 center yang diselesaikan guru U ≤ 1600; pada U = 1600 hanya 1/0/2 center tambahan, kadar yang sama seperti pada guru peluang; pada U = 6000, 0 center tambahan.
+
+**Pindaan tafsiran (menggantikan bacaan "menambah nilai"):**
+- Data menyokong **H_copy+b**: `A_S ≈ .5 + α(A_T − .5) + b`, dengan α ≈ .8–1 dan b ≈ +.04–.06 (kira-kira satu center ditemui sendiri, bergantung pada code permulaan). **H_add tidak disokong.**
+- Dakwaan yang dibenarkan: "dengan code Ising6 yang di-distill daripada guru klasik B2 bebas label, selector Ising mengekalkan kira-kira 80–100% pemisahan sense guru." Tidak dibenarkan: "IB menambah melebihi guru" atau "IB mempelajari sense sendiri".
+
+**Ujian pembeza yang dicadangkan critic (belum dijalankan, perlu pradaftar):** putaran pecahan guru tanpa label, `t_wz = m_w ± |Δ_w|(cos θ·u_w + sin θ·r_w)`, yang mengekalkan magnitud pecahan dan TV komponen. Kebolehlaksanaan (guru sahaja): θ = 0/30/45/60/75/90° memberi A_T ≈ .84/.83/.78/.68/.57/.51. Reka bentuk: θ ∈ {45, 55, 65, 75}°, 3 seed, dengan aturan H_add hanya jika, atas titik A_T ∈ [.6, .8], min(A_S − A_T) ≥ .03 **dan** min(A_S − max(A_T, A_IB2 dari kosong)) ≥ .03.
+
+**Syarat tambahan untuk R4 (jika diteruskan):** R4 ialah ujian pemindahan guru sahaja. Ukuran utama A_S/A_T atau Δ, dengan aturan lulus gaya H_copy (contohnya A_S ≥ A_T − .03 **dan** M0 gagal); IB2 dari kosong sebagai baseline; kiraan center yang diselesaikan dan pertindihan pelajar–guru sebagai deskriptif; R5 ditag `trained_with_classical_teacher=true`.
