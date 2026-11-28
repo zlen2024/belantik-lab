@@ -393,3 +393,47 @@ Ulasan: [ASTRA_ISING_B_P12_REVIEW.md](ASTRA_ISING_B_P12_REVIEW.md) (ditulis oleh
 **Persetujuan:** Opus dan Terra bersetuju bahawa tiada bug yang mengubah keputusan, verdict P13 ialah artifak guru peluang, H_add tidak disokong oleh aturan beku, dan dakwaan "selector Ising dengan code yang di-distill daripada guru klasik bebas label boleh membaca pecahan sense guru" disokong pada R3 sintetik.
 
 **Cadangan arah:** kedua-duanya memilih **(a) R4 pseudoword sebagai ujian pemindahan guru** (Opus: hentikan barisan penguatan; Terra: (a)). Terra menambah syarat wajib selain senarai critic Opus: **guru mesti melepasi null berpasangan sebelum kriteria pemindahan digunakan** (jika tidak, guru peluang dan pelajar peluang boleh lulus margin .03 bersama); tetapkan unit analisis berkelompok, bilangan seed guru, aturan R0, agregasi, bajet dan pengendalian kegagalan sebelum EVAL; laporkan kos guru dan distill.
+
+## Pindaan 15 R4 pseudoword: ujian pemindahan guru — `transfer_not_specific` (critic dipanggil)
+
+Run keputusan `ising-b-r4-pindaan15` = `480712b031e54215bdc4f35ef5ac3bce`. 12 run latihan (`ising-b-r4-{IB2d0,M0,R0,IB2}-seed{17,29,43}`). Persekitaran: rujukan klasik CPU, tiada THRML/hardware. Evaluator menghasilkan semula B2 Pindaan 9 R4 dengan tepat (`macro_auc` .5802, semakan identiti lulus sebelum keputusan). 15 sasaran `random:50:50`.
+
+**Gate beku [Ukur]:**
+
+| Ujian | Hasil |
+|---|---|
+| (G) guru B2 | LB gabungan > 0, 3/3 seed > q97.5 null: **lulus** |
+| (T1) IB2d0 | LB > 0, 3/3 seed: **lulus** |
+| (T2) LB95 (IB2d0 − B2) > −.03 | −.0252: **lulus** |
+| (T3) M0 gagal | M0 LB > 0, 3/3 seed: **gagal** (M0 juga memisahkan) |
+
+Jadi verdict beku ialah **`transfer_not_specific`**: pelajar membaca pecahan sense guru hampir sama baik dengan guru, tetapi kawalan M0 (distill marginal, tanpa pecahan guru) juga lulus. Pecahan yang diwarisi tidak terbukti diperlukan.
+
+**AUC_bal 50:50 makro (min seed; per seed 17/29/43) [Ukur]:**
+
+| Skorer | AUC | − null, CI95 | Seed |
+|---|---|---|---|
+| B2 (guru) | .580 | [.043, .120] | .588 / .571 / .582 |
+| IB2d0 (penentu) | .569 | [.033, .114] | .563 / .557 / .588 |
+| M0 (kawalan marginal) | .562 | [.030, .102] | .567 / .576 / .543 |
+| R0 (guru diputar 90°) | .556 | [.030, .085] | .544 / .564 / .561 |
+| IB2s (IB dari kosong, resipi P10) | .583 | [.047, .125] | .573 / .588 / .587 |
+
+**Beza berpasangan (bootstrap sasaran, CI95) [Ukur]:** IB2d0 − B2 −.011 [−.025, +.006]; IB2d0 − M0 +.007 [−.009, +.023]; IB2d0 − R0 +.013 [−.003, +.032]; **IB2d0 − IB2s −.013 [−.022, −.005]**; IB2s − B2 +.003 [−.014, +.020]; M0 − B2 −.018 [−.043, +.006].
+
+**Deskriptif lain [Ukur]:**
+- Nisbah `(A_S − .5)/(A_T − .5)` = .86.
+- Sasaran dengan AUC > .6: guru 5, pelajar 3, kedua-dua 3, pelajar sahaja 0.
+- Sel aa: B2 .572, IB2d0 .569, M0 .567, R0 .550, IB2s .584.
+- Sel bb: B2 .545, IB2d0 .539, M0 .517, R0 .541, IB2s .547. Hanya R0 mempunyai LB > 0; bb lemah bagi semua skorer.
+- CE held-out-cue PW-EVAL: B2 7.116 < IB2s 7.127 < B1w 7.175 < IB2d0 7.196 < M0 7.209. IB2d0 lebih teruk daripada B2 (−.080 [−.090, −.070]) dan daripada IB2s (−.069), tetapi lebih baik daripada M0 (+.013).
+- Objektif fit distill: IB2d0 .307–.317, R0 .335–.340, M0 .234–.242.
+- Kos: latihan guru ≈ 61–66 s, fit split 776–966 s, fit M0 ≈ 413–425 s, IB ≈ 67 s. Run paling panjang ≈ 18 min, di bawah had 2 jam. Jumlah masa fit ≈ 104 min CPU.
+
+**Penyimpangan daripada spesifikasi beku [Ukur]:** sel deskriptif 70:30 (bal, bb) dan 90:10 (bb) yang disenaraikan dalam §15.4 **tidak dilaksanakan** dalam `run_ising_b_r4.py`. Hanya 50:50 (bal/aa/bb) yang dilaporkan. Gate tidak terjejas kerana ia hanya menggunakan 50:50. Penyimpangan ini diserahkan kepada critic.
+
+**Bacaan awal (sebelum critic) [Inferens]:**
+- Pada R4, **IB dari kosong (IB2s) sudah setara guru** (.583 berbanding .580) dan sedikit lebih baik daripada IB2d0. Ini berbeza dengan R3 sintetik (P10/P11), di mana IB dari kosong gagal. Jadi pada pseudoword, distill daripada guru tidak diperlukan untuk prestasi ini.
+- M0 dan R0, yang tidak mewarisi pecahan guru, juga di atas null. Ini selaras dengan bacaan bahawa sebahagian besar isyarat datang daripada latihan selector IB atas teks itu sendiri, bukan daripada pecahan yang di-distill.
+- Dakwaan yang dibenarkan: pada R4 pseudoword, selector IB (distill atau dari kosong) memisahkan sense pseudoword di atas null pada tahap guru B2. Dakwaan "IB memindahkan pecahan sense guru secara khusus" **tidak** disokong oleh aturan beku.
+- Hanya 15 sasaran, jadi CI lebar. Beza antara arm ±.02 tidak dapat dibezakan selain IB2d0 − IB2s.
