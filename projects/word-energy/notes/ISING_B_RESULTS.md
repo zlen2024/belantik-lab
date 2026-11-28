@@ -462,3 +462,18 @@ Pada sel tidak seimbang, IB2d0 lebih rendah daripada guru secara konsisten. IB2d
 **Dakwaan yang dibenarkan selepas P15:** pada R4 pseudoword, selector IB (distill atau dari kosong) memisahkan sense pseudoword di atas null pada tahap hampir sama dengan guru klasik B2. Peranan khusus guru tidak dapat dikenal pasti. **Tidak dibenarkan:** "IB memindahkan pecahan guru secara khusus" dan "Ising tidak boleh mempelajari sense" (di luar R3 topik bebas).
 
 **Pilihan seterusnya (keputusan pengguna):** (a) pradaftar ujian H_shared pada sintetik, murah dan pada CPU; (b) R5 THRML dengan IB2s, yang tidak memerlukan guru, sebagai calon; (c) hentikan barisan IB. Semuanya memerlukan pindaan berasingan.
+
+## Ulasan Terra P15 berbanding critic Opus
+
+Ulasan: [TERRA_ISING_B_P15_REVIEW.md](TERRA_ISING_B_P15_REVIEW.md). Terra menjalankan semula Lean (exit 0, aksiom standard) dan `tests.test_ising_b_r4` (5 lulus), menyemak hash 12 checkpoint, dan mengesahkan sel 70:30/90:10 [Ukur]. Verdict tidak berubah.
+
+**Persetujuan:** verdict dikira dengan betul. T3 bukan ujian berpasangan. Manfaat khusus guru tidak terbukti pada R4. Dakwaan "IB tidak belajar code sendiri" dihadkan kepada R3. H_shared wajar diuji secara prospektif.
+
+**Pembetulan yang diterima Claude [Inferens]:**
+- **Item 2 pindaan critic di atas terlalu kuat.** "Pemisahan selector datang daripada latihan IB" hanya tepat jika κ = 0. Init P15 menggunakan κ rawak kecil (.01·N), jadi posterior awal boleh sedikit bergantung pada cue. Bacaan yang betul: arah split guru tidak disalin ke κ, tetapi asal setiap pemisahan akhir tidak ditentukan.
+- **M0 tidak bebas sepenuhnya daripada guru.** Marginal ialah campuran komponen dan prior guru, jadi M0 lulus hanya menunjukkan bahawa fit eksplisit kepada emisi komponen tidak diperlukan, bukan bahawa pengaruh guru diasingkan.
+- **T2 lulus dengan tipis** (LB −.0252, .0048 di atas margin). Bootstrap sasaran tidak meliputi variasi seed, draw pseudoword atau korpus baharu. MDE ≈ .023 ialah anggaran kasar.
+- **Penjelasan R3 berbanding R4 lebih luas:** saiz data, vocab, kesukaran dan kriteria gate (R3 separuh jurang oracle; R4 di atas null) juga calon. H_shared hanyalah satu daripadanya.
+- **Terra mengakui** cadangan R4 asalnya (T3 berasaskan M0 gagal null) mempunyai had reka bentuk yang kini terdedah.
+
+**Tindakan seterusnya (Opus dan Terra bersetuju):** pradaftar eksperimen sintetik H_shared berpasangan. Generator independent dan shared dipadankan (bilangan center, vocab, window, prevalens, bajet), dengan ≥ 3 seed generator bebas × 3 seed latihan berpasangan, analisis berkelompok mengikut seed generator, serta sel 50:50 dan minoriti. Memerlukan keputusan pengguna.
