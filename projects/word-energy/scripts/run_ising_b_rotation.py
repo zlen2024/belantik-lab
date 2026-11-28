@@ -21,7 +21,8 @@ from scripts.run_ising_b_teacher_curve import contract
 from scripts.validate_pseudoword_auc import auc, sample_pairs, tv_sim
 from scripts.validate_pseudoword_v3b import sample_typed
 from word_energy.ising.exact_training import _imports
-from word_energy.sense_gate_training import BATCH, CLIP, LR, SEEDS, UPDATES
+from word_energy.sense_gate_training import BATCH, CLIP, LR, SEEDS
+from scripts.run_sense_b import UPDATES   # 6000, the value optimise() uses (sense_gate_training.UPDATES is 600; erratum)
 from word_energy import ising_selector_b as IBm, sense_mixture_b as Bm
 from word_energy.tracking import log_contract, sha256_file, tracking_uri
 
