@@ -1,0 +1,213 @@
+{
+ "cells": [
+  {
+   "r": 0.5,
+   "L": 1,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 1.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 1.0,
+    "n_decided": 1000
+   },
+   "pass": true
+  },
+  {
+   "r": 0.5,
+   "L": 10,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 1.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 1.0,
+    "n_decided": 1000
+   },
+   "pass": true
+  },
+  {
+   "r": 0.5,
+   "L": 50,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 1.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 0.999,
+    "n_decided": 1000
+   },
+   "pass": true
+  },
+  {
+   "r": 0.1,
+   "L": 1,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 1.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 1.0,
+    "n_decided": 1000
+   },
+   "power_odds4": {
+    "fail_outside": 1.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 1.0,
+    "n_decided": 1000
+   },
+   "pass": true
+  },
+  {
+   "r": 0.1,
+   "L": 10,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 1.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 0.999,
+    "n_decided": 1000
+   },
+   "power_odds4": {
+    "fail_outside": 1.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 0.999,
+    "n_decided": 1000
+   },
+   "pass": true
+  },
+  {
+   "r": 0.1,
+   "L": 50,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 0.486,
+    "inconclusive": 0.514,
+    "coverage_decided": 1.0,
+    "n_decided": 486
+   },
+   "power_odds4": {
+    "fail_outside": 0.994,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.006,
+    "coverage_decided": 1.0,
+    "n_decided": 994
+   },
+   "pass": true
+  },
+  {
+   "r": 0.01,
+   "L": 1,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 1.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 0.999,
+    "n_decided": 1000
+   },
+   "power_odds4": {
+    "fail_outside": 1.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 0.995,
+    "n_decided": 1000
+   },
+   "pass": true
+  },
+  {
+   "r": 0.01,
+   "L": 10,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 0.107,
+    "inconclusive": 0.893,
+    "coverage_decided": 1.0,
+    "n_decided": 107
+   },
+   "power_odds4": {
+    "fail_outside": 0.974,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.026,
+    "coverage_decided": 0.997946611909651,
+    "n_decided": 974
+   },
+   "pass": true
+  },
+  {
+   "r": 0.01,
+   "L": 50,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 1.0,
+    "coverage_decided": null,
+    "n_decided": 0
+   },
+   "power_odds4": {
+    "fail_outside": 0.037,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.963,
+    "coverage_decided": 1.0,
+    "n_decided": 37
+   },
+   "pass": true
+  },
+  {
+   "r": 0.002,
+   "L": 1,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 0.953,
+    "inconclusive": 0.047,
+    "coverage_decided": 0.9958027282266527,
+    "n_decided": 953
+   },
+   "power_odds4": {
+    "fail_outside": 1.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.0,
+    "coverage_decided": 0.999,
+    "n_decided": 1000
+   },
+   "pass": true
+  },
+  {
+   "r": 0.002,
+   "L": 10,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 1.0,
+    "coverage_decided": null,
+    "n_decided": 0
+   },
+   "power_odds4": {
+    "fail_outside": 0.076,
+    "pass_equivalent": 0.0,
+    "inconclusive": 0.924,
+    "coverage_decided": 1.0,
+    "n_decided": 76
+   },
+   "pass": true
+  },
+  {
+   "r": 0.002,
+   "L": 50,
+   "null": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 1.0,
+    "coverage_decided": null,
+    "n_decided": 0
+   },
+   "power_odds4": {
+    "fail_outside": 0.0,
+    "pass_equivalent": 0.0,
+    "inconclusive": 1.0,
+    "coverage_decided": null,
+    "n_decided": 0
+   },
+   "pass": true
+  }
+ ],
+ "pass": true,
+ "alpha_w": 0.0011904761904761906
+}
