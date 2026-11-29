@@ -2412,3 +2412,31 @@ Bridge/MBAR ialah kajian berasingan selepas ini.
   - keunikan seed;
   - jadual keputusan, termasuk kes kosong dan NaN;
   - penjana dua-state stationary pada r_true.
+
+## Pindaan 28 — R5f (30 November 2026): replikasi massa minoriti pada W\*, dengan kalibrasi berkuasa lebih besar (keputusan pengguna "Ya, draf dan run R5f")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod baharu atau run. Pengguna mengarahkan "draf dan run", dan arahan itu dianggap sebagai kelulusan pradaftar dan run. Verdict R5e (`measurement_not_calibrated`) tidak diubah.
+
+**Latar.** R5e gagal kalibrasi dengan tipis: kadar "bias" palsu .072 pada L = 6, berbanding had .07, ketika nominal .05 dan ralat MC ≈ .01. Ada dua kelemahan reka bentuk:
+- had terlalu dekat dengan nominal berbanding ralat MC;
+- selang-t pada **logit setiap run** mungkin anti-konservatif kerana kecondongan logit pada r kecil.
+
+Data PT bagi W\* **belum pernah dijalankan**, jadi perubahan estimator di sini tidak dipengaruhi oleh hasil PT.
+
+### R5f.1 Perubahan berbanding R5e (yang lain sama tepat)
+
+1. **Estimator selang.** Selang-t 95% (df = M − 1) dikira pada **min r̂_m** dalam skala kebarangkalian. Endpoint kemudian dipetakan ke ralat log-odds `[logit(L) − logit(r), logit(U) − logit(r)]`, iaitu transformasi monoton (Lean Terra R5d). L ≤ 0 atau U ≥ 1 memberi nilai tak terhingga, iaitu `inconclusive`.
+2. **Kalibrasi:** **2000** eksperimen setiap sel, dengan L ∈ {3, 6, 12} dan ρ ∈ {1, .7, .5, .35}, seperti R5e.
+   - **Had ditetapkan sekarang daripada ralat MC:** α_nom + 3·√(α_nom(1 − α_nom)/2000) = .05 + 3 × .00487 = **.0646**.
+   - **Lulus jika bagi setiap L:**
+     - ρ = 1: kadar keputusan "bias" ≤ .0646, dan `outside` ≤ .01;
+     - ρ = .5: kadar setara palsu ≤ .0646.
+3. **Seed PT baharu:** `fold_in(key(28), arm·100 + m)` dan `SeedSequence([28, arm, m])`.
+
+W\*, M = 20 run PT-normal dan M = 10 run PT-long, prosedur PT R5d, diagnostik, jadual keputusan §R5e.4 (dengan selang baharu), dakwaan dan larangan semuanya **sama dengan R5e**. Kalibrasi dijalankan dahulu. Jika gagal, verdict ialah `measurement_not_calibrated` dan run Modal tidak dijalankan.
+
+### R5f.2 Persekitaran
+
+- Kalibrasi di CPU tempatan.
+- 30 run PT di Modal CPU, ditambah satu semakan kesetaraan tempatan lawan Modal. Anggaran kos < $0.15.
+- **Fixture:** selang baharu (pemetaan endpoint, kes tak terhingga) dan keunikan seed.
