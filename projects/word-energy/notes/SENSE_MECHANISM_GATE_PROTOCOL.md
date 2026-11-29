@@ -1259,3 +1259,89 @@ Selain `gap_persists_frozen` dan `gap_vanishes_frozen`, critic Opus dipanggil (d
 - **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
 - SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning.
 - R5 (THRML) dan diagnostik anchor PW-TRAIN memerlukan keputusan pengguna dan pindaan berasingan.
+
+## Diagnostik D19 (29 November 2026): kontras anchor dalam PW-TRAIN, berpisah artikel dan dikalibrasi dengan suntikan (keputusan pengguna "Ya, pradaftar D19")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau skor pw3b. Run memerlukan "Ya, jalankan…" berasingan. Ia diagnostik deskriptif dan tidak mengubah verdict P9–P18.
+
+**Latar.** D17a tidak bermaklumat. Terra (`TERRA_ISING_B_P17_REVIEW.md` §4 dan §6) mencadangkan tiga perkara: pemisahan pilih/nilai mengikut artikel, permutasi berulang, dan kalibrasi yang dipadankan dengan N, vocab dan calon pw3b.
+
+P18 menunjukkan bahawa jurang pure − mixed kekal tanpa selector center tambahan. Bacaan paling selaras ialah **kontras marginal** `(2p−1)(a−b)` center lain sepanjang arah perbezaan dua origin. D19 mengukur kuantiti itu secara terus dalam teks.
+
+**Soalan:** dalam PW-TRAIN, adakah wujud center lain yang profil cue-nya condong kepada satu origin pseudoword sepanjang arah kontras origin, dan sejauh mana berbanding anchor tulen, p75 dan campuran yang disuntik ke dalam korpus yang sama?
+
+### 19.1 Data
+
+- **Kolam penuh PW-TRAIN V3b** (run `de1e0710…`): 549,911 window daripada 270 artikel. Hanya kunci `train_*` dibaca, dengan hash disemak. **`eval_*` tidak diakses.**
+- **Sasaran:**
+  - 45 pseudoword random (15 bagi setiap strata 50:50, 70:30 dan 90:10). Origin minoriti mempunyai ≥ 200 window dalam kolam penuh.
+  - 9 kawalan (pemecahan rawak satu perkataan, tanpa sense sebenar) sebagai **negatif semula jadi**.
+- Holdout, SemCor dan PW-EVAL tidak disentuh.
+
+### 19.2 Ukuran (skor kontras r)
+
+**Pemisahan.** Bagi setiap ulangan s = 1..20 (seed `SeedSequence([19, s])`), 270 artikel dibahagi secara rawak kepada separuh A dan B (135/135). Kedua-dua arah (A→B dan B→A) digunakan.
+
+**Bagi sasaran w dengan origin o ∈ {0, 1}:** P ialah taburan token cue (tanpa licin).
+- Pada separuh pilih (A):
+  - `d = P^A_{w,0} − P^A_{w,1}`;
+  - `m^A = (P^A_{w,0} + P^A_{w,1})/2`.
+- **Skor calon c:** `r(c) = ⟨P_c − m, d⟩ / ⟨(P_{w,0} − P_{w,1})/2, d⟩`. Pengangka dan penyebut dikira pada separuh yang sama.
+- **Tafsiran r** [Lean (identiti linear, akan disemak)]:
+  - salinan origin 0 → r = 1;
+  - salinan origin 1 → r = −1;
+  - campuran berprevalens p bagi origin 0 → r = 2p − 1;
+  - perkataan yang tidak berkaitan → r ≈ 0.
+
+**Pilih dan nilai.**
+- **Pilih (A):** calon c (bukan sasaran/kawalan, dengan ≥ 50 window dalam setiap separuh) dengan r^A maksimum (anchor origin 0) dan r^A minimum (anchor origin 1).
+- **Nilai (B):** r^B bagi calon terpilih, menggunakan arah `d` daripada A dan `m^B`/penyebut daripada B.
+- **Skor sasaran:** `R_w = ½[r^B(c₀) − r^B(c₁)]`, dipuratakan atas 20 ulangan × 2 arah.
+
+**Skor mentah untuk ujian pengesanan:** `G_w = ½[g^B(c₀) − g^B(c₁)]`, dengan `g(c) = ⟨P_c − m, d̂⟩` dan d̂ = d/‖d‖. Skor ini **tanpa penyebut**, supaya null tidak meletup apabila kontras origin hampir sifar (masalah D17a).
+
+**Null.** Label origin w dipermutasi (bilangan dikekalkan) sebanyak 100 kali. Bagi setiap permutasi, G dikira semula dengan prosedur pilih/nilai yang sama. Dilaporkan: persentil G_w dalam null, dan sasaran dikira **dikesan** jika G_w > persentil ke-95 null. R_w yang dinormalkan hanya digunakan untuk skala (§19.4) dan tidak dikira bagi null.
+
+### 19.3 Kalibrasi dengan suntikan (pada korpus, vocab, N dan calon yang sama)
+
+- Bagi setiap sasaran random w, dalam setiap separuh, 100 window w dikeluarkan daripada profil w dan dijadikan **center suntikan** dengan campuran yang ditetapkan. Tiga set suntikan dibuat secara berasingan:
+
+  | Suntikan | Campuran |
+  |---|---|
+  | `inj-pure` | 100 window origin 0 |
+  | `inj-p75` | 75 window origin 0 + 25 window origin 1 |
+  | `inj-mixed` | 50 + 50 |
+
+  Arahnya simetri bagi origin 1, dan hasilnya dipuratakan.
+- Center suntikan ditambah ke kolam calon. Dua perkara dilaporkan:
+  1. r^B center suntikan **secara terus**, iaitu keberkesanan skala;
+  2. **kadar dipulihkan**, iaitu center suntikan terpilih sebagai c₀/c₁ pada A.
+- Profil w ketika suntikan menggunakan baki window sahaja. Saiz suntikan tetap 100 bagi setiap separuh.
+- **Semakan sintetik:** P17 g = 20261211 (center 10–19, calon center 0–9 dan 20–69) mesti memberi median R: pure ≈ 1, p75 ≈ .5, mixed ≈ 0.
+
+### 19.4 Bacaan (beku, deskriptif; tiada verdict hipotesis)
+
+Bagi setiap strata random, median R_w dibandingkan dengan median r^B suntikan pada strata yang sama:
+- R < titik tengah (inj-mixed, inj-p75) → **"tiada atau lemah"**;
+- titik tengah (inj-mixed, inj-p75) ≤ R < titik tengah (inj-p75, inj-pure) → **"separa, setara p75"**;
+- R ≥ titik tengah (inj-p75, inj-pure) → **"seperti anchor tulen"**.
+
+**Laporan wajib:**
+- liputan (sasaran yang layak);
+- kadar dikesan (R > persentil ke-95 null) bagi setiap strata;
+- kadar dikesan pada **kawalan**, yang dijangka ≈ 5%. Jika kawalan > 20%, ukuran dianggap **tidak sah** dan bacaan dihentikan.
+
+**Kaitan dengan R4 (deskriptif sahaja):** Spearman antara R_w dan AUC_bal IB2s dari kosong per sasaran **daripada keputusan R4 yang telah dilog** (PW-EVAL tidak dibaca semula). Ramalan selaras P17/P18 ialah ρ > 0. Ia hanya korelasi (n ≤ 45), bukan ujian berdaftar.
+
+**Dakwaan yang dibenarkan:** "Dalam PW-TRAIN, center lain mempunyai kontras sepanjang arah origin pada tahap X berbanding anchor yang disuntik." **Tidak dibenarkan:** bahawa IB menggunakan center tersebut, atau bahawa kontras ini menerangkan R4, SemCor, THRML atau hardware.
+
+### 19.5 Persekitaran dan larangan
+
+- **Tier:** rujukan klasik, statistik korpus sahaja. Tiada latihan model. CPU tempatan, dijangka < 15 min. Tanpa Modal dan tanpa kos.
+- **Fixture sebelum run:**
+  - identiti r (salinan → ±1, campuran p → 2p − 1) pada data buatan;
+  - pemisahan artikel tidak bertindih;
+  - `eval_*` tidak diakses;
+  - suntikan mengeluarkan window daripada profil w.
+- Tiada tuning: seed, 20 ulangan, 100 permutasi, saiz suntikan 100 dan ambang ≥ 50 window semuanya tetap.
+- SemCor, holdout dan PW-EVAL tidak disentuh.
