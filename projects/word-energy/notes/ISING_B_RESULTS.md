@@ -1069,3 +1069,83 @@ Sebagai perbandingan, P17 LOO pada mixed: |σ(π) − .5| = .37, iaitu prior maj
 - [Ukur] "0 sasaran dengan lebihan > .20" hanya benar bagi **purata seed**. Mengikut seed, bilangannya ialah IB2s 2/1/0 dan IB2d0 1/2/1. Contohnya `any/those` IB2d0 seed 29 mempunyai lebihan +.378.
 - [Ukur] Spearman lebihan lawan AUC dalam strata hampir sifar bagi IB2s (−.05 / +.12 / +.02). Korelasi terkumpul +.4 kebanyakannya datang daripada komposisi strata.
 - [Inferens] P20 belum terbukti menerangkan R4. Namun kawalan prior **tidak** boleh disimpulkan tidak membantu R4, kerana intervensi yang dipadankan pada R4 belum diukur.
+
+## Pindaan 21: prior warm-up tanpa oracle — `nonoracle_prior_works`
+
+Run keputusan: `ising-b-p21-decision` = `cbf8e4fea2f242d59ba692ddd0671a82`. Spec: commit `defc4f5`; kod: `ac27cf9`, ditambah pemindahan optimiser verbatim ke `word_energy/prior_schedule.py` untuk Modal.
+
+**Pelaksanaan** [Ukur]:
+- **Tempatan dahulu.** 5 latihan pertama dijalankan tempatan, kira-kira 29 s setiap satu. Unjuran menjadi 51 min, jadi run berhenti ikut aturan 30 min.
+- **Modal untuk baki.** Dengan kelulusan pengguna, 85 latihan lagi dijalankan di Modal CPU (2 core, 2 GiB setiap kontena). Data yang dihantar hanyalah data sintetik. Anggaran kos < $0.15.
+- **Semakan kesetaraan.** Satu latihan `loo_warm` dijalankan tempatan dan di Modal; beza loss akhir 2.4e-13 dan beza AUC 0, jadi lulus.
+- **Pengesahan.** Kesemua 85 hasil Modal disahkan melalui hash manifest, tanpa penolakan.
+
+### AUC_bal 50:50 mixed, center 10–19 (min 3 seed) [Ukur]
+
+| g | LOO | LOO-π0 (oracle) | **LOO-warm** | Kos 90:10 bal (warm − LOO) |
+|---|---|---|---|---|
+| 20261221 | .602 | .855 | **.853** | −.036 |
+| 20261222 | .534 | .829 | **.827** | −.020 |
+| 20261223 | .587 | .903 | **.882** | −.027 |
+| 20261224 | .546 | .800 | **.795** | −.014 |
+| 20261225 | .566 | .853 | **.850** | −.029 |
+
+- **Gate (i) pada mixed:** LOO lulus 0/5. LOO-π0 dan LOO-warm masing-masing lulus **5/5**.
+- **Gate (i) pada pure:** semua arm lulus 5/5.
+- **Kontras utama:** min `Δw` = **+.274**, positif 5/5.
+- **Replikasi P20:** min `Δπ` = +.281, iaitu P20 berulang pada generator baharu.
+- **Pecahan manfaat oracle yang didapati semula:** **.98**.
+- **Kos 90:10:** min `C` = **−.025**, dalam had −.05.
+
+Verdict beku: **`nonoracle_prior_works`** (aturan 3).
+
+### Deskriptif [Ukur] (min 5 g × 3 seed; nilai ditulis pure / mixed)
+
+**90:10 bal**
+
+| Arm | pure / mixed |
+|---|---|
+| LOO | .795 / .881 |
+| LOO-π0 | .692 / .738 |
+| LOO-warm | .792 / .834 |
+
+**90:10 bb**
+
+| Arm | pure / mixed |
+|---|---|
+| LOO | .674 / .735 |
+| LOO-π0 | .754 / .786 |
+| LOO-warm | .697 / .735 |
+
+**Prior** (skew = |σ(π) − .5| pada center 10–19, mixed; prior majoriti = pada center 20–29, mixed, sebenar .9):
+
+| Arm | Skew prior | Prior majoriti |
+|---|---|---|
+| LOO | .380 (lari) | .88 |
+| LOO-π0 | 0 | .50 |
+| LOO-warm | **.062** | **.83** |
+
+**Lain-lain:**
+- **Penggunaan komponen minoriti, center 10–19, mixed:** LOO .088, π0 .459, warm .409.
+- **Perpecahan palsu center 0–9:**
+
+  | Arm | pure / mixed |
+  |---|---|
+  | LOO | .130 / .099 |
+  | LOO-π0 | .226 / .195 |
+  | LOO-warm | .201 / .183 |
+
+- **Kadar clipping:** **0** dalam kedua-dua separuh latihan, bagi semua arm dan keadaan.
+- **Masa:** jumlah 2444 s, kontena paling lama 58 s.
+
+### Tafsiran [Inferens]
+
+- **Dakwaan yang dibenarkan:** pada generator sintetik baharu, menangguhkan pembelajaran prior selector (warm-up separuh bajet) memulihkan pemisahan sense IB2 bagi anchor bercampur (.567 → .841, gate 5/5) dengan kos 90:10 tidak melebihi .05, **tanpa maklumat prevalens**. Ia mendapatkan semula ≈ 98% manfaat kawalan oracle π = 0.
+- **Mekanisme.** Selepas warm-up, prior pada center 50:50 kekal hampir seimbang (skew .06, bukan .38). Prior pada center 90:10 mempelajari kebanyakan prevalens sebenar (.83, sebenar .9). Ini selaras dengan bacaan bahawa prior lari kerana ia dipelajari **sebelum** emisi membawa maklumat sense. Ia bacaan yang konsisten, bukan mediator yang dibuktikan.
+- **Kebimbangan clipping Terra (P20) ditolak bagi resipi ini.** Norma gradient tidak pernah melebihi 5, jadi pembuangan gradient π tidak mengubah skala clipping.
+- **Kos yang kekal:**
+  - Perpecahan palsu center satu-sense masih naik (.13 → .20 pada pure), hampir sama dengan π0.
+  - 90:10 bal turun sedikit (−.025).
+  - Hanya satu panjang warm-up (3000) diuji, jadi ia bukan tetapan optimum.
+- **Had:** sintetik sahaja. Penemuan R4 sebelum ini menunjukkan tiada corak prior lari yang jelas dalam teks (purata seed). Oleh itu manfaat pada pw3b tidak boleh diandaikan dan perlu diuji secara berasingan. Tiada dakwaan tentang SemCor, THRML atau hardware.
+- Critic tidak diwajibkan oleh aturan P21.4 bagi verdict ini.

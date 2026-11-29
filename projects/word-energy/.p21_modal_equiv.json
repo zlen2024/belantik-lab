@@ -1,0 +1,16 @@
+{
+ "equivalent": true,
+ "abs_diff_final_loss": 2.4069635173873394e-13,
+ "abs_diff_auc_bal_50": 0.0,
+ "max_abs_diff_params": 4.029354627732573e-11,
+ "tol": 1e-06,
+ "remote_env": {
+  "jax": "0.12.0.1",
+  "optax": "0.2.9",
+  "numpy": "2.5.4",
+  "python": "3.13.18",
+  "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+ },
+ "remote_seconds": 27.782384789,
+ "input_sha256": "5f3738d70ca3637f95c476029d91ee81c7525014653e071761529affa09d54fe"
+}

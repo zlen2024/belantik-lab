@@ -24,41 +24,8 @@ from word_energy import ising_selector_b as IBm
 from word_energy.tracking import RunContract, log_contract, sha256_file, tracking_uri
 
 GENS = (20261221, 20261222, 20261223, 20261224, 20261225); CONDS = ('pure', 'mixed'); ARMS = ('loo', 'loo_pi0', 'loo_warm')
-N_C, N_Q = P.N_C, P.N_Q; STAGE = 'pindaan21'; WARM = 3000
-
-
-def pi_frozen_until(arm):
-    return {'loo': 0, 'loo_pi0': UPDATES, 'loo_warm': WARM}[arm]
-
-
-def masks(p):
-    _, jnp, _ = _imports(); on = {k: jnp.ones_like(v) for k, v in p.items()}; off = dict(on); off['pi'] = jnp.zeros_like(p['pi']); return on, off
-
-
-def optimise_sched(f, p, center, cues, seed, started, frozen_until, updates=UPDATES, time_limit=TIME_LIMIT_S):
-    """optimise_masked with the pi mask switched off->on at update `frozen_until` (mask is a step argument; one Adam state)."""
-    jax, jnp, optax = _imports(); order = batches(len(center), seed, updates)
-    opt = optax.chain(optax.clip_by_global_norm(CLIP), optax.adam(LR)); st = opt.init(p); on, off = masks(p)
-
-    @jax.jit
-    def step(p, st, c, u, mask):
-        value, gr = jax.value_and_grad(f['loss'])(p, c, u); gr = jax.tree_util.tree_map(lambda g, m: g*m, gr, mask)
-        upd, st = opt.update(gr, st, p)
-        return optax.apply_updates(p, upd), st, value, optax.global_norm(gr)
-    hist = []
-    for u in range(updates):
-        p, st, value, norm = step(p, st, jnp.asarray(center[order[u]]), jnp.asarray(cues[order[u]]), off if u < frozen_until else on)
-        row = (float(value), float(norm))
-        if not np.isfinite(row).all():
-            raise FloatingPointError('non-finite training value')
-        hist.append(row)
-        if (u + 1) % 500 == 0 and (peak_rss() > MEM_LIMIT or time.monotonic() - started > time_limit):
-            raise RuntimeError('compute budget exceeded')
-    return p, hist
-
-
-def clip_rates(hist):
-    n = np.array([h[1] for h in hist]); return {'clip_frac_1_3000': float(np.mean(n[:WARM] > CLIP)), 'clip_frac_3001_6000': float(np.mean(n[WARM:] > CLIP))}
+N_C, N_Q = P.N_C, P.N_Q; STAGE = 'pindaan21'
+from word_energy.prior_schedule import WARM, pi_frozen_until, masks, optimise_sched, clip_rates   # moved verbatim (Modal)
 
 
 def run_name(arm, g, cond, seed):
@@ -76,25 +43,30 @@ def train_local(arm, g, cond, seed):
     p0 = IBm.init_params(seed, N_C, N_Q, 'IB2')
     p, hist = optimise_sched(f, p0, data['train_center'], data['train_cues'], seed, started, pi_frozen_until(arm))
     params = {k: np.asarray(v) for k, v in p.items()}; secs = time.monotonic() - started
+    env = {'jax': jax.__version__, 'optax': optax.__version__, 'numpy': np.__version__, 'python': platform.python_version(), 'platform': platform.platform()}
+    log_training(arm, g, cond, seed, params, hist, secs, env, 'cpu_gpu_simulator', 'local CPU')
+
+
+def log_training(arm, g, cond, seed, params, hist, secs, env, device_class, backend_note, extra_tags=None):
+    dh = P.data_hash(P.generate17(g, cond))
     if arm == 'loo_pi0' and float(np.abs(params['pi']).max()) != 0.0:
         raise ValueError('pi moved')
-    contract = RunContract('classical', 'cpu_gpu_simulator', f'Pindaan 21: IB2 {arm} (pi frozen for the first {pi_frozen_until(arm)} updates), cond={cond}',
+    contract = RunContract('classical', device_class, f'Pindaan 21: IB2 {arm} (pi frozen for the first {pi_frozen_until(arm)} updates), cond={cond}',
                            'score(c|w,h)=b_c+logsumexp_u[logq_c(u)+(a_w+h kappa_w).u]; loss = leave-one-out held-out-cue CE',
                            'selector h in {-1,+1}; leaf spins {-1,+1}^6', 'beta=1 absorbed', f'exact enumeration; Adam .01 clip 5; {UPDATES} updates batch 128; scheduled pi mask',
                            seed, dh, f'P17-structure synthetic generator g={g} (new seed) cond={cond}: TRAIN only; holdout, PW and SemCor untouched',
-                           'star: selector + k leaf blocks of 6 spins', 'classical float64 reference; local CPU' + ('; pi=0 is oracle information' if arm == 'loo_pi0' else ''))
-    env = {'jax': jax.__version__, 'optax': optax.__version__, 'numpy': np.__version__, 'python': platform.python_version(), 'platform': platform.platform()}
+                           'star: selector + k leaf blocks of 6 spins', f'classical float64 reference; {backend_note}' + ('; pi=0 is oracle information' if arm == 'loo_pi0' else ''))
     mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(EXPERIMENT)
     with mlflow.start_run(run_name=run_name(arm, g, cond, seed)):
         mlflow.set_tags({'stage': STAGE, 'arm': arm, 'seed': str(seed), 'generator_seed': str(g), 'condition': cond, 'data_hash': dh,
-                         'device_class': 'cpu_gpu_simulator', 'semcor_read': 'false'})
+                         'device_class': device_class, 'semcor_read': 'false', **(extra_tags or {})})
         with tempfile.TemporaryDirectory() as t:
             path = Path(t)/'checkpoint.npz'; np.savez_compressed(path, **params); sha = sha256_file(path); mlflow.log_artifact(str(path), 'results')
-        out = {'checkpoint_sha256': sha, 'loss_first_last': [hist[0][0], hist[-1][0]], 'elapsed_seconds': secs, 'peak_rss_bytes': peak_rss(), **clip_rates(hist)}
+        out = {'checkpoint_sha256': sha, 'loss_first_last': [hist[0][0], hist[-1][0]], 'elapsed_seconds': secs, 'peak_rss_bytes': peak_rss() if extra_tags is None else None, **clip_rates(hist)}
         log_contract(mlflow, contract, {'arm': arm, 'generator_seed': g, 'condition': cond, 'seed': seed, 'env': env, 'result': out, 'run_complete': True})
         for i in range(49, len(hist), 50):
             mlflow.log_metrics({'train_loss': hist[i][0], 'grad_norm': hist[i][1]}, step=i + 1)
-        mlflow.log_dict(out, 'results.json'); mlflow.log_dict({'history': hist}, 'history.json'); mlflow.log_artifact(str(Path(__file__)), 'source_snapshot')
+        mlflow.log_dict(out, 'results.json'); mlflow.log_dict({'history': hist}, 'history.json'); mlflow.log_artifact(str(Path(__file__)), 'source_snapshot'); mlflow.log_artifact(str(ROOT/'word_energy/prior_schedule.py'), 'source_snapshot')
         print(json.dumps({'name': run_name(arm, g, cond, seed), 'loss': out['loss_first_last'], 'seconds': round(secs, 1)}), flush=True)
 
 
