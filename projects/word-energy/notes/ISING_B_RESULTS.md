@@ -1665,7 +1665,7 @@ Run: `r5g-decision` = `a7fd3df557124ee0b5b78e2fa16c86b8` (`thrml_simulator`, `re
 | 0, 1, 12 | mudah | .59 / .33 / .35 | 10 / 0 / 0 setiap satu | ± ≤ .007 |
 
 - **Tiada `fail_outside`** dalam 90 run.
-- **Bacaan sekunder:** tiada window dengan bias antara-run `outside_margin`. Window 22 memberi `within_margin` [−.51, −.01], iaitu isyarat kurang-anggaran yang kecil dan berada dalam margin.
+- **Bacaan sekunder:** tiada window dengan bias antara-run `outside_margin`. Window 22 memberi `within_margin` [−.51, −.01], iaitu isyarat kurang-anggaran yang kecil dan berada dalam margin. **Pembetulan (Terra):** exact P(h = +1) = .999, jadi ralat negatif pada h = +1 bermaksud minoriti h = −1 sedikit **terlebih** anggar, bukan terkurang. R5g juga memberi **46 pass / 44 inconclusive / 0 fail**: liputan 90/90 tidak sama dengan 90 keputusan kesetaraan.
 
 **Tafsiran** [Inferens]:
 - Pada subset ini, selang per-run R5d **tidak anti-konservatif**: 90/90 meliputi exact, termasuk W\*.

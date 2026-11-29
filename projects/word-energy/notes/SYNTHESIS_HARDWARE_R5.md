@@ -5,7 +5,7 @@ Tarikh: 30 November 2026. Branch `sense-mechanism-gate`. Nota ini meringkaskan, 
 - [ISING_B_RESULTS.md](ISING_B_RESULTS.md) (keputusan, pindaan critic, pembetulan Terra);
 - ulasan `R5_CRITIC.md`, `R5C_CRITIC.md` dan `TERRA_R5_REVIEW.md` hingga `TERRA_R5F_REVIEW.md`.
 
-**Tier.** Semua kerja di sini ialah **simulator THRML 0.1.4** (`execution_tier = thrml_simulator`) di CPU tempatan atau kontena CPU Modal (`remote_simulator`), berserta oracle klasik tepat. **Tiada cip, Extropic atau hardware digunakan.** Data sintetik sahaja.
+**Tier** (dibetulkan selepas `TERRA_SYNTHESIS_HARDWARE_REVIEW.md`). Kerja sampling R5, R5b, R5c, R5d, R5f dan R5g ialah **simulator THRML 0.1.4** (`execution_tier = thrml_simulator`) di CPU tempatan atau kontena CPU Modal (`remote_simulator`), berserta oracle klasik tepat. Kalibrasi R5e/R5f/R5d-K1 ialah klasik (`execution_tier = classical`), dan PT R5e tidak dijalankan. **Tiada cip, Extropic atau hardware digunakan.** Data sintetik sahaja.
 
 ## 1. Soalan
 
@@ -22,7 +22,7 @@ Bolehkah model IB2 (selector Ising dengan kod cue Ising6) dijalankan dengan seti
 | R5d (P26) | Dengan pengukuran yang dibaiki dan dikalibrasi? | `pt_mostly_equivalent` | 35/42 window boleh diukur setara dalam odds × 2, 0 di luar margin, 18 tidak boleh diukur. Baseline terkunci pada window keras; PT tidak. |
 | R5e (P27) | Adakah kurang-anggaran massa minoriti pada window keras W\* berulang? | `measurement_not_calibrated` | Kalibrasi gagal tipis (.072 berbanding had .07). PT tidak dijalankan. |
 | R5f (P28) | Soalan yang sama, dengan kalibrasi lebih besar? | `no_minority_bias_detected` | 20 run bebas: selang ralat log-odds [−.073, +.038]. |
-| R5g (P29) | Adakah selang per-window R5d boleh dipercayai antara run? | `r5d_intervals_reliable_on_subset` | 90/90 liputan (CP [.960, 1]) pada 9 window. Keputusan berubah-ubah antara run pada window keras. |
+| R5g (P29) | Adakah selang per-window R5d boleh dipercayai antara run? | `r5d_intervals_reliable_on_subset` | 90/90 selang meliputi exact (CP [.960, 1]) pada 9 window. Tetapi keputusan ialah **46 pass, 44 inconclusive, 0 fail**: liputan tidak sama dengan keputusan kesetaraan. |
 
 ## 3. Apa yang kini disokong
 
@@ -33,11 +33,14 @@ Bolehkah model IB2 (selector Ising dengan kod cue Ising6) dijalankan dengan seti
 
    Normalizer emisi yang bergantung pada h, iaitu `−k log Z_w(h)`, **tepat sama dengan bias tambahan pada h** kerana h ialah satu spin binari (`theory/R5Mapping.lean`). Brute-force graf lawan formula IB2 ≤ 8e-16.
 2. **[Ukur] Block Gibbs biasa gagal apabila κ kuat.** Rantai terkunci pada satu mod, dengan R-hat sehingga ∞. Ini berlaku pada toy dan pada window keras checkpoint dilatih. Ia satu **halangan pensampelan sebenar**, bukan bug (critic R5, batas Lean `R5Critic.lean`).
-3. **[Ukur] Parallel tempering (Hamiltonian replica exchange) pada tangga κ** dengan swap tenaga penuh membetulkan pemilihan mod:
-   - toy: 21/21 perbandingan sepadan;
-   - checkpoint dilatih: 35/42 window boleh diukur setara dalam odds × 2, dengan 0 bias di luar margin;
-   - window keras W\*: tiada bias massa minoriti merentas 20 run bebas.
-4. **[Ukur] Pengukuran.** Selang per-run R5d meliputi exact dalam 90/90 run pada subset 9 window. "Inconclusive" mencerminkan keputusan yang berubah-ubah pada bajet satu run, bukan selang yang salah.
+3. **[Ukur] Parallel tempering (Hamiltonian replica exchange) pada tangga κ** dengan swap tenaga penuh **memperbaiki pencampuran dan pemilihan mod yang diperhatikan, pada fixture dan jadual yang diuji**:
+   - toy: 21/21 perbandingan memenuhi kriteria (6 O1 + 15 O2 hibrid, dengan emisi O2 dikira klasik);
+   - checkpoint dilatih: 35/42 window boleh diukur memberi keputusan prosedur setara dalam odds × 2. Ada 0 `fail_outside`, tetapi ini tidak bermakna 7 baki berada dalam margin. Mod majoriti yang betul pada 18 window ekstrem tidak mengesahkan massa minoriti;
+   - window keras W\*: tiada bias **besar** yang berulang dikesan merentas 20 run bebas. Selang masih termasuk bias kecil, jadi ini bukan bukti bias sifar.
+4. **[Ukur] Pengukuran.** Selang per-run R5d meliputi exact dalam 90/90 run pada subset 9 window, tetapi 44/90 keputusan ialah inconclusive.
+   - [Inferens] Ini menyokong liputan empirikal pada subset dan kriteria beku. Ia **bukan** jaminan liputan nominal, kuasa atau kesetaraan sampler.
+   - Di bawah kebebasan dengan kadar nominal .99881, peluang mendapat 90/90 ≈ .898, jadi hasil ini serasi dengan nominal tetapi tidak mengesahkannya dengan ketepatan tinggi.
+   - Window 22 (exact P(h = +1) = .999) memberi ralat negatif pada h = +1. Maksudnya minoriti h = −1 sedikit **terlebih** anggar, bukan terkurang.
 
 ## 4. Kaveat dan pembetulan yang direkod
 
@@ -47,7 +50,13 @@ Bolehkah model IB2 (selector Ising dengan kod cue Ising6) dijalankan dengan seti
 - **Liputan:** 35/42 ialah keputusan prosedur, bukan jaminan liputan. Merentas seluruh grid, hanya **35/60** window lulus; 18 tidak boleh diukur dan 7 inconclusive.
 - **Seed R5c** berkongsi satu seed merentas window. Ini dibaiki dalam R5d.
 - **R5f** tidak membuktikan bahawa selang R5d anti-konservatif atau bahawa isyarat R5d pasti hingar. **R5g** pula tidak membuktikan liputan pada 42 window.
-- **Kos simulator:** PT ≈ 40 s setiap job, berbanding ≈ 8–12 s bagi satu replika; ≈ 50% daripada masa PT ialah kompil THRML. Pada window mudah, satu replika dengan lebih banyak kerja sudah mencukupi. PT bernilai pada window keras.
+- **Kaveat tambahan (Terra):**
+  - setara palsu R5f sebenarnya ≈ .021 (dua kelas), bukan 0;
+  - kesetaraan tempatan lawan Modal R5f hanya membandingkan min, manakala R5g membandingkan 32 `chain_means`;
+  - aturan R5b tidak fail-closed bagi input kosong atau NaN, walaupun run sebenar lengkap;
+  - nilai R5d W\* berada di bawah semua 20 run R5f;
+  - kod R5g menerima ±∞ pada medan yang disemak, tetapi ini tidak menjejaskan run yang direkod.
+- **Kos simulator:** PT ≈ 40 s setiap job, berbanding ≈ 8–12 s bagi satu replika; ≈ 50% daripada masa PT ialah kompil THRML. Pada window mudah dalam grid dan bajet ini, satu replika dengan lebih banyak kerja sudah mencukupi; ini bukan dasar routing umum. PT bernilai pada window keras.
 
 ## 5. Keperluan backend yang tersirat (keperluan, bukan dakwaan)
 
@@ -60,6 +69,18 @@ Bolehkah model IB2 (selector Ising dengan kod cue Ising6) dijalankan dengan seti
    - pengiraan tenaga silang dan penerimaan Metropolis dengan RNG;
    - penyegerakan dan penjejakan slot.
 5. **Belum diukur:** kos I/O host, latency, tenaga, ketepatan bias/J, dan skala V = 2000 atau k besar.
+6. **Untuk perbincangan dengan pemegang backend** (Terra):
+   - julat k/V sebenar;
+   - kapasiti serentak berbanding time-multiplexing;
+   - kos embedding nod berdarjah tinggi;
+   - tanda, julat, resolusi, quantization, drift kalibrasi dan β berkesan;
+   - semantik dan susunan block update; inisialisasi dan pengekalan state;
+   - swap atomik, sync, RNG, latency dan throughput;
+   - memuat semula bias/J bagi setiap rung atau window;
+   - siapa mengira O2, tenaga silang dan penerimaan;
+   - kos amortisasi hujung ke hujung.
+
+   "Tujuh blok" ialah jadual semasa, bukan syarat perkakasan.
 
 ## 6. Yang masih terbuka
 
@@ -67,7 +88,7 @@ Bolehkah model IB2 (selector Ising dengan kod cue Ising6) dijalankan dengan seti
 - Pengiraan normalizer pada perkakasan, atau model emisi tanpa normalizer yang bergantung pada h.
 - Swap on-chip berbanding host, kos sebenar, dan ketepatan parameter.
 - Scaling ke checkpoint penuh dan teks sebenar (pw3b/SemCor).
-- Kelebihan semantik IB berbanding baseline. D23 menunjukkan benchmark pseudoword semasa tidak sensitif; benchmark semantik Astra masih **ditangguh**.
+- Kelebihan semantik IB berbanding baseline. D23 menunjukkan skor merentas skorer sebahagian besarnya dikongsi, iaitu sensitiviti yang mungkin terhad, atau perbezaan model yang kecil; benchmark semantik Astra masih **ditangguh**.
 
 ## 7. Pilihan arah seterusnya (keputusan pengguna)
 

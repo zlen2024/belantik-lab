@@ -1,13 +1,59 @@
-# Ulasan Terra: sintesis jalur hardware R5–R5g
+# Ulasan bebas sintesis hardware R5–R5g
 
-_Placeholder. Diisi oleh Terra._
+[Ukur] Skop: `sense-mechanism-gate`, HEAD `dde9d48`. Aku menyemak sintesis, P23–P29, keputusan dan pembetulan, ulasan Terra/critic, kod dan rekod tempatan yang berkaitan, serta SQLite MLflow secara read-only. Atas nota akhir pengguna yang membenarkan Astra, Astra 6.2 High diberi **semakan reasoning sahaja** daripada ringkasan, tanpa tools; aku menilai semula dapatan dan bertanggungjawab atas laporan. Tiada SemCor, holdout, GATE, PW-EVAL atau window PW-TRAIN dibuka; tiada latihan, penggunaan cloud/Modal/hardware, perubahan spec/verdict/sintesis atau push.
 
-## 1. Ketepatan ringkasan terhadap rekod
+[Inferens] **Kesimpulan:** sintesis menyimpan verdict dan kebanyakan angka utama dengan betul, dan membezakan simulator daripada cip. Bagaimanapun, “PT membetulkan”, “tiada bias” dan “interval boleh dipercayai” perlu dihadkan kepada ukuran dan kes yang diuji. R5g ialah hasil yang menggalakkan, tetapi **90/90 interval meliputi exact tidak sama dengan 90/90 keputusan equivalence**; 44 daripada 90 run ialah inconclusive.
 
-## 2. Dakwaan yang terlalu kuat atau tertinggal
+## 1. Ketepatan jadual dan artifak
 
-## 3. Keperluan backend
+[Ukur] Aku memadankan kesemua sembilan prefix §8 dengan run berstatus `FINISHED` dalam tracking SQLite: R5 `f6e81d0540a34da8a85b07b1ae34d09c`; critic R5 `fb1e29e60cbc4da590f529cd3fcaa614`; R5b `f0961d2a4df74a61bdee1220b3ddf53a`; R5c `db1a0a9c5c6441d0933977a79c2ca4aa`; critic R5c `ae2d6df2485f46c18c610d65c56a1bca`; R5d `f1a6e798a72542bda84d10fa0b35cadc`; R5e `13453e93b69d40588fa0ac0ba544088d`; R5f `9a5681ae56d34ddf975e4ea0e1ab8c6f`; R5g `a7fd3df557124ee0b5b78e2fa16c86b8`. Verdict tujuh run utama sepadan dengan jadual §2; dua run critic ialah diagnostik.
 
-## 4. Lean (jika sesuai)
+[Ukur] Daripada rekod/artifak: R5 formula lawan brute-force maksimum kira-kira `7.78e−16` pada fixture yang dibandingkan; enam toy gagal gate sampler. R5b mempunyai enam O1 + 15 O2 dan maksimum `|z|=1.96472`. R5c mempunyai 51/60 PT lulus diagnostik dan sembilan degenerate, serta pepijat seed dan permulaan seperti yang dinyatakan. R5d mencatat 35 pass / 0 fail / 7 inconclusive daripada 42 measurable, dan 18 unresolvable. R5e `.072 > .07` dan R5f CI `[−.073064,+.037820]` sepadan. Tiada salah salin angka utama §2 dikesan.
 
-## 5. Cadangan arah seterusnya
+[Ukur] **Pembetulan tier § pembukaan:** frasa “semua kerja ... simulator THRML” terlalu luas: run R5e ialah kalibrasi **classical CPU**, dengan `execution_tier=classical`, dan PT R5e tidak dijalankan. Oracle/kalibrasi klasik lain juga bukan THRML. R5/R5b/R5c/R5d/R5f/R5g yang berkaitan ialah simulator; tiada run fizikal didakwa.
+
+[Ukur] R5b 21 perbandingan ialah **6 O1 posterior + 15 O2** hibrid, bukan 21 graf hardware atau 21 pengesahan bebas terhadap emisi: O2 menggunakan emisi yang dikira klasik. Nilai `21/21` bermaksud lulus kriteria perbandingan yang ditetapkan, bukan kesamaan tepat pada semua taburan bersama.
+
+[Ukur] Untuk R5g, aku mengira semula interval daripada 32 `chain_means` bagi semua 90 baris: **0 mismatch**, 90/90 meliputi exact, setiap window 10/10; 90 seed dan pasangan `(window,run)` unik; 90 hash sepadan dengan collector dan baris sama dengan artifak MLflow. Verdict kod `r5d_intervals_reliable_on_subset` dan CP dua hala `[.959841, 1]` sepadan rekod. Hash collector selepas terima keputusan bukan pengesahan kriptografi provenance worker.
+
+[Ukur] R5g mempunyai **46 pass_equivalent, 44 inconclusive, 0 fail_outside**. Tiga window mudah masing-masing 10/10 pass; W* 6 pass / 4 inconclusive. Window 22 ialah 0 pass / 10 inconclusive dengan CI antara-run log-odds `[−.5123,−.0132]` (`within_margin`, deskriptif). Oleh sebab exact `P(h=+1)=.998995`, ralat negatif pada `h=+1` bermakna anggaran `h=−1` minoriti lebih tinggi, bukannya kurang-anggaran massa minoriti. Ini konteks penting yang tidak disebut dalam sintesis.
+
+## 2. Kekuatan dakwaan dan kaveat
+
+[Inferens] **Pemetaan dan mixing:** identiti binary-spin membenarkan normalizer yang telah dikira menjadi bias tambah **ditambah constant** yang tidak menjejaskan taburan ternormal. Semakan floating-point menyokong contoh kecil; bukan bukti semua saiz atau backend. Block Gibbs benar-benar mengalami lock/mixing lemah dalam toy dan contoh checkpoint tersebut; ini menyokong masalah sampling, tetapi `κ` besar sahaja bukan hukum yang menjamin gagal pada semua field, jadual dan instance. Lean bounds tidak mengesahkan mixing time graf penuh.
+
+[Inferens] **PT:** frasa yang lebih tepat ialah “pada fixture dan jadual yang diuji, PT memperbaiki mixing/pemilihan mod yang diperhatikan berbanding baseline, dan 21 perbandingan toy memenuhi kriteria.” Pada R5d, `35/42` ialah **keputusan prosedur** bersyarat pada interval dan margin odds ×2; `0 fail_outside` tidak menunjukkan semua tujuh baki berada dalam margin. Pada 18 window ekstrem, berada pada mod majoriti yang betul tidak mengesahkan massa minoriti. W* R5f menunjukkan **tiada bias besar berulang dikesan dalam margin** bagi min 20 run; CI termasuk bias kecil, bukan bukti bias sifar.
+
+[Inferens] **R5g:** 90/90 menyokong liputan empirikal pada 90 run bagi sembilan window pembangunan, termasuk interval yang menghasilkan inconclusive. Label verdict sejarah kekal, tetapi “pengukuran boleh dipercayai” perlu menyatakan **untuk subset dan kriteria beku**, bukan jaminan coverage nominal, kesetaraan sampler atau kuasa. CI yang amat luas boleh meliputi exact sambil tidak membolehkan keputusan berguna; 44 inconclusive menunjukkan kedua-dua perkara ini berbeza. Ayat §3 bahawa inconclusive “bukan selang yang salah” terlalu pasti: ia bukan bukti selang salah, tetapi coverage pada 90 run tidak menolak semua kecacatan selang.
+
+[Ukur] Per-run nominal R5d ialah `1−.05/42 ≈ .99881`; R5g hanya 10 run per window. Di bawah model binomial dengan kadar sepunya dan independence, CP dua hala 95% pooled ialah `[.95984,1]`, manakala satu window 10/10 memberi `[.6915,1]`. Jika kadar liputan berlainan antara sembilan window tetap, asumsi binomial sepunya untuk CP pooled tidak automatik sah; seed unik menyokong aliran berasingan tetapi bukan bukti semua andaian. Di bawah andaian bebas dengan kadar `.99881`, peluang 90/90 ialah kira-kira `.898`; angka ini serasi dengan nominal tetapi tidak mengesahkannya dengan ketepatan tinggi.
+
+[Inferens] R5g memilih berdasarkan exact r dan κ secara tetap, bukan keputusan run R5d; namun grid dan W* sudah diketahui. Ia tiada sampel rawak sasaran baharu. Rekod `90/90` juga tidak secara langsung mengukur false-equivalence pada sempadan odds ×2 atau mengawal family-wise error untuk semua 42 window. R5g.4 membenarkan hasil nonfinite tertentu; kod memeriksa `not isnan`, jadi `±∞` juga diterima pada field yang disemak. Pada 90 baris yang diperiksa interval berhingga dan ini tidak menjejaskan verdict yang direkod.
+
+[Ukur] Kaveat yang patut ditambah kepada §4: (i) pembetulan R5f bahawa “setara palsu 0” mengira hanya satu kelas; jumlah kelas yang mengisytiharkan interval dalam margin pada sempadan ialah `.0215/.0210/.0215`, masih di bawah `.0646`; (ii) kesetaraan local–remote R5f hanya membandingkan satu **min**, sedangkan R5g membandingkan 32 chain means satu job; (iii) R5d K1 mempunyai tiga sel tanpa keputusan dan tidak mengkalibrasi false-equivalence pada sempadan, K2 ialah toy; (iv) aturan R5b tidak fail-closed bagi input kosong/NaN, walaupun 27 job sebenar lengkap dan statistik 21 PT finite; (v) nilai R5d W* berada di bawah semua 20 run normal R5f. Verdikt sejarah tetap.
+
+[Inferens] Frasa D23 dalam §6 bahawa benchmark “tidak sensitif” terlalu pasti: skor berkongsi isyarat dan n kecil konsisten dengan sensitiviti terhad, tetapi juga konsisten dengan perbezaan model yang kecil atau berubah mengikut sasaran. Begitu juga, “satu replika sudah mencukupi pada window mudah” disokong untuk keputusan pada grid dan bajet yang diperiksa, bukan semua window mudah atau dasar routing masa hadapan.
+
+## 3. Keperluan backend untuk perbincangan
+
+[Ukur] Bagi graf yang dipetakan dalam kod semasa, satu window dengan k cue mempunyai `1+6k` spin, `6k` h–leaf dan `15k` intra-leaf edges, jumlah `21k`, degree h `6k`, serta tujuh blok independent yang digunakan jadual. PT contoh mempunyai lima rung dan 32 ensemble, dengan Δ_s/normalizer dikira klasik, full-state swap host dan cross-energy. O2 menggunakan emisi klasik. Ini model keperluan hibrid, bukan pengesahan bahawa backend tertentu menyokongnya.
+
+[Inferens] Senarai §5 ialah asas yang baik, tetapi perbincangan dengan pemegang backend juga memerlukan: julat **k/V sebenar**, kapasiti serentak lawan time-multiplexing dan kos embedding graf/high degree; sokongan tanda, range, resolusi, quantization, calibration drift dan β/temperatur berkesan; semantik/susunan block update serta cara menginisialisasi dan mempertahankan state; state read/write atau swap atomik, synchronisation, RNG, latensi dan throughput sebenar; kemampuan memuat semula bias/couplings setiap rung/window serta kos komunikasi. “Tujuh blok” menerangkan schedule semasa, bukan syarat bahawa semua hardware mesti mendedahkan tepat tujuh blok jika pelaksanaan setara dibuktikan.
+
+[Inferens] Normalizer `log Z_w(h)` dan Δ_s mesti disediakan bagi parameter/rung yang digunakan; caching mungkin jika parameter tidak berubah. Nilai Z tidak semestinya bergantung pada k sebagai input bebas, walaupun Δ mengandungi faktor k. Nilai itu bukan percuma di cip hanya kerana boleh diwakili sebagai bias. Tentukan siapa mengira O2, cross-energy dan acceptance, dan ukur setup/compile, pemindahan, sampling, swap, burn-in, emisi serta kos amortisasi end-to-end. Perlu juga periksa ketepatan observable dan tail, kapasiti, repeatability, serta tenaga/masa sebenar sebelum membuat dakwaan prestasi; tiada keupayaan backend tertentu telah disahkan di sini.
+
+## 4. Lean
+
+[Lean] Aku membina semula `theory/R5Mapping.lean` dan `theory/R5bSwap.lean` dengan `lake env lean R5Mapping.lean` dan `lake env lean R5bSwap.lean`: kedua-duanya **exit 0**, Lean 4.36.0 dan Mathlib pin projek `fc4f59e5`. `#print axioms` pada `spin_function_affine`, `normaliser_as_bias`, `logodds_shift_invariant` dan `swap_detailed_balance` memberi `[propext, Classical.choice, Quot.sound]`, tanpa `sorryAx`.
+
+[Lean] Tuntutan swap yang diperiksa tepat: untuk `a,b>0`, `a·min(1,b/a)=b·min(1,a/b)`. Ini identiti flux dua arah bagi proposal swap simetri; andaian positif mesti dipenuhi. Ia bukan bukti implementasi PT, convergence atau prestasi cip. `normaliser_as_bias` hanya membuktikan kes spin `h=±1` dan constant yang ditunjukkan; ia tidak membuktikan pengiraan `Z` pada backend, penggunaan floating-point atau ketepatan keseluruhan sampler.
+
+[Ukur] Fixture `.venv/Scripts/python -m unittest tests.test_r5g.Stats -v` lulus **2/2**, exit 0. Ia memeriksa CP dan sebahagian aturan verdict, bukan pengesahan keseluruhan pemilihan subset atau simulasi baharu. R5g 90 hasil diperiksa daripada artifak sedia ada; tiada job dilancarkan.
+
+## 5. Arah seterusnya
+
+[Inferens] Aku **setuju secara bersyarat** dengan Claude: kini pradaftar benchmark semantik baharu berkesukaran terkawal ialah langkah seterusnya paling bermaklumat untuk membezakan sumbangan Ising daripada baseline. R5–R5g sudah memberi fixture simulator awal yang berguna, sedangkan D23 belum menunjukkan kelebihan IB ke atas B2 dan kawalan; lebih banyak run sampler pada grid sama tidak menjawab persoalan itu. Benchmark mesti memadankan input, bajet, seeds dan evaluator bagi IB/B2/kawalan, mengawal support, kekerapan sense dan kesukaran, menggunakan sasaran bebas, serta menetapkan estimand berpasangan dan uncertainty sebelum menilai. Ia menguji perbezaan pada benchmark tersebut, bukan membuktikan mekanisme, generalisasi bahasa atau chip.
+
+[Inferens] Alternatif dan kos: kajian tail dengan bridge/MBAR memerlukan validasi estimator dan menjawab massa jarang, bukan semantik; emisi tanpa normalizer mengubah model serta memerlukan latihan/validasi semula; profil kos host menyumbang data engineering tetapi bukan prestasi cip; PT adaptif perlu rule yang tidak menggunakan oracle pada deployment dan penilaian bebas. Aku akan mengubah keutamaan kepada profil backend atau ujian tail jika akses backend sebenar dan soalan kejuruteraan yang spesifik tersedia, atau jika ketepatan tail terbukti menghalang observables semantik yang hendak diuji. Cadangan Astra untuk menilai window sukar dengan bajet sepadan berguna untuk isu sampler, tetapi tidak menyelesaikan persoalan semantik yang kini paling membezakan model; tujuh R5d itu **inconclusive**, bukan tujuh kegagalan terbukti.
+
+[Inferens] **Satu tindakan terhad:** draf dan bekukan protokol benchmark semantik berpasangan yang menggunakan sasaran baharu dan kawalan B2/IB, termasuk kriteria kemasukan, metrik, ketidakpastian, kuasa dan larangan leakage, sebelum membuka data ujian atau menjalankan latihan. Ini menghasilkan keputusan reka bentuk yang boleh disemak dan tidak melancarkan eksperimen dalam audit ini.
