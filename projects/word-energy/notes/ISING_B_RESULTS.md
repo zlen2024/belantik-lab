@@ -1564,3 +1564,12 @@ Verdict beku: **`pt_mostly_equivalent`** (aturan 4: 83% `pass_equivalent`, baki 
   Ketepatan massa minoriti pada window paling keras masih **terbuka**.
 - Ini replikasi pembangunan pada grid yang sudah dilihat, dalam simulator, dengan swap di host. Tiada dakwaan tentang cip, Z1, teks sebenar atau ekor ekstrem.
 - Critic tidak diwajibkan oleh aturan R5d.6 bagi verdict ini.
+
+**Pembetulan R5d selepas ulasan Terra (`notes/TERRA_R5D_REVIEW.md`, tanpa Astra):**
+- [Ukur] **Tiga sel K1 kosong:** (.01, 50), (.002, 10) dan (.002, 50) mempunyai 0 keputusan, iaitu 100% `inconclusive`. Kod menganggap liputan `None` sebagai lulus. Jadi "liputan ≥ .996" hanya merangkumi sel yang ada keputusan. 0/1000 `fail_outside` memberi batas atas 95% ≈ .003, bukan ≤ α_w.
+- [Ukur] K1 tidak mengkalibrasi false-equivalence pada sempadan odds × 2. K2 hanya toy, dan gate K2 (`fail_outside` ≤ 1/60) akan lulus walaupun semuanya `inconclusive`.
+- [Ukur] Merentas seluruh grid, **35/60** window lulus. 18 `unresolvable` dan 7 `inconclusive` bukan kejayaan.
+- [Ukur] Empat R-hat baseline bernilai ∞ diterima oleh kod sebagai kegagalan diagnostik (`inconclusive`), walaupun §R5d.6 menyebut semua nilai yang diperlukan mesti finite. Verdict sejarah dikekalkan; pindaan masa depan mesti memisahkan ∞ (rantai terkunci) daripada NaN.
+- [Inferens] "Interval dikalibrasi" bermaksud lulus syarat K1/K2 pada keluarga rujukan itu, bukan jaminan liputan pada checkpoint E.
+- [Inferens] Window keras 20261224:pure:c10:k2 (odds × .46–.91) ialah isyarat yang wajar disiasat, bukan bukti bias.
+- [Lean] Logit monoton pada (0, 1). Ini dibuktikan oleh Terra dalam fail sementara: exit 0, axiom standard sahaja.

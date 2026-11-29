@@ -1,13 +1,63 @@
-# Ulasan Terra: R5d (pengukuran dikalibrasi, PT pada checkpoint P21)
+# Ulasan bebas R5d: pengukuran PT yang dikalibrasi
 
-_Placeholder. Diisi oleh Terra._
+[Ukur] **Skop dan provenance.** Branch `sense-mechanism-gate`, HEAD `00f1306`; spec P26 `7bfe012`, kod `3d56c1f`/`3ef6a2d` dengan pembetulan endpoint `90482ae`, keputusan `5ac8e33`, dan run MLflow `f1a6e798a72542bda84d10fa0b35cadc`. Aku membaca spec P23–P26, keputusan/critic R5c, `TERRA_R5C_REVIEW.md`, kod dan fixture yang diminta serta artifak tempatan. SQLite dibuka read-only pada `tracking_uri()` projek. Mengikut arahan pengguna, **tiada Astra atau subagent digunakan**; Terra bertanggungjawab atas keseluruhan laporan.
 
-## 1. Kritik pengukuran dan kalibrasi
+[Ukur] Tiada SemCor, holdout, GATE, PW-EVAL atau window PW-TRAIN dibuka; tiada model dilatih, Modal/cloud/servis Extropic/hardware digunakan, dan tiada spec, kod atau verdict diubah. Fixture CPU toy/aritmetik/Lean dijalankan secara post hoc; tiada push. P21 yang dirujuk ialah checkpoint dan EVAL **sintetik**.
 
-## 2. Kritik hipotesis dan makna untuk laluan hardware
+[Inferens] **Kesimpulan:** `pt_mostly_equivalent` ialah verdict yang dilog dan diperoleh semula mengikut aturan yang dibekukan: 35/42 lulus, 7 inconclusive, 18/60 lagi tidak diukur. Ia bukti perkembangan pada simulator, tetapi “kalibrasi telah menjamin kesetaraan semua window” terlalu kuat: tiga sel K1 tiada keputusan untuk menilai coverage, K2 hanya toy, dan interval-t bergantung pada mixing, burn-in dan taburan ensemble yang tidak dijamin oleh fixture.
 
-## 3. Lean
+## 1. Kritik pengukuran
 
-## 4. Persetujuan/percanggahan dengan tafsiran Claude
+### Pelaksanaan, rekod dan susunan gate
 
-## 5. Satu tindakan seterusnya
+[Ukur] `.r5d_k2.jsonl` mempunyai **60/60** job unik, `.r5d_e.jsonl` **180/180** job unik, dan semua hash sepadan dengan `_sha` collector. Hash dikira host selepas menerima hasil dan mengecualikan `profile`/`platform`; ia tidak mengesahkan provenance worker secara kriptografi atau integriti nilai masa. Source snapshot lima skrip MLflow sepadan byte dengan checkout. Equivalence satu job local–remote melaporkan 32 chain means sama; ini bukan semakan semua job. Semua 180 `seed_key` metadata berbeza dan code membina JAX/NumPy key daripada `(stage, grid_index, arm, replicate)`; ini membaiki collision seed R5c, walaupun keunikan label sendiri bukan bukti matematik independence RNG.
+
+[Ukur] Bagi susunan edge `R.mapping`, setiap cue menambah **6** edge h–daun dan **15** dalam K6, jadi offset `21*j` dalam `leaf_fields` betul untuk representasi semasa. Aku secara bebas membandingkan perbezaan log weight `S6@f + P6@Jint` terhadap **tenaga graf penuh** untuk semua 64 konfigurasi setiap daun, kedua-dua h, k=1–4 pada toy; perbezaan sepadan dalam `1e−10`. `draw_leaves` mengambil sampel daripada softmax 64 keadaan dengan setiap rung dan h yang diberi. Ini tidak menjamin correctness untuk susunan edge yang berubah pada masa hadapan.
+
+[Ukur] Fixture `.venv/Scripts/python -m unittest tests.test_r5d -v` lulus **9/9**, exit 0, termasuk chi-square pada satu leaf toy dan ujian bahawa dua kumpulan mula menunjukkan perbezaan selepas satu sweep. Fixture one-sweep hanya menguji beza >.3 pada satu toy; ia tidak membandingkan taburan h selepas sweep dengan oracle exact bagi semua parameter P21. Mula 16 h+ /16 h− dengan daun conditional adalah permulaan yang lebih bermakna, tetapi joint mula masih **bukan** stationary apabila posterior h≠.5.
+
+[Ukur] `interval` membentuk tepat 16 pasangan `Y_j=(mean_j+mean_{j+16})/2` dan t interval df=15 dengan α=.05/42; `minority_stats` mengira complete observed majority→minority→majority, tidak mengira run terpotong pada sempadan sebagai complete. Flip dan excursion dilihat hanya pada sampel yang disimpan. `window_decision` mengutamakan diagnostics dan endpoints tak terhingga, lalu keseluruhan CI dalam margin, keseluruhan CI luar margin satu sisi, selainnya inconclusive. Pembetulan `[0,0]`/`[1,1]` menghasilkan `inconclusive`; commit pembetulan mendahului hasil yang direkod, dan ujian kedua-dua endpoint lulus. Endpoint handling tidak menjamin liputan interval.
+
+[Ukur] Pengiraan semula `verdict` daripada 180 baris menghasilkan `pt_mostly_equivalent`, **35 pass / 0 fail / 7 inconclusive** pada 42 measurable, dengan 18 lagi unresolvable; Base-W **34/0/8**, Base-T **39/0/3** pada set sama. Ini sepadan dengan MLflow. Jika denominator semua grid, hanya **35/60** mendapat pass, 25/60 tiada pass; jangan menyebut 42/42 atau 60/60 setara. R5c `pt_not_converged_realistic` tidak digantikan.
+
+[Ukur] Gate `verdict` mengesahkan kelengkapan dan keunikan grid/seed serta finite untuk `exact` dan `chain_means`; ia **tidak** menyemak finite semua field diagnostik yang diperlukan. Empat R-hat baseline dalam artifak ialah `∞`, dengan sebab chain terkunci; diagnostics menandainya inconclusive, tidak menyebabkan `invalid_run`. Ini wajar sebagai sentinel diagnostik jika diputuskan begitu, tetapi §R5d.6 menyebut nilai diperlukan nonfinite → invalid tanpa mengecualikan R-hat baseline secara eksplisit. Status sejarah kekal; perjelas perbezaan `∞` bermakna gagal diagnostics daripada NaN/ketiadaan data dan syarat finite pada protocol masa depan.
+
+### K1 dan K2: apa yang dikalibrasi?
+
+[Ukur] K1 menguji 12 sel r={.5,.1,.01,.002} × L={1,10,50}, 1000 replikat setiap sel, fixed 16/16 initial states dan 500 langkah warm-up, kemudian 2000 readouts. Ia menggunakan fungsi interval, diagnostik dan endpoint yang sama seperti E. Dalam K1 null, `fail_outside=0` bagi semua sel; coverage **antara keputusan bukan-inconclusive** minimum `.99580` dalam sel yang ada keputusan. Namun **tiga sel** `(r,L)=(.01,50),(.002,10),(.002,50)` mempunyai `n_decided=0`, `coverage_decided=None` dan 100% inconclusive. Kod `k1` menganggap coverage `None` sebagai lulus; ini kebenaran vacuous, bukan coverage ≥.99 yang diukur pada sel tersebut. Pernyataan “liputan ≥.996 bagi semua sel” mesti dihadkan kepada sel yang mempunyai keputusan.
+
+[Inferens] 0 false `fail_outside` bagi 1000 ulangan di setiap sel konsisten dengan kadar rendah, tetapi tidak membuktikan kadar ≤α_w=.05/42≈.00119; dengan 0/1000, batas atas binomial 95% kira-kira `.003`. Ia juga bukan kalibrasi false **equivalence** apabila true odds berada tepat pada/di luar margin log 2. K1 power odds×4 adalah pada alternatif jauh, hanya bagi r<.5 dan data yang cukup; ia tidak mengukur kuasa/false-pass pada sempadan odds×2, atau semua bias yang mungkin. Coverage bersyarat pada tidak-inconclusive tidak sendirinya membuktikan coverage unconditional atau seleksi tidak berat sebelah.
+
+[Inferens] K1 mempunyai **kernel dua-state**, fixed 16/16 dan 500 warm-up updates, manakala E menggunakan leaf K6, PT lima rung/swap atau single-replica Gibbs serta jadual warm-up berbeza. Walaupun mean excursion L disamakan, kedua-dua proses tidak semestinya mempunyai autocorrelation, panjang lawatan, heterogeniti rantai, residence dan bias permulaan yang sama. K1 ialah semakan prosedur pada keluarga rujukan yang dipilih, bukan jaminan coverage pada checkpoint E. Interval t 16 pasangan mengandaikan/bergantung pada independence ensemble, representativiti dan kecukupan normal approximation; ia tidak membetulkan bias yang tinggal selepas warm-up. Bonferroni mengawal gabungan hanya jika setiap interval mempunyai coverage yang diperlukan; ia tidak membaiki selang yang undercovers.
+
+[Ukur] K2 ialah 6 toy R5b × 10 seed dan memberi **60/60 pass_equivalent**; ketepatan ini selaras dengan hasil yang dilog. Tetapi syarat beku `fail_outside≤1/60` secara logik akan lulus walaupun semua 60 **inconclusive**; actual 60 pass adalah bukti lebih kuat daripada gate itu, bukan coverage study yang membuktikan tail. Tiada ulangan untuk setiap 60 window E, dan satu tangga/keluarga parameter toy tidak meniru semua window κ kuat atau posterior ekstrem.
+
+### Tujuh inconclusive dan window keras
+
+[Ukur] Daripada tujuh PT inconclusive, dua mempunyai <30 complete excursions; yang lain gagal margin/takat selang. Window `20261224:pure:c10:k2` mempunyai `r_exact=.02566438`, `r̂=.01765625`, 180 complete excursions/30 ensemble penyumbang, R-hat 1.0061, dan CI log-odds `[−.77477,−.09819]`. Ia sepenuhnya di bawah sifar dan bersamaan odds factor lebih kurang `[.461,.906]`, tetapi merentasi `−log 2≈−.693`; oleh itu **inconclusive**, bukan `fail_outside` dan bukan setara pada margin tersebut. Base-W dan Base-T pada window ini masing-masing r̂ .2564/R-hat 3.19 dan .0843/R-hat 1.53, kedua-duanya diagnostically inconclusive.
+
+[Inferens] Ini **isyarat yang wajar disiasat**, termasuk kemungkinan kurang-anggar jisim minoriti. Ia bukan bukti sebab atau bias berulang: window/grid ini telah dilihat semasa pembangunan, hanya satu E run, dan interpretasi CI bergantung pada kalibrasi/mixing yang disebut. Tidak gagal `fail_outside` bukan bukti tiada ralat di luar faktor dua. Tujuh inconclusive ialah ketidakpastian sebenar, bukan tujuh kegagalan PT yang pasti atau tujuh kejayaan tersembunyi; 18 unresolvable juga bukan kejayaan.
+
+## 2. Hipotesis dan rantai ke hardware
+
+[Inferens] R5 menyokong pemetaan graf kecil dengan normalizer klasik dan menunjukkan Gibbs naif gagal diagnostik toy; R5b menyokong PT dengan host swap pada enam toy; R5c/R5d memperluas **O1 posterior selector** ke grid checkpoint P21 sintetik yang dilatih, dengan pembaikan seed/mula dan ukuran yang lebih berhati-hati. Pada 35 window PT, keseluruhan interval yang digunakan berada dalam margin yang diterima; keputusan ini bersyarat pada kesahihan interval dan hanya pada grid yang telah dilihat. Ia tidak mengesahkan semua 42, jisim pada 18 tail ekstrem, O2 sepenuhnya pada cip, atau model bahasa sebenar.
+
+[Ukur] Base-T memberi pass 39/42 berbanding 35/42 PT pada grid dan ujian ini. Ia menggunakan kira-kira **125k** single-replica sweep berbanding PT **25k total replica-sweep**, dan median masa job ≈12 s berbanding PT ≈40 s pada konfigurasi kontena tersebut. Ini kiraan deskriptif berpasangan pada satu grid/seed per arm, bukan ujian statistik bahawa Base-T sentiasa lebih baik, bukan kerja sama dan bukan hasil hardware. Pada beberapa window keras baseline terperangkap, sementara pada banyak window mudah kerja tambahan itu tidak perlu; count pass sahaja tidak mengenal pasti polisi adaptif terbaik.
+
+[Inferens] Keperluan backend bagi laluan hibrid termasuk Ising h + k×K6 dengan degree h=6k, representasi tanda/β/bias/J yang cukup tepat, block updates dan state penuh, normalizer Δ_w,s klasik, emisi O2 klasik jika digunakan, serta read/write state penuh, cross-energy/swap RNG dan sync host atau replica-swap native yang setara. Lima rung/32 ensemble menambah kapasiti atau masa; bias/J precision, host I/O, normalizer, compilation, latency dan tenaga **belum diukur pada cip**. Simulator THRML atau kontena jauh bukan hardware termodinamik.
+
+## 3. Lean: log-odds monoton
+
+[Lean] Aku membuktikan pada real `0<a≤b<1` bahawa `log(a/(1−a))≤log(b/(1−b))`: fail sementara `%TEMP%\WordEnergyR5dAudit.lean`, import `Mathlib.Analysis.SpecialFunctions.Log.Basic` dan `Mathlib.Tactic.Linarith`, theorem `odds_monotone` menggunakan `div_le_div_iff₀` dan `nlinarith`, kemudian `logit_monotone` menggunakan `Real.log_le_log`. Dari `theory/`, `lake env lean "$env:TEMP\WordEnergyR5dAudit.lean"` exit **0**, Lean 4.36.0/Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`; `#print axioms` bagi kedua-duanya `[propext, Classical.choice, Quot.sound]`, tiada `sorryAx`. Lean mengeluarkan amaran `ha` tidak digunakan dalam lemma odds (ia digunakan dalam theorem logit untuk positivity), bukan ralat.
+
+[Inferens] Monotonicity menyokong transformasi endpoint interior jika `[L,U]` sudah interval yang sah; had tak terhingga dan `r_exact∈(0,1)` memerlukan perhatian berasingan. Lean tidak membuktikan coverage t interval, independence, convergence, code Python atau kesepadanan graf/perkakasan.
+
+## 4. Persetujuan dan percanggahan dengan tafsiran sesi utama
+
+[Inferens] Setuju bahawa conditional starts dan seed ialah pembaikan, verdict beku 35/42 betul, dan jisim ekstrem masih terbuka. Setuju window keras under-estimate patut diberi perhatian; jangan gambarkannya sebagai `fail_outside` kerana CI merentasi margin, atau sebagai bukti muktamad bias. Setuju PT lebih meyakinkan daripada baseline pada contoh keras itu, dengan skop contoh dan diagnostik yang diperiksa.
+
+[Inferens] Aku mengehadkan frasa “interval dikalibrasi” kepada **lulus syarat K1/K2 yang didaftarkan dan diperiksa pada keluarga rujukan tersebut**: tiga sel K1 vacuous, 1000 ulangan tidak menetapkan error pada α_w, K2 toy bukan window keras dan coverage bersyarat. “35/42 sepadan” ialah keputusan prosedur, bukan jaminan liputan bagi model terlatih/sistem fizikal. `∞` baseline yang diterima kod mesti dipisahkan daripada pernyataan spec semua nilai diperlukan finite; aku tidak mengubah verdict atau spec.
+
+## 5. Satu tindakan seterusnya yang terhad
+
+[Inferens] **Pradaftar satu kajian replikasi pengukuran jisim minoriti untuk window keras `20261224:pure:c10:k2` sahaja**, dengan independent seed dan beberapa ensemble/run, starts conditional diuji terhadap oracle, fixed budget yang cukup serta kalibrasi coverage/false-equivalence pada proses rujukan yang merangkumi persistence dan bias berhampiran margin odds×2. Bekukan perbandingan signed log-odds PT lawan exact, interval per ensemble dan pelaporan inconclusive; pertimbangkan estimator bridge/MBAR hanya selepas validasi kecil berasingan. Sebab: selang sedia ada menunjukkan kemungkinan underestimation yang substantif tetapi belum cukup untuk menentukan sama ada ia berulang. Ini kajian simulator, bukan dakwaan cip, dan pelaksanaannya tidak dilakukan dalam audit ini.
