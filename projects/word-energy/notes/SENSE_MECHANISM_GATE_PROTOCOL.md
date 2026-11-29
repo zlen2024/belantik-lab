@@ -1829,3 +1829,75 @@ Selain `warm_helps_r4` dan `warm_equivalent_r4`, critic Opus dipanggil (dengan L
    - Indeks pasangan R4 tidak dilog, jadi identiti pasangan dibuktikan secara tidak langsung melalui statistik di atas, termasuk per seed dan aa/bb.
 6. **Kawalan dilapor secara eksplisit.** `primary` dan macro AUC bagi IB2s-warm dan IB2s dalam setiap kumpulan kawalan.
 7. **Tafsiran `warm_equivalent_r4`.** Verdict ini bermaksud "serasi dengan kesetaraan praktikal dalam ±.03 bagi estimand ini (min tiga seed, 15 sasaran, bootstrap sasaran)". Keuntungan kecil yang positif masih mungkin. Frasa "manfaat sintetik tidak berpindah" dalam dakwaan yang dibenarkan §P22.3 **diganti** dengan tafsiran ini.
+
+## Diagnostik D23 (29 November 2026): audit deskriptif R4 daripada artifak yang dilog (keputusan pengguna "Ya, draf audit R4")
+
+> **Status: beku.** Dibekukan oleh commit ini (keputusan pengguna "Ya, pradaftar D23") sebelum sebarang kod atau analisis. Run memerlukan "Ya, jalankan…" berasingan. **Keseluruhannya eksploratori**: hasil R4 sudah dilihat. Tiada verdict hipotesis dan tiada perubahan pada verdict P9–P22.
+
+**Latar.** Terra (`TERRA_SYNTHESIS_REVIEW.md` §4) mencadangkan audit ini sebelum sebarang eksperimen scaling. Pada R4 random:50:50:
+- IB2s .583, B2 (guru) .580, IB2d0 .569, M0 dan R0 juga di atas null (`transfer_not_specific`);
+- IB2s − B2 = +.003 [−.014, +.020].
+
+Tujuannya membezakan dua bacaan:
+- **(a)** isyarat tugas yang **dikongsi** oleh semua skorer (ditentukan oleh sasaran dan data), dengan sumbangan khusus Ising yang belum terasing;
+- **(b)** perbezaan khusus model yang tersembunyi di sebalik purata.
+
+Audit ini **tidak** dapat mengenal pasti punca secara kausal, contohnya had data atau penilai.
+
+### D23.1 Sumber (artifak dilog sahaja)
+
+- `results.json` run R4 `480712b031e54215bdc4f35ef5ac3bce` (`per_target`):
+  - AUC bal/aa/bb per seed bagi B2, IB2d0, M0, R0 dan IB2s;
+  - `support`, `stratum`, `kind`.
+- `results.json` run P22 `32015e24142f4d56adb0390d7b992f07` (`per_target`), untuk AUC IB2s-warm.
+- `fixture.json` V3b (`de1e0710…`), untuk `r_train` setiap pasangan.
+
+**Tidak dibuka:** split mentah (PW-TRAIN, PW-EVAL, GATE), SemCor dan holdout. Tiada latihan, tiada penilaian semula dan tiada cloud.
+
+### D23.2 Soalan (beku sebelum analisis)
+
+Skorer S = {B2, IB2s, IB2d0, M0, R0, IB2s-warm}. Unit ialah sasaran random yang `included`. AUC_bal per sasaran ialah purata tiga seed, kecuali dinyatakan.
+
+- **Q1. Isyarat dikongsi.** Spearman berpasangan antara skorer bagi AUC_bal per sasaran:
+  - dalam random:50:50 (n = 15);
+  - dalam semua random (n = 44).
+
+  Lapor matriks dan median korelasi di luar pepenjuru.
+- **Q2. Pecahan varians.** Penguraian dua hala (sasaran × skorer, setiap sel ialah purata seed) pada random:50:50 bagi AUC_bal: jumlah kuasa dua sasaran, skorer dan baki. Ditambah varians antara seed dalam sel (purata), sebagai skala hingar seed.
+- **Q3. Beza berpasangan per sasaran.**
+  - Pasangan: IB2s − B2, IB2d0 − B2, M0 − B2, IB2s − M0 dan IB2s-warm − IB2s.
+  - Taburan: median dan julat.
+  - Bilangan sasaran dengan |beza| > .03.
+  - Ujian tanda: bilangan positif berbanding negatif. p dua hala tepat dilapor secara deskriptif dan tidak dibetulkan untuk ujian berbilang.
+- **Q4. Kepekatan isyarat.** Bagi setiap skorer pada random:50:50: pecahan jumlah (AUC − .5)⁺ yang datang daripada 5 sasaran teratas, dan bilangan sasaran dengan AUC > .6. Ditambah pertindihan set 5 teratas antara skorer (Jaccard).
+- **Q5. Kovariat.** Spearman AUC_bal (setiap skorer, semua random) lawan:
+  - log min(support);
+  - |r_train − .5|.
+- **Q6. Simetri sense.** aa − bb per sasaran bagi setiap skorer pada random:50:50: median, dan bilangan sasaran dengan aa − bb > .05.
+
+### D23.3 Bacaan deskriptif (ambang ditetapkan sebelum analisis)
+
+| Bacaan | Syarat |
+|---|---|
+| **"Isyarat sebahagian besarnya dikongsi"** | Median Spearman Q1 (50:50) ≥ .70 **dan** jumlah kuasa dua skorer < 10% daripada jumlah kuasa dua sasaran (Q2) |
+| **"Perbezaan khusus model wujud"** | ≥ 5/15 sasaran dengan \|IB2s − B2\| > .03 **dan** ujian tanda Q3 bagi IB2s − B2 dengan p < .10 |
+| **"Bercampur atau tidak tentu"** | Selainnya |
+
+Kedua-dua bacaan pertama boleh benar serentak, dan dilaporkan begitu.
+
+**Dakwaan yang dibenarkan:** "Dalam R4 yang sudah dilog, AUC per sasaran merentas skorer [sangat / lemah] berkorelasi, dan perbezaan model [kecil / ketara] berbanding variasi antara sasaran." Semuanya dilabel eksploratori.
+
+**Tidak dibenarkan:**
+- punca kausal, contohnya "had data" atau "penilai terhad";
+- apa-apa tentang teks sebenar, SemCor, THRML atau hardware.
+
+### D23.4 Persekitaran dan larangan
+
+- **Tier:** analisis statistik ke atas metrik yang dilog. CPU tempatan, dijangka < 1 min. Run ini jelas pendek, jadi Modal tidak diperlukan.
+- **Fixture sebelum run:**
+  - penguraian Q2 pada jadual buatan dengan komponen diketahui;
+  - ujian tanda tepat;
+  - pengiraan kepekatan Q4;
+  - semakan bahawa skrip hanya membaca `results.json` dan `fixture.json`, tiada `.npz`.
+- **Output:** satu run MLflow `d23-r4-audit` (tag `posthoc=true`, `exploratory=true`) dan bahagian baharu dalam `ISING_B_RESULTS.md`.
+- **Tiada tuning dan tiada pemilihan sasaran** selepas melihat hasil. Semua sasaran random yang `included` digunakan.
