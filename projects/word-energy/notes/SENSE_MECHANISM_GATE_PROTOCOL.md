@@ -2778,3 +2778,64 @@ Critic Opus (dengan Lean) dipanggil bagi verdict 0, 1 dan 3. Terra menyemak.
 - fixture di CPU tempatan; run di Modal CPU (19 job), anggaran kos < $0.15;
 - data sintetik dan checkpoint R5c sahaja;
 - tiada SemCor, holdout, Extropic atau perkakasan.
+
+## Pindaan 34 — Z1G-W (30 November 2026): tampalan fail-closed dan replikasi W* berpasangan untuk gadget PT (keputusan pengguna: "gabung cadangan tera dan opus... lpastu pradaftar dan run")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum kod atau run. Pindaan ini menggabungkan cadangan Terra (`TERRA_Z1GPT_REVIEW.md` §6) dan critic Opus (`Z1GPT_CRITIC.md` §4). Verdict P33 `gadget_pt_partial` tidak diubah.
+
+### Z1W.1 Tampalan kod (sebelum run)
+
+1. **`run_z1gpt.run_job`:** jika SE = 0 atau tidak finite, z = NaN (bukan 0), dan baris itu tidak boleh dikira bertumpu.
+2. **`run_z1gpt.decide_rule`:**
+   - baris (window, arm) mesti unik dan lengkap;
+   - semua z dan statistik mesti finite.
+
+   Jika tidak, hasilnya ialah `gadget_pt_not_valid`. Rule yang ditampal dijalankan semula ke atas 18 baris P33 sebagai semakan regresi, dan mesti memberi `gadget_pt_partial`.
+3. **`pt_gadget` mod label:** assertion pada setiap langkah bahawa setiap baris `temp_of` ialah permutasi lengkap.
+4. **Status Lean** disemak secara automatik: exit code `lake env lean` bagi `Z1GptSwap.lean` dan `Z1GptCritic.lean`.
+
+### Z1W.2 Reka bentuk run
+
+- **Window:** W\* sahaja (`grid38:20261224:pure:c10:k2`).
+- **Arm:** `pt_state` gadget dan `pt_orig`. `pt_label` digugurkan kerana ia identiti bitwise, bukan replikat.
+- **Seed:** 3 seed bebas setiap arm, s ∈ {1, 2, 3}. Kunci JAX `fold_in(key(34), s)` dilipat dengan indeks arm; RNG swap `SeedSequence([34, s, arm])`. Seed P33 tidak diguna semula.
+- **Jadual:** ladder R5b {1, .7, .5, .35, .25} dengan Δ_s, C = 32, `WARM_SEG` 500, **`N_SEG` 8000**, 2 sapuan setiap segmen. Cutoff R-hat ≤ 1.05 dan ESS ≥ 400 tidak diubah.
+- **Simpan** bagi setiap job:
+  - trace cold h penuh (32 × 8000, dipek) dengan SHA-256;
+  - `chain_means`, flip h setiap rantai;
+  - kadar terima swap dan round trip.
+
+  Semua disimpan sebagai artifak MLflow dan dalam `.z1gw_traces.npz`.
+- **Statistik:**
+  - `stats_fc` R5b;
+  - z terhadap oracle exact;
+  - τ = C·N/ESS (dalam segmen).
+  - **Rantai outlier:** z_c = (m_c − p)/√(p(1−p)·τ/N), dengan p = oracle dan τ daripada (arm, seed) itu. Outlier jika |z_c| > 4.
+- **Kesetaraan Modal:** satu job pendek (`N_SEG` 200) dijalankan tempatan dan di Modal; `chain_means` mesti sama tepat.
+
+### Z1W.3 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Tampalan, regresi P33, Lean, kesetaraan Modal atau semakan fail-closed (6 baris unik, finite, SE > 0) gagal | `wrep_invalid` |
+| 1 | Mana-mana seed `pt_orig` tidak bertumpu, atau \|z\| > 4 | `wrep_control_failed` |
+| 2 | Mana-mana seed gadget bertumpu (R-hat ≤ 1.05, ESS ≥ 400, tidak degenerate) tetapi \|z\| > 4 | `wrep_bias` |
+| 3 | Semua 3 seed gadget bertumpu dengan \|z\| ≤ 4, dan median τ_gadget/τ_orig ∈ [2, 8] | `wrep_h_slow` |
+| 4 | Semua 3 seed gadget bertumpu dengan \|z\| ≤ 4, dan median nisbah < 2 | `wrep_gadget_comparable` |
+| 5 | Mana-mana seed gadget tidak bertumpu **dan** mempunyai ≥ 1 rantai outlier | `wrep_h_trap` |
+| 6 | Selainnya | `wrep_inconclusive` |
+
+Critic Opus (dengan Lean) dipanggil bagi verdict 0, 1, 2, 5 dan 6.
+
+**Dakwaan yang dibenarkan:** "Pada W\*, dalam simulator THRML, gadget PT [bertumpu dengan τ sekian kali graf asal / mempunyai rantai terperangkap / ...]."
+
+**Tidak dibenarkan:**
+- kos flashing;
+- kebolehlaksanaan pada cip;
+- generalisasi kepada window lain.
+
+**Persekitaran:**
+- `thrml_simulator`;
+- tampalan dan fixture di CPU tempatan; run di Modal CPU (6 job dan 1 job kesetaraan), anggaran kos < $0.05;
+- data sintetik dan checkpoint R5c sahaja;
+- tiada SemCor, holdout, Extropic atau perkakasan.
