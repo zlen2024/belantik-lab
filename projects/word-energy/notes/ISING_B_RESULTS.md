@@ -1674,3 +1674,50 @@ Run: `r5g-decision` = `a7fd3df557124ee0b5b78e2fa16c86b8` (`thrml_simulator`, `re
 - Window hampir sempadan (Np ≈ 63–87) hampir sentiasa `inconclusive` pada bajet ini. Ambang Np ≥ 50 terlalu rendah untuk memberi keputusan yang berguna.
 - **Skop:** 9 window pada grid yang sudah dilihat, dalam simulator. Liputan 90/90 serasi dengan nominal .9988, tetapi tidak membuktikan liputan pada 42 window atau di luar grid.
 - Critic tidak diwajibkan oleh aturan §R5g.4.
+
+## Pindaan 30 — S1: benchmark semantik V4 — `ib_b2_inconclusive` (critic dipanggil)
+
+Run: `s1-decision` = `5b9230d902e244428a81889ff90ae045` (klasik; latihan di Modal CPU). Fixture: `s1-v4-fixture` = `c706698cfca24d9cb675e43580de258c`. Spec: `e9bdca6`; kod: `84b6608` dan `b2806a3`.
+
+**Pelaksanaan** [Ukur]:
+- **Fixture V4:**
+  - 190 calon perkataan (selepas mengecualikan perkataan V3/V3b) dan 9,365 pasangan 50:50 yang sah;
+  - 36 pasangan dipilih (12 bagi setiap tertil d), 35 layak, dan 6 kawalan;
+  - V1 dan V2 lulus.
+- **Identiti penilai lawan R4:** sama ≤ 1e-12 bagi semua kumpulan, jenis dan seed.
+- **Latihan:** 9 latihan (IB2/B2/B1w × 3 seed) di Modal. Kesetaraan tempatan lawan Modal: beza loss 7e-15. Masa 24–75 s setiap latihan.
+
+**Keputusan** [Ukur] (random 50:50, n = 35):
+
+| Model | Macro AUC_bal | − null, CI95 | primary |
+|---|---|---|---|
+| IB2 | .559 | [+.040, +.084] | lulus |
+| B2 | .574 | [+.049, +.104] | lulus |
+| B1w | .500 | [0, 0] | — |
+
+- **Δ = IB2 − B2 = −.0146, CI95 [−.0292, −.0003].**
+  - CI mengecualikan 0, iaitu B2 lebih baik secara statistik, tetapi min −.0146 > −.02.
+  - Jadi ia bukan `b2_advantage` dan bukan setara.
+- Verdict beku: **`ib_b2_inconclusive`**.
+- **Mengikut tertil kesukaran** (Δ, CI95):
+  - sukar: **+.014** [−.005, +.040];
+  - sederhana: −.012 [−.031, +.004];
+  - mudah: **−.044** [−.065, −.020].
+- **Kawalan:** IB2 .502 dan B2 .501, kedua-duanya tidak di atas null.
+- **Spearman IB2 lawan B2 per sasaran:** .76.
+
+**Tafsiran** [Inferens] (sebelum critic):
+- Pada sasaran baharu, IB2 dari kosong **sedikit lebih lemah** daripada B2 secara keseluruhan (≈ −.015 AUC). Bezanya kecil, di bawah margin .02, tetapi CI hampir sepenuhnya negatif.
+- Kelemahan itu tertumpu pada pasangan **mudah** (topik berbeza): −.044, dengan CI mengecualikan 0.
+- Pada pasangan **sukar**, Δ positif (+.014) tetapi CI merangkumi 0. Ini **tidak** menyokong hipotesis "Ising membantu pada pasangan sukar" mengikut syarat beku, iaitu LB95 > 0.
+- Tiada bukti kelebihan semantik IB2 berbanding B2 pada benchmark ini.
+- **Had:**
+  - artikel PW-EVAL sudah digunakan dengan sasaran lain;
+  - satu korpus pseudoword;
+  - n = 35;
+  - strata 50:50 sahaja;
+  - tier klasik.
+
+  Arm yang serasi dengan Z1 (gadget) **tidak** termasuk dalam S1.
+
+**Status:** critic Opus (dengan Lean) dipanggil mengikut §S1.4. Placeholder Terra: `notes/TERRA_S1_REVIEW.md`.

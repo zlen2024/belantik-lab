@@ -1,0 +1,6 @@
+{
+ "abs_diff_final_loss": 7.105427357601002e-15,
+ "max_abs_diff_params": 3.1372826558850875e-10,
+ "equivalent": true,
+ "remote_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+}

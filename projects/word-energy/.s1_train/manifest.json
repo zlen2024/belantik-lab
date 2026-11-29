@@ -1,0 +1,128 @@
+{
+ "IB2:17": {
+  "sha256": "7fb5e4204b093c3c2ff794f40d19a0c82e47a1281cdf9ec37b408eb7547bae69",
+  "seconds": 51.507664856000005,
+  "loss_first_last": [
+   7.6076239728454365,
+   6.88431935321298
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "IB2:29": {
+  "sha256": "57bf93612f5f91257cb47eef264e5e9ea8c74711f73998e4dd334145810e9227",
+  "seconds": 71.362428555,
+  "loss_first_last": [
+   7.602159695677605,
+   6.938383213754438
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "IB2:43": {
+  "sha256": "0ab149236016458f7d5229bf834cc4c48aac20d97be4157e480cee20eafa3270",
+  "seconds": 74.86843135699999,
+  "loss_first_last": [
+   7.601806430573072,
+   6.961637962209572
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "B2:17": {
+  "sha256": "1ac52db1d52aa71ff653da3b6986622df957930d4e2c7ee31cb310439ae3d705",
+  "seconds": 33.048897542,
+  "loss_first_last": [
+   7.605332827701419,
+   6.691290799234789
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "B2:29": {
+  "sha256": "16da3a5177bcdb72a72e2ae98e544d41cd697d0eb28322da018723a581fd4f9b",
+  "seconds": 35.325865044000004,
+  "loss_first_last": [
+   7.610875888470935,
+   6.759674563457993
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "B2:43": {
+  "sha256": "30831c4db5ede9f7871526f43359f83b0bfd9899258e48cb7700d68bb8fe1544",
+  "seconds": 32.478753012,
+  "loss_first_last": [
+   7.602413355692336,
+   6.770949154163697
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "B1w:17": {
+  "sha256": "bed2bd0100bc2da3d38d2cd575c4166203e217e1529082c8eb92ec918e8cd3b3",
+  "seconds": 24.005296285,
+  "loss_first_last": [
+   7.604964923414351,
+   6.864309767223739
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "B1w:29": {
+  "sha256": "577dcf11f3e5455a3d02bbbc85ace074d3356203bb26fab3a19ee9ae0cdb0ed3",
+  "seconds": 42.948679824,
+  "loss_first_last": [
+   7.6022106817782085,
+   6.838513299915659
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ },
+ "B1w:43": {
+  "sha256": "3a147c8dbcdfead6488a4d237341fdb9c7139f11d6f66253516f9363cfdb567c",
+  "seconds": 33.980314999,
+  "loss_first_last": [
+   7.604130275781316,
+   6.853353698099788
+  ],
+  "env": {
+   "jax": "0.12.0.1",
+   "optax": "0.2.9",
+   "numpy": "2.5.4",
+   "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+  }
+ }
+}
