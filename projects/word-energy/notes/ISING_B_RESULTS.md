@@ -1269,3 +1269,49 @@ Varians antara seed dalam sel ialah purata .0014. Bandingkan dengan varians anta
 - Audit ini tidak mengenal pasti **kenapa** lima sasaran itu mudah. Kemungkinan termasuk perbezaan topik yang jelas antara dua perkataan asal, contohnya `church/wrote` dan `british/film`. Itu hipotesis, bukan ukuran.
 - **Implikasi untuk arah seterusnya:** kerja yang bertujuan membezakan IB daripada baseline perlukan sasaran atau benchmark yang lebih sensitif. Contohnya, analisis pada lima sasaran "senang" lawan sasaran sukar, atau set pseudoword baharu dengan kesukaran terkawal. Ia memerlukan pindaan dan keputusan pengguna.
 - **Had:** n = 15 pada 50:50; korelasi dan ujian tanda deskriptif sahaja; tiada pembetulan ujian berbilang. Tiada dakwaan tentang teks sebenar, SemCor, THRML atau hardware.
+
+## Pindaan 23 — R5: fixture IB2 ↔ THRML — `sampler_not_converged` (critic dipanggil)
+
+Run: `r5-thrml-fixture` = `f6e81d0540a34da8a85b07b1ae34d09c` (`execution_tier = thrml_simulator`, `device_class = cpu_gpu_simulator`, THRML 0.1.4). Spec: commit `e64a41f`; kod: `1760fa6`. CPU tempatan, 163 s. Pengguna meluluskan run lebih awal ("nnti terus run, aku lulus awal").
+
+### M0: identiti pemetaan [Ukur] — lulus
+
+- **Mainan, 6 window (k = 2, 3):** posterior daripada enumerasi brute-force graf Ising (dengan Δ_w) berbeza daripada formula IB2 sebanyak ≤ 3.9e-16.
+- **Realistik, 3 window k = 3:** beza ≤ 7.8e-16. Window k = 4 hanya disemak dengan formula.
+- **`model.energy` THRML** lawan tenaga rujukan: beza 0 dalam semua 10 window.
+- **[Lean]** `theory/R5Mapping.lean` membuktikan normalizer bergantung-h ialah bias h tambah pemalar (exit 0, axiom standard sahaja).
+
+### Sampling [Ukur]
+
+| Set | Window | k | r exact | r̂ THRML | z | R-hat | ESS |
+|---|---|---|---|---|---|---|---|
+| mainan | w0 | 2 | .541 | .655 | 2.04 | 1.64 | 73 |
+| mainan | w1 | 2 | .448 | .467 | .23 | 5.0 | 34 |
+| mainan | w2 | 2 | .616 | .653 | .46 | 3.1 | 36 |
+| mainan | w0 | 3 | .784 | .612 | −2.01 | 6.4 | 32 |
+| mainan | w1 | 3 | .155 | .375 | 2.53 | ∞ | 31 |
+| mainan | w2 (cue berulang) | 3 | .392 | .625 | 2.67 | ∞ | 31 |
+| **realistik** | c10 | 4 | .0191 | .0175 | −1.39 | 1.002 | 13,530 |
+| **realistik** | c10 | 3 | .0013 | .0012 | −.23 | 1.001 | 24,166 |
+| **realistik** | c10 | 3 | .0668 | .0665 | −.15 | 1.002 | 17,284 |
+| **realistik** | c10 | 3 | .7788 | .7860 | .68 | 1.018 | 1,492 |
+
+- **O2 (hibrid held-out-cue):**
+  - Realistik: 13/13 kedudukan dengan |z| ≤ 1.67 dan ESS 2,983–42,252.
+  - Mainan: |z| ≤ 3.11, tetapi ESS rendah (31–654).
+- **Seluruh run:** max |z| = 3.11 daripada 38 perbandingan.
+- **Verdict beku:** **`sampler_not_converged`** (aturan 1). Semua 6 window mainan gagal gate R-hat dan ESS. Oleh itu **tiada dakwaan kesetaraan dibuat** bagi run ini secara keseluruhan.
+
+**Kawalan negatif, tanpa Δ_w** [Ukur]:
+- Mengabaikan normalizer emisi mengubah posterior tepat sebanyak .08–.29 dalam mainan, dan sehingga **.78** dalam realistik.
+- Dalam realistik, posterior tanpa Δ menjadi tepat 0.000, iaitu salah sepenuhnya. Sampler mengikut graf yang salah itu (r̂ = 0).
+
+### Tafsiran [Inferens] (sebelum critic)
+
+- **Pemetaan IB2 → graf Ising bintang dengan bias normalizer klasik adalah tepat** pada fixture ini (M0).
+- **Normalizer emisi sangat penting.** Tanpanya, posterior salah secara besar. Jadi bahagian klasik eksplisit itu wajib, dan bagaimana ia dikira pada perkakasan masih belum dipetakan.
+- **Pada slice realistik (P21), THRML sepadan dengan exact** dalam ketidakpastian MC, dengan mixing yang baik. Ini deskriptif dan bukan verdict, kerana gate berlaku pada semua window.
+- **Pada mainan, block Gibbs tidak bercampur.** R-hat sampai ∞ bermaksud sesetengah chain tidak pernah menukar h dalam 5,000 langkah. Punca yang paling munasabah: reka bentuk mainan meletakkan κ ~ 1.5·N(0, 1) dan medan daun 2.5·tanh, jadi gandingan h–daun kuat dan h "terkunci" bersama 6k daun. Ini isu **pencampuran sampler** pada gandingan kuat, iaitu risiko sebenar bagi perkakasan block Gibbs. Ia bukan kegagalan pemetaan, tetapi mekanismenya belum disahkan.
+- Tiada dakwaan tentang cip, Z1, kelebihan semantik atau pemetaan normalizer ke perkakasan.
+
+**Status:** critic Opus (dengan Lean) dipanggil mengikut §R5.4. Placeholder Terra: `notes/TERRA_R5_REVIEW.md`.
