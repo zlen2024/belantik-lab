@@ -1811,3 +1811,37 @@ Antara tapak yang dipakai terdapat **58 tepi fizikal tambahan** yang mesti dipro
 **Tiada dakwaan** tentang cip, julat J sebenar, kebolehprograman tepi atau kelajuan.
 
 Critic tidak wajib, kerana verdict 4.
+
+## S1b — keputusan (Pindaan 31, eksploratori, 30 November 2026)
+
+**Bacaan: `h_cap_rejected`.** MLflow `s1b-b2d6` = `943e5e88ec024f31921b40be080374c7`.
+
+**Identiti dengan S1 [Ukur].** 0 mismatch. AUC IB2 dan B2 sama dengan S1 (≤ 1e-12).
+
+**Kiraan parameter [Ukur]:**
+
+| Arm | Parameter |
+|---|---|
+| IB2 | 70k |
+| B2 | 132k |
+| B2d6 | 42k |
+
+B2d6 ada lebih sedikit parameter daripada IB2, dan kontras center-nya sama 6-dimensi.
+
+**Keputusan [Ukur]** (AUC makro; Δ dengan CI bootstrap sasaran 95%):
+
+| Tertil | n | IB2 | B2 | B2d6 | B2d6 − IB2 | B2 − B2d6 |
+|---|---|---|---|---|---|---|
+| mudah | 12 | — | — | — | **+.041 [.021, .060]** | +.003 [−.010, .016] |
+| sederhana | 12 | .562 | .575 | .576 | +.013 [−.004, .032] | −.001 [−.013, .011] |
+| sukar | 11 | .530 | .515 | .521 | −.009 [−.030, .010] | −.006 [−.016, .007] |
+| semua | 35 | .559 | .574 | .575 | +.016 [.004, .028] | −.001 [−.008, .006] |
+
+Pada pemeriksaan primer, B2d6 lulus (LB terkumpul > 0, 3/3 seed di atas null).
+
+**Bacaan [Inferens].**
+- B2d6 hampir sama dengan B2 pada setiap tertil. Ini walaupun B2d6 hanya ada sepertiga parameter B2, dan dimensi kontrasnya sama dengan IB2.
+- Jadi kekurangan IB2 pada pasangan mudah **tidak** dijelaskan oleh kapasiti kontras center (H_cap ditolak). Ia lebih mungkin berpunca daripada bentuk selektor itu sendiri: spin Ising h dengan gandingan κ, berbanding campuran klasik dengan t₀/t₁. Contohnya parametrisasi emisi, prior π, atau dinamik latihan.
+- H_supp (kesan sokongan atau kesukaran) belum diuji secara langsung.
+- Eksploratori: sasaran sudah dilihat dalam S1, dan verdict S1 kekal.
+- Kaveat Terra S1 masih terpakai: PW-EVAL dibaca semasa `build()`, dan `parse('train')` membaca teks holdout sebelum ditapis.
