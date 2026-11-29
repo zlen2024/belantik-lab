@@ -1573,3 +1573,26 @@ Verdict beku: **`pt_mostly_equivalent`** (aturan 4: 83% `pass_equivalent`, baki 
 - [Inferens] "Interval dikalibrasi" bermaksud lulus syarat K1/K2 pada keluarga rujukan itu, bukan jaminan liputan pada checkpoint E.
 - [Inferens] Window keras 20261224:pure:c10:k2 (odds × .46–.91) ialah isyarat yang wajar disiasat, bukan bukti bias.
 - [Lean] Logit monoton pada (0, 1). Ini dibuktikan oleh Terra dalam fail sementara: exit 0, axiom standard sahaja.
+
+## Pindaan 27 — R5e: `measurement_not_calibrated` (run PT tidak dijalankan)
+
+Run: `r5e-decision` = `13453e93b69d40588fa0ac0ba544088d` (kalibrasi klasik, CPU tempatan). Spec: `c519f2c`.
+
+**Kalibrasi dua-state** (500 eksperimen × 20 run bagi setiap sel) [Ukur]:
+
+| L | ρ = 1: keputusan "bias" (had .07) | ρ = 1: `outside` | ρ = .5: setara palsu (had .07) | ρ = .7: kuasa (`within`) | ρ = .35: `outside` |
+|---|---|---|---|---|---|
+| 3 | .066 | 0 | 0 | 1.0 | 1.0 |
+| 6 | **.072** | 0 | 0 | 1.0 | 1.0 |
+| 12 | .044 | 0 | 0 | 1.0 | 1.0 |
+
+- Pada ρ = .5 (tepat pada margin), keputusan ialah 94–96% `inconclusive`. Ini betul.
+- Sel **L = 6, ρ = 1** gagal had beku .07 (.072). Verdict beku: **`measurement_not_calibrated`**, dan mengikut §R5e.3, 30 run PT di Modal **tidak dijalankan**.
+
+[Inferens] Kegagalan ini tipis:
+- Selang-t nominal 5%. Purata kadar keputusan "bias" palsu merentas L ialah .061, dan dengan 500 eksperimen ralat Monte Carlo ≈ .01. Jadi .072 kira-kira 2σ di atas nominal.
+- Had .07 dipilih terlalu dekat dengan nominal berbanding ralat MC kalibrasi. Ia kelemahan reka bentuk, bukan bukti selang itu rosak.
+- Selang-t pada logit min run mungkin sedikit anti-konservatif, contohnya disebabkan kecondongan logit pada r kecil.
+- Kuasa dan kawalan setara palsu adalah baik.
+
+Soalan massa minoriti pada W\* **masih belum dijawab**.
