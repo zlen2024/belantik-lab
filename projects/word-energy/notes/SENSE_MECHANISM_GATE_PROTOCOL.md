@@ -2326,3 +2326,89 @@ Selain `pt_equivalent_realistic` dan `pt_mostly_equivalent`, critic Opus dipangg
 - Semakan kesetaraan tempatan lawan Modal sebelum K2/E.
 - Data sintetik sahaja. Larangan sedia ada kekal.
 - Batas Hoeffding (ε ≈ .48) dilaporkan sebagai rujukan sahaja. Ia terlalu lebar untuk log-odds.
+
+## Pindaan 27 — R5e (30 November 2026): replikasi massa minoriti PT pada satu window keras (keputusan pengguna "Ya, draf dan run")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run. Pengguna mengarahkan "draf dan run", dan arahan itu dianggap sebagai kelulusan pradaftar dan run. Verdict R5–R5d tidak diubah.
+
+**Latar.** Dalam R5d, window keras **W\* = 20261224:pure:c10:k2** (grid index 38, center 10, cue [100, 194], checkpoint P21 `loo_warm` g = 20261224, keadaan pure, seed 17) memberi:
+- exact r = .025664;
+- PT r̂ = .017656;
+- selang log-odds [−.77, −.10], iaitu inconclusive.
+
+Terra (`TERRA_R5D_REVIEW.md` §5) mencadangkan replikasi untuk menentukan sama ada kurang-anggaran massa minoriti itu berulang.
+
+**Soalan:** merentas run PT bebas pada W\*, adakah ralat log-odds bertanda bagi posterior selector slot sejuk konsisten dengan sifar, dengan bias di dalam margin log 2, atau dengan bias di luar margin?
+
+Ia kajian simulator pada satu window yang sudah dilihat. Tiada generalisasi.
+
+### R5e.1 Run
+
+- **PT-normal (penentu):** M = 20 run PT bebas. Setiap run mengikut prosedur R5d tepat: tangga {1, .7, .5, .35, .25}, Δ_s dikira semula, swap tenaga penuh DEO, titik mula bersyarat tepat, 32 ensemble, 500 + 2000 segmen.
+- **PT-long (deskriptif):** M = 10 run dengan 500 + **8000** segmen. Tujuannya melihat sama ada ralat mengecil dengan bajet (bias burn-in atau pencampuran) atau kekal (bias sistematik).
+- **Seed:** `fold_in(key(27), arm·100 + m)` dan `SeedSequence([27, arm, m])`. Semuanya unik dan diuji.
+- **Exact:** formula IB2. Disemak semula dengan brute-force graf k = 2 (≤ 1e-10).
+
+### R5e.2 Estimand dan selang
+
+- Bagi setiap run m: `r̂_m` ialah min slot sejuk atas 32 ensemble, dan `e_m = logit(r̂_m) − logit(r)`.
+- Run adalah **bebas**, kerana seed dan titik mula berbeza. Selang-t 95% (df = M − 1) dikira pada min e.
+- Diagnostik setiap run: split-R-hat ≤ 1.05 dan ≥ 30 ekskursi minoriti lengkap.
+
+### R5e.3 Kalibrasi dahulu (tempatan, proses dua-state)
+
+**Persediaan:**
+- Rantai dua-state dengan r_true = odds⁻¹(ρ·odds(r)). Nilai yang didakwa ialah r = .025664.
+- Purata panjang ekskursi minoriti L ∈ {3, 6, 12}. R5d memerhatikan ≈ 6.3 pada W\*.
+- 32 rantai × 2000 bacaan, warm-up 500, mula 16/16.
+- M = 20 run bagi setiap eksperimen, 500 eksperimen bagi setiap sel.
+- ρ ∈ {1, .7, .5, .35}.
+
+**Lulus jika bagi setiap L:**
+- ρ = 1 (tiada bias): kadar keputusan "bias" (`within_margin` atau `outside`) ≤ .07, dan kadar `outside` ≤ .01;
+- ρ = .5 (tepat pada margin): kadar keputusan `no_bias_detected` (setara) ≤ .07.
+
+Kuasa pada ρ = .7 dan ρ = .35 dilaporkan.
+
+Jika kalibrasi gagal, verdict ialah `measurement_not_calibrated` dan run Modal **tidak** dijalankan.
+
+### R5e.4 Aturan keputusan (beku; PT-normal; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Job tidak lengkap atau ada pendua, seed tidak unik, nilai bukan finite, atau brute-force lawan formula > 1e-10 | `invalid_run` |
+| 1 | Kalibrasi gagal | `measurement_not_calibrated` |
+| 2 | > 20% run gagal diagnostik | `inconclusive_mixing` |
+| 3 | Selang min e sepenuhnya < −log 2 atau > +log 2 | `minority_bias_outside_margin` |
+| 4 | Selang mengecualikan 0 tetapi berada sepenuhnya dalam [−log 2, +log 2] | `minority_bias_within_margin` |
+| 5 | Selang mengandungi 0 dan berada dalam [−log 2, +log 2] | `no_minority_bias_detected` |
+| 6 | Selainnya | `minority_inconclusive` |
+
+Critic Opus (dengan Lean) dipanggil bagi verdict 3 dan 6, dan bagi `inconclusive_mixing`. Placeholder Terra dibuat.
+
+**Deskriptif:**
+- PT-long: min e dan selangnya, serta beza PT-long − PT-normal;
+- taburan r̂_m;
+- ekskursi, flip dan kadar terima setiap pasangan replika;
+- masa dan kos.
+
+**Dakwaan yang dibenarkan:** "Pada W\* (satu window keras sintetik), PT THRML [tidak / ada] menunjukkan bias massa minoriti yang berulang; anggaran ralat log-odds ialah X [selang]." Bagi verdict 3 dan 4, tambah: "PT-long memberi Y."
+
+**Tidak dibenarkan:**
+- generalisasi ke window atau checkpoint lain;
+- cip;
+- punca bias tanpa kajian berasingan.
+
+Bridge/MBAR ialah kajian berasingan selepas ini.
+
+### R5e.5 Persekitaran
+
+- Kalibrasi di CPU tempatan (`classical`).
+- PT di Modal CPU (`thrml_simulator`, `remote_simulator`): 30 kontena, ditambah satu semakan kesetaraan tempatan lawan Modal. Anggaran kos < $0.15.
+- Parameter checkpoint sintetik dihantar sebagai argumen. Larangan sedia ada kekal.
+- **Fixture sebelum run:**
+  - titik mula bersyarat bagi W\* sepadan dengan P(u | h) (khi-kuasa-dua);
+  - exact W\* lawan brute-force;
+  - keunikan seed;
+  - jadual keputusan, termasuk kes kosong dan NaN;
+  - penjana dua-state stationary pada r_true.
