@@ -1148,3 +1148,37 @@ Selain `purity_needed` dan `purity_not_needed`, critic Opus dipanggil (dengan Le
 - **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB. Anggaran kos Modal ≈ 90 × 90 s × (2 teras + 2 GiB) ≈ **$0.25–0.50**. Jumlah sebenar mengikut kelulusan pengguna semasa "Ya, jalankan".
 - SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning; generator dan hiperparameter tetap seperti di atas. Diagnostik post hoc critic P16 tidak digunakan dalam keputusan.
 - R5 (THRML) dan sebarang semakan R4/pw3b memerlukan keputusan pengguna dan pindaan berasingan.
+
+## Diagnostik D17a (29 November 2026): indeks anchor dalam pw3b PW-TRAIN (deskriptif; keputusan pengguna "Ukur anchor dalam pw3b")
+
+> **Status: beku sebelum pw3b dibaca** (commit ini). Ia deskriptif sahaja: tiada latihan, tiada verdict, dan tiada perubahan pada verdict P9–P17. Ia bukan ujian hipotesis berdaftar.
+
+**Ukuran.** Takrifan penuh ada dalam `scripts/measure_anchor_index.py`. Bagi sasaran w dengan origin o ∈ {0, 1}:
+- **Profil origin.** N = min(min(n₀, n₁)//2, 300) (langkau jika N < 50). Window setiap origin dibahagi secara rawak kepada separuh profil (N) dan separuh salinan (N).
+- **Skor calon.** s(c, o) = TV(P_c, P_{w,1−o}) − TV(P_c, P_{w,o}), dengan P ialah taburan token cue.
+- **Siling.** Nilai s bagi salinan origin itu sendiri, iaitu anchor tulen sempurna.
+- **Indeks.** I = max_c s / siling. I_null pula dikira dengan label origin dipermutasi dalam w.
+- **Calon.** Center yang mempunyai ≥ N window, tidak termasuk sebarang sasaran atau kawalan. Profil setiap calon menggunakan N window rawak. Seed 1717.
+
+**Kalibrasi sintetik [Ukur]** (center 50:50 10–19, run `9ce1c025ce6c4c278a5199bd23f817b4`):
+
+| Data | Median I | Median I_null |
+|---|---|---|
+| P17 pure | 1.010 | .103 |
+| P17 p75 | .577 | .074 |
+| P17 mixed | .199 | .075 |
+| P16 independent | .200 | .080 |
+
+**Jalur bacaan (beku, deskriptif)** bagi median I kumpulan `random:*`:
+- < .35 → "tiada anchor tulen, setara tahap mixed/independent";
+- .35–.80 → "anchor separa";
+- ≥ .80 → "seperti anchor tulen".
+
+Lantai berbeza mengikut korpus, jadi I_null bagi setiap sasaran dilaporkan bersebelahan. Kawalan (pemecahan rawak) dijangka mempunyai siling ≈ 0, maka I-nya tidak stabil; siling dilaporkan.
+
+**Data.** Subsampel R4 sebanyak 200k PW-TRAIN (seed 20261128) daripada run V3b `de1e0710…`. **Hanya kunci `train_*` dibaca dan disemak hash; `eval_*` tidak diakses.** Holdout dan SemCor tidak disentuh.
+
+**Had.**
+- Profil calon datang daripada korpus yang telah digabungkan, dan TV atas 2000 vocab lebih bising daripada sintetik (300 cue).
+- I tinggi bermaksud wujud center lain yang profil cue-nya menyerupai satu origin sahaja. Ia **bukan** bukti bahawa IB menggunakannya.
+- Hubungan dengan AUC R4 per sasaran (jika dilihat) hanya korelasi deskriptif daripada keputusan R4 yang telah dilog. PW-EVAL tidak dibaca semula.
