@@ -1726,3 +1726,81 @@ Selain `nonoracle_prior_works` dan `nonoracle_no_effect`, critic Opus dipanggil 
 - **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
 - SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning: panjang warm-up 3000 ditetapkan di sini dan tidak diubah selepas melihat EVAL.
 - **Langkah berasingan:** pemindahan ke R4/pw3b memerlukan pindaan dan keputusan pengguna sendiri.
+
+## Pindaan 22 (29 November 2026): R4-warm, iaitu prior warm-up pada pseudoword pw3b (keputusan pengguna "Ya, draf R4-warm")
+
+> **Status: beku.** Dibekukan oleh commit ini (keputusan pengguna "Ya, pradaftar P22") sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Verdict P9–P21 tidak diubah.
+
+**Latar.** P21 (`nonoracle_prior_works`) menunjukkan prior warm-up (π dibekukan untuk 3000 update pertama) memulihkan mixed sintetik (.567 → .841), dengan kos 90:10 −.025.
+
+Diagnostik post hoc R4 (run `39c3a27c…`, pembetulan Terra P20) mendapati prior IB2s R4 **tidak lari secara purata seed**. Namun 1–2 sasaran per seed mempunyai lebihan > .20. Pada 90:10 pula, prior kurang condong berbanding nilai sebenar.
+
+**Soalan:** pada teks pseudoword (pw3b → PW-EVAL), adakah warm-up mengubah pemisahan sense IB2 dari kosong berbanding resipi asal?
+
+- **Ramalan "prior tidak lari dalam teks"** (diagnostik R4): kesan ≈ 0.
+- **Ramalan "lari setempat merosakkan beberapa sasaran"**: keuntungan kecil yang positif.
+
+Ia **ujian pemindahan kaedah ke teks**. Pada R4, IB2s sudah setara guru (.583), jadi ruang untuk naik terhad.
+
+### P22.1 Data dan penilaian
+
+- **Latihan:** pw3b `f65d6702dc5e44618f3780a704514fc6` (200k window PW-TRAIN, 2000 center, 2000 cue), sama seperti R4.
+- **Penilaian:** semua window PW-EVAL korpus V3b, menggunakan penilai R4 Pindaan 15 tepat:
+  - sasaran, `MIN_SUPPORT`, satu draw pasangan setiap sasaran (seed 20261131), bal + aa/bb/ab;
+  - null 200 permutasi;
+  - bootstrap 1000 sampel semula sasaran dalam kumpulan.
+- **Aliran RNG dan susunan sasaran sama tepat**, jadi pasangan dan null sama dengan R4.
+- PW-EVAL ialah data pembangunan, dibaca sekali dengan aturan beku ini. Tiada tuning.
+- **Semakan identiti (wajib):** macro AUC dan purata null bagi B2 dan IB2s mesti sama dengan run R4 `480712b031e54215bdc4f35ef5ac3bce` (≤ 1e-12) dalam setiap kumpulan.
+
+### P22.2 Arm
+
+| Arm | Latihan | Status |
+|---|---|---|
+| **IB2s-warm** (penentu) | resipi Pindaan 10 tepat pada pw3b (`init_params(seed, 2000, 2000, 'IB2')`, 6000 update, batch 128, Adam .01, clip 5, `batches(n, seed, 6000)`), dengan gradient π didarab 0 bagi update 1–3000 (`word_energy/prior_schedule.optimise_sched`, `loo_warm`) | baharu, seed 17/29/43 |
+| IB2s (rujukan) | checkpoint R4 `ising-b-r4-IB2-seed{s}`, hash disemak | tidak dilatih semula |
+| B2 (rujukan) | guru R4 `sense-b-r4-B2-seed{s}` | tidak dilatih semula |
+
+**Jumlah latihan baharu:** 3.
+
+### P22.3 Aturan keputusan (beku; dinilai mengikut susunan)
+
+Notasi: `primary(X)` mengikut takrif R4. `Dw` ialah bootstrap sasaran berpasangan bagi (IB2s-warm − IB2s) AUC_bal 50:50 min-seed, dengan CI95 `[L, U]` dan purata `m`, dalam kumpulan `random:50:50` (n = 15).
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Semakan identiti gagal | `evaluator_mismatch` (berhenti) |
+| 1 | `primary(IB2s-warm)` palsu | `warm_breaks_r4` |
+| 2 | L > 0 dan m ≥ .02 | `warm_helps_r4` |
+| 3 | U < 0 | `warm_hurts_r4` |
+| 4 | L > −.03 dan U < .03 | `warm_equivalent_r4` |
+| 5 | Selainnya | `warm_r4_inconclusive` |
+
+Selain `warm_helps_r4` dan `warm_equivalent_r4`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif wajib:**
+- `Dw` dalam `random:70:30` dan `random:90:10` (bal, aa, bb), sebagai kos pada prevalens tak seimbang;
+- `primary` dan macro AUC IB2s-warm bagi kumpulan **kawalan** (dijangka tidak di atas null);
+- warm − B2 pada 50:50;
+- kiraan sasaran dengan AUC > .6;
+- skew prior per sasaran (prior majoriti lawan `r_train`, mengikut seed dan purata seed), seperti `diag_r4_prior_skew.py`;
+- CE held-out-cue IB2s-warm lawan IB2s pada semua window PW-EVAL (bootstrap artikel);
+- kadar clipping setiap separuh latihan;
+- masa.
+
+**Dakwaan yang dibenarkan:**
+- Jika `warm_helps_r4`: "Pada R4 pseudoword, warm-up prior meningkatkan pemisahan sense IB2 dari kosong berbanding resipi asal."
+- Jika `warm_equivalent_r4`: "Warm-up tidak mengubah prestasi R4 dalam ±.03; manfaat sintetik P21 tidak berpindah sebagai keuntungan pada tugas ini."
+
+**Tidak dibenarkan:** apa-apa tentang SemCor, holdout, teks sebenar di luar pw3b, THRML atau hardware.
+
+### P22.4 Persekitaran, bajet dan larangan
+
+- **Tier:** rujukan klasik (float64, enumerasi tepat). Tiada THRML atau hardware.
+- **Pelaksanaan:** tempatan. Latihan IB2 R4 ≈ 84–87 s setiap satu, jadi 3 latihan ≈ 5 min. Penilaian dengan 3 skorer × 3 seed dijangka < 20 min. Jika unjuran keseluruhan > 30 min, run dihentikan dan dibawa kepada pengguna.
+- **Fixture sebelum run:**
+  - laluan latihan menggunakan `optimise_sched` dengan `frozen_until = 3000`, dan sama tepat dengan `optimise_portable` apabila `frozen_until = 0` pada fixture kecil;
+  - penilai menghasilkan pasangan yang sama dengan R4 (diuji melalui semakan identiti semasa run);
+  - jadual keputusan.
+- **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
+- SemCor (termasuk 70 fail outer-reserved) dan holdout tidak disentuh. PW-EVAL dibaca sekali untuk penilaian beku. Tiada tuning: panjang warm-up 3000 diambil daripada P21 tanpa perubahan.
