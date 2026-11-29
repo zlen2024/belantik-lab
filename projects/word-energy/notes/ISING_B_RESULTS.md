@@ -1390,3 +1390,15 @@ Verdict beku: **`pt_matches_exact`**.
   - tiada scaling ke saiz penuh;
   - O2 masih hibrid.
 - Critic tidak diwajibkan oleh aturan R5b.4 bagi verdict ini.
+
+**Pembetulan R5b selepas ulasan Terra (`notes/TERRA_R5B_REVIEW.md`):**
+- [Ukur] Baseline sebenarnya menjalankan **24,998** sapuan (5000 + 9999 × 2), bukan 25,000 seperti yang dilog. Beza ialah .008%.
+- [Ukur] Median round trip 388–582 dan median flip 175–363 ialah julat **O1 sahaja**. Merentas semua 21 job PT, julatnya ialah 388–729 (round trip) dan 106–411 (flip).
+- [Ukur] Nisbah ESS PT/baseline bagi enam O1 ialah 78×, 181×, 106×, 203×, 302× dan 149×. Nisbah masa kontena ialah 3.5–5.5×, dan nisbah ESS/s ialah 14.5–61×. Nisbah ini deskriptif dan tidak stabil, kerana baseline tidak bertumpu.
+- [Ukur] 15 perbandingan O2 bukan validasi bebas bagi emisi. z O2 bersamaan z posterior pada graf leave-one-out.
+- [Ukur] **Jurang fail-closed prospektif:**
+  - `decide_rule(True, [])` memberi `pt_matches_exact`;
+  - satu baris `ok` dengan `se_value = NaN` pun memberi `pt_matches_exact`.
+
+  Ia **tidak berlaku** dalam run ini: 27 job lengkap dan unik, dan semua statistik finite. Verdict kekal. Reka bentuk seterusnya mesti menyemak grid job, nilai finite dan bilangan z.
+- [Inferens] Frasa "mengatasi halangan" dihadkan kepada: mengatasi kegagalan diagnostik yang diperhatikan pada fixture dan jadual ini.
