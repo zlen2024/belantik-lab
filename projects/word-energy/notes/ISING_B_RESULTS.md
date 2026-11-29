@@ -1207,3 +1207,65 @@ Verdict beku: **`warm_equivalent_r4`**.
 
   Tiada dakwaan tentang SemCor, holdout, teks sebenar di luar pw3b, THRML atau hardware.
 - Critic tidak diwajibkan oleh aturan P22.3 bagi verdict ini.
+
+## Diagnostik D23: audit deskriptif R4 — "isyarat sebahagian besarnya dikongsi" (eksploratori)
+
+Run: `d23-r4-audit` = `53201a4c19eb4fbfb031c307b736f7bd`. Spec: commit `238d8b5`; kod: `436d1d5`.
+
+Data dan sasaran [Ukur]:
+- Hanya `results.json` R4/P22 dan `fixture.json` V3b dibaca. Tiada split mentah.
+- 44 sasaran random, 15 daripadanya 50:50.
+- Skorer: B2 (guru), IB2s, IB2d0, M0, R0 dan IB2s-warm (IB2w).
+- Hasil R4 sudah dilihat sebelum audit ini; label **eksploratori**.
+
+### Jawapan [Ukur]
+
+**Q1. Persetujuan antara skorer.** Median Spearman AUC_bal per sasaran ialah **.80** pada 50:50 dan .68 pada semua random.
+- IB2s dengan IB2d0: .98.
+- IB2s dengan IB2w: .92.
+- B2 dengan model IB: .80–.85.
+- Paling rendah: B2 dengan R0, .60.
+
+**Q2. Pecahan varians** (50:50, sel = purata seed):
+
+| Komponen | Jumlah kuasa dua |
+|---|---|
+| Sasaran | .422 |
+| **Skorer** | **.009 (2.1% daripada sasaran)** |
+| Baki | .042 |
+
+Varians antara seed dalam sel ialah purata .0014. Bandingkan dengan varians antara sasaran per skorer, .003–.007.
+
+**Q3. Beza berpasangan per sasaran (50:50, n = 15):**
+
+| Pasangan | Median | \|beza\| > .03 | Tanda +/− | p |
+|---|---|---|---|---|
+| IB2s − B2 | −.001 | 3/15 | 7/8 | 1.00 |
+| IB2d0 − B2 | −.021 | 6/15 | 4/11 | .12 |
+| M0 − B2 | −.014 | 7/15 | 4/11 | .12 |
+| IB2s − M0 | +.022 | 6/15 | 10/5 | .30 |
+| IB2w − IB2s | −.002 | 0/15 | 6/9 | .61 |
+
+**Q4. Kepekatan.**
+- 5 sasaran teratas menyumbang **69–77%** daripada lebihan (AUC − .5)⁺ setiap skorer.
+- Set 5 teratas **sama tepat** (Jaccard 1.0) bagi B2, IB2s, IB2d0 dan IB2w: `short/scored`, `church/wrote`, `rock/site`, `british/film`, `all/th`.
+- Bagi M0 dan R0, Jaccard ialah .67 (4 daripada 5 sama).
+- Sasaran dengan AUC > .6: 5 (B2, IB2s, IB2w), 3 (IB2d0, M0) dan 2 (R0).
+
+**Q5. Kovariat (semua random).**
+- AUC lawan log support: ρ +.07 hingga +.26.
+- AUC lawan ketakseimbangan |r_train − .5|: ρ −.23 hingga −.42. Sasaran yang lebih tak seimbang lebih sukar, selaras dengan strata.
+
+**Q6. Simetri sense (aa − bb pada 50:50).** Median −.018 hingga +.048; 5–7/15 sasaran mempunyai aa − bb > .05. Tiada corak yang konsisten merentas skorer.
+
+**Bacaan beku:** **"isyarat sebahagian besarnya dikongsi"**.
+- Syaratnya dipenuhi: median ρ .80 ≥ .70, dan skorer/sasaran .021 < .10.
+- "Perbezaan khusus model wujud" **tidak** dipenuhi: hanya 3/15 sasaran mempunyai |IB2s − B2| > .03, dan p = 1.0.
+
+### Tafsiran [Inferens]
+
+- Pada R4, sasaran mana yang "senang" dan mana yang "susah" ditentukan hampir sepenuhnya oleh **sasaran itu sendiri**, bukan oleh model. Semua skorer, termasuk B2 klasik dan M0 tanpa pecahan guru, bersetuju pada susunan sasaran. Purata .58 didorong terutamanya oleh **lima pseudoword** yang sama bagi semua model.
+- Ini selaras dengan bacaan (a) dalam D23: isyarat tugas dikongsi, dan sumbangan khusus selector Ising belum terasing pada benchmark ini. Ia **tidak** menunjukkan bahawa Ising tiada nilai, kerana benchmark ini mungkin tidak sensitif kepada perbezaan antara model.
+- Audit ini tidak mengenal pasti **kenapa** lima sasaran itu mudah. Kemungkinan termasuk perbezaan topik yang jelas antara dua perkataan asal, contohnya `church/wrote` dan `british/film`. Itu hipotesis, bukan ukuran.
+- **Implikasi untuk arah seterusnya:** kerja yang bertujuan membezakan IB daripada baseline perlukan sasaran atau benchmark yang lebih sensitif. Contohnya, analisis pada lima sasaran "senang" lawan sasaran sukar, atau set pseudoword baharu dengan kesukaran terkawal. Ia memerlukan pindaan dan keputusan pengguna.
+- **Had:** n = 15 pada 50:50; korelasi dan ujian tanda deskriptif sahaja; tiada pembetulan ujian berbilang. Tiada dakwaan tentang teks sebenar, SemCor, THRML atau hardware.
