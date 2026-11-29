@@ -1315,3 +1315,17 @@ Run: `r5-thrml-fixture` = `f6e81d0540a34da8a85b07b1ae34d09c` (`execution_tier = 
 - Tiada dakwaan tentang cip, Z1, kelebihan semantik atau pemetaan normalizer ke perkakasan.
 
 **Status:** critic Opus (dengan Lean) dipanggil mengikut §R5.4. Placeholder Terra: `notes/TERRA_R5_REVIEW.md`.
+
+## R5: tafsiran disemak selepas critic Opus (`notes/R5_CRITIC.md`; run post hoc `r5-critic-diagnostics` = `fb1e29e60cbc4da590f529cd3fcaa614`)
+
+- [Ukur] Critic mengira autokorelasi h **tepat** di bawah jadual beku, menggunakan operator sapuan heat-bath sistematik pada semua keadaan, k ≤ 3. ESS yang diramal bagi 6 window mainan ialah 36, 5.4, 10.6, 1.4, .05 dan .08. Gate ESS ≥ 400 **tidak mungkin dicapai secara matematik** dengan bajet itu. ESS terukur 31–73 hanyalah lantai formula batch-means (≈ C), jadi z mainan tidak bermakna.
+- [Ukur] Ramalan sepadan dengan THRML dalam empat semakan bebas:
+  - kadar flip;
+  - ESS realistik 18k / 12k / 2.1k diramal lawan 24k / 17k / 1.5k terukur;
+  - κ × .5: 369 lawan 353; pada κ × .25, THRML sepadan dengan brute-force (z = .37);
+  - 101k sapuan: 134 lawan 138.
+- [Ukur] Semakan kod: pewarnaan, susunan blok dan bacaan h betul. R-hat ∞ betul secara takrif, kerana 32/32 chain tidak pernah flip. `hinton_init` menggunakan σ(βb), bukan σ(2βb); ini hanya menjejaskan titik mula.
+- [Ukur] **Pemacu ialah κ, bukan medan daun.** Σ|κ| mainan ialah 6.3–7.3 lawan 4.68 dalam realistik. Slice realistik mempunyai medan dan gandingan daun ≈ 5× lebih kuat, tetapi masih bercampur. **Pembetulan:** sebutan "medan daun 2.5 tanh" dalam tafsiran R5 di atas tidak tepat. Window realistik .7788 bercampur kerana κ lebih lemah, bukan kerana posteriornya ekstrem.
+- [Lean] `theory/R5Critic.lean` dibina semula secara bebas: exit 0, tanpa `sorry`, axiom standard sahaja. Ia membuktikan tiga perkara: kondisional h ialah logistik 2x; kebarangkalian flip ≤ e^(−2x); dan kebarangkalian tiada flip dalam n sapuan ≥ 1 − nε.
+- [Inferens] Pemetaan disokong (M0 lulus; THRML sepadan dengan exact apabila κ lemah). Pensampelan setia dengan block Gibbs biasa pada bajet ini untuk κ kuat **tidak diuji, dan secara angka tidak boleh berjaya**. Jadi dakwaan pemetaan masih terbuka, bukan disangkal. Mana-mana pelaksana block Gibbs yang setia dijangka mengalami halangan yang sama; ini bukan dakwaan hardware.
+- **Tindakan seterusnya (cadangan critic; perlu keputusan pengguna):** pradaftar R5b dengan 6 window mainan dan gate yang sama. Tambah parallel tempering merentas replika berskala κ, s ∈ {1, .7, .5, .35, .25}, dengan swap Metropolis. ESS diramal tepat dahulu sebelum sampling. CPU tempatan, < 10 min.
