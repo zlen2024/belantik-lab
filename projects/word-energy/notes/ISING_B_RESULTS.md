@@ -635,3 +635,51 @@ Pelaksanaan: tier klasik, 90 latihan (1 tempatan, 89 Modal CPU).
 - **Dakwaan yang dibenarkan (§17.4):** pada generator sintetik terkawal, dengan center aktif, window per center, multiset cue dan pendedahan sense yang dipadankan, anchor satu-sense membolehkan IB P10 dari kosong melepasi gate R3, sedangkan anchor campuran 50:50 tidak.
 - **Tidak didakwa:** mekanisme dalaman; apa-apa tentang R4/pw3b (pw3b menggabungkan `b → a`, jadi tiada anchor komponen); SemCor, THRML atau hardware.
 - **Soalan terbuka untuk teks sebenar [Inferens]:** perkataan polisemi sebenar jarang mempunyai center lain yang membawa satu sense secara tulen. Ini mungkin mengehadkan IB dari kosong pada korpus sebenar. Ia belum diukur.
+
+## Diagnostik D17a: indeks anchor dalam pw3b PW-TRAIN — tidak bermaklumat (pada paras hingar)
+
+Rujukan MLflow:
+- Run pw3b: `d17a-anchor-index-pw3b` = `6877469f61494951a2db595f4abc4557`.
+- Kalibrasi: `9ce1c025ce6c4c278a5199bd23f817b4`.
+- Definisi dibekukan dalam commit `4f7e690` sebelum pw3b dibaca.
+
+Hanya kunci `train_*` dibaca (hash disemak). PW-EVAL tidak dibaca. Tiada latihan dibuat.
+
+**Data yang boleh diukur [Ukur].**
+- Hanya **16/45** sasaran random cukup window (N ≥ 50): 50:50 9/15, 70:30 6/15, 90:10 1/15.
+- Kesemua 9 kawalan dilangkau.
+- N ialah 53–92 window bagi setiap separuh origin (kecuali `all/th`, N = 200). Sintetik pula ≈ 150.
+- Calon anchor: 76–465 center. Sintetik pula 60.
+
+**Indeks (median) [Ukur].**
+
+| Kumpulan | I | I_null |
+|---|---|---|
+| 50:50 | .963 | .852 |
+| 70:30 | 1.072 | .732 |
+
+- Siling per origin sangat kecil (.06–.37), dan A_real ≈ A_null bagi banyak sasaran.
+- Beza berpasangan I − I_null (50:50 + 70:30, n = 15): median +.196, positif 14/15.
+
+**Semakan post hoc [Ukur, tidak dilog sebagai keputusan].** Kalibrasi sintetik pada N = 60 masih memisahkan keadaan dengan jelas:
+
+| P17 | Median I | Median null |
+|---|---|---|
+| pure | 1.015 | .157 |
+| p75 | .559 | .142 |
+| mixed | .238 | .125 |
+
+Jadi saiz sampel sahaja tidak menerangkan lantai tinggi dalam pw3b.
+
+**Bacaan [Inferens].**
+- Jalur bacaan beku **tidak boleh digunakan**: I_null sendiri jatuh dalam jalur "seperti anchor tulen" (≥ .80).
+- Lantai ukuran dalam pw3b sangat tinggi, dan sebab yang mungkin ialah:
+  - kontras antara dua origin dalam profil cue (2000 vocab, N ≈ 60) kecil, jadi siling kecil;
+  - maksimum atas ratusan calon yang bising menaikkan A walaupun di bawah null.
+- Lebihan +.2 atas null (14/15) menunjukkan **mungkin** ada center yang lebih menyerupai satu origin. Namun magnitudnya tidak boleh dipetakan kepada skala sintetik (pure / p75 / mixed).
+- **D17a tidak menjawab** sama ada pw3b mempunyai anchor tulen. P17 masih tidak menerangkan R4.
+
+**Pilihan seterusnya (memerlukan keputusan pengguna):** ukuran yang lebih kuat. Contohnya:
+- guna kolam penuh PW-TRAIN (bukan subsampel 200k), dengan bilangan calon dipadankan kepada null;
+- guna log-likelihood berlicin dan bukan TV;
+- guna kalibrasi sintetik pada V dan bilangan calon yang sama dengan pw3b.
