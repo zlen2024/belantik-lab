@@ -580,3 +580,58 @@ Sumber: `notes/TERRA_ISING_B_P16_REVIEW.md` (HEAD `1cccba6`).
   - Risiko fail lama atau tidak sepadan ditandakan untuk run akan datang; tiada bukti ia berlaku di sini.
 
 **Tindakan:** pengguna memilih ujian ketulenan anchor, iaitu **Pindaan 17** (dibekukan dalam protokol). Pembaikan pengangkutan Terra (Volume baharu, nama berhash, manifest SHA di container) dimasukkan ke §17.5.
+
+## Pindaan 17: ketulenan anchor — `purity_needed`
+
+Rujukan MLflow:
+- Run keputusan: `ising-b-p17-decision` = `d44c8a6b0d3c4b8380c30ce383a15916`.
+- Run kesetaraan Modal: `eeaf6232a92f41d1ad85a8a4b538682e`.
+- Kod: commit `c1f37d2`; spec beku: commit `3ddfef2`.
+
+Pelaksanaan: tier klasik, 90 latihan (1 tempatan, 89 Modal CPU).
+
+**Kesetaraan [Ukur].** Semakan dibuat melalui laluan Volume yang sama dengan run sebenar. Beza loss 1.1e-14, beza AUC 0, maksimum beza parameter 1.5e-10.
+
+**Collect [Ukur].** 89/89 dilog. Tiada yang ditolak: setiap manifest yang ditulis dalam container sepadan dengan hash input dan SHA-256 checkpoint selepas muat turun.
+
+**Kos [Ukur].** Masa latihan Modal ≈ 29 minit-CPU-kontena secara keseluruhan (maksimum 37 s per latihan); masa dinding < 5 min. Anggaran kos < $0.10.
+
+### IB2s AUC_bal 50:50 (min 3 seed) [Ukur]
+
+| g | oracle | pure | p75 | mixed | Δ_g (pure − mixed) |
+|---|---|---|---|---|---|
+| 20261211 | .997 | .991 | .873 | .581 | +.410 |
+| 20261212 | .991 | .988 | .822 | .578 | +.410 |
+| 20261213 | .997 | .994 | .906 | .579 | +.415 |
+| 20261214 | .992 | .987 | .917 | .564 | +.423 |
+| 20261215 | .993 | .988 | .922 | .573 | +.415 |
+
+- Gate (i): `pure` lulus 5/5, `mixed` lulus 0/5.
+- Δ_g > 0 bagi 5/5 generator; min Δ = **+.414**.
+- Julat per seed: Δ antara +.34 dan +.47 (15/15 positif).
+- Verdict beku: **`purity_needed`** (aturan §17.4 baris 2). Critic tidak diwajibkan oleh spec untuk verdict ini.
+
+### Deskriptif [Ukur]
+
+- **Trend ketulenan.** IB2 50:50: .575 (p = .5) → .888 (p = .75) → .990 (p = 1). Trend monoton dalam 5/5 generator.
+- **Klon mixed tidak dipisahkan.** IB2 pada center tambahan `mixed` sendiri memberi AUC_bal .576; pada center `p75` memberi .916.
+- **90:10, yang tidak dikongsi.** IB2 bal: pure .795, p75 .865, mixed .889. Ia turun apabila anchor tulen, sama seperti `shared50` post hoc (.809).
+- **B2 tidak memerlukan ketulenan.**
+  - 50:50 bal: pure .991, p75 .991, mixed .991 (beza pure − mixed per g ≤ .001).
+  - Klon `mixed` B2: .991.
+- **CE EVAL center 0–29.** IB2: pure 4.566, p75 4.492, mixed 4.500. B2 ≈ 4.254 dalam ketiga-tiga keadaan.
+- **|κ| min.**
+  - IB2 pada center tambahan: pure 2.51, p75 2.59, mixed 1.79.
+  - IB2 pada center satu-sense 0–9: pure 1.78, p75 2.26, mixed 2.76.
+- **Perpecahan palsu.** IB2 pada center 0–9: pure .146, p75 .110, mixed .078. Pada center tambahan `pure`: .059.
+
+### Bacaan
+
+- **[Inferens]** Dengan cue TRAIN yang sama tepat, center aktif yang sama, 600 window per center dan pendedahan per sense yang sama, **ketulenan** anchor menentukan sama ada IB P10 dari kosong melepasi gate. Pengelompokan window sense yang sama pada center tambahan **tidak** cukup. Ini menutup pengacau Terra (bilangan center aktif dan kekerapan gradient per center) bagi tetapan ini.
+- **[Inferens]** Keperluan ketulenan ini **khusus kepada IB**. B2 melepasi dengan baik dalam semua keadaan, termasuk memisahkan klon 50:50 itu sendiri.
+  - Bacaan yang selaras ialah: kesukaran IB ialah memulakan perpecahan selector pada center dua-sense. Center satu-sense yang tulen memberi titik tetap kepada code cue.
+  - Mekanisme dalaman **tidak** diuji, dan spec melarang dakwaan mekanisme.
+- **[Inferens]** CE IB2 lebih teruk pada `pure` (4.566) berbanding `mixed` (4.500) walaupun AUC jauh lebih tinggi. Jadi objektif CE dan pemisahan sense IB tidak sejajar pada generator ini. Ini selaras dengan bacaan P10–P14 bahawa loss rendah tidak menjamin pemisahan sense.
+- **Dakwaan yang dibenarkan (§17.4):** pada generator sintetik terkawal, dengan center aktif, window per center, multiset cue dan pendedahan sense yang dipadankan, anchor satu-sense membolehkan IB P10 dari kosong melepasi gate R3, sedangkan anchor campuran 50:50 tidak.
+- **Tidak didakwa:** mekanisme dalaman; apa-apa tentang R4/pw3b (pw3b menggabungkan `b → a`, jadi tiada anchor komponen); SemCor, THRML atau hardware.
+- **Soalan terbuka untuk teks sebenar [Inferens]:** perkataan polisemi sebenar jarang mempunyai center lain yang membawa satu sense secara tulen. Ini mungkin mengehadkan IB dari kosong pada korpus sebenar. Ia belum diukur.
