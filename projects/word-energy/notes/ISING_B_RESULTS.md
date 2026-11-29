@@ -1627,3 +1627,12 @@ Run: `r5f-decision` = `9a5681ae56d34ddf975e4ea0e1ab8c6f` (`thrml_simulator`, `re
 - Hipotesis pesaing critic R5c ("mod majoriti betul tetapi massa minoriti salah") **tidak disokong** pada W\*.
 - **Skop:** satu window keras sintetik yang sudah dilihat, dalam simulator, dengan swap di host. Tiada generalisasi ke window lain, ekor ekstrem atau cip.
 - Critic tidak diwajibkan oleh aturan §R5e.4 bagi verdict ini.
+
+**Pembetulan R5e/R5f selepas ulasan Terra (`notes/TERRA_R5F_REVIEW.md`):**
+- [Ukur] Ayat P28 "data PT bagi W\* belum pernah dijalankan" tidak tepat secara literal. Hasil R5d pada W\* sudah diketahui dan menjadi sebab memilih window ini. Yang betul: 30 run baharu R5f belum diperoleh ketika P28 dibekukan.
+- [Ukur] **Gate setara palsu mengira satu kelas sahaja.** `minority_bias_within_margin` juga mendakwa selang berada dalam margin. Pada ρ = .5, kadarnya ialah .0215 / .0210 / .0215. Jadi kadar setara palsu sebenar ≈ .021, bukan 0. Ia masih di bawah .0646, dan verdict tidak berubah.
+- [Ukur] Semakan kesetaraan tempatan lawan Modal hanya membandingkan min satu run, kerana `chain_means` tidak disimpan dalam output R5f. Ia bukan kesamaan 32 chain.
+- [Ukur] Ralat R5d (−.382) berada **di bawah semua** 20 nilai R5f (−.294 hingga +.178), bukan di dalam julat itu.
+- [Inferens] R5f melemahkan hipotesis kurang-anggaran besar yang berulang pada W\*, tetapi **tidak membuktikan** bahawa selang dalam-run R5d anti-konservatif secara umum, atau bahawa isyarat R5d pasti hingar. Ia juga tidak mengesahkan atau membatalkan 35 `pass_equivalent` R5d pada window lain.
+- [Inferens] R5e (min logit setiap run) dan R5f (logit min) ialah estimand yang berbeza.
+- [Lean] Odds min R5f berbanding odds exact berada dalam [1/2, 2], bagi anggaran titik sahaja. Dibuktikan dengan `norm_num`: exit 0, axiom standard.

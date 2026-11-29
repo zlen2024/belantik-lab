@@ -1,13 +1,53 @@
-# Ulasan Terra: R5e/R5f (replikasi massa minoriti pada window keras)
+# Ulasan bebas R5e dan R5f: replikasi massa minoriti
 
-_Placeholder. Diisi oleh Terra._
+[Ukur] Skop: branch `sense-mechanism-gate`, HEAD `2b43e12`. Aku membaca protokol P26–P28, keputusan dan pembetulan terdahulu, ulasan R5d, kod, fixture, artifak tempatan dan rekod MLflow melalui SQLite read-only. Astra 6.2 High diberi ringkasan angka untuk semakan logik sahaja, tanpa tools atau akses fail; aku menyemak dan bertanggungjawab atas laporan ini. Tiada data yang dilarang dibuka, latihan baharu, sambungan cloud/Modal/hardware, perubahan spec/verdict atau push.
+
+[Inferens] **Kesimpulan:** verdict sejarah R5e `measurement_not_calibrated` dan R5f `no_minority_bias_detected` sepadan dengan aturan yang dibekukan. Purata 20 run baharu tidak mengulangi underestimation R5d pada W*. Namun, satu keputusan lama yang luar biasa tidak membuktikan interval R5d secara umum terlalu sempit. Ada kelemahan pada label dan gate kalibrasi *false equivalence*: gate itu hanya mengira satu daripada dua verdict yang membawa interval sepenuhnya di dalam margin.
 
 ## 1. Kritik pengukuran dan kalibrasi
 
-## 2. Kritik hipotesis dan implikasi pada R5d
+[Ukur] R5e mencatat `.072` pada L=6, ρ=1 berbanding had `.07`; keputusan itu gagal mengikut peraturan P27. Dalam 500 eksperimen, `.072` ialah 36/500; ralat Monte Carlo pada kadar sekitar .05 kira-kira .0097. Bezanya kecil relatif kepada hingar Monte Carlo dan tidak membuktikan estimator lama sentiasa rosak. Artifak dan verdict run MLflow `13453e93b69d40588fa0ac0ba544088d` sepadan; rekod menyatakan run PT **R5e** tidak dijalankan.
+
+[Ukur] P28 `0b25aff` mendahului kod R5f dan hasil R5f dalam sejarah Git. Ia mendedahkan perubahan estimator, seed, saiz kalibrasi dan threshold selepas kegagalan R5e. Tetapi ayat P28 bahawa “Data PT bagi W* belum pernah dijalankan” tidak tepat secara literal: keputusan PT R5d untuk W* `.01765625` dan interval `[−.77477, −.09819]` sudah diketahui dan menjadi sebab memilih kajian ini. Bacaan yang disokong ialah **20+10 run PT baharu R5f belum diperoleh** ketika P28 didaftarkan; W* dan hasil R5d bukan buta.
+
+[Inferens] Perubahan estimator selepas melihat kalibrasi yang gagal boleh diterima sebagai reka bentuk baharu yang ditandakan dan didaftarkan sebelum run R5f, bukan pengesahan bebas estimator yang dipilih tanpa maklum balas. Kalibrasi R5f dan run R5f menguji prosedur baharu; pemilihan W* berdasarkan R5d masih menghadkan generalisasi. Min logit per run dalam R5e dan logit min kebarangkalian dalam R5f ialah estimand berbeza, kerana transformasi logit bukan linear. Pertukaran itu sendiri tidak membuktikan punca isyarat R5d.
+
+[Ukur] `run_r5f.py` mengira selang-t pada min `r_hat` dengan df=19 untuk 20 run normal dan memetakan endpoint melalui logit. Aku mengira semula daripada 30 baris `.r5f_runs.jsonl`: exact `.0256643778311`, normal min `.02526328125`, SE `.000651677`, interval log-odds `[−.073064, +.037820]`; long min `.025144140625`, interval `[−.047397, +.004726]`. Kedua-dua interval merangkumi sifar dan berada dalam ±log 2. Long ialah deskriptif, bukan gate penentu. Semua 30 hash baris sepadan dengan kaedah collector, yang mengecualikan `profile` dan `platform`; hash yang dikira selepas pengumpulan bukan bukti bebas provenance worker.
+
+[Ukur] Artifak kalibrasi R5f dan MLflow `9a5681ae56d34ddf975e4ea0e1ab8c6f` sepadan: bagi ρ=1, kadar verdict bias `.0465`, `.0490`, `.0575` untuk L=3,6,12, semuanya di bawah threshold `.06462019`; bagi ρ=.7 dan .35, kuasa bagi kelas yang dinyatakan ialah 1.0 pada simulasi ini. Threshold ialah `.05 + 3 sqrt(.05×.95/2000)`, per-cell; ia bukan jaminan coverage 95%, dan beberapa sel serta pilihan selepas R5e perlu diingat.
+
+[Ukur] **Kaveat false equivalence:** pada ρ=.5, kod menguji hanya `no_minority_bias_detected` (=0), sedangkan `minority_bias_within_margin` juga bermaksud seluruh interval berada dalam ±log 2. Mengikut artifak R5f, kadar verdict kedua itu ialah `.0215`, `.0210`, `.0215` untuk L=3,6,12. Jika “setara palsu” bermaksud **sebarang** keputusan yang mendakwa interval sepenuhnya dalam margin pada sempadan null, angka relevan ialah jumlah kedua-dua kelas ini, bukan 0; ia masih di bawah `.0646`. R5e pula menghasilkan `.014`, `.018`, `.016`. Kod mengikuti metrik yang dinyatakan secara eksplisit dalam P28, jadi ini kelemahan definisi/gate dan laporan, bukan alasan untuk menukar verdict beku secara retrospektif.
+
+[Inferens] Pada sempadan odds × .5, verdict `within_margin` juga menyatakan bias berarah, tetapi ia tetap membuat dakwaan kesetaraan praktikal kerana interval berada dalam margin. Nilai 0 untuk kelas `no_bias` semata-mata bukan bukti kadar false equivalence keseluruhan sifar. Kalibrasi tidak meliputi bias berhampiran kedua-dua sempadan secara menyeluruh dan tidak menjalankan gate diagnostik sebenar bagi setiap eksperimen sebelum mengelaskan; oleh itu ia tidak membuktikan error rate bagi prosedur penuh yang dikondisikan pada lulus diagnostik.
+
+[Inferens] Semakan logik kedua Astra bersetuju dengan jumlah kedua-dua kelas untuk hipotesis null kesetaraan standard `|effect| ≥ log 2`. Prosedur kod menggunakan sempadan inklusif, sementara definisi ujian ketat lazimnya memerlukan interval di dalam margin secara ketat; kes endpoint tepat sama dengan margin perlu diperiksa berasingan. Keputusan pada ρ=.5 sahaja tidak menunjukkan kawalan bagi seluruh kawasan null.
+
+[Ukur] Kernel kalibrasi ialah dua-state dengan mean panjang excursion L=3,6,12, 32 rantai, permulaan 16/16 dan 500 langkah warm-up; E pula ialah lima replika PT dengan interaksi spin dan swap, warm-up 500 **segmen**. Pada R5f normal, median complete excursions ialah 250.5 bagi 64,000 bacaan; R5d W* mempunyai 180. Kedua-dua proses berkongsi bentuk permulaan selector, tetapi bukan kernel atau skala masa yang terbukti sama.
+
+[Inferens] Memadankan mean panjang excursion tidak menjamin taburan tempoh, autokorelasi, masa pertukaran replika, burn-in atau bias residual yang sama. Lulus dua-state menyokong prosedur pada keluarga rujukan itu sahaja. Khususnya ia bukan kalibrasi coverage untuk lima-replika PT W*, 18 window ekstrem, atau hardware. CI t antara 20 run masih menghampiri liputan nominal bergantung pada kebebasan dan taburan run serta tidak membetulkan bias bersama semua run.
+
+[Ukur] Seed disusun sebagai `fold_in(key(28), arm*100+m)` untuk JAX dan `SeedSequence([28,arm,m])` untuk NumPy: 20 normal dan 10 long mempunyai 30 label seed unik, berbeza daripada seed R5d `[26,38,0,0]`. Setiap run bermula 16/16 tetapi daun disampel dengan RNG run masing-masing. Semua 30 memenuhi diagnostik yang dilog. Ini menyokong run pseudorandom berasingan, bukan bukti matematik independence atau bebas daripada bias kernel/initialisation yang dikongsi. Rekod kesetaraan local–remote mencatat min `.02965625` sama bagi satu run: `chain_means` tidak disimpan dalam output R5f, maka kod menggunakan fallback perbandingan **min sahaja**, bukan kesamaan 32 chain atau semua run.
+
+[Ukur] `.venv/Scripts/python -m unittest tests.test_r5e tests.test_r5f -v` lulus **8/8**, exit 0, termasuk exact lawan brute-force untuk W* dan ujian leaf conditional/interval. Ia bukan pengesahan automatik keseluruhan prosedur kalibrasi atau coverage.
+
+## 2. Implikasi pada R5d dan hipotesis
+
+[Ukur] Ralat log-odds satu run normal baharu berada antara kira-kira −.294 dan +.178; nilai R5d kira-kira −.382 lebih rendah daripada **semua** 20 nilai ini, bukan titik di dalam julat itu. R5d dipilih kerana hasilnya menarik; 20 replikasi tidak dipilih dengan peraturan yang sama. Artifak R5f menyimpan ringkasan run tetapi bukan 32 `chain_means` untuk setiap run, jadi coverage interval paired-ensemble R5d tidak boleh dikira semula terus bagi 20 replikasi ini.
+
+[Inferens] Keputusan konsisten dengan R5d sebagai variasi satu run, dan melemahkan hipotesis underestimation berulang yang besar pada W*. Ia tidak membuktikan bahawa isyarat lama **pasti** hingar atau membuktikan interval dalam-run itu anti-konservatif: walaupun interval yang sah boleh sekali-sekala terlepas, terutamanya selepas pilihan window. Sebaliknya, CI antara-run yang lebih sempit untuk min 20 run juga dijangka kerana ia menggunakan kira-kira 20 kali bilangan run; membandingkan lebarnya secara langsung dengan CI satu run bukan ujian calibration.
+
+[Inferens] R5d `35/42 pass_equivalent`, 7 inconclusive dan 18 unresolvable kekal verdict dan kiraan prosedur yang direkod, bukan 35 kes yang telah terbukti bebas daripada kesilapan. R5f tidak mengesahkan atau membatalkan 35 pass pada window lain, dan tidak menyediakan kadar false pass atau coverage keluarga 42 window. Bonferroni hanya membantu jika selang individu mempunyai coverage yang diperlukan. Semakan antara-run berpradaftar pada subset window yang mewakili kes mudah, keras dan berhampiran margin akan lebih bermaklumat daripada menukar verdict sejarah; perlu simpan `chain_means` atau interval per run dan lapor ketidakpastian setiap kategori.
+
+[Inferens] R5 → R5f menyokong pemetaan IB2 kecil kepada graf Ising dengan normalizer klasik, menunjukkan kes mixing sukar bagi Gibbs biasa, dan memberikan bukti bahawa PT berserta host swap boleh menghasilkan anggaran dekat exact dalam simulator untuk toy dan W* sintetik. Ia belum menunjukkan jisim minoriti bagi tail ekstrem, scaling graf/checkpoint besar, semantik bahasa yang unggul, atau realisasi dan manfaat pada cip. Backend masih memerlukan state read/write, swap dan cross-energy, Δ normalizer klasik atau penggantinya, serta ketepatan parameter dan kapasiti graf yang sesuai; kos host, latency dan tenaga hardware belum diukur.
 
 ## 3. Lean
 
-## 4. Persetujuan/percanggahan dengan tafsiran Claude
+[Lean] Aku menyemak tuntutan aritmetik yang sempit: odds bagi min normal `.02526328125` dibahagi odds exact `.02566437783110323` berada antara `1/2` dan `2`. Kedua-dua nombor dianggap rational exact seperti yang dicetak; ini memeriksa **point estimate**, bukan interval, convergence atau kesahan statistik. Fail sementara menggunakan `import Mathlib.Analysis.SpecialFunctions.Log.Basic`, `import Mathlib.Tactic.NormNum` dan `norm_num`; dari `theory/`, `lake env lean <fail-sementara>` exit 0. `#print axioms observed_odds_within_factor_two` memberi `[propext, Classical.choice, Quot.sound]`; tiada `sorry`. Cubaan awal import `Mathlib.Data.Real.Basic` gagal kerana `.olean` tiada; import khusus yang tersedia di atas berjaya.
+
+## 4. Persetujuan dan percanggahan
+
+[Inferens] Aku setuju keputusan replikasi tidak menunjukkan bias berulang yang besar pada W*, dengan skop simulator satu window; kedua-dua verdict beku kekal. Aku tidak setuju pernyataan bahawa interval R5d **terbukti** terlalu sempit atau bahawa sebab hasil R5d sudah diketahui. Aku juga membetulkan bacaan “setara palsu 0” seperti di §1, serta mengehadkan pernyataan kesetaraan local–remote kepada min satu run. Keputusan 20 run tidak membuktikan bias tepat sifar; ia konsisten dengan sisihan kecil yang masih berada dalam interval.
 
 ## 5. Satu tindakan seterusnya
+
+[Inferens] **Pradaftarkan audit replikasi antara run untuk subset kecil window R5d yang dipilih secara tetap dan mewakili mudah, keras serta hampir margin**, dengan beberapa seed baharu, simpan 32 chain means dan keputusan interval bagi setiap run, dan laporkan liputan, false equivalence, inconclusive serta ketidakpastian binomial. Tujuannya menilai sama ada kaedah per-window R5d boleh dipercayai di luar W*, tanpa mengubah keputusan sejarah. Ini cadangan reka bentuk sahaja; tiada run baharu dilakukan dalam audit ini.
