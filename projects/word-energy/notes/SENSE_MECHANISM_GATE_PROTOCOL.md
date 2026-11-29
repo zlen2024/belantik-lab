@@ -2036,3 +2036,80 @@ Teorem: bagi f : ℤ → ℝ dan h ∈ {−1, 1}, `f h = ((f 1 − f (−1))/2)�
   - jadual keputusan;
   - semakan bahawa skrip tidak membaca PW, SemCor, holdout, GATE atau PW-EVAL.
 - Larangan sedia ada kekal. Spec dibekukan dahulu, dan kod di-commit sebelum run.
+
+## Pindaan 24 — R5b (29 November 2026): parallel tempering THRML pada enam toy R5 (keputusan pengguna "baca ni dan draf dan run")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run. Pengguna mengarahkan "draf dan run" dalam mesej yang sama, dan arahan itu dianggap sebagai kelulusan pradaftar dan run. Verdict R5 (`sampler_not_converged`) dan P9–P23 tidak diubah.
+
+**Latar.**
+- Critic R5 (`R5_CRITIC.md`) dan Terra (`TERRA_R5_REVIEW.md`) bersetuju bahawa toy R5 gagal kerana halangan pencampuran block Gibbs pada κ kuat, bukan artifak kod.
+- Terra mengehadkan dua dakwaan critic:
+  - "ESS tepat .05–36" ialah ramalan asimptotik. Batas finite-sample yang berasaskan stationary ialah ≤ 32–131.
+  - "κ sahaja" ialah calon dominan, bukan hukum.
+- Terra juga menemui **kecacatan diagnostik**: `chain_stats` memberi R-hat 1, ESS C·n dan SE 0 apabila semua chain terkunci. Ini boleh menyebabkan lulus palsu.
+
+**Soalan.** Dengan Hamiltonian replica exchange (tangga κ) dan swap Metropolis tenaga penuh, adakah sampel slot sejuk (s = 1) THRML sepadan dengan posterior tepat bagi enam toy R5, dengan diagnostik fail-closed? Ia ujian simulator/hibrid sahaja.
+
+### R5b.1 Replika dan Hamiltonian
+
+- **Tangga:** s ∈ {1, .7, .5, .35, .25}. Replika s menggunakan parameter IB2 toy R5 dengan `kappa ← s·kappa`, dan semua parameter lain sama.
+- Bagi setiap replika, `log Z_s(±1)` dan `Δ_s = −(k/2)[log Z_s(+1) − log Z_s(−1)]` **dikira semula** daripada model berskala.
+- Graf, pewarnaan dan pemetaan sama dengan R5.1, dengan κ dan Δ replika itu. Replika s = 1 mesti sama tepat dengan graf R5. Replika s < 1 ialah taburan bantu.
+- **Swap:** antara slot bersebelahan (i, i+1), state penuh x (slot i) dan y (slot i+1) ditukar dengan kebarangkalian `min(1, exp[E_i(x) + E_{i+1}(y) − E_i(y) − E_{i+1}(x)])`. Di sini E_i ialah tenaga penuh Hamiltonian i, termasuk bias h dengan Δ_i, semua bias daun, κ_i dan gandingan dalam daun, dikira dalam float64 di host.
+- Jadual swap selang-seli **genap/ganjil (DEO)**: segmen genap cuba (0,1) dan (2,3); segmen ganjil cuba (1,2) dan (3,4).
+
+### R5b.2 Jadual, keadaan dan bacaan
+
+- **Segmen:** setiap replika menjalankan 2 sapuan block Gibbs THRML, iaitu `SamplingSchedule(n_warmup = 2, n_samples = 1, steps_per_sample = 1)`. State penuh semua 7 blok dibaca, kemudian satu fasa swap.
+- **Keadaan penuh dikekalkan merentas segmen.** `hinton_init` dipanggil **sekali** pada permulaan bagi setiap replika.
+- **Bajet:** 500 segmen warm-up dan 2000 segmen direkod, iaitu 5000 sapuan bagi setiap replika dan **25,000 sapuan replika bagi setiap chain**. C = 32 ensemble PT bebas.
+- **Bacaan:** h dalam **slot s = 1 sahaja**, selepas fasa swap setiap segmen.
+- **Baseline bajet sama:** satu replika s = 1, block Gibbs R5 dengan `SamplingSchedule(n_warmup = 5000, n_samples = 10000, steps_per_sample = 2)`, iaitu 25,000 sapuan, C = 32.
+- **PRNG:** kunci THRML daripada `jax.random.key(24)` yang dipecah; swap daripada `numpy SeedSequence([24, window, obs])`.
+
+### R5b.3 Observable dan diagnostik fail-closed
+
+- **O1:** r(h = +1 | semua cue). **O2:** held-out-cue hibrid, seperti R5, dengan PT pada graf tanpa daun j.
+- **Statistik:** min per chain, SE antara chain, split-R-hat dan ESS batch-means bagi indikator h slot sejuk. **Ditambah:**
+  - **Degenerasi:** jika varians gabungan h slot sejuk ialah 0, iaitu semua chain malar sepanjang rekod, perbandingan itu ditanda **`inconclusive_degenerate`**. Ia tidak lulus, dan z tidak dikira.
+  - **Observable O2 malar:** jika |p(c_j|+1) − p(c_j|−1)| < 1e-12, O2 itu malar secara matematik. Ia ditanda `constant_observable` dan dikecualikan daripada z, tetapi gate penumpuan h kekal digunakan.
+  - Bilangan pertukaran h yang diperhatikan dalam slot sejuk, bagi setiap chain.
+  - Kadar terima swap bagi setiap pasangan replika.
+  - **Round trip:** bilangan kali identiti replika bergerak dari slot 0 ke slot 4 dan kembali ke slot 0, bagi setiap chain.
+  - ESS bagi setiap 1000 sapuan replika, masa dinding dan kos.
+- **Baseline bajet sama:** statistik yang sama bagi O1 sahaja, deskriptif.
+
+### R5b.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Replika s = 1 tidak sama tepat dengan graf R5 (bias/J beza > 0), **atau** bagi mana-mana s, enumerasi brute-force graf berskala berbeza daripada formula IB2 berskala > 1e-10 (k ≤ 3) | `pt_mapping_error` (berhenti) |
+| 1 | Mana-mana perbandingan O1/O2 `inconclusive_degenerate`, **atau** R-hat > 1.05, **atau** ESS < 400 | `pt_not_converged` |
+| 2 | Semua perbandingan O1 dan O2 bukan-malar dengan \|z\| ≤ 4 | `pt_matches_exact` |
+| 3 | Selainnya | `pt_mismatch` |
+
+Selain `pt_matches_exact`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Dakwaan yang dibenarkan** (jika `pt_matches_exact`): "Pada enam toy R5, Hamiltonian replica exchange (tangga κ, swap tenaga penuh) dalam simulator THRML memberi sampel slot sejuk yang sepadan dengan posterior tepat, dengan kos kerja X kali satu replika." Kos mesti dinyatakan.
+
+**Tidak dibenarkan:**
+- tempering pada cip;
+- kelajuan atau tenaga hardware;
+- scaling ke graf besar;
+- pemetaan normalizer ke perkakasan.
+
+### R5b.5 Persekitaran, bajet dan larangan
+
+- `execution_tier = thrml_simulator`. Kerja dijalankan di **Modal CPU** (`device_class = remote_simulator`), satu kontena bagi setiap (window, observable, arm): 27 job, iaitu 6 O1-PT, 6 O1-baseline dan 15 O2-PT.
+- Sebelum run: semakan kesetaraan satu job, tempatan lawan Modal, dengan toleransi 1e-12 pada min slot sejuk. Anggaran kos < $0.15.
+- Input hanyalah parameter toy yang dijana secara deterministik dalam kontena. **Tiada data sebenar.**
+- **Fixture sebelum run:**
+  - s = 1 sama dengan graf R5;
+  - brute-force graf berskala sama dengan formula berskala (k = 1, 2);
+  - formula penerimaan swap lawan pengiraan tangan;
+  - swap mengekalkan taburan produk pada sistem 2 replika × 2 spin (enumerasi tepat kernel);
+  - pengesan degenerasi dan observable malar;
+  - pengiraan round trip;
+  - jadual keputusan.
+- **[Lean]** Identiti flux swap Terra (`a·min(1, b/a) = b·min(1, a/b)`) direkod dalam `theory/R5bSwap.lean`.
+- Larangan sedia ada kekal. Tiada Extropic, cloud berbayar selain Modal CPU yang diluluskan, atau hardware.
