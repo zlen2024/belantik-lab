@@ -556,3 +556,27 @@ Nota: [ISING_B_P16_CRITIC.md](ISING_B_P16_CRITIC.md). Lean: `theory/IsingBP16Cri
 - **Pesaing yang tinggal:** ketulenan anchor. Jika anchor hanya bertindih sebahagian dengan sense, AUC sepatutnya jatuh. Ini belum diuji.
 
 **Satu tindakan seterusnya (critic): revise explanation**, iaitu erratum ini. Ujian ketulenan anchor atau semakan anchor dalam pw3b memerlukan keputusan pengguna dan pindaan berasingan.
+
+## Ulasan Terra P16 berbanding critic Opus
+
+Sumber: `notes/TERRA_ISING_B_P16_REVIEW.md` (HEAD `1cccba6`).
+
+**Persetujuan [Ukur/Inferens]:**
+- Verdict beku `h_shared_supported` kekal.
+- 90:10 memang dikongsi mengikut formula.
+- Pendedahan sense 50:50 ≈ 3×; minoriti 90:10 ≈ 11×.
+- Pembahagian latihan: 1 tempatan dan 59 Modal.
+- `relabel50` melemahkan penjelasan "lebih data sahaja".
+- Lean `IsingBP16Critic.lean`: exit 0, dengan axiom standard sahaja.
+
+**Pembetulan dan pengehadan [Inferens]:**
+- **R4 bukan anchor perkataan komponen.** pw3b menukar token `b → a` sebelum window dibina [Ukur, daripada kod sahaja], jadi `b` tidak kekal sebagai center berasingan. Bacaan R4 dalam erratum P16 di atas ("selaras dengan anchor") **ditarik balik**. P16 tidak menerangkan R4.
+- **Pengacau belum diasingkan sepenuhnya.** `relabel50` serentak mengubah ketulenan, bilangan center aktif dan kekerapan gradient setiap center. Kesimpulan yang selamat: jumlah pendedahan sahaja dan bilangan topik sahaja, dalam kawalan yang diuji, tidak cukup menerangkan jurang. Bilangan topik belum ditolak secara umum.
+- **Center satu-sense masih ada κ/π sendiri.** Model tidak memaksa center satu-sense diterangkan oleh `a` sahaja.
+- **Pengangkutan Modal.**
+  - Input disemak dengan hash dan hasil konsisten.
+  - Hash checkpoint pula dikira di laptop, bukan di container.
+  - Nama fail output tiada hash input, dan tiada manifest worker.
+  - Risiko fail lama atau tidak sepadan ditandakan untuk run akan datang; tiada bukti ia berlaku di sini.
+
+**Tindakan:** pengguna memilih ujian ketulenan anchor, iaitu **Pindaan 17** (dibekukan dalam protokol). Pembaikan pengangkutan Terra (Volume baharu, nama berhash, manifest SHA di container) dimasukkan ke §17.5.

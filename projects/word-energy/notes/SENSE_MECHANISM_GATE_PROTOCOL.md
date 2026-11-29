@@ -1057,3 +1057,94 @@ Selain `h_shared_supported`, critic Opus dipanggil (dengan Lean) dan placeholder
 - **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB; jumlah kos Modal mengikut anggaran yang diluluskan pengguna semasa "Ya, jalankan".
 - SemCor (termasuk 70 fail outer-reserved), holdout dan PW-EVAL tidak disentuh. Tiada tuning: hiperparameter dan generator tetap seperti di atas. Ujian post hoc critic (seed 4242) tidak digunakan.
 - R5 (THRML) tidak dijalankan tanpa keputusan pengguna dan pindaan berasingan.
+
+## Pindaan 17 (29 November 2026): ujian ketulenan anchor, iaitu anchor tulen berbanding anchor campuran (keputusan pengguna "Ya, pradaftar P17")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Verdict Pindaan 9–16 tidak diubah.
+
+**Latar.** P16 memberi `h_shared_supported` (IB2s dari kosong: .56 → .96). Diagnostik **post hoc** critic Opus menunjukkan perkara berikut:
+- `shared50` (setiap sense 50:50 disalin pada dua center satu-sense tambahan) memberi .988.
+- `relabel50` (window TRAIN yang sama tepat, tetapi diletakkan pada center 50:50 itu sendiri) memberi .620.
+
+Critic mencadangkan mekanisme **anchor satu-sense**. Terra (`notes/TERRA_ISING_B_P16_REVIEW.md`) bersetuju bahawa penjelasan "lebih data sahaja" dilemahkan. Namun Terra menegaskan `relabel50` serentak mengubah tiga perkara: ketulenan, bilangan center aktif dan kekerapan setiap medan center menerima gradient. Dengan itu, P16 belum mengasingkan **ketulenan** anchor daripada **pengelompokan** window pada center tambahan. Terra juga mendapati daripada kod bahawa pw3b menggantikan token `b → a` sebelum window dibina, jadi P16 **tidak** menerangkan R4.
+
+Pindaan ini menguji soalan berikut: *dengan center tambahan, bilangan window per center, multiset cue TRAIN, pendedahan setiap sense, init dan jadual batch yang sama, adakah anchor perlu tulen (satu sense) supaya IB dari kosong melepasi gate?* Ia **sintetik sahaja**.
+
+### 17.1 Generator (satu-satunya beza ialah label center bagi window tambahan)
+
+- **Center 0–29:** generator beku R3 (`build_sense_b_synthetic.generate(g)`), sama tepat dalam semua keadaan. Kumpulan 90:10 (20–29) **tidak** dikongsi, jadi ia kawalan dalaman sebenar (reka bentuk prosa `shared50`).
+- **Window tambahan:** bagi setiap center 50:50 `w = 10 + i` (i = 0..9) dan setiap sense s ∈ {0, 1}, 1200 window TRAIN dicabut daripada `true_dist[w, s]` (k seragam {2, 3, 4}). Aliran RNG berasingan ialah `SeedSequence([g, 17, 1])`. Window ini dicabut **sekali** dan disusun dalam tertib yang sama dalam semua keadaan.
+- **Center tambahan 30–69 (40 center, 4 bagi setiap i):** center `30 + 4i + r`, dengan r = 0..3. Setiap satu menerima tepat 600 window TRAIN. Keadaan hanya mengubah **siapa** menerima window mana. Tatasusunan `train_cues` dan `train_k` sama tepat byte-demi-byte dalam semua keadaan; hanya `train_center` bagi window tambahan yang berbeza.
+
+  | Keadaan | Ketulenan p | r = 0, 1 | r = 2, 3 |
+  |---|---|---|---|
+  | `pure` | 1.0 | 600 window sense 0 | 600 window sense 1 |
+  | `p75` (deskriptif) | .75 | 450 sense 0 + 150 sense 1 | 450 sense 1 + 150 sense 0 |
+  | `mixed` | .5 | 300 sense 0 + 300 sense 1 | 300 sense 0 + 300 sense 1 |
+
+  Peruntukan dibuat secara deterministik daripada tertib window: blok berturut-turut daripada senarai 1200 window bagi setiap sense, tanpa RNG tambahan.
+- **Dipadankan dan diuji dengan fixture:**
+  - 70 center aktif, dengan 600 window TRAIN setiap satu;
+  - pendedahan setiap sense 50:50 = 300 + 1200 = 1500 dalam semua keadaan;
+  - `train_cues` dan `train_k` sama tepat;
+  - center 0–29 dan window EVAL mereka sama tepat dengan R3;
+  - `batches(len, seed, 6000)` sama kerana `len` sama, jadi window di setiap kedudukan batch mempunyai cue yang sama dan hanya label center yang berbeza;
+  - pasangan penilaian (`make_pairs`) sama tepat.
+- **EVAL center tambahan:** 300 kejadian setiap center ikut taburan keadaannya (pure: satu sense; mixed: 50:50; p75: 75:25). Ia dicabut daripada aliran berasingan `SeedSequence([g, 17, 2])` **selepas** semua window TRAIN, supaya keadaan tidak boleh mengganggu aliran TRAIN. Center tambahan diberi kumpulan 3 (pure) atau 4 (p75/mixed) dan **tidak** masuk gate. Hanya center 10–19 masuk gate.
+- **Seed generator:** g ∈ {20261211, …, 20261215}. Seed ini baharu: bukan seed P16 20261201–05, bukan R3 20261130, bukan post hoc 4242, dan bukan seed critic 99161–63.
+
+### 17.2 Model dan latihan
+
+- **IB2s (penentu):** resipi beku Pindaan 10 tepat melalui `train_core` (n_c = 70, `IBm.init_params(seed, 70, 300, 'IB2')`, 6000 update, batch 128, Adam .01, clip 5), seed latihan 17/29/43.
+- **B2 (deskriptif):** resipi beku B2 (d = 21), seed yang sama.
+- **Oracle:** posterior generator sebenar bagi center 0–29.
+- Jumlah: 5 g × 3 keadaan × 3 seed × 2 model = **90 latihan**.
+
+### 17.3 Penilaian
+
+Sama dengan P16 §16.3: AUC_bal 50:50 per seed ialah min atas center 10–19. Gate R3 (i) bagi (g, keadaan) ialah min-seed IB2s − .5 ≥ .5 · (oracle − .5).
+
+**Kontras utama:** `Δ_g` = min-seed AUC_bal 50:50 IB2s(`pure`) − IB2s(`mixed`), berpasangan mengikut generator. Unit analisis ialah **generator** (5). `p75` tidak masuk aturan keputusan.
+
+### 17.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Oracle AUC_bal 50:50 < .90 dalam mana-mana (g, keadaan) | `generator_invalid` (tiada kesimpulan) |
+| 1 | Gate (i) lulus pada `pure` bagi < 4/5 generator | `anchor_not_replicated`: kesan `shared50` post hoc tidak dihasilkan semula secara prospektif, jadi tiada kesimpulan tentang ketulenan |
+| 2 | Gate (i) gagal pada `mixed` bagi ≥ 4/5 generator, `Δ_g` > 0 bagi 5/5 generator, dan min `Δ_g` ≥ .10 | `purity_needed`: ketulenan anchor (bukan sekadar pengelompokan window pada center tambahan) diperlukan pada tetapan ini |
+| 3 | Gate (i) lulus pada `mixed` bagi ≥ 4/5 generator dan \|min `Δ_g`\| < .05 | `purity_not_needed`: pengelompokan window sense yang sama pada center tambahan sudah cukup; anchor tulen tidak diperlukan |
+| 4 | `Δ_g` > 0 bagi ≥ 4/5 generator dan min `Δ_g` ≥ .05, tetapi syarat 2 tidak penuh | `purity_helps_partially` |
+| 5 | Selainnya | `purity_ambiguous` |
+
+Selain `purity_needed` dan `purity_not_needed`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif (bukan untuk keputusan):**
+- `p75` dan trend p = .5 → .75 → 1. Trend monoton ialah ramalan, bukan jaminan, dan tidak ditafsir sebagai ujian.
+- `Δ_g` per seed.
+- 90:10 (bal, aa, bb) per keadaan.
+- B2 per keadaan dan B2 pure − mixed.
+- CE held-out-cue pada EVAL center 0–29.
+- Perpecahan palsu pada center 0–9 dan center tambahan `pure`.
+- AUC_bal center tambahan `mixed` (adakah IB memisahkan klon 50:50 itu sendiri).
+- |κ| min bagi center tambahan per keadaan.
+- Kos.
+
+**Dakwaan yang dibenarkan:**
+- Jika `purity_needed`: "Pada generator sintetik terkawal, dengan center aktif, window per center, multiset cue dan pendedahan sense yang dipadankan, anchor satu-sense membolehkan IB P10 dari kosong melepasi gate R3, sedangkan anchor campuran 50:50 tidak."
+- Jika `purity_not_needed`: "Pengelompokan window sense pada center tambahan sudah cukup; ketulenan tidak diperlukan pada tetapan ini."
+
+**Tidak dibenarkan:** mekanisme dalaman (contohnya "center satu-sense diterangkan oleh `a` sahaja", atau geometri cue global sebagai mediator), apa-apa tentang R4/pw3b, SemCor, THRML atau hardware.
+
+### 17.5 Persekitaran, bajet dan larangan
+
+- **Tier:** rujukan klasik (float64, enumerasi tepat). Tiada THRML atau hardware.
+- **Pelaksanaan:** dijangka > 30 min CPU tempatan (90 × ≈ 1–1.5 min), jadi run dibuat di **Modal (CPU, 2 teras, 2 GiB, selari)** dengan imej P16 yang dipin (jax/jaxlib 0.12.0.1, numpy 2.5.4, optax 0.2.9, scipy 1.18.1). Pengangkutan menggunakan Volume dan `spawn` detached, kemudian `collect` tempatan ke MLflow SQLite dengan `device_class = remote_simulator`.
+- **Pembaikan pengangkutan (daripada ulasan Terra):**
+  - Volume baharu khusus P17 (bukan `word-energy-p16-data`).
+  - Nama fail output mengandungi hash input.
+  - Worker menulis manifest JSON yang mengandungi SHA-256 checkpoint NPZ yang dikira **di dalam container**. Collector menolak fail tanpa manifest atau dengan hash yang tidak sepadan, dan mengesahkan semula SHA selepas muat turun.
+- **Semakan kesetaraan sebelum ukuran:** satu latihan (g = 20261211, `mixed`, IB2s, seed 17) dijalankan secara tempatan dan di Modal melalui **laluan Volume** yang sama dengan run sebenar. Loss akhir dan AUC mesti sama dalam toleransi 1e-6; jika tidak, semua run dijalankan secara tempatan.
+- **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB. Anggaran kos Modal ≈ 90 × 90 s × (2 teras + 2 GiB) ≈ **$0.25–0.50**. Jumlah sebenar mengikut kelulusan pengguna semasa "Ya, jalankan".
+- SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning; generator dan hiperparameter tetap seperti di atas. Diagnostik post hoc critic P16 tidak digunakan dalam keputusan.
+- R5 (THRML) dan sebarang semakan R4/pw3b memerlukan keputusan pengguna dan pindaan berasingan.
