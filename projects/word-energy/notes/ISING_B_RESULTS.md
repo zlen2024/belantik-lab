@@ -1058,3 +1058,9 @@ Sebagai perbandingan, P17 LOO pada mixed: |σ(π) − .5| = .37, iaitu prior maj
   - analisis post hoc.
 
   Tiada dakwaan tentang SemCor, THRML atau hardware.
+
+## Status jalur D19b (29 November 2026): ditangguh sebagai jalur sampingan (keputusan pengguna)
+
+[Inferens] D19b tidak digunakan dalam keputusan semasa. Ia boleh disambung semula jika jalur utama (prior/selector, P20 dan seterusnya) menemui jalan buntu atau kaitan dengan anchor. Ada dua kerja terbuka jika disambung:
+- baiki V1 dengan kawalan yang mempunyai kontras palsu yang boleh diulang, supaya kawalan itu lepas aturan kelayakan;
+- uji pada sasaran bebas.
