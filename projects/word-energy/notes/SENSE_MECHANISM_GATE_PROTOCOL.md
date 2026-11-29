@@ -1804,3 +1804,28 @@ Selain `warm_helps_r4` dan `warm_equivalent_r4`, critic Opus dipanggil (dengan L
   - jadual keputusan.
 - **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
 - SemCor (termasuk 70 fail outer-reserved) dan holdout tidak disentuh. PW-EVAL dibaca sekali untuk penilaian beku. Tiada tuning: panjang warm-up 3000 diambil daripada P21 tanpa perubahan.
+
+### P22.5 Erratum pelaksanaan sebelum run (29 November 2026; mengikut `notes/TERRA_P21_P22_REVIEW.md` §3 dan §6; dibekukan sebelum sebarang run P22)
+
+[Inferens] Ambang, arm, data, penilai dan aturan keputusan P22.1–P22.4 **tidak berubah**. Erratum ini hanya membetulkan pelaksanaan supaya sepadan dengan spec dan larangan.
+
+1. **Loader TRAIN sahaja.**
+   - Latihan hanya membaca kunci `train_center` dan `train_cues` daripada arkib pw3b, dan hanya hash kunci itu disemak terhadap `config.json`.
+   - Stage disemak daripada tag dan metadata run.
+   - Kunci `gate_*`, iaitu subsampel PW-EVAL, **tidak** dinyahmampat.
+   - Pembacaan arkib berlebihan dalam `r4()` dibuang.
+2. **Loader penilaian.** Penilaian hanya membaca kunci `eval_*` V3b yang diperlukan (`eval_target`, `eval_origin`, `eval_doc`, `eval_center`, `eval_cues`), dengan hash disemak. Ini ialah pembacaan PW-EVAL yang dibenarkan oleh P22.1.
+3. **Had masa.**
+   - Setiap latihan ≤ 900 s, iaitu 15 min mengikut §P22.4.
+   - Ada guard keseluruhan 30 min, termasuk latihan dan penilaian. Selepas latihan baharu pertama, jika unjuran latihan melebihi 15 min, run berhenti.
+   - Semasa null, selepas 20 permutasi, unjuran jumlah masa disemak. Jika melebihi 30 min, run berhenti tanpa verdict dan dibawa kepada pengguna.
+4. **Rujukan R4 dipin.** Checkpoint B2 dan IB2s dimuat melalui ID run yang direkod dalam `checkpoints` run R4 `480712b0…`. SHA-256 setiap checkpoint dan tag `data_run` disemak. Ia tidak dimuat mengikut "run terkini dengan nama itu".
+5. **Semakan identiti fail-closed.**
+   - Set kumpulan mesti sama tepat dengan R4.
+   - Semua nilai mesti finite.
+   - Bagi B2 dan IB2s, bagi bal, aa dan bb, nilai berikut mesti sama dengan R4 dalam ≤ 1e-12: `macro_auc`, `null_mean`, `minus_null_ci95`, serta `macro_auc` dan `null_q975` per seed.
+   - Jika gagal, run keputusan dilog dengan `evaluator_mismatch` dan butirannya, dan **berhenti serta-merta** tanpa CE atau skew.
+   - Toleransi tidak diubah selepas melihat hasil; kegagalan disiasat.
+   - Indeks pasangan R4 tidak dilog, jadi identiti pasangan dibuktikan secara tidak langsung melalui statistik di atas, termasuk per seed dan aa/bb.
+6. **Kawalan dilapor secara eksplisit.** `primary` dan macro AUC bagi IB2s-warm dan IB2s dalam setiap kumpulan kawalan.
+7. **Tafsiran `warm_equivalent_r4`.** Verdict ini bermaksud "serasi dengan kesetaraan praktikal dalam ±.03 bagi estimand ini (min tiga seed, 15 sasaran, bootstrap sasaran)". Keuntungan kecil yang positif masih mungkin. Frasa "manfaat sintetik tidak berpindah" dalam dakwaan yang dibenarkan §P22.3 **diganti** dengan tafsiran ini.

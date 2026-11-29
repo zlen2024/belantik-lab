@@ -1149,3 +1149,8 @@ Verdict beku: **`nonoracle_prior_works`** (aturan 3).
   - Hanya satu panjang warm-up (3000) diuji, jadi ia bukan tetapan optimum.
 - **Had:** sintetik sahaja. Penemuan R4 sebelum ini menunjukkan tiada corak prior lari yang jelas dalam teks (purata seed). Oleh itu manfaat pada pw3b tidak boleh diandaikan dan perlu diuji secara berasingan. Tiada dakwaan tentang SemCor, THRML atau hardware.
 - Critic tidak diwajibkan oleh aturan P21.4 bagi verdict ini.
+
+**Pembetulan P21 selepas ulasan Terra (`notes/TERRA_P21_P22_REVIEW.md`):**
+- [Ukur] Norma gradient **selepas topeng** tidak pernah melebihi 5 dalam 90/90 history (maksimum .493). Clipping tidak aktif pada trajectory yang dilapor.
+- [Lean] Norma selepas topeng < 5 tidak mengimplikasikan norma penuh < 5 (contoh (4, 4)). Jadi dakwaan "kebimbangan clipping Terra ditolak" **terlalu kuat**. Yang sah: clipping tidak aktif pada trajectory yang dilapor. Gradient counterfactual penuh dan sumbangan keadaan Adam yang tidak di-reset belum diukur.
+- [Inferens] Bacaan 98% ialah nisbah dua purata atas 5 generator, bukan keyakinan generalisasi. Perpecahan palsu center satu-sense (.13 → .20) kekal sebagai kos yang relevan.
