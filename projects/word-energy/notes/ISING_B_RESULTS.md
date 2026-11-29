@@ -761,3 +761,41 @@ Format setiap sel: fx (beku), dengan nilai P17 dalam kurungan.
 - **Mediator tidak dibuktikan.** Spec melarang dakwaan itu.
 - **Dakwaan yang dibenarkan (§18.4):** jurang pure − mixed P17 kekal apabila center tambahan dikekang kepada satu komponen; selector center tambahan yang dilatih tidak diperlukan untuk kesan itu dalam resipi ini.
 - **Tidak didakwa:** apa-apa tentang R4/pw3b, SemCor, THRML atau hardware.
+
+## Diagnostik D19: kontras anchor dalam PW-TRAIN — ambigu (critic dipanggil)
+
+Rujukan MLflow:
+- Run pw3b: `d19-anchor-contrast-pw3b` = `a3adeb54b5b24ff4b305327e8787b451`.
+- Semakan sintetik: `1bf7fdc95383452ba7dd68581daddd15`.
+- Kod: commit `dbebed8`; spec beku: commit `4cee883`.
+
+Data: kolam penuh PW-TRAIN (549,911 window, 270 artikel), kunci `train_*` sahaja dengan hash disemak. PW-EVAL tidak dibaca. Tiada latihan.
+
+**Sintetik P17 [Ukur].** Median R: pure 1.01, p75 .49, mixed .15. Mixed sedikit di atas 0 kerana pemilihan calon ekstrem.
+
+**pw3b [Ukur].** Calon ialah 579–586 center bagi setiap pemisahan.
+
+| Strata | n | Median R | inj-pure | inj-p75 | inj-mixed | Dikesan (G > p95 null) | Pure disuntik dipulihkan (median) |
+|---|---|---|---|---|---|---|---|
+| 50:50 | 15 | 1.477 | 1.035 | .529 | −.002 | 8/15 | .28 / .20 |
+| 70:30 | 15 | .935 | 1.072 | .511 | −.010 | 6/15 | .28 / .85 |
+| 90:10 | 15 | 1.112 | 1.051 | .540 | −.009 | 7/15 | .05 / .06 |
+| kawalan | 9 | −4.89 | — | — | — | **0/9** (sah, ≤ 20%) | — |
+
+- **Bacaan beku §19.4:** ketiga-tiga strata jatuh dalam jalur **"seperti anchor tulen"** (median R ≥ titik tengah p75–pure ≈ .78–.80).
+- **Taburan R:** 27/45 sasaran random mempunyai R > 1, dan 9/45 mempunyai |R| > 2 (maksimum 13.2, minimum −5.5). R kawalan mencecah −176.
+- **Liputan suntikan:** suntikan pure bagi origin minoriti hanya muat bagi 5–12/15 sasaran, kerana origin minoriti kekurangan window.
+- **Kaitan R4 (deskriptif, n = 44, keputusan R4 yang dilog `480712b0…`):**
+  - Spearman R lawan AUC_bal IB2s = **−.11**;
+  - Spearman R lawan B2 = −.30.
+  - Ramalan selaras P17/P18 (ρ > 0) **tidak disokong**.
+
+**Bacaan awal [Inferens], menunggu critic.**
+- **Pengesanan sah dan bermaklumat.** Kawalan 0/9 berbanding random 21/45 atas null. Ini bermakna kira-kira separuh pseudoword mempunyai center lain dengan kontras sepanjang arah origin melebihi permutasi.
+- **Jalur "seperti anchor tulen" meragukan.**
+  - R yang dinormalkan tidak terbatas. Nilai > 1 tidak boleh berlaku bagi campuran origin, jadi calon terpilih ialah perkataan yang **lebih ekstrem sepanjang `d`** daripada origin itu sendiri, bukan salinannya.
+  - Penyebut menjadi kecil apabila kontras origin lemah pada separuh B.
+  - Suntikan pure jarang dipilih kerana perkataan sebenar lebih ekstrem atau lebih bising pada A.
+- **Kontras ini tidak meramal AUC R4 IB2s per sasaran** (ρ ≈ −.11). Jadi pada tahap per-sasaran, ia tidak menyokong anchor/kontras sebagai penjelasan kejayaan R4.
+
+**Status:** keputusan ambigu dan pengukuran tidak stabil. Critic Opus (dengan Lean) dipanggil mengikut AGENT.md, dan placeholder Terra dibuat (`notes/TERRA_D19_REVIEW.md`).
