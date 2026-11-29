@@ -2209,3 +2209,120 @@ Selain `pt_transfers_realistic`, critic Opus dipanggil (dengan Lean) dan placeho
   - pengumpul profil;
   - jadual keputusan.
 - Larangan sedia ada kekal.
+
+## Pindaan 26 — R5d (30 November 2026): pembaikan ukuran dan kalibrasi bagi PT pada checkpoint P21 (keputusan pengguna "Ya, δ = log 2")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run (keputusan pengguna "Ya, δ = log 2" dan "run terus yaa", iaitu kelulusan pradaftar dan run). Verdict R5–R5c tidak diubah, termasuk sembilan kegagalan gate R5c yang asal.
+
+**Latar.** Verdict R5c (`pt_not_converged_realistic`) datang daripada gate yang tidak dapat mengesahkan posterior ekstrem (`R5C_CRITIC.md`). Terra (`TERRA_R5C_REVIEW.md`) menambah:
+- pepijat seed (60 window berkongsi satu seed);
+- percanggahan susunan gate antara spec dan kod;
+- titik mula tersebar yang tidak berkesan;
+- keperluan kalibrasi liputan sebelum selang digunakan sebagai gate.
+
+Pengguna menerima margin **δ = log 2**: odds yang tersasar hingga faktor dua masih dikira setara.
+
+**Soalan.** Dengan pengukuran yang dibaiki dan dikalibrasi, adakah posterior selector slot sejuk PT sepadan dengan exact dalam margin log-odds ±log 2 pada window yang **boleh diukur** pada bajet ini? Window yang tidak boleh diukur dilapor tanpa disembunyikan.
+
+Ini **replikasi pembangunan** pada grid R5c yang sudah dilihat, bukan validasi buta.
+
+### R5d.1 Grid, arm dan bajet (sama dengan R5c)
+
+- 60 window: 10 checkpoint P21 × center {0, 10, 20} × k {2, 4}.
+- Arm PT (penentu), Base-W (25k sapuan) dan Base-T (125k sapuan).
+- Tangga, swap dan segmen PT sama dengan R5b/R5c.
+- C = 32 ensemble; PT menghasilkan 2000 bacaan slot sejuk bagi setiap ensemble.
+
+### R5d.2 Pembaikan pelaksanaan
+
+1. **Titik mula bersyarat.**
+   - Ensemble 0–15: h = +1. Ensemble 16–31: h = −1.
+   - Bagi **setiap** replika dan setiap blok daun j, u_j dicabut tepat daripada `P(u_j | h)` dengan enumerasi 64 keadaan K6, menggunakan medan replika itu (`a + 2.5 tanh(bias_c) + h κ_s`) dan gandingan dalam daun.
+   - Kaedah ini sama bagi PT, Base-W dan Base-T.
+   - **Fixture:**
+     - taburan daun yang dicabut sepadan dengan `P(u | h)` tepat (ujian khi-kuasa-dua pada toy);
+     - h dan daun disemak sebelum langkah bebas;
+     - selepas satu sapuan, P(h = +1) bagi kedua-dua kumpulan berbeza mengikut conditional tepat, iaitu tidak lagi .867 lawan .852 seperti R5c.
+2. **Seed unik.**
+   - Kunci dibina daripada indeks grid yang stabil: `fold_in(key(26), grid_index·3 + arm)` bagi JAX dan `SeedSequence([26, grid_index, arm])` bagi swap.
+   - Fixture menyemak bahawa 180 seed adalah unik.
+3. **Susunan gate eksplisit** (R5d.5), dengan fixture bagi setiap cabang termasuk senarai kosong, NaN dan pendua.
+
+### R5d.3 Kelas window (beku sebelum run, daripada exact)
+
+- `N = 32 × 2000 = 64,000` bacaan slot sejuk PT. Window **boleh diukur** jika `N·min(r, 1 − r) ≥ 50`. Selainnya ia `unresolvable_at_budget`.
+- Kelas yang sama digunakan bagi **semua** arm.
+- Semakan post hoc Terra menganggarkan kira-kira 42 boleh diukur dan 18 tidak; nilai sebenar dikira semula dalam kod.
+- `unresolvable_at_budget` bermaksud **belum dinilai**. Ia bukan lulus dan bukan bukti kegagalan.
+- Ke-60 window dilapor dalam satu jadual: kelas; r exact; r̂ setiap arm; beza mutlak; bilangan bacaan minoriti dan ensemble yang menyumbang; flip; ekskursi minoriti lengkap; keputusan; kos.
+
+### R5d.4 Selang dan keputusan setiap window
+
+**Selang kebarangkalian:**
+- Pasangan pra-daftar j = 0..15: `Y_j = (min_{j,+} + min_{j+16,−})/2`.
+- Selang-t dua hala dengan 15 df pada min Y, dengan **α_w = .05 / n_boleh_diukur** (Bonferroni bagi PT).
+- Arm baseline menggunakan α_w yang sama secara deskriptif.
+
+**Selang ralat log-odds:** `[logit(L) − logit(r), logit(U) − logit(r)]`. Jika L ≤ 0, had bawah ialah −∞; jika U ≥ 1, had atas ialah +∞.
+
+**Diagnostik minimum** (jika gagal: `inconclusive`):
+- split-R-hat ≤ 1.05;
+- ≥ 30 ekskursi minoriti lengkap (majoriti → minoriti → majoriti) dalam slot sejuk;
+- ≥ 4 ensemble yang menyumbang bacaan minoriti.
+
+**Keputusan:**
+
+| Keadaan | Keputusan |
+|---|---|
+| Keseluruhan selang dalam [−log 2, +log 2] | `pass_equivalent` |
+| Keseluruhan selang di luar margin pada satu sisi | `fail_outside` |
+| Bertindih, endpoint tak terhingga atau diagnostik gagal | `inconclusive` |
+
+### R5d.5 Kalibrasi dahulu (Tahap K), kemudian penilaian (Tahap E)
+
+**Tahap K1 — proses rujukan dua-state** (tempatan, numpy):
+- Rantai Markov dua-state yang stationary pada r, dengan purata panjang ekskursi minoriti L.
+- r ∈ {.5, .1, .01, .002} × L ∈ {1, 10, 50} bacaan.
+- 32 rantai × 2000 bacaan, dengan 16 bermula dalam setiap state.
+- 1000 eksperimen replikat bagi setiap sel; α_w = .05/42.
+- **Lulus jika dalam setiap sel:**
+  - kadar `fail_outside` ≤ .01, dengan kebenaran ralat 0;
+  - liputan r oleh selang ≥ .99 dalam kes yang tidak `inconclusive`.
+- Kadar `inconclusive` dilaporkan.
+- **Kuasa, deskriptif:** pada rantai yang stationary pada odds × 4 berbanding r yang didakwa, kadar `fail_outside` dilaporkan.
+
+**Tahap K2 — Ising kecil yang diketahui exact** (Modal):
+- Enam toy R5b dengan prosedur PT R5d (titik mula dan seed dibaiki), 10 replikat setiap satu, jadi 60 job.
+- **Lulus jika** `fail_outside` ≤ 1/60. Kadar `pass_equivalent` dilaporkan.
+
+**Gate kalibrasi:** jika K1 atau K2 gagal, verdict ialah **`measurement_not_calibrated`**. Tahap E **tidak dijalankan**, dan pengguna dimaklumkan.
+
+**Tahap E — penilaian** (Modal, 180 job) mengikut R5d.1–R5d.4.
+
+### R5d.6 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Pemetaan gagal (s = 1 lawan R5; brute-force lawan formula pada k = 2); **atau** grid tidak lengkap atau tidak unik; **atau** seed tidak unik; **atau** nilai yang diperlukan bukan finite | `invalid_run` |
+| 1 | Kalibrasi K1 atau K2 gagal | `measurement_not_calibrated` |
+| 2 | Mana-mana window PT yang boleh diukur memberi `fail_outside` | `pt_bias_detected` |
+| 3 | Semua window PT yang boleh diukur memberi `pass_equivalent` | `pt_equivalent_realistic` |
+| 4 | ≥ 80% window PT yang boleh diukur memberi `pass_equivalent`, dan bakinya `inconclusive` | `pt_mostly_equivalent` |
+| 5 | Selainnya | `pt_inconclusive_realistic` |
+
+Selain `pt_equivalent_realistic` dan `pt_mostly_equivalent`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Dakwaan yang dibenarkan** (jika verdict 3 atau 4): "Pada window yang boleh diukur pada bajet ini (n/60), posterior selector PT THRML sepadan dengan exact dalam odds faktor dua (selang Bonferroni yang dikalibrasi); n' window tidak dapat dinilai pada bajet ini."
+
+**Tidak dibenarkan:**
+- dakwaan tentang ekor ekstrem (window `unresolvable`);
+- cip atau hardware;
+- teks sebenar;
+- PT adaptif (kajian berasingan).
+
+### R5d.7 Persekitaran
+
+- `execution_tier = thrml_simulator`. K1 di CPU tempatan (`classical`). K2 dan E di Modal CPU (`remote_simulator`): 60 + 180 kontena, anggaran kos < $0.40.
+- Semakan kesetaraan tempatan lawan Modal sebelum K2/E.
+- Data sintetik sahaja. Larangan sedia ada kekal.
+- Batas Hoeffding (ε ≈ .48) dilaporkan sebagai rujukan sahaja. Ia terlalu lebar untuk log-odds.
