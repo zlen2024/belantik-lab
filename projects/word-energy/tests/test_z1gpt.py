@@ -22,12 +22,22 @@ class Fixtures(unittest.TestCase):
 
 class Decision(unittest.TestCase):
     def test_table(self):
-        ok = {'arm': 'pt_state', 'converged': True, 'z': 1.}
-        self.assertEqual(G.decide_rule(False, [ok]), 'gadget_pt_not_valid')
-        self.assertEqual(G.decide_rule(True, [dict(ok, z=5.)]), 'gadget_pt_mismatch')
-        self.assertEqual(G.decide_rule(True, [ok]*6 + [dict(ok, arm='pt_label')]*6), 'gadget_pt_mixes')
-        self.assertEqual(G.decide_rule(True, [ok]*11 + [dict(ok, converged=False, z=9.)]), 'gadget_pt_partial')
-        self.assertEqual(G.decide_rule(True, [dict(ok, arm='pt_orig', z=9.)]), 'gadget_pt_partial')
+        base = {'converged': True, 'z': 1., 'mean': .5, 'se': .01, 'rhat': 1., 'ess': 1000.}
+        full = lambda **kw: [dict(base, wi=wi, arm=a, **(kw if (wi, a) == (0, 'pt_state') else {})) for wi in range(6) for a in G.ARMS]
+        self.assertEqual(G.decide_rule(False, full()), 'gadget_pt_not_valid')
+        self.assertEqual(G.decide_rule(True, full(z=5.)), 'gadget_pt_mismatch')
+        self.assertEqual(G.decide_rule(True, full()), 'gadget_pt_mixes')
+        self.assertEqual(G.decide_rule(True, full(converged=False, z=9.)), 'gadget_pt_partial')
+        # P34 fail-closed: duplicates, missing rows, NaN z, SE = 0 -> NaN z
+        self.assertEqual(G.decide_rule(True, full()[:-1] + full()[:1]), 'gadget_pt_not_valid')
+        self.assertEqual(G.decide_rule(True, full()[:-1]), 'gadget_pt_not_valid')
+        self.assertEqual(G.decide_rule(True, full(z=float('nan'))), 'gadget_pt_not_valid')
+        self.assertTrue(np.isnan(G.score_z({'mean': .5, 'se': 0.}, .4)))
+        self.assertFalse(G.converged({'degenerate': False, 'rhat': .99, 'ess': 64000.}, float('nan')))
+
+    def test_p33_regression(self):
+        import json
+        d = json.loads((ROOT/'.z1gpt_results.json').read_text()); self.assertEqual(G.decide_rule(d['fixtures_ok'], d['sampling']), 'gadget_pt_partial')
 
 
 if __name__ == '__main__':

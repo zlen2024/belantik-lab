@@ -88,6 +88,7 @@ def pt_gadget(lad, k, key, rng, mode, warm=B.WARM_SEG, n=B.N_SEG):
                     a_, c_ = phys[i][b].copy(), phys[i + 1][b].copy(); phys[i][b][sw], phys[i + 1][b][sw] = c_[sw], a_[sw]
             else:
                 hi, hj = holder(i), holder(i + 1); temp_of[rows[sw], hi[sw]] = i + 1; temp_of[rows[sw], hj[sw]] = i; reprogram += 2*int(sw.sum())
+                assert (np.sort(temp_of, axis=1) == np.arange(Rn)).all(), 'temp_of is not a permutation (P34 Z1W.1 (3))'
             Si, Sj = S[i].copy(), S[i + 1].copy(); S[i][sw], S[i + 1][sw] = Sj[sw], Si[sw]
             li, lj = labels[:, i].copy(), labels[:, i + 1].copy(); labels[sw, i], labels[sw, i + 1] = lj[sw], li[sw]
         rt.update(labels)
@@ -107,13 +108,31 @@ def run_job(params, w, cues, wi, arm, warm=B.WARM_SEG, n=B.N_SEG):
     else:
         x, extra = pt_gadget(gadget_ladder(p, w, cues), len(cues), key, rng, arm.split('_')[1], warm, n)
     f, P, _, _ = R.classical(p); ex = R.exact_posterior(f, P, w, cues); st = B.stats_fc(x)
-    z = (st['mean'] - ex)/st['se'] if st['se'] > 0 else 0.
-    conv = (not st['degenerate']) and st['rhat'] <= B.RHAT_MAX and st['ess'] >= B.ESS_MIN
+    z = score_z(st, ex); conv = converged(st, z)
     return {'wi': wi, 'arm': arm, 'oracle': ex, **st, 'z': z, 'converged': conv, **extra, 'chain_means': x.mean(1).tolist(), 'seconds': time.monotonic() - t0}
 
 
-def decide_rule(fixtures_ok, rows):
-    if not fixtures_ok:
+def score_z(st, ex):
+    """P34 Z1W.1 (1): z = NaN unless SE is finite and positive (was 0 when SE = 0)."""
+    return (st['mean'] - ex)/st['se'] if np.isfinite(st['se']) and st['se'] > 0 else float('nan')
+
+
+def converged(st, z):
+    return bool((not st['degenerate']) and np.isfinite(z) and np.isfinite(st['rhat']) and np.isfinite(st['ess']) and st['rhat'] <= B.RHAT_MAX and st['ess'] >= B.ESS_MIN)
+
+
+def rows_valid(rows, keys, expected):
+    """P34 Z1W.1 (2): rows unique and complete over `keys`, all statistics finite."""
+    ids = [tuple(r[k] for k in keys) for r in rows]
+    if len(ids) != len(set(ids)) or set(ids) != set(expected):
+        return False
+    return all(np.isfinite(r[k]) for r in rows for k in ('z', 'mean', 'se', 'rhat', 'ess'))
+
+
+def decide_rule(fixtures_ok, rows, expected=None):
+    if expected is None:
+        expected = [(wi, a) for wi in range(6) for a in ARMS]
+    if not fixtures_ok or not rows_valid(rows, ('wi', 'arm'), expected):
         return 'gadget_pt_not_valid'
     gad = [r for r in rows if r['arm'] in ('pt_state', 'pt_label')]
     if any(r['converged'] and abs(r['z']) > 4 for r in gad):
