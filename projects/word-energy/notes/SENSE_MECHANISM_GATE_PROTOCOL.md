@@ -2113,3 +2113,99 @@ Selain `pt_matches_exact`, critic Opus dipanggil (dengan Lean) dan placeholder T
   - jadual keputusan.
 - **[Lean]** Identiti flux swap Terra (`a·min(1, b/a) = b·min(1, a/b)`) direkod dalam `theory/R5bSwap.lean`.
 - Larangan sedia ada kekal. Tiada Extropic, cloud berbayar selain Modal CPU yang diluluskan, atau hardware.
+
+## Pindaan 25 — R5c (29 November 2026): PT THRML pada checkpoint sintetik P21 yang dilatih, dengan profil kos (keputusan pengguna "draf and run apa kau pilih")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run. Pengguna mengarahkan "draf and run" dalam mesej yang sama, dan arahan itu dianggap sebagai kelulusan pradaftar dan run Modal. Verdict R5, R5b dan P9–P24 tidak diubah.
+
+**Latar.** R5b (`pt_matches_exact`) hanya meliputi enam toy V = 12. Terra (`TERRA_R5B_REVIEW.md` §5) mencadangkan R5c, yang menguji perkara berikut pada parameter yang **dilatih**:
+- subset checkpoint sintetik P21 dan window yang dibekukan;
+- perbandingan dengan exact;
+- baseline yang setara dari segi kerja dan dari segi masa;
+- profil kos hujung ke hujung, iaitu normalizer, swap dan THRML;
+- diagnostik mentah;
+- assertion grid dan finite;
+- titik mula tersebar.
+
+**Soalan.** Pada checkpoint IB2 yang dilatih (V = 300, k hingga 4), adakah PT tangga κ dalam THRML memberi posterior selector slot sejuk yang sepadan dengan exact merentas center dan window yang dipilih **tanpa melihat hasil**? Apakah kos CPU setiap komponen? Ia simulator/hibrid sahaja.
+
+### R5c.1 Grid beku (dipilih mengikut peraturan, bukan hasil)
+
+- **Checkpoint:** P21 arm `loo_warm`, seed 17, g ∈ {20261221, …, 20261225} × keadaan {`pure`, `mixed`}. Jumlahnya 10 checkpoint, dimuat dengan hash checkpoint dan hash data disemak.
+- **Center:** 0 (satu-sense), 10 (50:50) dan 20 (90:10).
+- **Window:** bagi setiap (checkpoint, center), window EVAL **sintetik** pertama dengan k = 2 dan window pertama dengan k = 4, mengikut susunan indeks.
+- **Jumlah:** 10 × 3 × 2 = **60 window**.
+- Σ|κ_w| dan posterior exact dilapor bagi setiap window untuk tujuan stratifikasi deskriptif. Ia tidak digunakan untuk memilih window.
+
+### R5c.2 Arm (satu kontena Modal bagi setiap window × arm)
+
+| Arm | Kaedah | Bajet |
+|---|---|---|
+| **PT** (penentu) | sama tepat dengan R5b: tangga s ∈ {1, .7, .5, .35, .25}, Δ_s dikira semula, swap tenaga penuh DEO, segmen 2 sapuan, 500 + 2000 segmen | 25,000 sapuan replika bagi setiap ensemble |
+| **Base-W** (kerja sama) | satu replika s = 1, `SamplingSchedule(5002, 10000, 2)` | 25,000 sapuan |
+| **Base-T** (masa lebih) | satu replika, `SamplingSchedule(25002, 50000, 2)` | 125,000 sapuan, ≈ 5× kerja, untuk menyamai nisbah masa dinding R5b |
+
+- C = 32 ensemble.
+- **Titik mula tersebar:** ensemble 0–15 bermula dengan h = +1 dan ensemble 16–31 dengan h = −1 dalam **semua** replika. Daun dimulakan dengan `hinton_init`.
+- Hanya observable **O1**: r(h = +1 | semua cue). O2 tidak dijalankan, kerana ia bukan validasi bebas (Terra).
+
+### R5c.3 Diagnostik, fail-closed dan profil
+
+- **Bagi setiap job:**
+  - min, SE, split-R-hat, ESS dan bendera degenerasi (R5b);
+  - **min setiap chain (32 nilai) dan flip setiap chain disimpan secara mentah**;
+  - kadar terima swap dan round trip (PT).
+- **Profil masa (s), dikira dalam kontena:**
+  - normalizer klasik, iaitu `classical` dan `ladder` bagi semua replika;
+  - kompil, iaitu panggilan pertama THRML;
+  - panggilan THRML selepas kompil;
+  - swap dan pengiraan tenaga di host;
+  - jumlah;
+  - ESS/s.
+- **Fail-closed:**
+  - grid job mesti lengkap dan unik: 60 × 3 = 180;
+  - semua statistik mesti finite;
+  - bilangan z yang dikira mesti sama dengan bilangan job PT (60), dan SE > 0.
+
+  Jika gagal, verdict ialah `invalid_run`.
+- **Semakan kesetaraan sebelum run:** satu job PT, tempatan lawan Modal, beza min ≤ 1e-12.
+
+### R5c.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Replika s = 1 tidak sama tepat dengan graf R5, **atau** enumerasi brute-force berbeza daripada formula > 1e-10 bagi mana-mana s pada window k = 2 | `pt_mapping_error` |
+| 1 | Grid tidak lengkap atau tidak unik, ada nilai bukan finite, atau bilangan z ≠ 60 | `invalid_run` |
+| 2 | Mana-mana job PT degenerate, R-hat > 1.05 atau ESS < 400 | `pt_not_converged_realistic` |
+| 3 | Semua 60 PT dengan \|z\| ≤ 4 | `pt_transfers_realistic` |
+| 4 | Selainnya | `pt_mismatch_realistic` |
+
+Selain `pt_transfers_realistic`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif wajib:**
+- kadar penumpuan Base-W dan Base-T (R-hat ≤ 1.05 dan ESS ≥ 400);
+- \|z\| Base-W dan Base-T apabila bertumpu;
+- nisbah ESS per sapuan dan ESS/s, PT lawan Base-W dan Base-T;
+- profil kos mengikut komponen;
+- stratifikasi mengikut center, keadaan, k dan Σ|κ|;
+- posterior ekstrem (r < .01 atau > .99) dilapor berasingan.
+
+**Dakwaan yang dibenarkan** (jika `pt_transfers_realistic`): "Pada 60 window sintetik daripada 10 checkpoint IB2 P21 yang dilatih, PT THRML (simulator, swap di host, normalizer klasik) memberi posterior selector yang sepadan dengan exact; kos CPU mengikut komponen ialah …"
+
+**Tidak dibenarkan:**
+- cip, Z1, latency atau tenaga perkakasan;
+- teks sebenar atau kelebihan semantik;
+- V = 2000.
+
+### R5c.5 Persekitaran dan larangan
+
+- `execution_tier = thrml_simulator`, `device_class = remote_simulator` (Modal CPU).
+- 180 kontena. Anggaran jumlah ≈ 180 × 45 s ≈ 2.3 jam CPU kontena, kos < $0.30.
+- Parameter checkpoint (sintetik) dan cue window dihantar sebagai argumen job. Tiada data PW, SemCor, holdout atau GATE.
+- **Fixture sebelum run:**
+  - loader grid memilih window mengikut peraturan dan menyemak hash;
+  - titik mula tersebar betul;
+  - pengisytiharan fail-closed bagi grid, finite dan bilangan z, termasuk kes senarai kosong dan NaN yang ditemui Terra;
+  - pengumpul profil;
+  - jadual keputusan.
+- Larangan sedia ada kekal.
