@@ -712,3 +712,52 @@ Sumber: `notes/TERRA_ISING_B_P17_REVIEW.md` (HEAD `abf07cb`).
 - **Baki risiko Modal.** Nama output tidak memasukkan hash kod atau ID cubaan. Ia perlu dibaiki jika Volume digunakan semula dengan kod berubah.
 
 **Tindakan seterusnya (Terra):** pradaftar diagnostik anchor PW-TRAIN yang dikalibrasi dan dinilai pada bahagian TRAIN terpisah mengikut artikel. Ia menggunakan permutasi berulang, simulasi yang dipadankan dengan N, vocab dan bilangan calon pw3b, serta laporan liputan, tanpa latihan dan tanpa PW-EVAL.
+
+## Pindaan 18: selector center tambahan dibekukan — `gap_persists_frozen`
+
+Rujukan:
+- Run keputusan MLflow: `ising-b-p18-decision` = `7a3309af13a149c0b2e4b1152f5db4dc`.
+- Kod: commit `6ef49ea`; spec beku: commit `ec8d102`.
+
+Pelaksanaan: tier klasik, 45 latihan IB2s-fx di CPU tempatan, ≈ 18.6 s setiap satu (jumlah 13.9 min), tanpa Modal dan tanpa kos. Data P17 digunakan semula dengan hash disemak. `kappa`/`pi` center 30–69 kekal **tepat 0** dalam kesemua 45 checkpoint [Ukur].
+
+### IB2s AUC_bal 50:50 (min 3 seed) [Ukur]
+
+Format setiap sel: fx (beku), dengan nilai P17 dalam kurungan.
+
+| g | pure | p75 | mixed | Δfx_g | Δfx − Δ17 |
+|---|---|---|---|---|---|
+| 20261211 | .992 (.991) | .822 (.873) | .528 (.581) | +.464 | +.054 |
+| 20261212 | .986 (.988) | .805 (.822) | .523 (.578) | +.464 | +.054 |
+| 20261213 | .994 (.994) | .836 (.906) | .517 (.579) | +.477 | +.062 |
+| 20261214 | .988 (.987) | .758 (.917) | .510 (.564) | +.478 | +.055 |
+| 20261215 | .988 (.988) | .891 (.922) | .529 (.573) | +.459 | +.044 |
+
+- Gate (i): pure-fx lulus 5/5, mixed-fx lulus 0/5.
+- Δfx_g > 0 bagi 5/5 generator, min **+.468**.
+- Verdict beku: **`gap_persists_frozen`** (aturan §18.4 baris 2). Critic tidak diwajibkan oleh spec.
+
+### Deskriptif [Ukur]
+
+- **Jurang lebih besar apabila dibekukan.** Jurang bertambah +.044 hingga +.062 dalam 5/5 generator. Puncanya mixed turun ke paras rawak (.575 → .521), manakala pure tidak berubah (.990).
+- **p75-fx: .822** (P17 .888). Ia masih melepasi gate 5/5, tetapi g = 20261214 hampir di sempadan (.758 berbanding ≈ .746).
+- **|κ| min center sasaran 10–19 (fx; P17 dalam kurungan):**
+
+  | Keadaan | fx | P17 |
+  |---|---|---|
+  | pure | 4.17 | 4.35 |
+  | p75 | 1.96 | 2.67 |
+  | mixed | 1.46 | 1.72 |
+
+  Selector center sasaran hanya membesar apabila anchor tulen.
+- **90:10 bal:** pure .808, p75 .892, mixed .887. Corak sama seperti P17.
+- **CE EVAL center 0–29:** pure 4.552, p75 4.490, mixed 4.514. CE kekal paling teruk pada pure walaupun AUC tertinggi, sama seperti P17.
+
+### Bacaan
+
+- **[Inferens]** Jurang pure − mixed **tidak memerlukan selector center tambahan yang dilatih**. Membekukan selector itu malah mengurangkan sedikit prestasi mixed dan p75, tanpa menjejaskan pure.
+- **[Inferens]** Penjelasan "selector tambahan / dinamik pengoptimuman center tambahan" ditolak bagi resipi ini.
+- **[Inferens]** Bacaan yang paling selaras ialah **kontras marginal center tambahan** `(2p−1)(a−b)`, yang dipelajari melalui `a` dan code cue berkongsi. Ia sifar pada mixed dan maksimum pada pure, dan menolak κ center sasaran ke arah perpecahan.
+- **Mediator tidak dibuktikan.** Spec melarang dakwaan itu.
+- **Dakwaan yang dibenarkan (§18.4):** jurang pure − mixed P17 kekal apabila center tambahan dikekang kepada satu komponen; selector center tambahan yang dilatih tidak diperlukan untuk kesan itu dalam resipi ini.
+- **Tidak didakwa:** apa-apa tentang R4/pw3b, SemCor, THRML atau hardware.
