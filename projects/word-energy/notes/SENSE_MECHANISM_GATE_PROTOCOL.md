@@ -1540,3 +1540,7 @@ Selain `hard_rescues_mixed`, `hard_helps_mixed` dan `no_hard_effect`, critic Opu
   - jadual keputusan.
 - **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
 - SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning.
+
+### D19b.8 Erratum sebelum run (29 November 2026; dicatat selepas "Ya, jalankan kedua-dua", sebelum sebarang skor)
+
+[Inferens] Kawalan berkelompok artikel memberi satu label bagi setiap artikel. Oleh itu pecahan window dalam artikel dua-origin ialah 0, dan null dalam artikel **tidak bermaklumat secara reka bentuk** bagi kawalan ini. Dalam V1, kawalan berkelompok hanya dikira jika bermaklumat. Jika tiada yang bermaklumat, sub-semakan itu dilaporkan "tidak boleh dinilai", dan V1 dinilai pada 9 kawalan biasa sahaja. Kadar pengesanan kawalan berkelompok di bawah null window dilaporkan secara deskriptif, sebagai semakan sama ada null gaya D19 tertipu oleh topik artikel. Ambang, seed dan aturan lain tidak berubah.
