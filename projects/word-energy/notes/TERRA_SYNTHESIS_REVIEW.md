@@ -1,11 +1,66 @@
-# Ulasan Terra: sintesis P17–P22
+# Ulasan bebas: sintesis jalur anchor → prior, P17–P22
 
-_Placeholder. Diisi oleh Terra._
+[Ukur] **Skop.** Semakan pada branch `sense-mechanism-gate`, HEAD `b95e6ee`. Nota sasaran `SYNTHESIS_P17_P22.md` dibandingkan dengan protokol, `ISING_B_RESULTS.md`, critic D19/P19, Lean dan lima ulasan Terra yang diminta. SQLite MLflow dibuka read-only menggunakan lokasi `tracking_uri()` projek; hasil JSON dan metadata yang telah dilog diperiksa. Astra GPT-6.2 high membuat satu sub-semakan terhad, kemudian Terra menyemak semula angka dan bertanggungjawab atas tafsiran akhir.
 
-## 1. Ketepatan ringkasan terhadap rekod
+[Ukur] **Had audit.** SemCor, holdout, GATE, PW-EVAL dan window PW-TRAIN tidak dibuka dalam semakan ini. Hasil agregat/per-sasaran yang sudah dilog dibaca; tiada latihan, cloud, Modal atau hardware digunakan. Spec, verdict dan nota sintesis tidak diubah. Rekod P22 menyatakan ia sebelum ini telah menilai PW-EVAL yang dibenarkan untuk P22; itu bukan bacaan baharu oleh audit ini.
 
-## 2. Dakwaan yang terlalu kuat atau tertinggal
+[Inferens] **Keputusan utama:** jadual verdict dan magnitud utama pada keseluruhannya tepat, tetapi ada dua label/kiraan yang perlu dibetulkan dan beberapa kesimpulan mekanisme yang terlalu pasti. P20/P21 membuktikan kesan intervensi pada resipi sintetik yang diuji; P22 menunjukkan kesetaraan praktikal terhad pada satu ukuran R4, bukan bukti bahawa prior atau anchor tidak berperanan dalam teks.
 
-## 3. Lean (jika sesuai)
+## 1. Ketepatan §2 berbanding rekod dan MLflow
 
-## 4. Cadangan arah seterusnya
+[Ukur] Setiap prefix run §6 yang dinyatakan di bawah dipadankan kepada satu run `FINISHED` dalam eksperimen `word-energy-sense-mechanism-gate`; nilai berikut disemak daripada `results.json` atau, untuk diagnostik R4, nota dan metadata run. Status `alat_sah` D19b berada dalam `summary.reading_gate` artifak, bukan tag verdict MLflow. D17a dan D19 ialah bacaan diagnostik, bukan verdict eksperimen bernama seperti P17–P22.
+
+| Baris | Semakan [Ukur] |
+|---|---|
+| P17 `d44c8a6b…` | `purity_needed`; pure .98956, p75 .88796, mixed .57512; mean Δ .41445, positif 5/5. Semua bundaran sintesis sepadan. p75 juga lulus 5/5. |
+| D17a `6877469f…` | 16/45 layak. Median `I_null` .85234 untuk 50:50 dan .73198 untuk 70:30; **bukan null ceiling**. Siling per-origin dilapor .06–.37. Satu sasaran 90:10 yang layak mempunyai median `I_null` 3.955: .73–.85 bukan julat bagi semua strata atau semua sasaran. |
+| P18 `7a3309af…` | `gap_persists_frozen`; fx pure .98977, mixed .52146, mean Δ .46831. Bundaran tepat. p75-fx .82244 lulus 5/5. |
+| D19 `a3adeb54…` | Label awal beku “seperti anchor tulen”, R>1 pada 27/45 dan ρ(R, AUC IB2s) −.1095, n=44. Angka tepat tetapi label awal sudah dikecilkan oleh critic; −.11 tidak boleh dibaca sebagai bukti kukuh terhadap anchor. |
+| D19b `3912e4cd…` | `alat_sah` mengikut aturan beku tetapi V1 0/0; R3 .41848/.28518/.51535, dikesan dalam artikel 2/9 + 2/10 + 5/10 = 9/29, dan ρ(R3, IB2s−B2) +.16935, n=32, eksploratori. Bundaran tepat; 9/29 hanyalah sasaran dengan null bermaklumat. |
+| P19 `50a268dd…` | `hard_breaks_pure`; hard pure .70151, mixed hard−soft −.00687; pernyataan “mixed tiada keuntungan” terhad kepada arm/aturan diuji. |
+| P20 `38af4ef1…` | `prior_runaway_supported`; mixed .57512 → .85617, paired Δ .28105, positif 5/5. Kos 90:10 bal pure −.13389 dan mixed −.15143: “−.13 hingga −.15” sesuai sebagai bundaran. |
+| Diag. prior R4 `39c3a27c…` | Ini run post hoc tanpa verdict; jadual prior majoriti purata-seed 50:50 lebih kurang .60, dan IB2s 90:10 .57 berbanding rujukan prevalens .87. Angka merujuk pada ringkasan dan arm tertentu, bukan semua center dan seed. |
+| P21 `cbf8e4fe…` | `nonoracle_prior_works`; mixed sekitar .567 → .841, Δwarm .27442, 5/5; Δπ0 .28086, nisbah .97707 ≈ 98%; purata kos 90:10 −.02503. Nisbah ialah nisbah purata kesan pada eksperimen ini, bukan kadar kebarangkalian atau generalisasi. |
+| P22 `32015e24…` | `warm_equivalent_r4`; warm .5792968, IB2s .5828297, Δ −.0035329 dengan CI95 [−.0100325, +.0034723], n=15; angka sintesis betul dibundarkan. `IB2w_primary_50.pass=true`, `identity_mismatches=[]`. |
+
+[Ukur] Astra mengesan, dan Terra mengesahkan, pembetulan kedua dalam §4: “mengikut seed, ada 1–3” tidak tepat sebagai julat bilangan **per seed** bagi diagnostik asal. Pada 44 sasaran random, seed 17/29/43 memberi IB2s **2/1/0** dan IB2d0 **1/2/1** yang mempunyai lebihan prior >.20. P22 pula melapor **3 pasangan sasaran–seed** bagi IB2s dan 3 bagi warm pada 50:50; angka 3 itu jumlah merentas seed, bukan 3 sasaran bagi setiap seed. Ambang mengukur hanya lebihan positif berbanding `r_train`.
+
+[Ukur] Simbol `ρ(R4)` pada dua baris tidak merujuk kepada ukuran yang sama: D19 menggunakan R lawan **AUC IB2s** (n=44), manakala D19b menggunakan R3 lawan **IB2s−B2** (n=32). Angka −.11 dan +.17 bukan perubahan tanda korelasi bagi estimand dan sampel yang sama.
+
+## 2. Dakwaan yang perlu diperhalus
+
+[Inferens] **Prior dan jurang sintetik.** P20 membekukan π=0 pada *semua* center dan mean jurang pure−mixed berkurang daripada `.41445` kepada kira-kira `.13345` pada generator P17. Ini pengurangan deskriptif kira-kira 68% dalam jurang di bawah intervensi global itu; ia **bukan** anggaran bahawa 68% kesan telah dimediasi oleh runaway prior atau prior center sasaran. Intervensi juga mengubah laluan gradient, state Adam dan interaksi parameter cue yang dikongsi. P21 pada generator baharu menguatkan kebolehulangan kesan **jadual prior**, bukan mengenal pasti mediator unik.
+
+[Inferens] Oleh itu, ganti bacaan sebab-akibat “sebahagian besarnya disebabkan prior π yang lari” dengan: **“Prestasi mixed dan sebahagian besar jurang yang diperhatikan sangat sensitif kepada intervensi global pada pembelajaran prior; runaway prior ialah penjelasan yang disokong, tetapi bahagian sebab-akibat khususnya belum diasingkan.”** Frasa §3 “ketulenan anchor masih menyumbang, tetapi bukan punca utama” juga melangkaui bukti jika bermaksud sumbangan kausal mediator telah dikuantifikasi. Baki jurang .13 boleh melibatkan profil marginal cue, optimisasi, parameter bersama dan interaksi dengan intervensi.
+
+[Ukur] **P17/P18 kekal sah, intervensinya berlainan.** P17 menukar cara window diagihkan ke ID center tambahan. P18 membekukan κ dan π pada center tambahan sahaja; target asal masih boleh belajar selector. P20/P21 pula membekukan π pada semua 70 center, sepanjang atau separuh latihan. P18 tidak dilaksanakan semula dalam kombinasi dengan P20/P21, jadi penurunan `.414 → .133` ialah perbandingan P17–P20, bukan pengukuran baharu jurang P18. P17 dan P18 p75 lulus 5/5: label `purity_needed` tidak membuktikan ketulenan 100% perlu.
+
+[Inferens] **P22 dan prior dalam pw3b.** Sebutan “prior tidak lari, jadi warm-up neutral” terlalu umum dan menyiratkan sebab yang belum diuji. Median/purata seed tidak menunjukkan runaway besar seperti purata sintetik; ada contoh lebihan per seed, dan pada 90:10 model kurang condong berbanding `r_train`. `σ(π)` ialah prior komponen, bukan bahagian posterior, dan `r_train` ialah prevalens rujukan sebelum subsampel pw3b, bukannya semestinya prevalens tepat sampel latihan. Diagnostik checkpoint akhir tidak merekod keseluruhan trajectory.
+
+[Ukur] P22 ialah satu panjang warm-up, satu korpus pseudoword, 15 sasaran 50:50 yang sudah digunakan R4, purata tiga seed, dan bootstrap **sasaran**. `Dw` berada dalam ±.03; control warm gagal `primary` dalam ketiga-tiga kumpulan kawalan. Kesan secondary held-out-cue CE warm−IB2s ialah −.002008, CI [−.003310, −.000617], jadi “neutral untuk semua ukuran” tidak tepat walaupun beza CE kecil dan deskriptif. Dw 70:30 dan 90:10 pula analisis deskriptif, bukan gate kesetaraan utama.
+
+[Inferens] Frasa yang lebih tepat ialah: **“Pada estimand P22, warm-up serasi dengan kesetaraan praktikal AUC dalam ±.03; keputusan ini tidak menunjukkan manfaat besar seperti pada sintetik, tetapi perubahan kecil serta kesan pada ukuran atau populasi lain masih mungkin.”** Kesetaraan ini tidak membuktikan tiada kerugian di semua sasaran, seed atau tugas dan tidak menentukan peranan prior pada trajectory awal.
+
+[Inferens] **Penjelasan R4.** “Kejayaan R4 tidak diterangkan oleh mekanisme ini” mudah dibaca seolah-olah mekanisme anchor/prior telah disangkal. Bacaan wajar: **“Kajian ini belum membuktikan bahawa anchor atau runaway prior menerangkan kejayaan R4; intervensi warm-up P22 tidak menunjukkan manfaat besar untuk estimand itu.”** D19/D19b mengukur profil korpus, bukan sama ada IB menggunakan calon tersebut; P22 menguji warm-up, bukan intervensi anchor. R4 masih hasil pseudoword, bukan bukti pemisahan sense umum pada teks sebenar.
+
+[Inferens] **D19/D19b.** Arah D19 yang dikongsi antara pemilihan dan penilaian membolehkan bias; penyebut kecil dan ketidakpadanan kalibrasi juga penting. Panggilan “artifak arah” ialah penjelasan yang kuat bagi jalur asal, bukan bukti bahawa seluruh isyarat biologi/semantik atau setiap calon adalah noise. D19b V3 menunjukkan jurang kecil terpilih-lawan-tidak-terpilih dalam suntikan pure tersebut; ia tidak membuktikan ukuran bebas daripada semua selection bias. V1 kosong, 32/45 random layak, 0/9 kawalan biasa layak dan hanya 29 null dalam artikel bermaklumat: `alat_sah` tidak mengesahkan false-positive rate. Kaitannya dengan R4 tetap eksploratori.
+
+[Inferens] **Kaveat lain.** Rumusan §4 “korelasi terkumpul +.4 ialah kesan strata” terlalu pasti: analisis dalam strata jauh lebih kecil dan confounding oleh komposisi strata munasabah, tetapi sumbangan kausal strata belum diukur. P19 hard dan P20 hard-π0 dibandingkan terhadap LOO yang mempunyai objective berbeza; ini tidak mengasingkan hard-vs-soft sahaja. Skew dan penggunaan komponen berkait dengan collapse, tetapi dakwaan §3 bahawa skew *menyebabkan* collapse memerlukan ujian mekanisme. “IB, B2 dan guru” menghitung B2 dan guru dua kali: B2 ialah guru dalam R4. `.58` ialah prestasi diperhatikan pada benchmark, bukan siling teori.
+
+[Ukur] **Erratum P22.5.** Rekod dan kod semasa menunjukkan loader `load_train` membaca kunci yang dinyatakan; `load_eval` membaca kunci evaluasi yang dibenarkan P22; rujukan R4 dipin mengikut ID; had setiap latihan 900s dan identiti fail-closed. Artifak P22 merekod identiti tanpa mismatch. Semakan identiti berdasarkan statistik agregat/per-seed yang dilog menyokong replay, tetapi indeks pasangan asal tidak dilog, jadi ia bukan bukti langsung identiti setiap pasangan. Audit ini tidak menjalankan evaluator semula.
+
+## 3. Lean: kesetaraan praktikal tidak bermaksud kesan sifar
+
+[Lean] Tuntutan khusus dan sumber: §P22.3/P22.5 menyatakan interval `Dw` mesti dalam ±.03 untuk verdict kesetaraan praktikal. Artifak memberi CI [−.0100324896, +.0034722813]. Dalam unit 10⁻⁶ AUC, selang konservatif dibundarkan keluar menjadi [−10033, 3473], dengan margin [−30000, 30000]. Terdapat nilai negatif dan positif dalam selang itu; “setara” tidak membuktikan kesan tepat 0.
+
+[Lean] Lean 4.36.0, Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`; fail sementara `%TEMP%\WordEnergySynthesisAudit.lean` mengandungi `import Mathlib.Tactic.NormNum` dan `theorem p22_equivalence_interval_nonzero : (-30000 : Int) < -10033 ∧ -10033 < 0 ∧ 0 < 3473 ∧ 3473 < 30000 := by norm_num`, diikuti `#print` dan `#print axioms`. Dari `theory/`, `lake env lean "$env:TEMP\WordEnergySynthesisAudit.lean"` memberi exit **0**; axioms `[propext, Classical.choice, Quot.sound]`, tiada `sorryAx`.
+
+[Inferens] Lean hanya membuktikan ketaksamaan integer bagi pembundaran yang dinyatakan. Padanan unit dengan CI MLflow diperiksa secara berasingan; Lean tidak mengesahkan bootstrap, representativiti sasaran, estimator, causality atau prestasi hardware. CI frequentist bukan kebarangkalian bahawa parameter berada dalam setiap titik selang.
+
+## 4. Arah seterusnya: satu langkah terhad
+
+[Inferens] **Cadangan: buat satu audit deskriptif R4 berasaskan artifak yang sudah dilog**, sebelum memilih eksperimen scaling. Bandingkan secara berpasangan IB2s, B2, IB2d0 dan M0 pada sasaran yang sama: AUC/null dan CI, taburan per-sasaran, support serta stratifikasi yang sudah tersedia; laporkan apa yang sebenarnya diukur dan perkara yang tidak boleh ditentukan tanpa data baharu. Bekukan terlebih dahulu soalan dan labelkan keseluruhannya eksploratori, kerana keputusan ini sudah dilihat. Jangan buka split mentah, latih model, atau ubah verdict. Tujuannya ialah membezakan “skor .58 di atas null tetapi kemampuan tambahan Ising belum terasing” daripada dakwaan adanya siling data atau penilai; audit tidak dapat mengenal pasti punca secara kausal.
+
+[Inferens] Pilihan ini paling bermaklumat sekarang kerana R4 `IB2s−B2` sudah `.00264` CI [−.01364, +.01957], sementara M0 juga lulus dan verdict `transfer_not_specific`: persoalan utama ialah apakah isyarat tugas dan perbezaan baseline yang hendak diterangkan. D19b boleh ditangguh kerana false-positive control belum bermaklumat; menala warm-up setelah P22 tidak menunjukkan kesan besar tidak menguji kelemahan utama. R5 THRML adalah langkah berasingan yang penting untuk matlamat hardware, tetapi memerlukan fixture classical-exact lawan THRML dan semakan observable/sampler; ia tidak menjawab sebab skor pseudoword ini sendiri.
+
+[Inferens] Aku akan mengubah keutamaan kepada **R5 fixture kecil** jika matlamat terdekat pengguna ialah demonstrasi kesetaraan simulator/hardware mapping dan bukannya menjelaskan signal R4; atau kepada **pembaikan D19b** jika keputusan substantif seterusnya bergantung pada sama ada anchor digunakan, dengan kawalan false positive dan sasaran bebas yang telah dipradaftar. Tiada satu pun langkah itu dijalankan dalam audit ini.
