@@ -1345,3 +1345,198 @@ Bagi setiap strata random, median R_w dibandingkan dengan median r^B suntikan pa
   - suntikan mengeluarkan window daripada profil w.
 - Tiada tuning: seed, 20 ulangan, 100 permutasi, saiz suntikan 100 dan ambang ≥ 50 window semuanya tetap.
 - SemCor, holdout dan PW-EVAL tidak disentuh.
+
+## Diagnostik D19b (29 November 2026): kalibrasi alat ukur anchor dalam PW-TRAIN, pemisahan artikel tiga hala (keputusan pengguna "D19b: baiki alat pengukur anchor")
+
+> **Status: beku.** Dibekukan oleh commit ini (keputusan pengguna "Ya, pradaftar kedua-dua") sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Ia **kajian kalibrasi ukuran**, dan tidak mengubah verdict P9–P18 atau bacaan beku D19.
+
+**Latar.** Critic Opus (`notes/D19_CRITIC.md`) dan Terra (`notes/TERRA_D19_REVIEW.md`) mendapati jalur "seperti anchor tulen" D19 ialah artifak reka bentuk. Punca-puncanya:
+- arah `d` dikongsi antara pemilihan dan penilaian;
+- penyebut tidak stabil;
+- suntikan tidak melalui pemilihan pasangan yang sama.
+
+Terra juga menegaskan null D19 mengandaikan label origin boleh ditukar antara window, walaupun window berkelompok mengikut artikel.
+
+**Soalan:** adakah alat ukur kontras anchor yang dibaiki memberi skala yang betul pada anchor yang diketahui (suntikan) dan kadar positif palsu yang rendah pada kawalan? Hanya jika ya: apakah bacaan bagi 45 pseudoword random?
+
+**Status eksploratori.** R3 post hoc dan korelasinya dengan IB2s − B2 sudah dilihat pada 45 sasaran yang sama. Sebarang kaitan dengan R4 dalam D19b ialah **eksploratori**. Ia hanya boleh disahkan kemudian pada sasaran atau korpus bebas.
+
+### D19b.1 Data
+
+Sama dengan D19 §19.1:
+- kolam penuh PW-TRAIN V3b, kunci `train_*` sahaja dengan hash disemak (`eval_*` tidak diakses);
+- 45 sasaran random (15 bagi setiap strata);
+- 9 kawalan.
+
+Ditambah **kawalan berkelompok artikel** (§D19b.4). SemCor, holdout dan PW-EVAL tidak disentuh.
+
+### D19b.2 Ukuran tiga hala
+
+**Pemisahan.** Bagi setiap ulangan s = 1..20 (seed baharu `SeedSequence([191, s])`), 270 artikel dibahagi secara rawak kepada tiga pertiga (90/90/90). Ketiga-tiga putaran kitaran peranan (S, D, E) digunakan, jadi ada 60 arah bagi setiap sasaran:
+- **S (pilih):** calon `c₀ = argmax r^S` dan `c₁ = argmin r^S`, dengan `d_S = S₀ − S₁` dan profil S.
+- **D (arah):** `d_D = D₀ − D₁`.
+- **E (nilai):** `r^E(c) = ⟨P_c^E − m^E, d_D⟩ / ⟨(E₀ − E₁)/2, d_D⟩` dan `g^E(c) = ⟨P_c^E − m^E, d̂_D⟩`.
+
+Hingar pemilihan, arah dan penilaian datang daripada artikel yang tidak bertindih.
+
+**Kelayakan.**
+- **Calon:** bukan sasaran atau kawalan, dengan ≥ 40 window dalam **setiap** pertiga.
+- **Arah:** sah jika `cos(d_D, d_E) ≥ .20` dan penyebut E > 0. Arah yang gagal dikecualikan dan bilangannya dilaporkan.
+- **Sasaran:** layak jika ≥ 30/60 arah sah.
+
+**Skor sasaran** (median atas arah sah):
+- `R3_w = median ½[r^E(c₀) − r^E(c₁)]`;
+- `G3_w = median ½[g^E(c₀) − g^E(c₁)]`.
+
+### D19b.3 Kalibrasi suntikan melalui prosedur penuh
+
+**Suntikan.** Bagi setiap sasaran random dan setiap tahap k ∈ {pure, p75, mixed}, 40 window dikeluarkan daripada profil sasaran dalam setiap pertiga. Window itu dijadikan dua center bercermin:
+- pure: (40, 0) dan (0, 40);
+- p75: (30, 10) dan (10, 30);
+- mixed: dua center bebas (20, 20).
+
+Kedua-dua center ditambah ke kolam calon dalam ketiga-tiga pertiga. Baki window mesti ≥ 20 bagi setiap origin dalam setiap pertiga. Jika tidak, arah itu dilangkau dan liputan dilaporkan. Seed suntikan ialah `SeedSequence([191, 1, w])`.
+
+**Laporan bagi setiap strata dan tahap:**
+1. **Skala:** median `r^E` center suntikan, dinilai dengan `d_D`. Jika penilai tak bias: pure ≈ 1, p75 ≈ .5, mixed ≈ 0.
+2. **Kebergantungan pemilihan:** median `r^E` suntikan apabila ia **terpilih** sebagai c₀/c₁ pada S, berbanding apabila tidak terpilih.
+3. **Kadar pulih:** pecahan arah dengan suntikan terpilih.
+4. **R3 pasangan** dengan suntikan dalam kolam (statistik yang sama seperti sasaran sebenar).
+
+**Semakan sintetik:** P17 g = 20261211, dengan center 10–19 sebagai sasaran dan center 0–9 serta 20–69 sebagai calon.
+
+### D19b.4 Null dan kawalan
+
+- **Null dalam artikel (penentu pengesanan).**
+  - Label origin dipermutasi **dalam setiap artikel**, dengan bilangan origin per artikel dikekalkan. 100 permutasi, seed `SeedSequence([191, 0, w])`.
+  - Seluruh prosedur pilih/arah/nilai diulang. Sasaran **dikesan** jika G3_w > persentil ke-95 null.
+  - **Bilangan efektif:** pecahan window sasaran dalam artikel yang mengandungi kedua-dua origin. Jika < 20%, null bagi sasaran itu **tidak bermaklumat** dan sasaran itu tidak dikira dalam kadar pengesanan.
+  - **Andaian:** dalam artikel yang sama, window kedua-dua origin boleh ditukar ganti di bawah null "origin tidak menambah kontras selepas artikel". Pertindihan window dalam artikel dilaporkan sebagai had.
+- **Null window (deskriptif):** null D19 (permutasi merentas semua window) diulang dengan G3 untuk perbandingan.
+- **Kawalan:**
+  - 9 kawalan D19;
+  - **9 kawalan berkelompok artikel:** bagi perkataan kawalan yang sama, setiap artikel diberi satu label pseudo-origin rawak, dengan kebarangkalian sama dengan prevalens strata kawalan itu. Ia menguji sama ada pengelompokan topik artikel sahaja menghasilkan pengesanan.
+
+### D19b.5 Gate kesahan ukuran (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Bacaan |
+|---|---|---|
+| V0 | Semakan sintetik: median R3 pure di luar [.7, 1.3] atau mixed di luar [−.3, .3] | `alat_tidak_sah_sintetik`: berhenti |
+| V1 | Kadar dikesan > 2/9 pada kawalan biasa atau pada kawalan berkelompok artikel (null dalam artikel) | `alat_tidak_sah_kawalan`: berhenti; tiada bacaan sasaran |
+| V2 | Dalam ≥ 2/3 strata, median skala suntikan di luar julat: pure [.7, 1.3], p75 [.25, .75] atau mixed [−.25, .25] | `alat_tidak_terkalibrasi`: berhenti |
+| V3 | Dalam ≥ 2/3 strata, \|r^E pure terpilih − tidak terpilih\| > .25 | `alat_masih_bias_pemilihan`: berhenti |
+| V4 | < 10/15 sasaran layak dalam ≥ 2/3 strata | `liputan_rendah`: bacaan hanya bagi strata yang layak |
+| V5 | Selainnya | `alat_sah`: teruskan ke §D19b.6 |
+
+Jika keputusan bukan `alat_sah`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+### D19b.6 Bacaan (hanya jika `alat_sah`; deskriptif)
+
+- **Skala.** Median R3_w random setiap strata dibaca pada skala suntikan §D19b.3(1) strata yang sama, menggunakan jalur titik tengah seperti D19 §19.4: "tiada atau lemah", "separa, setara p75" atau "seperti anchor tulen". Statistik pasangan suntikan §D19b.3(4) dilaporkan bersebelahan.
+- **Pengesanan:** kadar dikesan setiap strata (null dalam artikel), bersama bilangan sasaran tidak bermaklumat.
+- **R4 (eksploratori):**
+  - Spearman R3_w lawan `AUC_IB2s − AUC_B2` per sasaran, daripada run R4 `480712b031e54215bdc4f35ef5ac3bce` yang sudah dilog.
+  - Dilabel "dilihat post hoc pada sasaran yang sama". Ia bukan ujian.
+
+**Dakwaan yang dibenarkan:** "Dengan alat yang lulus gate kesahan, center lain dalam PW-TRAIN mempunyai kontras origin pada tahap X berbanding anchor yang disuntik."
+
+**Tidak dibenarkan:**
+- bahawa IB menggunakan center itu;
+- bahawa kontras ini menerangkan R4;
+- apa-apa tentang SemCor, THRML atau hardware.
+
+### D19b.7 Persekitaran dan larangan
+
+- **Tier dan pelaksanaan:** rujukan klasik, statistik korpus sahaja, tanpa latihan model. CPU tempatan, tanpa Modal dan tanpa kos. Selepas 3 sasaran, masa diunjurkan. Jika unjuran > 30 min, run dihentikan dan dibawa kepada pengguna.
+- **Fixture sebelum run:**
+  - tiga pertiga tidak bertindih dan meliputi semua artikel;
+  - identiti r tiga hala (salinan → ±1, campuran → 2p − 1 dengan sebarang d_D);
+  - permutasi dalam artikel mengekalkan bilangan origin per artikel;
+  - suntikan dikeluarkan daripada profil sasaran dalam ketiga-tiga pertiga;
+  - `eval_*` tidak diakses;
+  - jadual gate.
+- **Tiada tuning:** 40/20 window, cos .20, 30/60 arah, 100 permutasi, 20 ulangan dan julat gate semuanya tetap.
+
+## Pindaan 19 (29 November 2026): tanggungjawab soft berbanding hard dalam IB2, data P17 (keputusan pengguna "Eksperimen soft vs hard")
+
+> **Status: beku.** Dibekukan oleh commit ini (keputusan pengguna "Ya, pradaftar kedua-dua") sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Verdict P9–P18 tidak diubah.
+
+**Latar.** Terra (`notes/TERRA_D19_REVIEW.md`, bahagian alternatif skip-gram/MSSG) mencadangkan ujian cara kredit dibahagi antara dua komponen selector IB2. Objective asal (leave-one-out held-out-cue CE) sudah menggunakan konteks. Soalannya: adakah **hard assignment** gaya MSSG, iaitu satu komponen mengambil semua tanggungjawab, membantu pemisahan sense apabila anchor bercampur (P17 `mixed`, IB2s .575)? Ujian ini **sintetik sahaja**.
+
+### P19.1 Data
+
+Sama tepat dengan P17 (`generate17`, g ∈ {20261211, …, 20261215}), bagi keadaan **`pure` dan `mixed`** sahaja. Hash data mesti sama dengan P17 (diuji).
+
+### P19.2 Model, objective dan latihan
+
+Semua berikut sama dengan P17:
+- parameter dan init `init_params(seed, 70, 300, 'IB2')`;
+- fungsi skor;
+- resipi beku Pindaan 10: 6000 update, batch 128, Adam .01, clip 5, `batches(n, seed, 6000)`, seed 17/29/43.
+
+**Hanya loss berubah.** Bagi window dengan center w dan cue c₁..c_k, setiap kedudukan j disorok:
+- `q_j(h) = softmax_h[log ρ_w(h) + Σ_{i≠j} log p(c_i|w,h)]`, dikira dengan parameter semasa dan **`stop_gradient`**.
+- **Surrogate:** `L_j = −Σ_h q̃_j(h) [log ρ_w(h) + log p(c_j|w,h)]`. Normalisasi (purata atas j, kemudian atas window) sama dengan `loss` asal.
+- **IB2-soft:** `q̃ = q`.
+- **IB2-hard:** `q̃ = one-hot(argmax_h q_j)`. Jika seri tepat, h = +1 (z = 0).
+
+**Rujukan (tidak dilatih semula):**
+- IB2 P17 (objective leave-one-out asal), dimuat daripada run `pindaan17` dengan hash checkpoint disemak.
+- IB1 tidak dilatih, kerana dengan satu komponen AUC sense ialah .5 secara takrif.
+
+**Jumlah latihan baharu:** 2 arm × 5 g × 2 keadaan × 3 seed = **60**. Checkpoint akhir digunakan, sama dengan P17.
+
+### P19.3 Penilaian
+
+Sama dengan P17 §17.3:
+- AUC_bal 50:50 per seed ialah min atas center 10–19, menggunakan `posterior` penuh pada EVAL sintetik. Label sense digunakan untuk penilaian sahaja.
+- Gate R3 (i): min-seed − .5 ≥ .5 · (oracle − .5).
+
+**Kontras utama** (berpasangan mengikut generator; unit = 5 generator):
+- `Δhs_g(mixed)` = hard(`mixed`) − soft(`mixed`);
+- `Δhs_g(pure)` = hard(`pure`) − soft(`pure`).
+
+**Kontras sekunder (deskriptif):** soft − LOO P17 bagi kedua-dua keadaan, iaitu kesan surrogate itu sendiri.
+
+### P19.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Oracle AUC_bal 50:50 < .90 dalam mana-mana (g, keadaan) | `generator_invalid` |
+| 1 | Gate (i) lulus pada soft-`pure` bagi < 4/5 generator | `soft_surrogate_breaks`: surrogate sendiri merosakkan kesan pure; tiada kesimpulan hard lawan soft |
+| 2 | Gate (i) lulus pada hard-`pure` bagi < 4/5 generator | `hard_breaks_pure` (penggunaan komponen dilaporkan) |
+| 3 | Gate (i) lulus pada hard-`mixed` bagi ≥ 4/5, `Δhs_g(mixed)` > 0 bagi ≥ 4/5, min `Δhs(mixed)` ≥ .10, dan min `Δhs(pure)` ≥ −.02 | `hard_rescues_mixed` |
+| 4 | `Δhs_g(mixed)` > 0 bagi ≥ 4/5, min `Δhs(mixed)` ≥ .05, dan min `Δhs(pure)` ≥ −.02 | `hard_helps_mixed` |
+| 5 | \|min `Δhs(mixed)`\| < .03 dan \|min `Δhs(pure)`\| < .03 | `no_hard_effect` |
+| 6 | `Δhs_g(mixed)` < 0 bagi ≥ 4/5 dan min `Δhs(mixed)` ≤ −.05 | `hard_hurts_mixed` |
+| 7 | Selainnya | `hard_soft_ambiguous` |
+
+Selain `hard_rescues_mixed`, `hard_helps_mixed` dan `no_hard_effect`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif:**
+- soft − LOO P17;
+- 90:10 (bal, aa, bb);
+- held-out-cue CE asal pada EVAL center 0–29 bagi semua arm;
+- **penggunaan komponen:** pecahan window EVAL center 10–19 yang argmax posteriornya jatuh pada komponen minoriti (pengesan component collapse);
+- |κ| min center 0–9 dan 10–19;
+- perpecahan palsu center 0–9;
+- masa.
+
+**Dakwaan yang dibenarkan:**
+- Jika `hard_rescues_mixed` atau `hard_helps_mixed`: "Pada data P17, hard assignment meningkatkan pemisahan sense IB2 dengan anchor bercampur berbanding surrogate soft yang setara."
+- Jika `no_hard_effect`: "Cara tanggungjawab dibahagi tidak mengubah keputusan dalam tetapan ini."
+
+**Tidak dibenarkan:** mekanisme dalaman yang terbukti, atau apa-apa tentang R4/pw3b, teks sebenar, SemCor, THRML atau hardware.
+
+### P19.5 Persekitaran, bajet dan larangan
+
+- **Tier:** rujukan klasik (float64, enumerasi tepat). Tiada THRML atau hardware.
+- **Pelaksanaan tempatan.** P18 mengukur ≈ 18.6 s per latihan, jadi 60 latihan ≈ 19 min (< 30 min) di CPU tempatan (`device_class = cpu_gpu_simulator`), tanpa Modal dan tanpa kos. Jika unjuran > 30 min selepas 5 latihan pertama, run dihentikan dan dibawa kepada pengguna.
+- **Fixture sebelum run:**
+  - nilai surrogate soft sama dengan gelung Python bebas pada fixture kecil;
+  - hard memberi one-hot yang betul, termasuk pemecah seri;
+  - gradient tidak mengalir melalui q;
+  - init dan jadual batch sama dengan P17;
+  - jadual keputusan.
+- **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
+- SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning.
