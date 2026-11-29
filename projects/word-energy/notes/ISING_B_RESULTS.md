@@ -1329,3 +1329,64 @@ Run: `r5-thrml-fixture` = `f6e81d0540a34da8a85b07b1ae34d09c` (`execution_tier = 
 - [Lean] `theory/R5Critic.lean` dibina semula secara bebas: exit 0, tanpa `sorry`, axiom standard sahaja. Ia membuktikan tiga perkara: kondisional h ialah logistik 2x; kebarangkalian flip ≤ e^(−2x); dan kebarangkalian tiada flip dalam n sapuan ≥ 1 − nε.
 - [Inferens] Pemetaan disokong (M0 lulus; THRML sepadan dengan exact apabila κ lemah). Pensampelan setia dengan block Gibbs biasa pada bajet ini untuk κ kuat **tidak diuji, dan secara angka tidak boleh berjaya**. Jadi dakwaan pemetaan masih terbuka, bukan disangkal. Mana-mana pelaksana block Gibbs yang setia dijangka mengalami halangan yang sama; ini bukan dakwaan hardware.
 - **Tindakan seterusnya (cadangan critic; perlu keputusan pengguna):** pradaftar R5b dengan 6 window mainan dan gate yang sama. Tambah parallel tempering merentas replika berskala κ, s ∈ {1, .7, .5, .35, .25}, dengan swap Metropolis. ESS diramal tepat dahulu sebelum sampling. CPU tempatan, < 10 min.
+
+## Pindaan 24 — R5b: parallel tempering THRML — `pt_matches_exact`
+
+Run keputusan: `r5b-pt-decision` = `f0961d2a4df74a61bdee1220b3ddf53a`. Tag: `execution_tier = thrml_simulator`, `device_class = remote_simulator`, THRML 0.1.4 di Modal CPU. Spec: `f3aa70e`; kod: `618c7a6`.
+
+**Pelaksanaan** [Ukur]:
+- **Semakan kesetaraan:** satu job (O1-PT window 0) dijalankan tempatan dan di Modal; beza min slot sejuk **0.0**, beza R-hat 0.0.
+- **Job:** 27/27 siap di Modal tanpa ralat. Jumlah masa kontena ≈ 878 s, satu kontena CPU bagi setiap job; anggaran kos < $0.05.
+- **Hash:** hasil setiap job disimpan bersama SHA-256 dan disemak sebelum keputusan dibuat.
+- **Semakan pemetaan berlulus:**
+  - replika s = 1 sama tepat dengan graf R5;
+  - enumerasi brute-force graf berskala sama dengan formula IB2 berskala (≤ 1e-10) bagi semua s dan window.
+
+### Keputusan [Ukur]
+
+- **Semua 21 perbandingan (6 O1 + 15 O2) berstatus `ok`.** Tiada yang degenerate, dan tiada observable malar.
+- **Penumpuan:** R-hat 1.001–1.007, ESS 4,624–24,202.
+- **Kesepadanan dengan exact:** **max |z| = 1.96**.
+
+Verdict beku: **`pt_matches_exact`**.
+
+| Toy | r exact | PT slot sejuk | z | R-hat PT | ESS PT | Baseline bajet sama: r̂ / R-hat / ESS |
+|---|---|---|---|---|---|---|
+| 0 | .541 | .535 | −1.45 | 1.003 | 12,833 | .562 / 1.19 / 165 |
+| 1 | .448 | .454 | 1.11 | 1.004 | 8,158 | .572 / 2.20 / 45 |
+| 2 | .616 | .616 | −.02 | 1.002 | 8,792 | .567 / 1.45 / 83 |
+| 3 | .784 | .790 | 1.18 | 1.004 | 8,045 | .643 / 3.30 / 40 |
+| 4 | .155 | .158 | .60 | 1.004 | 9,548 | .444 / 8.11 / 32 |
+| 5 (cue berulang) | .392 | .395 | .28 | 1.007 | 4,624 | .531 / ∞ / 31 |
+
+**Diagnostik PT:**
+- Kadar terima swap setiap pasangan replika: .62–.88.
+- Round trip slot 0 → atas → 0: median 388–582 bagi setiap chain (minimum 369 merentas semua job).
+- Flip h slot sejuk: median 175–363 bagi setiap chain.
+
+**Kos dan kecekapan, pada bajet sapuan yang sama** (25,000 sapuan replika bagi setiap chain):
+- **ESS per 1000 sapuan replika:** PT 5.8–16.0, baseline .04–.21, iaitu ≈ **50–300× lebih cekap**.
+- **Masa dinding kontena:** PT ≈ 28–48 s, baseline ≈ 8–10 s. Overhead swap di host dan panggilan THRML bagi setiap segmen menjadikan PT ≈ 4–5× lebih perlahan bagi bilangan sapuan yang sama.
+- Walaupun begitu, ESS per saat masih jauh lebih baik untuk PT.
+
+### Tafsiran [Inferens]
+
+- **Halangan pencampuran R5 dapat diatasi dalam simulator.** Hamiltonian replica exchange dengan tangga κ dan swap tenaga penuh menjadikan sampel slot sejuk THRML sepadan dengan posterior tepat bagi keenam-enam toy, termasuk O2 hibrid. Block Gibbs satu replika dengan bajet sapuan yang sama masih gagal.
+- **Bersama R5:**
+  - pemetaan IB2 → graf Ising bintang, dengan bias normalizer dikira klasik, adalah tepat;
+  - dengan tempering, simulator mengambil sampel yang betul walaupun κ kuat.
+
+  Rantai bukti ini merangkumi fixture kecil sahaja.
+- **Implikasi kepada laluan perkakasan, dinyatakan sebagai keperluan dan bukan dakwaan:**
+  - backend perlu membaca dan menulis state penuh replika, atau menyokong pertukaran replika;
+  - tenaga silang perlu dikira, sama ada di host atau di cip;
+  - normalizer emisi perlu dibekalkan secara klasik.
+
+  Kos I/O host, ketepatan bias/J dan darjah graf 6k belum diukur. Ini bukan bukti kesediaan cip atau tempering on-chip.
+- **Had:**
+  - enam toy kecil (k ≤ 3, V = 12);
+  - satu tangga yang tetap;
+  - swap di host;
+  - tiada scaling ke saiz penuh;
+  - O2 masih hibrid.
+- Critic tidak diwajibkan oleh aturan R5b.4 bagi verdict ini.

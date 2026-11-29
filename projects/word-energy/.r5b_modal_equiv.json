@@ -1,0 +1,15 @@
+{
+ "job": [
+  "o1pt",
+  0,
+  -1
+ ],
+ "local_mean": 0.5348437500000001,
+ "remote_mean": 0.5348437500000001,
+ "abs_diff_mean": 0.0,
+ "abs_diff_rhat": 0.0,
+ "local_seconds": 25.725806100002956,
+ "remote_seconds": 48.498179176,
+ "remote_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+ "equivalent": true
+}
