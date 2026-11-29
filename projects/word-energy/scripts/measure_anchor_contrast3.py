@@ -161,11 +161,12 @@ def band(R, inj):
 
 # ---------------------------------------------------------------- runs
 
-def _log(name, payload, data_ref, data_desc, limits):
+def _log(name, payload, data_ref, data_desc, limits, extra_tags=None):
     mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(EXPERIMENT)
     with mlflow.start_run(run_name=name) as run:
-        mlflow.set_tags({'stage': 'd19b', 'training': 'none', 'semcor_read': 'false', 'pw_eval_read': 'false'})
-        log_contract(mlflow, RunContract('classical', 'cpu_gpu_simulator', 'D19b three-way article-split anchor-measure calibration (descriptive)',
+        tags = {'stage': 'd19b', 'training': 'none', 'semcor_read': 'false', 'pw_eval_read': 'false', 'device_class': 'cpu_gpu_simulator', **(extra_tags or {})}
+        mlflow.set_tags(tags)
+        log_contract(mlflow, RunContract('classical', tags['device_class'], 'D19b three-way article-split anchor-measure calibration (descriptive)',
                      'projection of cue profiles on the origin contrast; no energy model', 'token IDs', 'not applicable', 'article thirds and permutations',
                      191, data_ref, data_desc, 'no graph', limits), {'n_targets': len(payload.get('targets', []))})
         mlflow.log_dict(payload, 'results.json'); mlflow.log_artifact(str(Path(__file__)), 'source_snapshot')
@@ -186,40 +187,60 @@ def synthetic():
     return out
 
 
-def pw3b():
-    from word_energy.text8_development import sha_array
-    from scripts.build_pseudoword_training_windows import V
-    client = MlflowClient(tracking_uri()); exp = client.get_experiment_by_name(EXPERIMENT)
+def synthetic_result(client):
+    exp = client.get_experiment_by_name(EXPERIMENT)
     syn_runs = client.search_runs([exp.experiment_id], "tags.mlflow.runName = 'd19b-synthetic' and attributes.status = 'FINISHED'", order_by=['start_time DESC'])
     if not syn_runs:
         raise SystemExit('run `synthetic` first (V0)')
-    syn = json.loads(Path(client.download_artifacts(syn_runs[0].info.run_id, 'results.json')).read_text())['synthetic']
+    return json.loads(Path(client.download_artifacts(syn_runs[0].info.run_id, 'results.json')).read_text())['synthetic']
+
+
+def pw3b():
+    from scripts.build_pseudoword_training_windows import V
+    client = MlflowClient(tracking_uri()); syn = synthetic_result(client)
+    (tc, tq, tt, to, td), targets = load_train(client)
+    t0 = time.monotonic(); splits, Mt, cand = prepare(tc, tq, td, [t for t, *_ in targets], V, V)
+    print('prepared', round(time.monotonic() - t0, 1), 's; candidates per split', [len(c) for c in cand][:3], flush=True)
+    rows, t1 = [], time.monotonic()
+    for n, tgt in enumerate(targets):
+        row = target_row(Mt, cand, splits, V, tc, tq, tt, to, td, *tgt)
+        rows.append(row); print(json.dumps({k: row.get(k) for k in ('target', 'stratum', 'R3', 'G3', 'n_valid', 'mixed_article_fraction', 'detected_article')}), flush=True)
+        if n == 2 and (time.monotonic() - t1)/3*len(targets) > 30*60:
+            raise SystemExit(f'projected {(time.monotonic() - t1)/3*len(targets)/60:.0f} min > 30 min: stop and ask (spec D19b.7)')
+    summarise(rows, syn, client)
+
+
+def load_train(client):
+    """V3b PW-TRAIN arrays (train_* only, hashes checked) and the target list."""
+    from word_energy.text8_development import sha_array
     info = json.loads(Path(client.download_artifacts(V3B_RUN, 'fixture.json')).read_text())
     with np.load(client.download_artifacts(V3B_RUN, 'dataset/pseudoword_v3b_windows.npz'), allow_pickle=False) as z:
-        tc, tq, tt, to, td = (z[f'train_{k}'] for k in ('center', 'cues', 'target', 'origin', 'doc'))      # eval_* never accessed
-    for k, a in (('train_center', tc), ('train_cues', tq), ('train_target', tt), ('train_origin', to), ('train_doc', td)):
+        arrs = [z[f'train_{k}'] for k in ('center', 'cues', 'target', 'origin', 'doc')]      # eval_* never accessed
+    for k, a in zip(('train_center', 'train_cues', 'train_target', 'train_origin', 'train_doc'), arrs):
         if sha_array(a) != info['hashes'][k]:
             raise ValueError(f'{k} hash mismatch')
     targets = [(p['a'], 'random', p['stratum'], p['a_word'] + '/' + p['b_word'], None) for p in info['pairs']] + \
               [(c['a'], 'control', c['stratum'], c['word'], c['p']) for c in info['controls']]
-    t0 = time.monotonic(); splits, Mt, cand = prepare(tc, tq, td, [t for t, *_ in targets], V, V)
-    print('prepared', round(time.monotonic() - t0, 1), 's; candidates per split', [len(c) for c in cand][:3], flush=True)
-    rows, t1 = [], time.monotonic()
-    for n, (t, kind, stratum, label, p0) in enumerate(targets):
-        i = np.flatnonzero((tc == t) & (tt == t)); wq, wo, wd = tq[i], to[i], td[i]
-        real = score_target(Mt, cand, wq, wo, wd, splits, V)
-        row = {'target': label, 'id': int(t), 'kind': kind, 'stratum': stratum, 'n': [int((wo == 0).sum()), int((wo == 1).sum())], **real,
-               **detection(Mt, cand, wq, wo, wd, splits, V, real['G3'], (int(t),))}
-        if kind == 'random':
-            irng = np.random.default_rng(np.random.SeedSequence([191, 1, int(t)]))
-            row['inject'] = {k: score_target(Mt, cand, wq, wo, wd, splits, V, irng, k) for k in INJ}
-        else:
-            lab = article_clustered_labels(wd, p0, np.random.default_rng(np.random.SeedSequence([191, 2, int(t)])))
-            cr = score_target(Mt, cand, wq, lab, wd, splits, V)
-            row['clustered'] = {**cr, **detection(Mt, cand, wq, lab, wd, splits, V, cr['G3'], (int(t), 1))}
-        rows.append(row); print(json.dumps({k: row.get(k) for k in ('target', 'stratum', 'R3', 'G3', 'n_valid', 'mixed_article_fraction', 'detected_article')}), flush=True)
-        if n == 2 and (time.monotonic() - t1)/3*len(targets) > 30*60:
-            raise SystemExit(f'projected {(time.monotonic() - t1)/3*len(targets)/60:.0f} min > 30 min: stop and ask (spec D19b.7)')
+    return arrs, targets
+
+
+def target_row(Mt, cand, splits, V, tc, tq, tt, to, td, t, kind, stratum, label, p0):
+    """Everything D19b computes for one target (seeds keyed by the target id, so order and parallelism do not matter)."""
+    i = np.flatnonzero((tc == t) & (tt == t)); wq, wo, wd = tq[i], to[i], td[i]
+    real = score_target(Mt, cand, wq, wo, wd, splits, V)
+    row = {'target': label, 'id': int(t), 'kind': kind, 'stratum': stratum, 'n': [int((wo == 0).sum()), int((wo == 1).sum())], **real,
+           **detection(Mt, cand, wq, wo, wd, splits, V, real['G3'], (int(t),))}
+    if kind == 'random':
+        irng = np.random.default_rng(np.random.SeedSequence([191, 1, int(t)]))
+        row['inject'] = {k: score_target(Mt, cand, wq, wo, wd, splits, V, irng, k) for k in INJ}
+    else:
+        lab = article_clustered_labels(wd, p0, np.random.default_rng(np.random.SeedSequence([191, 2, int(t)])))
+        cr = score_target(Mt, cand, wq, lab, wd, splits, V)
+        row['clustered'] = {**cr, **detection(Mt, cand, wq, lab, wd, splits, V, cr['G3'], (int(t), 1))}
+    return row
+
+
+def summarise(rows, syn, client, extra_tags=None):
     med = lambda x: float(np.median(x)) if len(x) else None
     strata = {}
     for st in ('50:50', '70:30', '90:10'):
@@ -252,7 +273,7 @@ def pw3b():
     print(json.dumps(summary, indent=1))
     _log('d19b-pw3b', {'summary': summary, 'targets': rows}, V3B_RUN,
          'full PW-TRAIN pool (549,911 windows, 270 articles); train_* keys only; PW-EVAL, holdout and SemCor untouched',
-         'calibration study; descriptive; R4 link exploratory (targets already seen post hoc)')
+         'calibration study; descriptive; R4 link exploratory (targets already seen post hoc)', extra_tags)
 
 
 if __name__ == '__main__':

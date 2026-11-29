@@ -909,3 +909,54 @@ Verdict beku: **`hard_breaks_pure`** (aturan 2).
 - [Inferens] Kegagalan hard terutamanya disebabkan oleh sebutan prior log ρ dalam surrogate, bukan "kredit hard" itu sendiri. Hipotesis kredit berasaskan konteks masih belum diuji, bukan disangkal. Pesaing paling kecil: kegagalan mixed dalam P17/P19 sebahagian besarnya datang daripada prior π yang lari pada center sasaran.
 - [Inferens] Amaran: π = 0 ialah prevalens sebenar 50:50, jadi kawalan itu membocorkan maklumat oracle. Ia ialah kawalan diagnostik, bukan kaedah.
 - **Tindakan seterusnya (cadangan critic; perlu keputusan pengguna):** pradaftar P20 dengan π dibekukan pada 0 bagi semua center, untuk dua arm (LOO-π0 dan hard-π0), pada P17 pure/mixed (60 latihan, ≈ 19 min tempatan). Kontras utama: LOO-π0 − LOO pada mixed. Kos 90:10 dilaporkan.
+
+## D19b: keputusan — gate `alat_sah`, tetapi V1 kosong (tafsiran berhati-hati)
+
+Rujukan run:
+- Run `d19b-pw3b` = `3912e4cd691043c1bb499324105a7ac9` (device_class `remote_simulator`).
+- Semakan sintetik: `e513d3fae03c4e6f8cc5fb4cc17da6f7`.
+
+Pelaksanaan [Ukur]:
+- Run tempatan dihentikan oleh aturan 30 min (unjuran 56 min).
+- Dengan kelulusan pengguna, run dipindahkan ke Modal CPU: 54 kontena, satu bagi setiap sasaran, 1 core dan 4 GiB setiap satu. Anggaran kos < $0.20.
+- Hanya kunci `train_*` PW-TRAIN dihantar, dengan hash disemak di tempatan dan dalam kontena.
+- Semakan kesetaraan (sasaran `one/project`, tempatan lawan Modal, toleransi 1e-9) **lulus**.
+- 54/54 baris disahkan melalui hash manifest.
+- Kod per-sasaran diasingkan ke `target_row` tanpa perubahan logik, dan fixture masih lulus. Skrip Modal: `scripts/modal_d19b.py`.
+
+### Gate [Ukur]
+
+- **V0 lulus:** R3 sintetik pure 1.005, p75 .487, mixed .137.
+- **V1 kosong:** 9 kawalan biasa dan 9 kawalan berkelompok **semuanya mempunyai 0–2 arah sah** (ambang kelayakan 30/60). Oleh itu G3 = None, dan tiada kawalan yang bermaklumat.
+  - Kadar pengesanan 0/0 lulus V1 secara **kosong** (vacuous). Ini akibat aturan kelayakan `cos(d_D, d_E) ≥ .20`: kawalan tanpa sense sebenar tidak mempunyai arah origin yang boleh diulang.
+  - Ia ialah kelemahan reka bentuk yang tidak dijangka dalam spec atau erratum.
+- **V2 lulus:** skala suntikan setiap strata (50:50 / 70:30 / 90:10):
+  - pure .93 / .97 / .84;
+  - p75 .46 / .48 / .44;
+  - mixed .02 / −.02 / −.03.
+- **V3 lulus:** beza r^E pure antara terpilih dan tidak terpilih ialah .016 / −.022 / .009. Jadi penilaian tiga hala tidak bias oleh pemilihan.
+- **V4 lulus:** 10 / 10 / 12 daripada 15 sasaran layak.
+- Bacaan gate: **`alat_sah`**.
+
+### Bacaan (deskriptif) [Ukur]
+
+| Strata | Median R3 (layak) | Jalur | R3 pasangan + suntikan pure / p75 / mixed | Kadar pulih suntikan pure | Dikesan (null dalam artikel) |
+|---|---|---|---|---|---|
+| 50:50 | .42 | separa, setara p75 | .81 / .56 / .45 | .50 | 2/9 bermaklumat |
+| 70:30 | .29 | separa, setara p75 | .88 / .54 / .26 | .53 | 2/10 |
+| 90:10 | .52 | separa, setara p75 | .86 / .62 / .49 | .46 | 5/10 |
+
+- **Null window (deskriptif):** 5 / 3 / 4 sasaran layak dikesan. Kawalan 0/9, tetapi ini juga kosong atas sebab yang sama.
+- **R4 eksploratori** (dilihat post hoc pada sasaran yang sama; bukan ujian): Spearman R3 lawan IB2s − B2 = **+.17**, n = 32.
+
+### Tafsiran [Inferens]
+
+- Penilai tiga hala kini **terkalibrasi pada anchor yang disuntik** dan tidak bias oleh pemilihan (V2, V3). Ini pembaikan sebenar berbanding D19, yang memberi R > 1 bagi 27/45 sasaran.
+- Pada skala itu, calon terbaik dalam PW-TRAIN membawa kontras origin **separa**, setara kira-kira p75, bukan anchor tulen. Ia selaras dengan R3 post hoc critic D19 (.34–.45).
+- **Had utama: perlindungan positif palsu (V1) tidak diuji.** Aturan kelayakan menapis kawalan, jadi tiada bukti langsung bahawa sasaran tanpa sense tidak akan memberi R3 ≈ .3–.5. V3 (penilaian tak bias selepas pemilihan) menyokong secara tidak langsung bahawa R3 > 0 mencerminkan kontras sebenar calon terpilih. Ia bukan pengganti kawalan.
+- 32/45 sasaran random layak, berbanding 0/9 kawalan. Aturan kelayakan sendiri bertindak seperti penapis "ada kontras origin yang boleh diulang". Ini pemerhatian deskriptif, bukan ujian yang didaftarkan.
+- Pengesanan anchor di bawah null dalam artikel adalah rendah (9/29 bermaklumat). Kontras separa itu sebahagian besarnya boleh dijelaskan oleh artikel/topik, dan tidak menambah banyak selepas artikel dikawal.
+- Hubungan dengan R4 lemah (+.17, eksploratori). D19b **tidak** menunjukkan bahawa IB menggunakan calon ini.
+- Tiada dakwaan tentang SemCor, THRML atau hardware.
+
+**Status:** gate beku memberi `alat_sah`, jadi critic tidak diwajibkan oleh aturan D19b.5. Namun V1 yang kosong ialah masalah ukuran yang bermakna, dan dicadangkan untuk semakan Terra atau critic sebelum bacaan ini digunakan.
