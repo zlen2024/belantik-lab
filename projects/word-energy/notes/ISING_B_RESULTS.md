@@ -1721,3 +1721,33 @@ Run: `s1-decision` = `5b9230d902e244428a81889ff90ae045` (klasik; latihan di Moda
   Arm yang serasi dengan Z1 (gadget) **tidak** termasuk dalam S1.
 
 **Status:** critic Opus (dengan Lean) dipanggil mengikut §S1.4. Placeholder Terra: `notes/TERRA_S1_REVIEW.md`.
+
+## S1: tafsiran disemak selepas critic Opus (`notes/S1_CRITIC.md`; run post hoc `s1-critic-diagnostics` = `c7403b65e1204e739926a7c6ed080c91`)
+
+- [Ukur] Tiada pepijat, leakage, ralat tanda atau masalah penilai ditemui. Verdict `ib_b2_inconclusive` **teguh**.
+- [Ukur, Lean] **"CI mengecualikan 0" adalah rapuh:**
+  - bootstrap 10,000 sampel: [−.0292, **+.0004**];
+  - bootstrap sasaran × seed: [−.0305, +.0012];
+  - Wilcoxon p = .062;
+  - tanpa sasaran paling negatif: −.012 [−.026, +.002].
+
+  `S1Critic.lean` membuktikan verdict tidak bergantung pada had atas CI. Jadi yang perlu diperbetul hanya perkataan, bukan verdict. **Pembetulan:** B2 lebih baik **hanya secara lemah dan tidak teguh**.
+- [Ukur] SD Δ per sasaran ialah .045, bukan .036 seperti anggaran pra-data, jadi kuasa lebih rendah daripada yang dirancang.
+- [Ukur] **Tertil sukar berada pada lantai:** B2 .515 dan IB2 .530. Nilai +.014 datang daripada dua sasaran di mana B2 berada di bawah peluang; median Δ ialah −.002. **S1 tidak menguji** "Ising membantu pada pasangan sukar".
+- [Ukur] **Kesukaran berbelit dengan support:** ρ(d, log support) = −.50. Δ menjejak log support (ρ +.54) sama seperti ia menjejak d (ρ −.43). Defisit pada pasangan mudah tidak boleh dikaitkan dengan perbezaan topik semata-mata.
+- [Ukur] **Kapasiti tidak dipadankan:**
+  - IB2 70k parameter, B2 132k;
+  - per center 13 lawan 44: kontras IB2 ialah κ 6-dimensi, manakala kontras B2 ialah t₁ − t₀ 21-dimensi.
+
+  Spec tidak memerlukan padanan, jadi ia confound tafsiran, bukan pelanggaran spec.
+- [Ukur] IB2 tidak underfit secara global: CE held-out ialah 7.126 lawan 7.123. Jurang hanya wujud pada tertil mudah, iaitu CE +.026, pemisahan origin .28 lawan .36, dan entropi posterior yang lebih tinggi.
+- [Inferens] Hipotesis kelebihan semantik Ising **tidak disokong**, bukan disangkal. Bersama R4/D23, ia kini lemah pada tier klasik. IB2 berkelakuan seperti B2 yang dilemahkan: kira-kira 80% isyarat B2.
+  - Penjelasan utama: H_cap, iaitu kapasiti kontras center yang kurang.
+  - Pesaing: H_supp, iaitu IB2 lebih sukar dioptimumkan pada sasaran dengan support rendah.
+- [Inferens] **Implikasi hardware:**
+  - Arm gadget Z1 patut dibingkai sebagai "model setara boleh berjalan di cip", bukan "Ising mengatasi klasik".
+  - Jika H_cap betul, menambah dimensi kod D akan menaikkan darjah h kepada D·k, dan ini bercanggah dengan had darjah 16 Z1.
+- [Lean] `theory/S1Critic.lean` dibina semula secara bebas: exit 0, tanpa `sorry`. Ia mengandungi 6 teorem: logik keputusan dan kiraan parameter.
+- **Tindakan seterusnya (critic):** pindaan eksploratori dengan arm **B2-d6** (K = 2, d = 6), iaitu B2 dengan kapasiti kontras seperti IB2, menggunakan resipi dan penilai yang sama.
+  - Jika |IB2 − B2-d6| ≤ .02 pada tertil mudah, H_cap disokong.
+  - Jika B2-d6 − IB2 ≥ .03, H_cap ditolak.
