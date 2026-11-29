@@ -1182,3 +1182,80 @@ Lantai berbeza mengikut korpus, jadi I_null bagi setiap sasaran dilaporkan berse
 - Profil calon datang daripada korpus yang telah digabungkan, dan TV atas 2000 vocab lebih bising daripada sintetik (300 cue).
 - I tinggi bermaksud wujud center lain yang profil cue-nya menyerupai satu origin sahaja. Ia **bukan** bukti bahawa IB menggunakannya.
 - Hubungan dengan AUC R4 per sasaran (jika dilihat) hanya korelasi deskriptif daripada keputusan R4 yang telah dilog. PW-EVAL tidak dibaca semula.
+
+## Pindaan 18 (29 November 2026): selector center tambahan dibekukan (κ = π = 0), pure berbanding mixed (keputusan pengguna "Ya, pradaftar P18")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Verdict Pindaan 9–17 tidak diubah.
+
+**Latar.** P17 memberi `purity_needed`: IB2s pure .990 berbanding mixed .575. p75 (.888) juga melepasi gate. Terra dan Astra (`notes/TERRA_ISING_B_P17_REVIEW.md` §2) menyatakan intervensi P17 turut mengubah dua perkara:
+- **kontras marginal** antara center tambahan yang berlawanan, iaitu `(2p−1)(a−b)` (Lean, Terra);
+- **selector yang dilatih** (`κ`, `π`) pada center tambahan, sedangkan IB2 memberi `a`, `κ`, `π` kepada setiap center.
+
+Pindaan ini menguji soalan berikut: *adakah jurang pure − mixed memerlukan selector center tambahan yang dilatih?* Center tambahan dikekang menjadi satu komponen (setara IB1: κ = π = 0 tetap), manakala center asal 0–29 kekal IB2 penuh. Ia **sintetik sahaja**.
+
+- **Ramalan "kontras marginal / code cue berkongsi":** jurang kekal apabila selector tambahan dibekukan. Pada pure, center satu-komponen ialah model yang betul. Pada mixed, ia hanya boleh mempelajari marginal campuran yang sama bagi kedua-dua center berlawanan.
+- **Ramalan "selector tambahan / dinamik pengoptimuman":** jurang mengecil atau hilang.
+
+### 18.1 Data
+
+**Sama tepat dengan P17** (`generate17`, g ∈ {20261211, …, 20261215}, keadaan `pure`, `p75`, `mixed`). Tiada generator atau seed data baharu. Hash data mesti sama dengan run P17, dan ini diuji.
+
+### 18.2 Model dan latihan
+
+- **IB2s-fx (penentu):** resipi beku Pindaan 10 (`train_core`: 6000 update, batch 128, Adam .01, clip 5, `batches(n, seed, 6000)`), seed 17/29/43, n_c = 70, dengan dua perubahan sahaja:
+  1. Pada init, baris `kappa[30:70]` diset 0 (`pi` sudah 0). Baris center 0–29 sama tepat dengan init P17.
+  2. Gradient `kappa[30:70]` dan `pi[30:70]` didarab 0 sebelum clip global dan Adam. Dengan moment Adam sifar, parameter itu kekal tepat 0 (diuji: kekal 0 selepas latihan).
+
+  Kesan sampingan yang diterima: norma gradient global untuk clip dikira tanpa komponen itu.
+- **B2:** tidak dilatih semula (tiada selector). B2 P17 digunakan sebagai rujukan deskriptif.
+- **Rujukan tidak dibekukan:** run IB2 P17 yang telah dilog (stage `pindaan17`). Ia tidak dilatih semula, dan hash checkpoint disemak semasa dimuat.
+- Jumlah latihan baharu: 5 g × 3 keadaan × 3 seed = **45 IB2s-fx**.
+
+### 18.3 Penilaian
+
+Sama dengan P17 §17.3: AUC_bal 50:50 per seed ialah min atas center 10–19. Gate R3 (i) ialah min-seed − .5 ≥ .5 · (oracle − .5).
+
+**Kontras utama:** `Δfx_g` = min-seed AUC_bal 50:50 IB2s-fx(`pure`) − IB2s-fx(`mixed`), berpasangan mengikut generator (5 unit).
+**Kontras sekunder (deskriptif):** `Δfx_g − Δ17_g`, dengan `Δ17_g` daripada P17.
+
+### 18.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Oracle AUC_bal 50:50 < .90 dalam mana-mana (g, keadaan) | `generator_invalid` |
+| 1 | Gate (i) lulus pada `pure`-fx bagi < 4/5 generator | `frozen_breaks_pure`: membekukan selector tambahan merosakkan kesan anchor tulen sendiri, jadi dinamik pengoptimuman/selector tambahan terlibat; tiada kesimpulan tentang kontras |
+| 2 | Gate (i) gagal pada `mixed`-fx bagi ≥ 4/5 generator, `Δfx_g` > 0 bagi 5/5 generator, dan min `Δfx_g` ≥ .10 | `gap_persists_frozen`: jurang pure − mixed tidak memerlukan selector center tambahan yang dilatih (selaras dengan kontras marginal / code cue berkongsi; mediator belum dibuktikan) |
+| 3 | Gate (i) lulus pada `mixed`-fx bagi ≥ 4/5 generator dan \|min `Δfx_g`\| < .05 | `gap_vanishes_frozen`: jurang P17 bergantung pada selector center tambahan yang dilatih |
+| 4 | `Δfx_g` > 0 bagi ≥ 4/5 generator dan min `Δfx_g` ≥ .05, tetapi syarat 2 tidak penuh | `gap_reduced_frozen` |
+| 5 | Selainnya | `frozen_ambiguous` |
+
+Selain `gap_persists_frozen` dan `gap_vanishes_frozen`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif:**
+- p75-fx;
+- `Δfx_g − Δ17_g` per g;
+- 90:10 (bal, aa, bb);
+- CE EVAL center 0–29;
+- |κ| min center 0–9 dan 10–19;
+- perpecahan palsu center 0–9;
+- semakan bahawa `kappa[30:70]` dan `pi[30:70]` tepat 0 selepas latihan;
+- kos.
+
+**Dakwaan yang dibenarkan:**
+- Jika `gap_persists_frozen`: "Jurang pure − mixed P17 kekal apabila center tambahan dikekang kepada satu komponen; selector center tambahan yang dilatih tidak diperlukan untuk kesan itu dalam resipi ini."
+- Jika `gap_vanishes_frozen`: "Jurang itu bergantung pada selector center tambahan yang dilatih."
+
+**Tidak dibenarkan:** bahawa kontras marginal ialah mediator yang terbukti, apa-apa tentang R4/pw3b, SemCor, THRML atau hardware.
+
+### 18.5 Persekitaran, bajet dan larangan
+
+- **Tier:** rujukan klasik (float64, enumerasi tepat). Tiada THRML atau hardware.
+- **Pelaksanaan: tempatan.** P17 mengukur ≈ 18 s per latihan IB2 secara tempatan, jadi 45 latihan ≈ 15 min (< 30 min). Mengikut arahan pengguna, run kekal di CPU tempatan (`device_class = cpu_gpu_simulator`) tanpa Modal dan tanpa kos. Jika jangkaan melebihi 30 min selepas 5 latihan pertama, run dihentikan dan dipindahkan ke Modal hanya dengan kelulusan berasingan.
+- **Fixture sebelum run:**
+  - fungsi optimiser bertopeng memberi trajectory sama tepat dengan `optimise_portable` apabila topeng kosong;
+  - `kappa[30:70]` dan `pi[30:70]` kekal 0 selepas latihan pendek;
+  - init baris 0–29 sama tepat dengan init P17;
+  - jadual keputusan.
+- **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
+- SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning.
+- R5 (THRML) dan diagnostik anchor PW-TRAIN memerlukan keputusan pengguna dan pindaan berasingan.
