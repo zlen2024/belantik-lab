@@ -1016,3 +1016,45 @@ Verdict beku: **`prior_runaway_supported`** (aturan 2).
 - **Kos:** prior 50:50 yang dipaksa menjejaskan center 90:10 (bal −.13 hingga −.15) dan meningkatkan perpecahan palsu center satu-sense. Kaedah sebenar perlu mempelajari prior tanpa membiarkannya lari, contohnya dengan regularisasi atau had.
 - **Kredit hard:** walaupun prior dikawal, hard tetap lebih teruk daripada LOO pada mixed (−.20) dengan |κ| lebih kecil. Ia selaras dengan bacaan Terra bahawa kegagalan hard bukan disebabkan prior sahaja. Arm "hard untuk emisi, soft untuk prior" belum diuji.
 - Tiada dakwaan tentang R4/pw3b, teks sebenar, SemCor, THRML atau hardware. Critic tidak diwajibkan oleh aturan P20.4 bagi verdict ini.
+
+## Diagnostik post hoc: skew prior π dalam checkpoint R4 (keputusan pengguna "Semak π dalam R4")
+
+Butiran run:
+- Run: `r4-prior-skew-posthoc` = `39c3a27c243f47b6946b7b74c44e8f57`.
+- Skrip: `scripts/diag_r4_prior_skew.py`.
+- Status: **post hoc, tidak dipradaftar**. Ia hanya membaca parameter checkpoint R4 yang sudah dilog (hash disemak) serta metadata R4/V3b.
+- Tiada PW-EVAL, window PW-TRAIN, SemCor atau holdout dibuka.
+- Center pseudoword dalam pw3b ialah id V3b yang sama, kerana pw3b ialah subsampel window TRAIN V3b.
+
+**Ukuran** (bagi setiap sasaran):
+- prior majoriti model = max(σ(π_a), 1 − σ(π_a)), purata 3 seed;
+- prevalens majoriti sebenar = `r_train` fixture V3b;
+- **lebihan** = prior model − prevalens sebenar.
+
+Sebagai perbandingan, P17 LOO pada mixed: |σ(π) − .5| = .37, iaitu prior majoriti ≈ .87, berbanding nilai sebenar .5, jadi lebihan ≈ +.37.
+
+### Median per strata (random, n = 15/14/15) [Ukur]
+
+| Strata | Sebenar | IB2s | IB2d0 | R0 | M0 |
+|---|---|---|---|---|---|
+| 50:50 | .52 | .61 (+.06) | .60 (+.07) | .64 (+.11) | .67 (+.14) |
+| 70:30 | .67 | .63 (−.06) | .65 (−.02) | .63 (−.04) | .70 (+.02) |
+| 90:10 | .87 | .57 (**−.29**) | .67 (−.20) | .67 (−.20) | .69 (−.18) |
+
+- Pecahan sasaran dengan lebihan > .20: **0** dalam semua strata bagi IB2s, IB2d0 dan R0. Bagi M0, 3/15 pada 50:50.
+- Median |σ(π) − .5| atas semua 2000 center: IB2s .12, IB2d0 .16.
+- Kawalan: prior majoriti IB2s .55–.64, tanpa lari.
+- Spearman lebihan lawan AUC_bal per sasaran (random): IB2s +.40, IB2d0 +.44.
+
+### Tafsiran [Inferens]
+
+- **Corak runaway prior P17 tidak muncul dalam R4.** Pada pseudoword 50:50, prior IB hanya condong sedikit (≈ .60). Pada 90:10, prior malah **kurang** condong daripada prevalens sebenar (.57 lawan .87), iaitu prior tertarik ke 50:50.
+- Oleh itu penemuan P20 (prior lari merosakkan mixed) **tidak** menjelaskan prestasi R4 secara terus, dan kaedah "kawal prior" tidak dijangka memberi keuntungan besar pada pw3b dalam bentuk yang sama.
+- Korelasi lebihan lawan AUC yang positif (≈ +.4) bercanggah dengan arah "prior lari merosakkan". Ia berkemungkinan dikelirukan oleh strata dan kekuatan isyarat sasaran: sasaran dengan pemisahan kuat boleh mempelajari prior yang lebih tajam. Ia bukan bukti sebab-akibat.
+- **Had:**
+  - σ(π) ialah prior, bukan pecahan tugasan posterior;
+  - identiti komponen tidak berlabel, jadi "majoriti" diambil sebagai max;
+  - satu checkpoint bagi setiap seed;
+  - analisis post hoc.
+
+  Tiada dakwaan tentang SemCor, THRML atau hardware.
