@@ -51,6 +51,11 @@ class Measurement(unittest.TestCase):
         self.assertEqual(D.window_decision(cm, .3, .001, 1.0, {'complete_excursions': 5, 'ensembles_with_minority': 32})['decision'], 'inconclusive')
         self.assertEqual(D.window_decision(np.random.default_rng(2).uniform(0, 1, 32), .3, .001, 1.0, mstat)['decision'], 'inconclusive')
 
+    def test_zero_interval_is_inconclusive(self):
+        mstat = {'complete_excursions': 100, 'ensembles_with_minority': 32}
+        self.assertEqual(D.window_decision(np.zeros(32), .01, .001, 1.0, mstat)['decision'], 'inconclusive')
+        self.assertEqual(D.window_decision(np.ones(32), .99, .001, 1.0, mstat)['decision'], 'inconclusive')
+
     def test_two_state_stationary(self):
         x = D.two_state(.1, 10, 20, np.random.default_rng(0)); self.assertAlmostEqual(float(x.mean()), .1, delta=.01)
 

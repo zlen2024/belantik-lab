@@ -113,7 +113,9 @@ def logit(p):
 
 
 def window_decision(chain_means, r, alpha_w, rhat, mstats):
-    L, U, mu, se = interval(chain_means, alpha_w); lo = -math.inf if L <= 0 else logit(L) - logit(r); hi = math.inf if U >= 1 else logit(U) - logit(r)
+    L, U, mu, se = interval(chain_means, alpha_w)
+    lo = -math.inf if L <= 0 else (math.inf if L >= 1 else logit(L) - logit(r))          # endpoints outside (0,1) are infinite (spec R5d.4)
+    hi = math.inf if U >= 1 else (-math.inf if U <= 0 else logit(U) - logit(r))
     diag_ok = rhat <= RHAT_MAX and mstats['complete_excursions'] >= MIN_EXC and mstats['ensembles_with_minority'] >= MIN_ENS
     if not (math.isfinite(lo) and math.isfinite(hi)) or not diag_ok or not math.isfinite(se):
         dec = 'inconclusive'
