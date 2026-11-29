@@ -1630,3 +1630,99 @@ Selain `prior_runaway_supported` dan `prior_not_cause`, critic Opus dipanggil (d
 - **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
 - SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning.
 - **Langkah seterusnya yang berasingan:** kaedah tanpa oracle (regularisasi prior atau prior berhad yang dipelajari) dan sebarang pemindahan ke R4/pw3b memerlukan pindaan dan keputusan pengguna sendiri.
+
+## Pindaan 21 (29 November 2026): kaedah prior tanpa oracle (prior warm-up) pada generator baharu (keputusan pengguna "Ya, draf P21")
+
+> **Status: beku.** Dibekukan oleh commit ini (keputusan pengguna "Ya, pradaftar P21") sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Verdict P9–P20 tidak diubah.
+
+**Latar.** P20 (`prior_runaway_supported`) menunjukkan membekukan π = 0 pada semua center memulihkan mixed (.575 → .856). Namun π = 0 ialah maklumat oracle, dan ia merosakkan center 90:10 (bal −.13 hingga −.15) serta menambah perpecahan palsu. Terra (`notes/TERRA_P20_REVIEW.md` §5) mencadangkan kaedah tanpa oracle: prior masih dipelajari tetapi dikekang dengan satu aturan yang dipilih sebelum EVAL, diuji pada generator baharu, dengan kawalan P20 dilatih semula.
+
+**Kaedah yang dipilih (satu, sebelum EVAL): prior warm-up.**
+- π dibekukan pada nilai init 0 bagi **3000 update pertama** (separuh bajet), kemudian dilepaskan untuk 3000 update baki.
+- Rasional [Inferens, daripada P19 critic]: prior lari sebelum emisi (κ) membawa maklumat sense. Jika pemisahan emisi terbentuk dahulu, prior boleh mempelajari prevalens sebenar (90:10) tanpa lari pada center 50:50.
+- Ia **bukan oracle**, kerana π = 0 hanyalah init simetri yang sama dengan resipi asal. Tiada maklumat prevalens digunakan.
+
+**Soalan:** pada generator baharu, adakah prior warm-up mendapatkan semula sebahagian besar manfaat P20 pada mixed **tanpa** kos 90:10 dan satu-sense yang dibawa oleh π = 0?
+
+Ia sintetik sahaja.
+
+### P21.1 Data
+
+- `generate17` (struktur P17 tepat), dengan **seed generator baharu** g ∈ {20261221, …, 20261225}. Seed ini tidak pernah digunakan dalam P9–P20, post hoc atau critic.
+- Keadaan **`pure` dan `mixed`**.
+- **Sasaran penilaian:**
+  - center 10–19 (50:50, penentu);
+  - center 20–29 (90:10, kos);
+  - center 0–9 (satu-sense, perpecahan palsu).
+- Oracle diperiksa seperti biasa.
+
+### P21.2 Arm dan latihan
+
+Semua arm menggunakan objective leave-one-out asal, `init_params(seed, 70, 300, 'IB2')`, resipi beku Pindaan 10 (6000 update, batch 128, Adam .01, clip 5, `batches(n, seed, 6000)`), seed 17/29/43, dan `optimise_masked` (P18).
+
+| Arm | Topeng gradient π | Peranan |
+|---|---|---|
+| **LOO** | tiada (π bebas) | rujukan, P17 dilatih semula |
+| **LOO-π0** | 0 sepanjang 6000 update | kawalan oracle, P20 dilatih semula |
+| **LOO-warm** | 0 bagi update 1–3000, kemudian 1 | **kaedah penentu** |
+
+- Topeng diubah pada update 3001 tanpa menetapkan semula keadaan Adam. Moment π ialah 0 kerana gradient sebelum itu ialah 0.
+- **Jumlah:** 3 arm × 5 g × 2 keadaan × 3 seed = **90 latihan**.
+- **Rekod tambahan setiap latihan:** pecahan update dengan norma gradient (selepas topeng) > 5, iaitu kadar clipping. Rekod diambil bagi update 1–3000 dan 3001–6000 secara berasingan.
+
+### P21.3 Penilaian
+
+Penilaian sama dengan P17 §17.3: AUC_bal per seed ialah min atas center sasaran. Gate R3 (i) ialah min-seed − .5 ≥ .5 · (oracle − .5) pada center 10–19.
+
+**Kontras** (berpasangan mengikut generator; 5 unit):
+- **utama:** `Δw_g` = LOO-warm(`mixed`) − LOO(`mixed`), center 10–19;
+- **kos 90:10:** `C_g` = LOO-warm − LOO, AUC_bal 90:10 center 20–29, purata `pure` dan `mixed`;
+- **replikasi P20:** `Δπ_g` = LOO-π0(`mixed`) − LOO(`mixed`).
+
+### P21.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Oracle AUC_bal 50:50 < .90 dalam mana-mana (g, keadaan) | `generator_invalid` |
+| 1 | LOO-π0 `mixed` lulus gate < 4/5, **atau** LOO `mixed` lulus gate > 1/5 | `p20_not_replicated` (warm dilapor secara deskriptif sahaja) |
+| 2 | LOO-warm `pure` lulus gate < 4/5 | `warm_breaks_pure` |
+| 3 | LOO-warm `mixed` lulus gate ≥ 4/5, `Δw_g` > 0 bagi ≥ 4/5, min `Δw` ≥ .10, dan min `C` ≥ −.05 | `nonoracle_prior_works` |
+| 4 | Seperti 3 tetapi min `C` < −.05 | `nonoracle_works_with_cost` |
+| 5 | `Δw_g` > 0 bagi ≥ 4/5 dan min `Δw` ≥ .05 | `nonoracle_partial` |
+| 6 | \|min `Δw`\| < .03 | `nonoracle_no_effect` |
+| 7 | Selainnya | `nonoracle_ambiguous` |
+
+Selain `nonoracle_prior_works` dan `nonoracle_no_effect`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif wajib:**
+- **pecahan manfaat oracle yang didapati semula:** min `Δw` / min `Δπ` pada mixed;
+- 90:10 bal, aa dan **bb** bagi ketiga-tiga arm;
+- perpecahan palsu center 0–9;
+- penggunaan komponen minoriti center 10–19;
+- **skew prior** |σ(π) − .5| center 10–19 dan prior majoriti center 20–29 berbanding .9;
+- |κ| min center 0–9 dan 10–19;
+- CE asal center 0–29;
+- kadar clipping bagi setiap separuh latihan dan setiap arm;
+- masa.
+
+**Dakwaan yang dibenarkan:**
+- Jika `nonoracle_prior_works`: "Pada generator sintetik baharu, menangguhkan pembelajaran prior selector (warm-up separuh bajet) memulihkan pemisahan sense IB2 bagi anchor bercampur tanpa kos 90:10 melebihi .05, tanpa maklumat prevalens."
+- Jika `nonoracle_works_with_cost`: dakwaan yang sama, dengan kos 90:10 dinyatakan.
+
+**Tidak dibenarkan:**
+- bahawa warm-up ialah tetapan optimum (hanya satu nilai diuji);
+- apa-apa tentang R4/pw3b, teks sebenar, SemCor, THRML atau hardware.
+
+### P21.5 Persekitaran, bajet dan larangan
+
+- **Tier:** rujukan klasik (float64, enumerasi tepat). Tiada THRML atau hardware.
+- **Pelaksanaan:** tempatan. P20 mengukur ≈ 18.8 s per latihan, jadi 90 latihan ≈ 28 min. Jika unjuran > 30 min selepas 5 latihan pertama, run dihentikan dan dibawa kepada pengguna (Modal memerlukan kelulusan dan anggaran kos berasingan).
+- **Fixture sebelum run:**
+  - LOO-warm memberi trajectory sama tepat dengan LOO-π0 bagi update 1–3000, kemudian π mula bergerak;
+  - LOO tanpa topeng sama tepat dengan `optimise_portable`;
+  - kadar clipping dikira daripada norma yang betul;
+  - generator baharu berbeza daripada P17 tetapi mempunyai struktur yang sama;
+  - jadual keputusan.
+- **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
+- SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning: panjang warm-up 3000 ditetapkan di sini dan tidak diubah selepas melihat EVAL.
+- **Langkah berasingan:** pemindahan ke R4/pw3b memerlukan pindaan dan keputusan pengguna sendiri.
