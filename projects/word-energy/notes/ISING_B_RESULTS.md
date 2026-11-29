@@ -826,3 +826,75 @@ Data: kolam penuh PW-TRAIN (549,911 window, 270 artikel), kunci `train_*` sahaja
 - kaitan R4 melalui IB2s − B2 sahaja.
 
 Ini memerlukan keputusan pengguna.
+
+## Pindaan 19: soft berbanding hard — `hard_breaks_pure` (critic dipanggil)
+
+Run keputusan: `ising-b-p19-decision` = `50a268dd50ce4660983a81031e697f70`. Spec: commit `49c971a`; kod: `2a1bc73`.
+
+Pelaksanaan [Ukur]:
+- tier klasik;
+- 60 latihan di CPU tempatan, ≈ 18.5 s setiap satu (jumlah 18.5 min, maksimum 19.6 s);
+- tanpa Modal dan tanpa kos;
+- data P17 digunakan semula dengan hash disemak;
+- rujukan LOO ialah checkpoint IB2 P17, dimuat dengan hash disemak.
+
+### AUC_bal 50:50 (min 3 seed) [Ukur]
+
+| g | pure: LOO / soft / hard | mixed: LOO / soft / hard |
+|---|---|---|
+| 20261211 | .991 / .989 / .717 | .581 / .511 / .492 |
+| 20261212 | .988 / .984 / .694 | .578 / .520 / .508 |
+| 20261213 | .994 / .992 / .705 | .579 / .507 / .508 |
+| 20261214 | .987 / .987 / .683 | .564 / .499 / .495 |
+| 20261215 | .988 / .985 / .709 | .573 / .503 / .501 |
+
+Gate (i) lulus [Ukur]:
+- soft-pure 5/5, soft-mixed 0/5;
+- hard-pure **0/5**, hard-mixed 0/5.
+
+Kontras hard − soft [Ukur]:
+- pure: min **−.286**, negatif dalam 5/5;
+- mixed: min −.007, negatif dalam 4/5.
+
+Verdict beku: **`hard_breaks_pure`** (aturan 2).
+
+### Deskriptif [Ukur] (min 5 g × 3 seed)
+
+- **Penggunaan komponen minoriti, center 10–19** (pure / mixed):
+  - LOO .476 / .100;
+  - soft .477 / .020;
+  - hard .165 / **.0002**.
+- **|κ| min center 10–19** (pure / mixed):
+  - LOO 4.35 / 1.72;
+  - soft 2.37 / .13;
+  - hard 2.88 / 1.95.
+- **90:10 bal** (pure / mixed):
+  - LOO .795 / .889;
+  - soft .573 / .589;
+  - hard .803 / .822.
+- **soft − LOO:** pure ≈ −.002 hingga 0. Pada mixed nilainya −.059 hingga −.072 dalam 5/5 generator.
+- **CE asal center 0–29** (pure / mixed):
+  - LOO 4.566 / 4.500;
+  - soft 4.544 / 4.521;
+  - hard 4.568 / 4.479.
+- **Perpecahan palsu center 0–9** (pure): LOO .146, soft .012, hard .008.
+
+### Tafsiran [Inferens]
+
+- Hard assignment gaya MSSG **merosakkan** pemisahan pada pure, iaitu kes yang berjaya dengan LOO dan soft. Ia juga tidak membantu mixed. Bacaan paling selaras ialah component collapse: pada mixed, hampir semua window EVAL jatuh pada satu komponen.
+- Surrogate soft itu sendiri sama dengan LOO pada pure, tetapi lebih teruk pada mixed. Selector center 10–19 hampir mati pada mixed (|κ| .13). Jadi menghentikan gradient melalui posterior mengubah latihan, seperti amaran Terra.
+- Soft juga menjatuhkan 90:10 kepada ≈ .57–.59.
+- Ini tidak mengenal pasti mekanisme. Hard boleh gagal kerana:
+  - init κ kecil, jadi argmax awal ditentukan oleh hingar;
+  - tiada mekanisme yang menghalang satu komponen memonopoli.
+
+  Kedua-duanya belum diuji. Keputusan ini sintetik sahaja, dan tiada dakwaan tentang R4, teks, THRML atau hardware.
+
+**Status:** critic Opus (dengan Lean) dipanggil mengikut aturan P19.4 dan AGENT.md. Placeholder Terra: `notes/TERRA_P19_REVIEW.md`.
+
+## D19b: dihentikan oleh aturan masa (belum ada bacaan)
+
+- [Ukur] Semakan sintetik V0 (run `e513d3fae03c4e6f8cc5fb4cc17da6f7`) lulus: median R3 pure 1.005, p75 .487, mixed .137.
+- [Ukur] Pada pw3b, selepas 3 sasaran, unjuran masa ialah **56 min (> 30 min)**. Run berhenti sendiri mengikut §D19b.7, dan tiada skor pw3b yang dilog.
+- Tiga sasaran pertama dicetak ke log konsol sahaja. Ia bukan keputusan dan tidak digunakan.
+- Pemindahan ke Modal, atau kebenaran untuk run tempatan yang lebih panjang, memerlukan keputusan pengguna.
