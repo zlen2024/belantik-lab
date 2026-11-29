@@ -898,3 +898,14 @@ Verdict beku: **`hard_breaks_pure`** (aturan 2).
 - [Ukur] Pada pw3b, selepas 3 sasaran, unjuran masa ialah **56 min (> 30 min)**. Run berhenti sendiri mengikut §D19b.7, dan tiada skor pw3b yang dilog.
 - Tiga sasaran pertama dicetak ke log konsol sahaja. Ia bukan keputusan dan tidak digunakan.
 - Pemindahan ke Modal, atau kebenaran untuk run tempatan yang lebih panjang, memerlukan keputusan pengguna.
+
+## P19: tafsiran disemak selepas critic Opus (`notes/P19_CRITIC.md`, run `p19-critic-diagnostics` = `ddbf5ae9b72b4809a8bcf1b1439dfec3`, post hoc)
+
+- [Ukur] Tiada bug pelaksanaan ditemui. Surrogate, `stop_gradient`, paksi one-hot, pemecah seri, normalisasi dan mask semuanya disemak. Gradient π analitik sama dengan autodiff (beza ≤ 3e-18).
+- [Ukur] Pada init, gradient hard ≈ 11× soft pada κ dan ≈ 80× pada π. Tugasan awal didorong hingar (pecahan z = 0 ialah .536).
+- [Ukur] Checkpoint beku menunjukkan **prior π lari** pada center 10–19: |σ(π) − .5| bagi hard ialah .33 (pure) dan .499 (mixed). Bagi LOO .04 (pure) dan **.37 (mixed)**, jadi LOO asal juga condong pada mixed.
+- [Ukur, post hoc, TRAIN sahaja, g = 20261211, 1–2 seed] Apabila π dibekukan pada 0, keselarian hard naik ke .975 (pure) dan .85/.70 (mixed). LOO-π0 pula memberi .98 (pure) dan .91/.89 (mixed), berbanding .57 dengan π bebas.
+- [Lean] `theory/P19Critic.lean` mengandungi 6 teorem dan dibina semula secara bebas (exit 0, tanpa `sorry`, axiom standard sahaja). Teorem itu merangkumi: LOO CE = −log Σ q p; surrogate soft ialah had atas LOO CE (Jensen); tiada titik pegun bagi prior apabila semua tugasan hard jatuh pada satu komponen; dan tugasan hard terkunci apabila π > Σ|Δ|.
+- [Inferens] Kegagalan hard terutamanya disebabkan oleh sebutan prior log ρ dalam surrogate, bukan "kredit hard" itu sendiri. Hipotesis kredit berasaskan konteks masih belum diuji, bukan disangkal. Pesaing paling kecil: kegagalan mixed dalam P17/P19 sebahagian besarnya datang daripada prior π yang lari pada center sasaran.
+- [Inferens] Amaran: π = 0 ialah prevalens sebenar 50:50, jadi kawalan itu membocorkan maklumat oracle. Ia ialah kawalan diagnostik, bukan kaedah.
+- **Tindakan seterusnya (cadangan critic; perlu keputusan pengguna):** pradaftar P20 dengan π dibekukan pada 0 bagi semua center, untuk dua arm (LOO-π0 dan hard-π0), pada P17 pure/mixed (60 latihan, ≈ 19 min tempatan). Kontras utama: LOO-π0 − LOO pada mixed. Kos 90:10 dilaporkan.
