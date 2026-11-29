@@ -1952,3 +1952,36 @@ Gate beku:
 | H_trap | mana-mana seed memberi R-hat > 1.05 dan min rantai bimodal |
 
 Perlu kelulusan pengguna (6 job Modal).
+
+## Z1G-W — keputusan (Pindaan 34, 30 November 2026)
+
+**Verdict: `wrep_h_slow`** (aturan 3). MLflow `z1gw-wstar` = `1290632b90434cf89922cf6c91e5443e`. Butiran dalam `.z1gw_results.json`; trace cold penuh dalam `.z1gw_traces.npz` (SHA-256 setiap job direkod).
+
+**Semakan sebelum run [Ukur/Lean]:**
+- Lean `Z1GptSwap.lean` dan `Z1GptCritic.lean`: exit 0 (disemak secara automatik).
+- Regresi P33 dengan rule yang ditampal: `gadget_pt_partial`.
+- Kesetaraan tempatan lawan Modal (`N_SEG` 200): `chain_means` dan hash trace sama tepat.
+- 6 baris unik, z finite, SE > 0.
+
+**W\*** (oracle .0257; 32 ensemble; 500 + 8000 segmen × 2 sapuan) [Ukur]:
+
+| Arm | Seed | Min | z | R-hat | ESS | τ (segmen) | Rantai outlier |
+|---|---|---|---|---|---|---|---|
+| gadget `pt_state` | 1 | .0232 | −0.89 | 1.013 | 2,869 | 89 | 0 |
+| gadget `pt_state` | 2 | .0284 | 0.71 | 1.019 | 1,915 | 134 | 1 (\|z_c\| 4.15) |
+| gadget `pt_state` | 3 | .0243 | −0.34 | 1.017 | 1,629 | 157 | 0 |
+| `pt_orig` | 1 | .0255 | −0.11 | 1.003 | 9,245 | 28 | 0 |
+| `pt_orig` | 2 | .0274 | 1.21 | 1.004 | 12,171 | 21 | 0 |
+| `pt_orig` | 3 | .0272 | 0.88 | 1.004 | 8,787 | 29 | 0 |
+
+**Nisbah τ gadget/asal** mengikut seed: 3.2, 6.4, 5.4. Mediannya **5.4**, dalam julat beku [2, 8].
+
+Round trip PT hampir sama (gadget ≈ 2,480–2,530 lawan asal ≈ 2,584–2,604 setiap rantai).
+
+**Bacaan [Inferens].**
+- Dengan run 4× lebih panjang, gadget PT bertumpu pada W\* bagi ketiga-tiga seed, dan tiada bias dikesan (|z| ≤ 0.89).
+- Gadget bercampur kira-kira 3–6× lebih perlahan per segmen berbanding graf asal. Ladder bukan punca, kerana round trip hampir sama. Ini selari dengan H_slow: spin bantu dan kemas kini 2-warna menambah autokorelasi pada h.
+- Kegagalan W\* dalam P33 paling mungkin akibat bajet yang terlalu pendek untuk τ ini, bukan rantai terperangkap. Satu rantai outlier pada seed 2 (|z_c| 4.15, dalam rantai yang bertumpu) dicatat sebagai deskriptif.
+- **Skop:** satu window, simulator THRML. Nisbah τ ialah per segmen PT, bukan per unit masa atau tenaga pada cip; satu sapuan gadget hanya 2 blok, berbanding 7 bagi graf asal.
+
+Critic tidak wajib, kerana verdict 3.
