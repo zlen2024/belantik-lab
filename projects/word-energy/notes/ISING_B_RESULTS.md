@@ -1492,3 +1492,13 @@ Verdict beku: **`pt_not_converged_realistic`** (aturan 2).
   1. sebelum run, setiap window dikelaskan daripada exact: **boleh diukur** jika N·min(r, 1 − r) ≥ 50, selainnya `unresolvable_at_budget` (tidak menentukan gate);
   2. bagi window yang boleh diukur, gate berdasarkan ralat log-odds dengan selang berasaskan ekskursi, bukan z plug-in;
   3. titik mula tersebar dibaiki, dan fixture ditambah untuk menyemak h selepas sapuan pertama.
+
+**Pembetulan R5c selepas ulasan Terra (`notes/TERRA_R5C_REVIEW.md`):**
+- [Ukur] **Pepijat seed:** `run_job` mengira seed sebagai `int.from_bytes(gid, little) % 2**31`. Semua gid bermula dengan `2026`, jadi **ke-60 window berkongsi satu seed** (909258802) bagi setiap arm. Kebebasan antara window tidak boleh diandaikan. Ia tidak membatalkan batas satu-window.
+- [Ukur] **Percanggahan spec–kod:**
+  - §R5c.4 meletakkan syarat 60 z/SE > 0 (`invalid_run`) **sebelum** gate degenerasi, tetapi kod memeriksa degenerasi dahulu.
+  - Kod juga membenarkan R-hat = ∞ bagi baseline, walaupun prosa menyatakan "semua finite".
+  - Verdict sejarah dikekalkan, tetapi bacaan literal jadual boleh memberi `invalid_run`.
+- [Ukur] Kumpulan titik mula dalam diagnostik critic ialah 1024 setiap kumpulan, bukan 2048. Sebahagian replika panas mempunyai 0 flip pada sekurang-kurangnya satu chain, jadi "semua replika panas bercampur" terlalu kuat.
+- [Inferens] Dakwaan "mustahil walaupun sampler sempurna" dibaca sebagai **amat tidak mungkin** (≤ 3.7e-4), bukan mustahil mutlak. "z ialah hingar" bermaksud konsisten dengan hingar, bukan bukti bias sifar. "Kebanyakan window tidak memerlukan PT" ialah hipotesis.
+- [Inferens] PT adaptif dan bridge/MBAR untuk ekor ekstrem ialah kajian berasingan.
