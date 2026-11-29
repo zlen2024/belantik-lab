@@ -683,3 +683,32 @@ Jadi saiz sampel sahaja tidak menerangkan lantai tinggi dalam pw3b.
 - guna kolam penuh PW-TRAIN (bukan subsampel 200k), dengan bilangan calon dipadankan kepada null;
 - guna log-likelihood berlicin dan bukan TV;
 - guna kalibrasi sintetik pada V dan bilangan calon yang sama dengan pw3b.
+
+## Ulasan Terra P17 dan D17a berbanding bacaan asal
+
+Sumber: `notes/TERRA_ISING_B_P17_REVIEW.md` (HEAD `abf07cb`).
+
+**Persetujuan [Ukur/Inferens].**
+- Padanan P17 disemak semula secara bebas untuk kelima-lima generator:
+  - cue, k, sense dan doc sama tepat;
+  - 600 window per center;
+  - tepat 1200 window tambahan per sense;
+  - indeks batch dan pasangan penilaian sama tepat.
+- Pengangkutan Modal: 90 nama run unik, hash checkpoint sepadan, dan 89 run remote mempunyai tag hash worker.
+- Lean (fail sementara Terra): peruntukan blok berjumlah 1200/600, dan kontras marginal center berlawanan ialah `(2p−1)(a−b)`. Exit 0, axiom standard.
+- D17a "tidak bermaklumat untuk mengelaskan ketulenan" diterima sebagai adil.
+
+**Pembetulan dan pengehadan.**
+- **Erratum pendedahan [Ukur].** "Pendedahan per sense = 1500" ialah **jangkaan**. Jumlah tepat ialah 1200 + bilangan window sense itu pada center asal, iaitu **1472–1528**. Ia tetap sama antara keadaan yang dipadankan.
+- **p75 melepasi gate 5/5 [Ukur].** AUC p75 .82–.92 berbanding gate ≈ .745. Ini tidak ditekankan dalam bacaan asal. Jadi **ketulenan sempurna tidak diperlukan**. `purity_needed` dihadkan kepada perbandingan pure berbanding mixed 50:50.
+- **"Ketulenan menentukan" terlalu kuat [Inferens].** Intervensi itu juga mengubah perkara berikut:
+  - kontras marginal antara ID center tambahan (sifar pada p = .5);
+  - bilangan center satu-sense;
+  - gradient bersama.
+
+  Pesaing terkecil ialah: center tambahan p > .5 mempunyai marginal cue yang berbeza, dan code cue berkongsi mempelajari kontras itu. Pengoptimuman (κ/π, simetri init, clipping global) belum disingkirkan.
+- **Ujian pembeza yang dicadangkan.** Bekukan κ = π = 0 bagi center tambahan sahaja, kemudian bandingkan pure dengan mixed.
+- **Kelemahan kod D17a [Ukur].** `I_null` dibahagi dengan siling label **sebenar**, bukan siling null. Hanya satu permutasi dibuat bagi setiap sasaran, jadi ketidakpastian null tidak diukur. Petunjuk 14/15 kekal deskriptif sahaja.
+- **Baki risiko Modal.** Nama output tidak memasukkan hash kod atau ID cubaan. Ia perlu dibaiki jika Volume digunakan semula dengan kod berubah.
+
+**Tindakan seterusnya (Terra):** pradaftar diagnostik anchor PW-TRAIN yang dikalibrasi dan dinilai pada bahagian TRAIN terpisah mengikut artikel. Ia menggunakan permutasi berulang, simulasi yang dipadankan dengan N, vocab dan bilangan calon pw3b, serta laporan liputan, tanpa latihan dan tanpa PW-EVAL.
