@@ -1919,3 +1919,36 @@ Paper 2608.01615 §II.2.2 menganggarkan flashing lebih mahal daripada readout (r
 - ladder dan cutoff tidak diubah.
 
 Verdict P33 tidak berubah.
+
+### Critic Opus pada Z1G-PT (`Z1GPT_CRITIC.md`)
+
+Verdict `gadget_pt_partial` ditranskripsi dengan betul dan tidak berubah.
+
+**Kegagalan W\* ialah pencampuran yang lebih perlahan, bukan bias** [Ukur/Inferens]:
+- Bagi readout binari h, split-R-hat ≈ √(1 + (τ−1)/h). Formula ini sepadan dengan kesemua 12 baris; bagi W\* ia meramal 1.051, dan yang direkod ialah 1.057. Gate R-hat ≤ 1.05 setara dengan τ ≲ 103 segmen.
+- Gadget PT pada W\* memberi τ ≈ 106–119, berbanding τ ≈ 27 bagi `pt_orig`.
+- Dalam surrogate dua-keadaan pasca-hoc (C = 32, p = .0257, τ = 106), R-hat melebihi 1.05 dalam 54% replikasi. Jadi lulus atau gagal pada W\* sebahagian besarnya ditentukan oleh hingar.
+
+**Semakan kod:** tiada pepijat ditemui, dan |z| ≤ 1.73 pada semua window.
+
+**Jurang rekod:** `chain_means` dan flip setiap rantai bagi arm gadget tidak disimpan. Oleh itu kemungkinan rantai terperangkap tidak dapat ditolak daripada rekod.
+
+**Hipotesis:**
+- **H_slow:** sasaran betul, tetapi τ kira-kira 4× lebih panjang kerana spin bantu memperlahankan pencampuran dalam setiap rung. Ladder bukan penghalang, sebab kadar swap dan round trip hampir sama dengan graf asal.
+- **H_trap:** sebahagian rantai terperangkap.
+
+**Lean** [Lean]: `theory/Z1GptCritic.lean` membuktikan marginal bantu Σ_t = 2e^{|J|}e^{Jxy} bagi x, y ∈ {±1}, dengan andaian cosh(2a) = e^{2|J|}, dan juga bentuk nisbahnya. Build exit 0 (disemak semula), tiada `sorry`, aksiom standard sahaja.
+
+**Tindakan seterusnya (tambah kawalan):** run W\* sahaja, sejajar dengan cadangan Terra:
+- arm `pt_state` gadget dan `pt_orig`, 3 seed bebas setiap satu;
+- `N_SEG` = 8000;
+- simpan trace setiap rantai dan bilangan flip.
+
+Gate beku:
+
+| Hipotesis | Disokong jika |
+|---|---|
+| H_slow | semua 3 seed gadget lulus (R-hat ≤ 1.05, ESS ≥ 400, \|z\| ≤ 4) dan τ_gadget/τ_orig ∈ [2, 8] |
+| H_trap | mana-mana seed memberi R-hat > 1.05 dan min rantai bimodal |
+
+Perlu kelulusan pengguna (6 job Modal).
