@@ -2440,3 +2440,68 @@ W\*, M = 20 run PT-normal dan M = 10 run PT-long, prosedur PT R5d, diagnostik, j
 - Kalibrasi di CPU tempatan.
 - 30 run PT di Modal CPU, ditambah satu semakan kesetaraan tempatan lawan Modal. Anggaran kos < $0.15.
 - **Fixture:** selang baharu (pemetaan endpoint, kes tak terhingga) dan keunikan seed.
+
+## Pindaan 29 — R5g (30 November 2026): audit replikasi antara-run bagi kaedah per-window R5d (keputusan pengguna "Draf audit antara-run")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run (keputusan pengguna "Ya, pradaftar dan run"). Verdict R5–R5f tidak diubah.
+
+**Latar.** Terra (`TERRA_R5F_REVIEW.md` §2 dan §5) menyatakan bahawa R5f tidak membuktikan sama ada selang dalam-run R5d (16 pasangan ensemble dalam satu run, Bonferroni α_w = .05/42) boleh dipercayai di luar W\*. Terra mencadangkan audit replikasi antara-run pada subset kecil window yang dipilih secara tetap: mudah, keras dan hampir margin. Setiap run perlu menyimpan 32 `chain_means` dan selang per-run. Liputan, keputusan dan ketidakpastian binomial dilaporkan.
+
+**Soalan.** Merentas run PT bebas, berapa kerap selang kebarangkalian per-run R5d `[L, U]` meliputi r exact? Adakah keputusan per-window R5d stabil antara run?
+
+### R5g.1 Subset (peraturan tetap, ciri pra-run sahaja; keputusan R5d tidak digunakan)
+
+Kolam ialah 42 window R5d yang boleh diukur, iaitu N·min(r, 1 − r) ≥ 50. Pemilihan dibuat mengikut susunan berikut, dengan pendua dibuang:
+
+1. **Hampir sempadan ukuran:** 3 window dengan N·min(r, 1 − r) terkecil. Hasilnya grid 2 (20261221:pure:c10:k2, Np 63), 22 (20261222:mixed:c20:k2, Np 64) dan 4 (20261221:pure:c20:k2, Np 87).
+2. **Keras:** 3 window dengan Σ|κ_w| terbesar yang belum dipilih. Hasilnya grid 38 (W\*, 9.00), 10 (20261221:mixed:c20:k2, 6.81) dan 28 (20261223:pure:c20:k2, 5.48).
+3. **Mudah:** 3 window pertama mengikut indeks grid dengan Σ|κ_w| di bawah median kolam (2.84). Hasilnya grid 0, 1 dan 12.
+
+Jumlahnya **9 window**. Senarai ini dikira daripada exact r dan κ sahaja, dan dibekukan di sini.
+
+### R5g.2 Run
+
+- Bagi setiap window, **R = 10 run PT bebas** dengan prosedur R5d tepat: tangga, Δ_s, swap DEO, titik mula bersyarat, 32 ensemble dan 500 + 2000 segmen.
+- **Seed baharu:** `fold_in(key(29), grid_index·100 + run)` dan `SeedSequence([29, grid_index, run])`, semuanya unik.
+- **Setiap run menyimpan:** 32 `chain_means`, R-hat, ekskursi, ensemble yang menyumbang, dan keputusan R5d per-window, iaitu selang [L, U] dan keputusan log-odds dengan α_w = .05/42.
+- Jumlah: 9 × 10 = **90 job Modal CPU**. Anggaran kos < $0.15. Semakan kesetaraan tempatan lawan Modal membandingkan 32 `chain_means`, bukan min sahaja.
+
+### R5g.3 Ukuran
+
+- **Liputan per-run:** sama ada [L, U] meliputi r exact, bagi setiap (window, run). Lapor:
+  - liputan terkumpul, dengan selang Clopper–Pearson 95%;
+  - liputan setiap window (x/10);
+  - liputan setiap kategori.
+- **Kestabilan keputusan:** taburan `pass_equivalent`, `inconclusive` dan `fail_outside` bagi setiap window merentas 10 run.
+- **Antara-run (estimator R5f):** selang-t pada min r̂ (df = 9) dipetakan ke log-odds, dan dikelaskan sebagai `no_minority_bias_detected`, `within_margin`, `outside_margin` atau `inconclusive`. Ini deskriptif.
+- Rujukan nominal: liputan per-run yang diharapkan ialah 1 − α_w ≈ .9988, jika selang sah.
+
+### R5g.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Grid tidak lengkap atau ada pendua, seed tidak unik, nilai yang diperlukan bukan finite (NaN; R-hat = ∞ dibenarkan sebagai kegagalan diagnostik dan dikira sebagai `inconclusive`), atau semakan pemetaan gagal | `invalid_run` |
+| 1 | Liputan terkumpul < .90, **atau** mana-mana window ≤ 5/10 | `r5d_intervals_anticonservative` |
+| 2 | Liputan terkumpul ≥ .95 **dan** setiap window ≥ 8/10 | `r5d_intervals_reliable_on_subset` |
+| 3 | Selainnya | `r5d_intervals_partially_reliable` |
+
+**Bacaan sekunder (tidak menentukan verdict):** mana-mana window dengan estimator antara-run `outside_margin` dilaporkan sebagai **"bias PT antara-run dikesan"**.
+
+Selain `r5d_intervals_reliable_on_subset`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Dakwaan yang dibenarkan:** "Pada 9 window yang dipilih secara tetap (mudah, keras, hampir sempadan ukuran), selang per-run R5d meliputi exact pada x/90 run [selang Clopper–Pearson]."
+
+**Tidak dibenarkan:**
+- generalisasi ke 42 window atau ke luar grid;
+- semakan semula verdict R5d;
+- dakwaan tentang cip.
+
+### R5g.5 Persekitaran dan fixture
+
+- `thrml_simulator`, `remote_simulator` (Modal CPU). Data sintetik sahaja. Larangan sedia ada kekal.
+- **Fixture:**
+  - pemilih subset menghasilkan tepat 9 window di atas daripada ciri pra-run;
+  - liputan dan Clopper–Pearson diuji pada kes yang diketahui;
+  - jadual keputusan, termasuk kes kosong, NaN, pendua dan R-hat ∞;
+  - keunikan seed;
+  - `chain_means` disimpan dan dibandingkan dalam semakan kesetaraan.
