@@ -1,0 +1,108 @@
+{
+ "cells": [
+  {
+   "L": 3,
+   "rho": 1.0,
+   "no_minority_bias_detected": 0.9535,
+   "minority_bias_within_margin": 0.0465,
+   "minority_bias_outside_margin": 0.0,
+   "minority_inconclusive": 0.0,
+   "pass": true
+  },
+  {
+   "L": 3,
+   "rho": 0.7,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 1.0,
+   "minority_bias_outside_margin": 0.0,
+   "minority_inconclusive": 0.0
+  },
+  {
+   "L": 3,
+   "rho": 0.5,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 0.0215,
+   "minority_bias_outside_margin": 0.029,
+   "minority_inconclusive": 0.9495,
+   "pass": true
+  },
+  {
+   "L": 3,
+   "rho": 0.35,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 0.0,
+   "minority_bias_outside_margin": 1.0,
+   "minority_inconclusive": 0.0
+  },
+  {
+   "L": 6,
+   "rho": 1.0,
+   "no_minority_bias_detected": 0.951,
+   "minority_bias_within_margin": 0.049,
+   "minority_bias_outside_margin": 0.0,
+   "minority_inconclusive": 0.0,
+   "pass": true
+  },
+  {
+   "L": 6,
+   "rho": 0.7,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 1.0,
+   "minority_bias_outside_margin": 0.0,
+   "minority_inconclusive": 0.0
+  },
+  {
+   "L": 6,
+   "rho": 0.5,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 0.021,
+   "minority_bias_outside_margin": 0.031,
+   "minority_inconclusive": 0.948,
+   "pass": true
+  },
+  {
+   "L": 6,
+   "rho": 0.35,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 0.0,
+   "minority_bias_outside_margin": 1.0,
+   "minority_inconclusive": 0.0
+  },
+  {
+   "L": 12,
+   "rho": 1.0,
+   "no_minority_bias_detected": 0.9425,
+   "minority_bias_within_margin": 0.0575,
+   "minority_bias_outside_margin": 0.0,
+   "minority_inconclusive": 0.0,
+   "pass": true
+  },
+  {
+   "L": 12,
+   "rho": 0.7,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 1.0,
+   "minority_bias_outside_margin": 0.0,
+   "minority_inconclusive": 0.0
+  },
+  {
+   "L": 12,
+   "rho": 0.5,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 0.0215,
+   "minority_bias_outside_margin": 0.035,
+   "minority_inconclusive": 0.9435,
+   "pass": true
+  },
+  {
+   "L": 12,
+   "rho": 0.35,
+   "no_minority_bias_detected": 0.0,
+   "minority_bias_within_margin": 0.0,
+   "minority_bias_outside_margin": 1.0,
+   "minority_inconclusive": 0.0
+  }
+ ],
+ "threshold": 0.06462019151721345,
+ "pass": true
+}
