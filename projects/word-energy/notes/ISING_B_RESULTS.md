@@ -1154,3 +1154,56 @@ Verdict beku: **`nonoracle_prior_works`** (aturan 3).
 - [Ukur] Norma gradient **selepas topeng** tidak pernah melebihi 5 dalam 90/90 history (maksimum .493). Clipping tidak aktif pada trajectory yang dilapor.
 - [Lean] Norma selepas topeng < 5 tidak mengimplikasikan norma penuh < 5 (contoh (4, 4)). Jadi dakwaan "kebimbangan clipping Terra ditolak" **terlalu kuat**. Yang sah: clipping tidak aktif pada trajectory yang dilapor. Gradient counterfactual penuh dan sumbangan keadaan Adam yang tidak di-reset belum diukur.
 - [Inferens] Bacaan 98% ialah nisbah dua purata atas 5 generator, bukan keyakinan generalisasi. Perpecahan palsu center satu-sense (.13 → .20) kekal sebagai kos yang relevan.
+
+## Pindaan 22: R4-warm — `warm_equivalent_r4`
+
+Run keputusan: `ising-b-p22-r4warm-decision` = `32015e24142f4d56adb0390d7b992f07`. Spec: commit `0af9e20` dengan erratum P22.5 (`8e8b485`).
+
+Pelaksanaan [Ukur]:
+- Tier klasik, CPU tempatan.
+- 3 latihan IB2s-warm, kira-kira 62 s setiap satu.
+- Penilaian R4 penuh: 200 permutasi null dan 1000 bootstrap.
+- Hanya kunci TRAIN pw3b dan kunci `eval_*` V3b dibaca; `gate_*` tidak dinyahmampat.
+- Rujukan B2 dan IB2s dipin ikut ID run R4.
+- **Semakan identiti fail-closed lulus.** B2 dan IB2s sama dengan R4 (≤ 1e-12) dalam semua 6 kumpulan, bagi bal/aa/bb, CI dan per seed.
+- Kadar clipping 0 dalam ketiga-tiga latihan.
+
+### Keputusan [Ukur]
+
+| random:50:50 (n = 15) | Macro AUC_bal | − null, CI95 |
+|---|---|---|
+| B2 | .580 | [+.043, +.120] |
+| IB2s | .583 | [+.047, +.125] |
+| **IB2s-warm** | **.579** | [+.047, +.118] |
+
+- `primary(IB2s-warm)` lulus.
+- **Dw = warm − IB2s = −.0035, CI95 [−.010, +.003]**, iaitu dalam ±.03.
+
+Verdict beku: **`warm_equivalent_r4`**.
+
+**Deskriptif [Ukur]:**
+- **Beza warm − IB2s dalam strata lain:**
+  - 70:30: −.009 [−.025, +.003];
+  - 90:10: −.001 [−.009, +.007].
+- **Kawalan:** IB2s-warm tidak `primary` dalam ketiga-tiga kumpulan kawalan; macro AUC .490–.505.
+- **Sasaran dengan AUC > .6:** 50:50 ialah 5/5/5 dan 70:30 ialah 2/2/2 (B2/IB2s/warm).
+- **CE held-out-cue PW-EVAL:** warm − IB2s = −.0020 [−.0033, −.0006]. Warm sedikit lebih baik, tetapi saiznya sangat kecil (7.125 lawan 7.127).
+- **Skew prior** (lebihan prior majoriti berbanding `r_train`, median; IB2s / warm):
+  - 50:50: +.064 / +.059;
+  - 70:30: −.056 / −.070;
+  - 90:10: −.292 / −.286.
+- **Bilangan sasaran-seed dengan lebihan > .2:** 3 bagi kedua-dua arm.
+
+### Tafsiran [Inferens]
+
+- Pada R4 pseudoword, warm-up prior **serasi dengan kesetaraan praktikal dalam ±.03** bagi estimand ini (min tiga seed, 15 sasaran, bootstrap sasaran). CI ini sempit, kira-kira ±.007, jadi keuntungan kecil yang bermakna tidak kelihatan.
+- Ini selaras dengan diagnostik prior R4: IB2s dalam teks tidak mengalami prior lari secara purata, jadi warm-up tidak banyak mengubahnya. Prior selepas warm-up hampir sama dengan resipi asal.
+- Manfaat P21 bergantung pada kehadiran prior lari. Generator sintetik P17 menghasilkannya, tetapi pw3b tidak. Kaedah warm-up **selamat**, iaitu tiada kerugian pada teks, tetapi **tidak membantu** pada tugas ini.
+- **Had:**
+  - satu korpus pseudoword;
+  - 15 sasaran yang sudah dilihat dalam R4;
+  - PW-EVAL ialah data pembangunan;
+  - satu panjang warm-up.
+
+  Tiada dakwaan tentang SemCor, holdout, teks sebenar di luar pw3b, THRML atau hardware.
+- Critic tidak diwajibkan oleh aturan P22.3 bagi verdict ini.
