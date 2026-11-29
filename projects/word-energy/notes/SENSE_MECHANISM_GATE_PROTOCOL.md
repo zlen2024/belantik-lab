@@ -1901,3 +1901,138 @@ Kedua-dua bacaan pertama boleh benar serentak, dan dilaporkan begitu.
   - semakan bahawa skrip hanya membaca `results.json` dan `fixture.json`, tiada `.npz`.
 - **Output:** satu run MLflow `d23-r4-audit` (tag `posthoc=true`, `exploratory=true`) dan bahagian baharu dalam `ISING_B_RESULTS.md`.
 - **Tiada tuning dan tiada pemilihan sasaran** selepas melihat hasil. Semua sasaran random yang `included` digunakan.
+
+## Pindaan 23 — R5 (29 November 2026): fixture kesetaraan IB2 classical-exact ↔ THRML (keputusan pengguna "Ya, draf R5")
+
+> **Status: beku.** Dibekukan oleh commit ini (keputusan pengguna "Ya, pradaftar R5") sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Verdict P9–P22 dan D23 tidak diubah.
+
+**Latar.**
+- Matlamat utama pengguna ialah jalan ke cip thermodynamic/probabilistic.
+- Terra (`TERRA_D23_REVIEW.md` §4–§5) mencadangkan satu fixture kecil classical-exact ↔ THRML sebelum kerja lain.
+- Benchmark pseudoword baharu (cadangan Astra) **ditangguhkan, bukan dibatalkan**. Ia masih diperlukan selepas ini sebagai bukti kelebihan semantik.
+
+**Soalan.** Bagi IB2 dengan parameter beku, adakah simulator block-Gibbs THRML memberi posterior selector dan kebarangkalian held-out-cue yang sama dengan enumerasi tepat klasik, dalam ketidakpastian Monte Carlo? Dan bahagian mana yang **tidak** boleh berada dalam graf Ising?
+
+R5 menguji kesetiaan mekanikal pada fixture sahaja. Ia tidak menguji sense bahasa, kelebihan model, kelayakan Z1 atau hardware.
+
+### R5.1 Model IB2 dan pemetaan (diisytiharkan sebelum kod)
+
+**Konvensyen.** Semua spin dalam {−1, +1}, dan THRML menyimpannya sebagai `bool` dengan `True` = +1. β = 1. Tenaga THRML ialah `E(s) = −β(Σ bᵢsᵢ + Σ Jᵢⱼsᵢsⱼ)`; tenaga lebih rendah bermaksud lebih serasi.
+
+**IB2 klasik** (`word_energy/ising_selector_b.py`). Satu window terdiri daripada center w dan cue c₁..c_k. Selector h ∈ {−1, +1}, dengan komponen z = 0 bersamaan h = +1. Setiap cue j mempunyai blok daun u_j ∈ {−1, +1}⁶. Unsur-unsurnya:
+- prior: `ρ_w(h) = σ(h π_w)`;
+- kod cue: `L_c(u) = 2.5 tanh(biases_c)·u + 2 tanh(internal_c)·P(u)`, dengan P ialah 15 pasangan i < j mengikut susunan `itertools.combinations`, dan `q_c = softmax_u L_c` atas 64 keadaan;
+- skor: `score(c|w,h) = b_c + log Σ_u q_c(u) exp((a_w + h κ_w)·u)`;
+- emisi: `p(c|w,h) = softmax_c score`, iaitu dinormalkan atas **semua V cue**. Normalizer ini ialah `Z_w(h) = Σ_c' exp(score(c'|w,h))`.
+
+**Taburan bersama bagi window dengan cue tetap** (terbitan; diuji secara numerik di R5.4):
+
+```
+log P̃(h, u_1..u_k) = (π_w/2)·h
+                    + Σ_j [ (a_w + h κ_w)·u_j + 2.5 tanh(biases_{c_j})·u_j + 2 tanh(internal_{c_j})·P(u_j) ]
+                    − k · log Z_w(h)  +  const
+```
+
+Pemalar merangkumi `b_{c_j}`, `log Σ_u exp L_{c_j}(u)` dan `log 2cosh(π/2)`; ia tidak bergantung pada (h, u).
+
+**Pemetaan ke IsingEBM THRML:**
+
+| Bahagian | Dalam graf Ising THRML? | Nilai |
+|---|---|---|
+| Nod h (1 spin) | Ya | bias `π_w/2 + Δ_w` (lihat baris normalizer) |
+| Nod daun u_{j,d} (6 per cue, satu blok bagi **setiap kejadian** cue; cue berulang mendapat salinan bebas) | Ya | bias `a_{w,d} + 2.5 tanh(biases_{c_j,d})` |
+| Tepi h – u_{j,d} | Ya | J = `κ_{w,d}` |
+| Tepi dalam daun u_{j,d} – u_{j,d'} (15 setiap cue) | Ya | J = `2 tanh(internal_{c_j,(d,d')})` |
+| **Normalizer emisi `Z_w(h)`** | **Tidak (komponen klasik eksplisit)** | Diproses seperti di bawah |
+| Normalizer kod cue `log Σ_u exp L_c(u)`, `b_c`, normalizer prior | Tidak perlu: pemalar, terbatal dalam posterior | — |
+
+**Normalizer emisi** (risiko utama Terra):
+- Sebutan `−k log Z_w(h)` bergantung pada h. Oleh sebab h ialah **satu spin binari**, sebarang fungsi f(h) sama dengan `α·h + const`, dengan `α = (f(+1) − f(−1))/2`. Jadi sebutan itu **boleh diwakili tepat sebagai bias tambahan pada h**: `Δ_w = −(k/2)[log Z_w(+1) − log Z_w(−1)]`. Ini dibuktikan dalam Lean (R5.5).
+- Nilai `log Z_w(±1)` sendiri memerlukan jumlah atas semua V cue, setiap satu dengan 64 keadaan daun. Ia **dikira secara klasik** dan dimasukkan sebagai bias. Ia bukan dihasilkan oleh graf.
+- Kenyataan jujur bagi R5:
+  - posterior adalah **bentuk Ising tepat**, dengan satu bias h yang dikira secara klasik;
+  - pengiraan normalizer pada perkakasan **belum dipetakan**;
+  - Δ_w bergantung pada k, iaitu bilangan cue dalam window.
+
+**Topologi dan block schedule:**
+- Graf bintang: h disambung kepada semua 6k nod daun, dan setiap daun ialah K6.
+- Pewarnaan sah: blok 0 = {h}; blok d+1 = {u_{j,d} : semua j} untuk d = 0..5. Ini memberi **7 blok**, kerana tiada dua nod dalam satu blok yang berjiran.
+- Jadual Gibbs dibina oleh `IsingSamplingProgram` mengikut susunan blok ini.
+
+### R5.2 Fixture (beku)
+
+1. **Mainan T:**
+   - V = 12 cue, n_c = 3 center;
+   - parameter daripada `IBm.init_params(2026, 3, 12, 'IB2')`, kemudian `kappa ← 1.5·N(0,1)` dan `pi ← (0.8, −0.5, 0)` daripada `SeedSequence([23, 1])`. Tujuannya supaya posterior tidak hampir .5;
+   - 6 window: 3 dengan k = 2 dan 3 dengan k = 3;
+   - cue dicabut daripada `SeedSequence([23, 2])` dan **termasuk satu cue berulang** dalam satu window k = 3.
+2. **Realistik S:**
+   - checkpoint P21 `loo_warm` g = 20261221, `mixed`, seed 17 (V = 300, hash disemak);
+   - center 10 (50:50);
+   - 4 window EVAL **sintetik** pertama bagi center itu, dengan k ∈ {2, 3, 4} seperti yang ada;
+   - data sintetik sahaja, tiada PW atau SemCor.
+
+### R5.3 Observable, oracle dan sampler
+
+**Oracle:**
+- (i) formula analitik IB2 (`posterior`, `cue_logp`; daun dimarginalkan secara tepat);
+- (ii) **enumerasi brute-force** semua 2^(1+6k) keadaan graf Ising yang dipetakan, dengan bias Δ_w, bagi k ≤ 3 (≤ 524,288 keadaan).
+
+**O1 — posterior selector:** `r(h = +1 | w, semua cue)`.
+- THRML: pecahan sampel h = +1.
+
+**O2 — kebarangkalian held-out-cue:** `p(c_j | w, cue lain) = Σ_h r(h | cue lain)·p(c_j | w, h)`, bagi setiap j.
+- THRML: r(h | cue lain) dianggar daripada graf tanpa daun j (Δ_w dengan k − 1).
+- `p(c_j | w, h)` dikira secara klasik.
+
+  O2 ialah **hibrid**: posterior daripada simulator, emisi yang dinormalkan daripada komponen klasik. Ia dilabel begitu.
+
+**Sampler THRML 0.1.4:**
+- `IsingEBM`, `IsingSamplingProgram` (tiada blok diklamp) dan `sample_states`;
+- init `hinton_init`;
+- C = 32 chain bebas bagi setiap window/observable, dengan kunci daripada `jax.random.key(23)` yang dipecah;
+- `SamplingSchedule(n_warmup = 1000, n_samples = 2000, steps_per_sample = 2)`.
+
+**Ketidakpastian:**
+- min bagi setiap chain; SE = sd(min chain)/√C;
+- R-hat bagi h (split-chain, dua separuh);
+- ESS berbilang chain;
+- semua mengikut `ebm-training` verification ladder rung 4.
+
+**Kawalan negatif (deskriptif):** run yang sama **tanpa** Δ_w, iaitu normalizer diabaikan. Lapor |r_exact − r_tanpaΔ| (tepat) dan perbezaan sampler. Tujuannya menunjukkan sama ada normalizer penting pada fixture ini.
+
+### R5.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | **M0 identiti pemetaan:** dalam mana-mana window k ≤ 3, r(h) daripada enumerasi brute-force graf Ising (dengan Δ_w) berbeza daripada formula IB2 > 1e-10; **atau** `model.energy` THRML berbeza daripada tenaga rujukan kita > 1e-9 pada 100 keadaan rawak bagi setiap window | `mapping_not_exact` (berhenti; tiada sampling) |
+| 1 | Mana-mana window/observable mempunyai R-hat > 1.05 atau ESS < 400 | `sampler_not_converged` (tiada dakwaan kesetaraan) |
+| 2 | Semua window: \|r̂ − r_exact\|/SE ≤ 4 bagi O1 **dan** \|p̂ − p_exact\|/SE ≤ 4 bagi O2 (SE O2 disebarkan daripada SE r̂) | `thrml_matches_exact` |
+| 3 | Selainnya | `thrml_mismatch` (critic Opus dengan Lean dipanggil, placeholder Terra) |
+
+Selain `thrml_matches_exact`, critic Opus dipanggil.
+
+**Dakwaan yang dibenarkan** (jika `thrml_matches_exact`): "Pada fixture IB2 kecil (mainan dan satu slice realistik sintetik), posterior selector yang disampel oleh simulator THRML sepadan dengan enumerasi tepat dalam ketidakpastian Monte Carlo. Normalizer emisi bergantung-h dimasukkan sebagai bias h yang dikira secara klasik; pengiraannya pada perkakasan belum dipetakan."
+
+**Tidak dibenarkan:**
+- pelaksanaan cip atau Z1;
+- kelebihan semantik;
+- pemetaan normalizer ke perkakasan;
+- kesetaraan pada saiz penuh (V = 2000, semua window).
+
+### R5.5 Lean
+
+Teorem: bagi f : ℤ → ℝ dan h ∈ {−1, 1}, `f h = ((f 1 − f (−1))/2)·h + (f 1 + f (−1))/2`. Inilah asas memasukkan normalizer sebagai bias h. Fail `theory/R5Mapping.lean`; `lake env lean` dengan exit 0 dan `#print axioms` standard. Lean membuktikan identiti ini sahaja; ia tidak membuktikan sampler atau kod JAX.
+
+### R5.6 Persekitaran, bajet dan larangan
+
+- `execution_tier = thrml_simulator`, `device_class = cpu_gpu_simulator`, `backend = thrml 0.1.4`. Oracle klasik dilog dalam run yang sama dengan label `classical`.
+- CPU tempatan sahaja: 10 window × (1 + k) program × 32 chain, dijangka beberapa minit. **Tiada Modal, Extropic, cloud berbayar atau hardware.**
+- **Fixture kod sebelum run** (rung 1–3 ladder):
+  - tenaga rujukan lawan formula IB2 pada k = 1 (enumerasi 128 keadaan);
+  - pewarnaan sah, iaitu tiada jiran dalam blok;
+  - satu chain kecil THRML pada graf 3 spin lawan enumerasi;
+  - Δ_w lawan pengiraan log Z langsung;
+  - jadual keputusan;
+  - semakan bahawa skrip tidak membaca PW, SemCor, holdout, GATE atau PW-EVAL.
+- Larangan sedia ada kekal. Spec dibekukan dahulu, dan kod di-commit sebelum run.
