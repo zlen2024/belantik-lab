@@ -1845,3 +1845,40 @@ Pada pemeriksaan primer, B2d6 lulus (LB terkumpul > 0, 3/3 seed di atas null).
 - H_supp (kesan sokongan atau kesukaran) belum diuji secara langsung.
 - Eksploratori: sasaran sudah dilihat dalam S1, dan verdict S1 kekal.
 - Kaveat Terra S1 masih terpakai: PW-EVAL dibaca semasa `build()`, dan `parse('train')` membaca teks holdout sebelum ditapis.
+
+## Z1G-PT — keputusan (Pindaan 33, 30 November 2026)
+
+**Verdict: `gadget_pt_partial`** (aturan 3). Bilangan window yang bertumpu: `pt_state` 5/6, `pt_label` 5/6, `pt_orig` 6/6. MLflow `z1gpt` = `fb379e91115e4e0d82ae268052d24715`; butiran dalam `.z1gpt_results.json`.
+
+**Fixture [Ukur/Lean]:**
+1. Gandingan bantu sama merentas 5 rung (perbezaan 0.0).
+2. |ΔE swap penuh − logik| ≤ 1.4e-14.
+3. `pt_state` dan `pt_label` sama secara bit, dalam fixture pendek dan juga **dalam keenam-enam run penuh**.
+4. Lean `theory/Z1GptSwap.lean`: exit 0, aksiom standard sahaja.
+
+Kesetaraan tempatan lawan Modal: tepat sama.
+
+**Pensampelan** (cold readout P(h = +1); 32 ensemble; 500 + 2000 segmen × 2 sapuan) [Ukur]:
+
+| Window | Oracle | Gadget PT: R-hat / ESS / z | `pt_orig`: R-hat / ESS / z |
+|---|---|---|---|
+| toy0 | .541 | 1.004 / 7,600 / −0.02 | 1.003 / 6,082 / 0.57 |
+| toy1 | .448 | 1.004 / 8,690 / 1.73 | 1.003 / 8,841 / 0.46 |
+| toy2 | .616 | 1.004 / 6,500 / −0.41 | 1.003 / 11,384 / 0.07 |
+| grid0 | .594 | 1.000 / 44,501 / −1.34 | 1.000 / 59,656 / −0.31 |
+| grid12 | .351 | 1.000 / 35,128 / −0.80 | 1.000 / 64,000 / 0.88 |
+| grid38 (W\*) | .0257 | **1.057** / 601 / 1.04 | 1.013 / 2,403 / −0.27 |
+
+**Swap dan round trip.**
+- Kadar terima swap gadget hampir sama dengan graf asal (cth. W\* .83/.92/.88/.82 lawan .85/.93/.90/.83).
+- Round trip pula sedikit lebih rendah pada W\* (695 lawan 758 setiap rantai).
+- `pt_label` memprogram semula gandingan 222k–312k kali setiap run (2 replika × swap diterima, dijumlahkan atas 32 ensemble).
+
+**Bacaan [Inferens].**
+- PT membaiki pencampuran gadget secara besar. Toy0–2 berubah daripada R-hat 1.8–5.0 (Z1G) kepada 1.004.
+- Pada W\*, gadget PT hampir bertumpu: R-hat 1.057 dengan had 1.05, dan z = 1.04.
+- ESS gadget PT lebih rendah daripada `pt_orig` pada W\* (601 lawan 2,403) dan pada grid0/12 (kira-kira 0.55–0.75×). Ini selari dengan Z1G, di mana sapuan 2-warna gadget berkorelasi sedikit lebih tinggi.
+- Swap label suhu (tanpa full-state write) setara tepat dengan swap keadaan dalam simulasi ini.
+- Kos flashing pada cip tidak diukur, dan tiada dakwaan cip.
+
+Critic wajib (aturan 3), dan sedang dipanggil.
