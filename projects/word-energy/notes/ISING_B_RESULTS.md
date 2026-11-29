@@ -1596,3 +1596,34 @@ Run: `r5e-decision` = `13453e93b69d40588fa0ac0ba544088d` (kalibrasi klasik, CPU 
 - Kuasa dan kawalan setara palsu adalah baik.
 
 Soalan massa minoriti pada W\* **masih belum dijawab**.
+
+## Pindaan 28 — R5f: replikasi massa minoriti pada W\* — `no_minority_bias_detected`
+
+Run: `r5f-decision` = `9a5681ae56d34ddf975e4ea0e1ab8c6f` (`thrml_simulator`, `remote_simulator`, Modal CPU). Spec: `0b25aff`; kod: `run_r5f.py` dan `modal_r5f.py`.
+
+**Pelaksanaan** [Ukur]:
+- **Kalibrasi lulus** (2000 eksperimen setiap sel, had .0646):
+  - "bias" palsu .047–.058;
+  - setara palsu pada margin 0;
+  - kuasa 1.0.
+- **Semakan lain:**
+  - kesetaraan tempatan lawan Modal tepat;
+  - exact W\* sama dengan brute-force (≤ 1e-10);
+  - 30/30 run siap tanpa ralat;
+  - 0 run gagal diagnostik (median 250 ekskursi lengkap).
+
+**Keputusan** [Ukur]:
+- exact r = .025664.
+- **PT-normal (20 run):** min r̂ = .025263, SE .00065. Selang ralat log-odds 95% ialah **[−.073, +.038]**.
+- Verdict beku: **`no_minority_bias_detected`**.
+- **PT-long (10 run, 4× bajet; deskriptif):** min r̂ = .025144, selang [−.047, +.005]. Ini juga `no_minority_bias_detected`.
+- **Julat ralat log-odds bagi satu run PT-normal:** −.294 hingga +.178. Nilai R5d (−.382, satu run) berada di hujung bawah taburan ini.
+- **Masa median:** 42 s (normal), 87 s (long).
+
+**Tafsiran** [Inferens]:
+- Isyarat "PT kurang menganggar massa minoriti" daripada R5d pada W\* **tidak berulang**. Merentas 20 run bebas, ralat purata berada dalam ±.07 log-odds, iaitu odds faktor kira-kira 0.93–1.04.
+- Selang R5d [−.77, −.10] berpunca daripada satu run, dengan selang pasangan-ensemble dalam run itu terlalu sempit berbanding variasi sebenar antara run. Ini selaras dengan amaran Terra bahawa selang-t 16 pasangan bergantung pada andaian kebebasan dan pencampuran.
+- Implikasi kepada R5d: keputusan per-window daripada satu run kurang boleh dipercayai berbanding replikasi antara run.
+- Hipotesis pesaing critic R5c ("mod majoriti betul tetapi massa minoriti salah") **tidak disokong** pada W\*.
+- **Skop:** satu window keras sintetik yang sudah dilihat, dalam simulator, dengan swap di host. Tiada generalisasi ke window lain, ekor ekstrem atau cip.
+- Critic tidak diwajibkan oleh aturan §R5e.4 bagi verdict ini.
