@@ -1544,3 +1544,89 @@ Selain `hard_rescues_mixed`, `hard_helps_mixed` dan `no_hard_effect`, critic Opu
 ### D19b.8 Erratum sebelum run (29 November 2026; dicatat selepas "Ya, jalankan kedua-dua", sebelum sebarang skor)
 
 [Inferens] Kawalan berkelompok artikel memberi satu label bagi setiap artikel. Oleh itu pecahan window dalam artikel dua-origin ialah 0, dan null dalam artikel **tidak bermaklumat secara reka bentuk** bagi kawalan ini. Dalam V1, kawalan berkelompok hanya dikira jika bermaklumat. Jika tiada yang bermaklumat, sub-semakan itu dilaporkan "tidak boleh dinilai", dan V1 dinilai pada 9 kawalan biasa sahaja. Kadar pengesanan kawalan berkelompok di bawah null window dilaporkan secara deskriptif, sebagai semakan sama ada null gaya D19 tertipu oleh topik artikel. Ambang, seed dan aturan lain tidak berubah.
+
+## Pindaan 20 (29 November 2026): kawalan prior oracle π = 0, iaitu adakah prior π yang lari menyebabkan kegagalan mixed? (keputusan pengguna "Ya, draf P20")
+
+> **Status: beku.** Dibekukan oleh commit ini (keputusan pengguna "Ya, pradaftar P20") sebelum sebarang kod atau run. Run memerlukan "Ya, jalankan…" berasingan. Verdict P9–P19 tidak diubah.
+
+**Latar.** Critic Opus untuk P19 (`notes/P19_CRITIC.md`, run post hoc `ddbf5ae9…`) mendapati kegagalan hard didorong oleh **prior π yang lari** (component collapse melalui ρ). LOO asal P17 juga condong pada mixed: |σ(π) − .5| = .37 pada center 10–19, walaupun nilai sebenar ialah 0. Diagnostik post hoc menyokong hal ini:
+- dengan π dibekukan pada 0, LOO pada mixed naik ke ≈ .9;
+- data: TRAIN sahaja, satu generator, 1–2 seed.
+
+**Soalan:** pada EVAL dan resipi beku, adakah membekukan π = 0 memulihkan pemisahan sense IB2 pada `mixed`?
+
+Ia **kawalan prior oracle, bukan kaedah**, kerana π = 0 ialah prevalens sebenar bagi center 50:50. Ia sintetik sahaja.
+
+- **Ramalan "prior lari":** LOO-π0 melepasi gate pada mixed. Jurang pure − mixed P17 kebanyakannya hilang.
+- **Ramalan "ketidakbolehkenalpastian anchor bercampur":** LOO-π0 kekal ≈ .58 pada mixed.
+
+### P20.1 Data
+
+Sama tepat dengan P17 (`generate17`, g ∈ {20261211, …, 20261215}), keadaan **`pure` dan `mixed`** sahaja. Hash data mesti sama dengan P17, dan ini diuji.
+
+### P20.2 Model dan latihan
+
+Semua bahagian lain sama dengan P17: `init_params(seed, 70, 300, 'IB2')`, fungsi skor, resipi beku Pindaan 10 (6000 update, batch 128, Adam .01, clip 5, `batches(n, seed, 6000)`) dan seed 17/29/43. Perubahannya:
+- **π dibekukan pada 0 bagi semua 70 center.** Init π sudah 0. Gradient `pi` didarab 0 sebelum clip global dan Adam (`optimise_masked`, P18). `kappa`, `a`, kod cue dan `b` dilatih seperti biasa.
+- **Arm:**
+  - **LOO-π0 (penentu):** objective leave-one-out asal.
+  - **hard-π0 (sekunder):** surrogate hard P19 (`make_functions('hard')`) dengan π beku. Sebutan log ρ dalam surrogate menjadi pemalar.
+- **Rujukan (tidak dilatih semula):** LOO P17 dan soft/hard P19, dimuat dengan hash checkpoint disemak.
+- **Jumlah latihan baharu:** 2 arm × 5 g × 2 keadaan × 3 seed = **60**. Checkpoint akhir digunakan.
+
+### P20.3 Penilaian
+
+Penilaian sama dengan P17 §17.3: AUC_bal 50:50 per seed ialah min atas center 10–19 pada EVAL sintetik. Gate R3 (i) ialah min-seed − .5 ≥ .5 · (oracle − .5).
+
+**Kontras utama:** `Δπ_g` = LOO-π0(`mixed`) − LOO P17(`mixed`), berpasangan mengikut generator (5 unit).
+
+**Kontras sekunder (bacaan beku, deskriptif):** `Δhπ_g` = hard-π0 − LOO-π0, bagi `mixed` dan `pure`.
+- Jika `Δhπ_g(mixed)` > 0 bagi ≥ 4/5 generator dan min ≥ .05, tanpa min `Δhπ(pure)` < −.02, bacaannya ialah **"kredit hard membantu di bawah prior terkawal"**.
+- Jika min `Δhπ(mixed)` ≤ −.05, bacaannya ialah **"kredit hard merugikan di bawah prior terkawal"**.
+- Selainnya **"tiada kesan kredit hard yang jelas"**.
+
+Bacaan ini tidak menentukan verdict.
+
+### P20.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Oracle AUC_bal 50:50 < .90 dalam mana-mana (g, keadaan) | `generator_invalid` |
+| 1 | Gate (i) lulus pada LOO-π0 `pure` bagi < 4/5 generator | `pi0_breaks_pure` |
+| 2 | Gate (i) lulus pada LOO-π0 `mixed` bagi ≥ 4/5 generator, `Δπ_g` > 0 bagi ≥ 4/5, dan min `Δπ` ≥ .10 | `prior_runaway_supported` |
+| 3 | `Δπ_g` > 0 bagi ≥ 4/5 dan min `Δπ` ≥ .05, tetapi syarat 2 tidak penuh | `prior_partial` |
+| 4 | \|min `Δπ`\| < .03 | `prior_not_cause` |
+| 5 | Selainnya | `prior_ambiguous` |
+
+Selain `prior_runaway_supported` dan `prior_not_cause`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Deskriptif wajib:**
+- **Kos prior oracle yang salah:** 90:10 bal/aa/bb center 20–29, LOO-π0 lawan LOO P17. Prevalens sebenar bagi center ini ialah .9, bukan .5.
+- Jurang pure − mixed LOO-π0 berbanding P17 (+.414).
+- Penggunaan komponen minoriti center 10–19.
+- |κ| min center 0–9 dan 10–19.
+- Perpecahan palsu center 0–9.
+- CE asal center 0–29.
+- Semakan bahawa `pi` kekal tepat 0 selepas latihan.
+- Masa.
+
+**Dakwaan yang dibenarkan:**
+- Jika `prior_runaway_supported`: "Pada data P17, membekukan prior selector pada prevalens sebenar memulihkan pemisahan sense IB2 bagi anchor bercampur. Kegagalan mixed P17 selaras dengan prior π yang lari." Wajib ditambah: "π = 0 ialah maklumat oracle; kaedah tanpa oracle belum diuji."
+- Jika `prior_not_cause`: "Prior yang lari bukan punca utama kegagalan mixed dalam resipi ini."
+
+**Tidak dibenarkan:**
+- π = 0 sebagai kaedah;
+- apa-apa tentang R4/pw3b, teks sebenar, SemCor, THRML atau hardware.
+
+### P20.5 Persekitaran, bajet dan larangan
+
+- **Tier:** rujukan klasik (float64, enumerasi tepat). Tiada THRML atau hardware.
+- **Pelaksanaan:** tempatan. P19 mengukur ≈ 18.5 s per latihan, jadi 60 latihan ≈ 19 min (< 30 min), di CPU tempatan (`device_class = cpu_gpu_simulator`), tanpa Modal dan tanpa kos. Jika unjuran > 30 min selepas 5 latihan pertama, run dihentikan dan dibawa kepada pengguna.
+- **Fixture sebelum run:**
+  - `pi` kekal tepat 0 dan parameter lain bergerak selepas latihan pendek, bagi kedua-dua arm;
+  - topeng kosong memberi trajectory sama tepat dengan `optimise_portable` (sudah diuji dalam P18);
+  - init sama dengan P17;
+  - jadual keputusan dan bacaan sekunder.
+- **Had:** setiap latihan ≤ 15 min dan ≤ 2 GiB.
+- SemCor (termasuk 70 fail outer-reserved), holdout, PW-TRAIN dan PW-EVAL tidak disentuh. Tiada tuning.
+- **Langkah seterusnya yang berasingan:** kaedah tanpa oracle (regularisasi prior atau prior berhad yang dipelajari) dan sebarang pemindahan ke R4/pw3b memerlukan pindaan dan keputusan pengguna sendiri.
