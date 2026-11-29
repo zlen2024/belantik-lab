@@ -1,0 +1,6 @@
+{
+ "equivalent": true,
+ "local_r_hat": 0.000890625,
+ "remote_r_hat": 0.000890625,
+ "remote_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+}

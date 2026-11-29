@@ -1636,3 +1636,41 @@ Run: `r5f-decision` = `9a5681ae56d34ddf975e4ea0e1ab8c6f` (`thrml_simulator`, `re
 - [Inferens] R5f melemahkan hipotesis kurang-anggaran besar yang berulang pada W\*, tetapi **tidak membuktikan** bahawa selang dalam-run R5d anti-konservatif secara umum, atau bahawa isyarat R5d pasti hingar. Ia juga tidak mengesahkan atau membatalkan 35 `pass_equivalent` R5d pada window lain.
 - [Inferens] R5e (min logit setiap run) dan R5f (logit min) ialah estimand yang berbeza.
 - [Lean] Odds min R5f berbanding odds exact berada dalam [1/2, 2], bagi anggaran titik sahaja. Dibuktikan dengan `norm_num`: exit 0, axiom standard.
+
+## Pindaan 29 — R5g: audit replikasi antara-run — `r5d_intervals_reliable_on_subset`
+
+Run: `r5g-decision` = `a7fd3df557124ee0b5b78e2fa16c86b8` (`thrml_simulator`, `remote_simulator`, Modal CPU). Spec: `f4e3363`; kod: `b81d0e6`.
+
+**Pelaksanaan** [Ukur]:
+- Pemilih subset menghasilkan 9 window beku daripada ciri pra-run.
+- Kesetaraan tempatan lawan Modal: **kesemua 32 `chain_means` sama**.
+- 90/90 run tanpa ralat, dan semakan pemetaan lulus.
+- Masa median 42 s setiap run.
+
+**Keputusan** [Ukur]:
+- **Liputan terkumpul:** selang per-run R5d meliputi r exact dalam **90/90** run. Clopper–Pearson 95%: [.960, 1].
+- **Setiap window 10/10**, dan setiap kategori 30/30 (hampir sempadan, keras, mudah).
+- Verdict beku: **`r5d_intervals_reliable_on_subset`**.
+
+**Kestabilan keputusan per-run** (pass / inconclusive / fail daripada 10 run):
+
+| Window | Kategori | r exact | Keputusan per-run | Selang antara-run (log-odds) |
+|---|---|---|---|---|
+| 2 | hampir sempadan | .00099 | 0 / 10 / 0 | [−.14, .12] |
+| 22 | hampir sempadan | .99900 | 0 / 10 / 0 | [−.51, −.01] (`within_margin`) |
+| 4 | hampir sempadan | .99863 | 2 / 8 / 0 | [−.07, .11] |
+| 38 (W\*) | keras | .02566 | 6 / 4 / 0 | [−.14, .09] |
+| 10 | keras | .00167 | 0 / 10 / 0 | [−.51, .52] |
+| 28 | keras | .00362 | 8 / 2 / 0 | [−.11, .08] |
+| 0, 1, 12 | mudah | .59 / .33 / .35 | 10 / 0 / 0 setiap satu | ± ≤ .007 |
+
+- **Tiada `fail_outside`** dalam 90 run.
+- **Bacaan sekunder:** tiada window dengan bias antara-run `outside_margin`. Window 22 memberi `within_margin` [−.51, −.01], iaitu isyarat kurang-anggaran yang kecil dan berada dalam margin.
+
+**Tafsiran** [Inferens]:
+- Pada subset ini, selang per-run R5d **tidak anti-konservatif**: 90/90 meliputi exact, termasuk W\*.
+- Keputusan "inconclusive" R5d pada W\* dan window hampir sempadan mencerminkan **ketidakstabilan keputusan sebenar pada bajet satu run**. Contohnya, W\* memberi 6 pass dan 4 inconclusive merentas 10 run. Ia bukan selang yang salah.
+- Oleh itu, nilai R5d −.38 pada W\* paling munasabah dibaca sebagai hasil hujung taburan yang masih diliputi selang.
+- Window hampir sempadan (Np ≈ 63–87) hampir sentiasa `inconclusive` pada bajet ini. Ambang Np ≥ 50 terlalu rendah untuk memberi keputusan yang berguna.
+- **Skop:** 9 window pada grid yang sudah dilihat, dalam simulator. Liputan 90/90 serasi dengan nominal .9988, tetapi tidak membuktikan liputan pada 42 window atau di luar grid.
+- Critic tidak diwajibkan oleh aturan §R5g.4.
