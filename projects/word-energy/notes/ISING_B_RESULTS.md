@@ -1402,3 +1402,63 @@ Verdict beku: **`pt_matches_exact`**.
 
   Ia **tidak berlaku** dalam run ini: 27 job lengkap dan unik, dan semua statistik finite. Verdict kekal. Reka bentuk seterusnya mesti menyemak grid job, nilai finite dan bilangan z.
 - [Inferens] Frasa "mengatasi halangan" dihadkan kepada: mengatasi kegagalan diagnostik yang diperhatikan pada fixture dan jadual ini.
+
+## Pindaan 25 — R5c: PT pada checkpoint P21 yang dilatih — `pt_not_converged_realistic` (critic dipanggil)
+
+Run keputusan: `r5c-pt-decision` = `db1a0a9c5c6441d0933977a79c2ca4aa` (`thrml_simulator`, `remote_simulator`, THRML 0.1.4, Modal CPU). Spec: `a38029f`; kod: `b49c103`.
+
+Pelaksanaan dan integriti [Ukur]:
+- Kesetaraan tempatan lawan Modal (satu job PT): beza min 0.0.
+- 180/180 job siap tanpa ralat, dengan hash SHA-256 disemak.
+- Semakan pemetaan lulus: s = 1 sama dengan graf R5, dan brute-force sama dengan formula pada semua window k = 2.
+- Grid lengkap dan unik, semua nilai finite.
+
+### Keputusan [Ukur]
+
+**Penumpuan (R-hat ≤ 1.05, ESS ≥ 400, tidak degenerate):**
+
+| Arm | Bertumpu | Max \|z\| (yang bertumpu) |
+|---|---|---|
+| PT | **51/60** | 5.37 |
+| Base-W | 49/60 | 2.21 |
+| Base-T | 50/60 | 2.82 |
+
+Verdict beku: **`pt_not_converged_realistic`** (aturan 2).
+
+**Punca 9 kegagalan PT** — semuanya **degenerate**, iaitu 0 flip h dalam slot sejuk, dan semuanya pada **posterior ekstrem**. Nilai exact ialah ≤ 1e-5 atau ≥ .99998. Dalam kesemua sembilan, min PT sama dengan exact dalam ≤ 2e-5. Contoh:
+
+| Window | r exact | PT | Base-W (R-hat) | Base-T (R-hat) | Σ\|κ\| |
+|---|---|---|---|---|---|
+| 20261222:pure:c10:k2 | .00000 | .00000 (deg) | .268 (10.6) | .106 (3.9) | 10.8 |
+| 20261222:pure:c10:k4 | 1.00000 | 1.00000 (deg) | .719 (∞) | .875 (∞) | 10.8 |
+| 20261223:pure:c10:k4 | 1.00000 | 1.00000 (deg) | .351 (7.7) | .563 (∞) | 10.1 |
+| 20261224:pure:c10:k4 | .00001 | .00000 (deg) | .446 (8.1) | .325 (3.3) | 9.0 |
+
+**Satu |z| > 4 pada PT:** 20261222:mixed:c20:k4.
+- Nilai exact .99980 lawan PT .99997, iaitu beza mutlak 1.7e-4.
+- Hanya 2 flip, jadi SE sangat kecil dan tidak boleh dipercayai.
+
+**Window "keras" di center 10, keadaan pure (Σ|κ| 9–10.8):**
+- Base-W dan Base-T terkunci pada **mod yang salah**, dengan min .1–.9 berbanding exact ≈ 0 atau 1, dan R-hat 3–∞.
+- PT berada pada mod yang betul, tetapi slot sejuk tidak pernah melawat mod minoriti, kerana kebarangkalian mod itu ~1e-5.
+- Satu window keras tidak ekstrem, 20261224:pure:c10:k2 (exact .026): PT bertumpu (z −.81, 427 flip), manakala Base-W dan Base-T gagal (R-hat 3.0 dan 1.9).
+
+**Kos** (median bagi setiap job):
+
+| Arm | Jumlah masa | ESS/s |
+|---|---|---|
+| PT | 44.5 s (normalizer klasik 2.6 s, kompil THRML 20.9 s, sampling 12.3 s, swap host 2.5 s) | 1,066 |
+| Base-W | 9.7 s | 11,898 |
+| Base-T | 13.3 s | 48,263 |
+
+- Nisbah median ESS/s PT lawan Base-W ialah **.08**, dan lawan Base-T **.02**.
+- **Kebanyakan window realistik bercampur dengan baik tanpa PT**, dan overhead PT (kompil 5 program dan swap) tidak berbaloi di situ.
+
+### Tafsiran [Inferens] (sebelum critic)
+
+- **Bentuk kegagalan gate ini ialah masalah pengukuran pada posterior ekstrem, bukan pensampelan yang salah.** Bila r ~ 1e-5, 64,000 bacaan dijangka hanya mengandungi ~0–1 bacaan minoriti. Gate degenerasi fail-closed (cadangan Terra) dengan betul menolak dakwaan. Akibatnya, gate ESS/R-hat tidak boleh dilepasi pada posterior ekstrem, walaupun sampler berada pada mod yang betul. Reka bentuk gate ini tidak sesuai untuk kebarangkalian kejadian jarang.
+- **PT masih menunjukkan nilai sebenar pada window keras:** baseline terkunci pada mod yang salah (bias besar), manakala PT tidak. Ini konsisten dengan R5b, tetapi tidak membuktikan PT melawat mod minoriti dengan kadar yang betul.
+- **Kos:** pada checkpoint realistik, kebanyakan window tidak memerlukan tempering. PT lebih perlahan kira-kira 12–40× ESS/s secara median. Ini menyokong strategi adaptif: guna PT hanya pada graf κ kuat. Strategi itu belum diuji.
+- Tiada dakwaan tentang cip, Z1, teks sebenar atau scaling.
+
+**Status:** critic Opus (dengan Lean) dipanggil mengikut §R5c.4. Placeholder Terra: `notes/TERRA_R5C_REVIEW.md`.

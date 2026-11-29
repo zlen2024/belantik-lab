@@ -1,0 +1,17 @@
+{
+ "gid": "20261221:pure:c0:k2",
+ "local_mean": 0.5960000000000001,
+ "remote_mean": 0.5960000000000001,
+ "abs_diff_mean": 0.0,
+ "abs_diff_rhat": 0.0,
+ "local_seconds": 23.370032800012268,
+ "remote_profile": {
+  "classical_normaliser_s": 2.200797636,
+  "thrml_compile_s": 16.150121131,
+  "thrml_s": 10.13732302399977,
+  "host_swap_s": 1.8808054089999153,
+  "total_s": 35.935147553
+ },
+ "remote_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41",
+ "equivalent": true
+}
