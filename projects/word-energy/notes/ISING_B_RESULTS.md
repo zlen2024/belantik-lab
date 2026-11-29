@@ -1502,3 +1502,65 @@ Verdict beku: **`pt_not_converged_realistic`** (aturan 2).
 - [Ukur] Kumpulan titik mula dalam diagnostik critic ialah 1024 setiap kumpulan, bukan 2048. Sebahagian replika panas mempunyai 0 flip pada sekurang-kurangnya satu chain, jadi "semua replika panas bercampur" terlalu kuat.
 - [Inferens] Dakwaan "mustahil walaupun sampler sempurna" dibaca sebagai **amat tidak mungkin** (≤ 3.7e-4), bukan mustahil mutlak. "z ialah hingar" bermaksud konsisten dengan hingar, bukan bukti bias sifar. "Kebanyakan window tidak memerlukan PT" ialah hipotesis.
 - [Inferens] PT adaptif dan bridge/MBAR untuk ekor ekstrem ialah kajian berasingan.
+
+## Pindaan 26 — R5d: pengukuran dibaiki dan dikalibrasi — `pt_mostly_equivalent`
+
+Run keputusan: `r5d-decision` = `f1a6e798a72542bda84d10fa0b35cadc` (`thrml_simulator`, `remote_simulator`, THRML 0.1.4 di Modal CPU). Spec: `7bfe012`; kod: `3d56c1f`, `90482ae` dan `3ef6a2d`.
+
+**Pelaksanaan** [Ukur]:
+- K1 dijalankan di CPU tempatan.
+- **Pembetulan sebelum sebarang hasil direkod** (`90482ae`): K1 ranap kerana selang [0, 0] menyebabkan ralat logit. Kini endpoint di luar (0, 1) dipetakan kepada log-odds tak terhingga mengikut §R5d.4, dan K1 dijalankan semula dari awal.
+- **Kesetaraan tempatan lawan Modal:** min setiap chain sama tepat.
+- **K2:** 60/60 job siap.
+- **E:** 180/180 job siap. Satu kontena dipreempt oleh Modal dan dimulakan semula dengan input yang sama.
+- Hash disemak, semakan pemetaan lulus, dan 180 seed adalah unik.
+- **Kelas window:** 42/60 boleh diukur dan 18 `unresolvable_at_budget`. α_w = .05/42.
+
+### Kalibrasi [Ukur]
+
+- **K1 (dua-state, 12 sel × 1000 replikat):**
+  - `fail_outside` = **0** dalam setiap sel.
+  - Liputan bagi kes yang ada keputusan ≥ .996.
+  - Kuasa mengesan bias odds × 4: .97–1.0 apabila data mencukupi.
+  - Kes jarang dengan ekskursi panjang keluar sebagai `inconclusive`, bukan lulus palsu.
+- **K2 (6 toy R5b × 10 replikat, prosedur PT R5d):** `pass_equivalent` **60/60**, `fail_outside` 0.
+
+### Penilaian E [Ukur]
+
+| Arm | pass_equivalent | fail_outside | inconclusive | unresolvable |
+|---|---|---|---|---|
+| **PT** | **35/42** | 0 | 7 | 18 |
+| Base-W | 34/42 | 0 | 8 | 18 |
+| Base-T | 39/42 | 0 | 3 | 18 |
+
+Verdict beku: **`pt_mostly_equivalent`** (aturan 4: 83% `pass_equivalent`, baki `inconclusive`, tiada `fail_outside`).
+
+**Tujuh PT `inconclusive`:**
+- Dua mempunyai < 30 ekskursi minoriti lengkap.
+- Lima mempunyai selang log-odds yang melepasi ±log 2, seperti [−.95, .53] atau [−.25, 1.43].
+- **Satu window keras yang boleh diukur, 20261224:pure:c10:k2** (exact .0257):
+  - PT memberi .0177, dan selang log-odds **[−.77, −.10] berada sepenuhnya di bawah sifar**. Ini mengisyaratkan PT **kurang menganggar** massa minoriti, mungkin sehingga odds × .5.
+  - Ia tidak memenuhi `fail_outside`, kerana selang itu tidak sepenuhnya di luar −log 2.
+  - Base-W (.256, R-hat 3.2) dan Base-T (.084, R-hat 1.5) jauh lebih teruk.
+
+**Window keras yang tidak boleh diukur (center 10, pure)** — titik mula bersyarat kini berkesan:
+- Pada lima window (exact ≈ 0 atau 1), Base-W dan Base-T **terkunci separuh-separuh pada kedua-dua mod**: min .33–.50, R-hat 3.3 hingga ∞.
+- PT berada pada mod yang betul (1.0 atau 0.0) dengan R-hat 1.0.
+- Ini deskriptif sahaja dan bukan gate, kerana window itu `unresolvable_at_budget`.
+
+**Kos, median setiap job:** PT 39.9 s, Base-W 7.9 s, Base-T 11.7 s.
+
+### Tafsiran [Inferens]
+
+- Dengan pengukuran yang dikalibrasi, **posterior selector slot sejuk PT sepadan dengan exact dalam odds faktor dua pada 35/42 window yang boleh diukur**, dan tiada window menunjukkan bias di luar margin.
+- 18 window ekstrem tidak dinilai pada bajet ini. Ini **bukan** dakwaan tentang ekor ekstrem.
+- **Nilai PT tertumpu pada window keras.** Pada window yang boleh diukur, Base-T (5× kerja, satu replika) mencapai `pass_equivalent` sama kerap atau lebih kerap dengan kos dinding lebih rendah, kerana kebanyakan window mudah bercampur.
+- Pada window keras dengan κ kuat, baseline terkunci pada kedua-dua mod, manakala PT berada pada mod yang betul. Satu window keras yang boleh diukur mengisyaratkan PT kurang menganggar massa minoriti; ini selaras dengan hipotesis pesaing critic R5c, iaitu mod majoriti betul tetapi massa minoriti tersilap.
+- Bersama R5 dan R5b:
+  - pemetaan IB2 → graf Ising dengan normalizer klasik adalah tepat;
+  - block Gibbs biasa gagal pada κ kuat;
+  - PT membetulkan pemilihan mod dan sepadan dengan exact pada kebanyakan window yang boleh diukur.
+
+  Ketepatan massa minoriti pada window paling keras masih **terbuka**.
+- Ini replikasi pembangunan pada grid yang sudah dilihat, dalam simulator, dengan swap di host. Tiada dakwaan tentang cip, Z1, teks sebenar atau ekor ekstrem.
+- Critic tidak diwajibkan oleh aturan R5d.6 bagi verdict ini.

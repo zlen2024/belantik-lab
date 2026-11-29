@@ -1,0 +1,6 @@
+{
+ "local_mean": 0.59359375,
+ "remote_mean": 0.59359375,
+ "equivalent": true,
+ "remote_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41"
+}
