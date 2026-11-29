@@ -1763,3 +1763,51 @@ Run: `s1-decision` = `5b9230d902e244428a81889ff90ae045` (klasik; latihan di Moda
 - [Ukur] CI tertil mudah [−.0651, −.01997]: hujung atas berada sedikit **di atas** −.02. Ia di bawah sifar, tetapi tidak sepenuhnya di luar margin.
 - [Inferens] Perbezaan antara tertil memerlukan CI langsung bagi Δ_sukar − Δ_mudah. Ia post hoc, dan perlu disahkan pada sasaran dan artikel bebas.
 - [Ukur] Terra tidak melihat critic Opus S1 kerana critic di-commit selepas HEAD semakan Terra (`487577a`).
+
+## Z1G — keputusan (Pindaan 32, 30 November 2026)
+
+**Verdict: `gadget_exact_mixing_limited`** (aturan 4). 2/6 window gadget bertumpu. MLflow `z1g-gadget` = `8dfa92aae00d428e9119fdb862bd9ffd`; butiran dalam `.z1g_results.json`.
+
+**Penempatan [Ukur].** Sijil k = 2 lulus:
+- 43 tapak, semuanya berbeza;
+- 0 tepi di luar offset Z1;
+- pariti dua warna betul;
+- 72 tepi logik.
+
+Antara tapak yang dipakai terdapat **58 tepi fizikal tambahan** yang mesti diprogram J = 0. Kebolehprograman sifar setiap tepi belum disahkan.
+
+**Exact [Ukur].** Bagi keenam-enam window, spin bantu dimarginalkan secara analitik dan semua 2^13 keadaan dienumerasi:
+
+| Ukuran | Nilai maksimum | Had |
+|---|---|---|
+| TV taburan bersama | 4.7e-15 | 1e-10 |
+| \|P(h) gadget − oracle IB2\| | 1.7e-15 | 1e-10 |
+| \|O2 − exact\| | 5e-17 | 1e-10 |
+
+**Julat [Ukur].**
+- max |a| gadget: toy .74–.90, grid 2.06–2.25.
+- max |bias|: toy ≤ .57, grid hingga 4.88 (W\*).
+- max |J| logik (κ): hingga 3.77.
+
+**Pensampelan THRML** (32 rantai, 1000 + 2000 × 2, Modal; kesetaraan tempatan lawan Modal tepat sama) [Ukur]:
+
+| Window | Gadget 2-warna: R-hat / ESS / z | Asal 7-blok: R-hat / ESS / z |
+|---|---|---|
+| toy0 | 1.77 / 63 / −0.07 | 2.01 / 53 / 0.18 |
+| toy1 | 4.96 / 33 / 1.64 | 5.43 / 33 / 2.65 |
+| toy2 | 3.01 / 39 / −1.16 | 3.07 / 44 / −1.17 |
+| grid0 (mudah) | **1.0002 / 33,523 / −0.40** | 1.0002 / 48,731 / 0.82 |
+| grid12 (mudah) | **1.0003 / 47,145 / 0.80** | 1.0001 / 53,845 / 2.02 |
+| grid38 (W\*, keras) | 5.25 / 32 / 7.70 | 8.49 / 32 / 3.89 |
+
+**Bacaan [Inferens].**
+- Pada window mudah, gadget 2-warna bertumpu dan sepadan dengan exact. ESS-nya kira-kira 0.7–0.9× ESS graf asal per sapuan.
+- Pada window κ kuat (toy, W\*), kedua-dua graf gagal bercampur, sama seperti R5. Gadget tidak memperbaiki atau memburukkan keadaan secara jelas.
+- z = 7.7 pada W\* datang daripada rantai yang tidak bertumpu. Mengikut aturan beku, ia bukan `gadget_sampling_mismatch`, tetapi bukti kegagalan pencampuran.
+- Langkah wajar seterusnya ialah PT, atau setara pada cip, ke atas gadget. Belum diuji.
+
+**Dakwaan yang dibenarkan:** gadget IB2 k = 2 boleh ditempatkan secara kombinatorik pada offset Z1 yang diterbitkan, mengekalkan taburan logik dengan tepat, dan bercampur di bawah block Gibbs 2-warna dalam simulator THRML pada window lemah sahaja, bukan pada window κ kuat.
+
+**Tiada dakwaan** tentang cip, julat J sebenar, kebolehprograman tepi atau kelajuan.
+
+Critic tidak wajib, kerana verdict 4.
