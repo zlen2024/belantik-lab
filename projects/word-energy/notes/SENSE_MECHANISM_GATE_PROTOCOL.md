@@ -2505,3 +2505,115 @@ Selain `r5d_intervals_reliable_on_subset`, critic Opus dipanggil (dengan Lean) d
   - jadual keputusan, termasuk kes kosong, NaN, pendua dan R-hat ∞;
   - keunikan seed;
   - `chain_means` disimpan dan dibandingkan dalam semakan kesetaraan.
+
+## Pindaan 30 — S1 (30 November 2026): benchmark semantik pseudoword berpasangan V4 dengan kesukaran terkawal (keputusan pengguna "Ya, draf benchmark")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum sebarang kod atau run (keputusan pengguna "Ya, pradaftar dan run"). Verdict P9–P29 dan D23 tidak diubah.
+
+**Latar.**
+- **D23** mendapati AUC R4 sebahagian besarnya dikongsi merentas skorer (median Spearman .80; varians skorer 2% daripada varians sasaran). Lima pseudoword yang sama membawa 69–77% isyarat. IB2s − B2 = +.003 [−.014, +.020] pada 15 sasaran.
+- **Terra** (`TERRA_D23_REVIEW.md`, `TERRA_SYNTHESIS_HARDWARE_REVIEW.md` §5) dan **Astra** mencadangkan benchmark baharu dengan ciri berikut:
+  - sasaran bebas;
+  - kesukaran, support dan prevalens dikawal;
+  - input, bajet, seed dan penilai dipadankan bagi IB, B2 dan kawalan;
+  - estimand berpasangan, ketidakpastian dan kuasa ditetapkan sebelum melihat data.
+
+**Soalan.** Pada pasangan pseudoword baharu dengan kesukaran terkawal, adakah selector Ising IB2 (dari kosong) memisahkan sense lebih baik, sama baik, atau lebih buruk berbanding campuran klasik B2, bila input, bajet dan penilai sama?
+
+Ia ujian **kelebihan model pada benchmark ini**. Ia bukan bukti mekanisme, generalisasi bahasa atau cip.
+
+### S1.1 Data dan sasaran baharu
+
+- **Sumber.** Sama dengan V3b: 540 artikel FIT, dengan split PW-TRAIN/PW-EVAL 270/270 yang sama (`sha256('pseudoword-split-v3b:' + title)`).
+  - Holdout dan SemCor tidak dibaca.
+  - **Had:** artikel PW-EVAL sudah digunakan dengan sasaran lain dalam R4/P22. Sasaran baharu tidak pernah dinilai, tetapi artikelnya tidak segar.
+  - Sumber artikel yang benar-benar baharu, seperti fail WikiText lain, memerlukan semakan status holdout dan keputusan pengguna. Ia **di luar** S1.
+- **Calon.** Id 30..1999 dengan bilangan center PW-TRAIN ≥ 200. **Semua perkataan V3 dan V3b dikecualikan**: pasangan, kawalan dan majoriti 90:10.
+- **Strata utama: 50:50 sahaja.** Prevalens PW-TRAIN bagi ahli yang lebih kerap ialah 40–60%. Ini memaksimumkan kuasa bagi kontras berpasangan. Strata 70:30 dan 90:10 tidak masuk S1.
+- **Kesukaran (ciri pra-model, PW-TRAIN sahaja, sebelum penggabungan):**
+  - `d(a, b) = 1 − cos(PPMI context vector a, PPMI context vector b)`, menggunakan vektor yang sama seperti V3b (`ppmi_vectors`);
+  - d tinggi bermaksud topik berbeza, iaitu "mudah". d rendah bermaksud "sukar".
+- **Pemilihan** (seed 20261130):
+  - semua pasangan 50:50 yang sah dibentuk tanpa guna semula perkataan;
+  - pasangan itu dibahagi kepada tertil d (mudah, sederhana, sukar);
+  - **12 pasangan dicabut bagi setiap tertil**, jadi 36 sasaran.
+  - Jika satu tertil mempunyai < 12, semua diambil, dan kuasa sebenar dilapor.
+- **Kawalan:** 6 perkataan tunggal dengan label rawak P(0) = .5. Tiada sense sebenar, jadi ia negatif.
+- **Kelayakan penilaian:** ≥ 10 kejadian PW-EVAL bagi setiap origin (`MIN_SUPPORT` V3b).
+- **Semakan sebelum latihan:**
+  - V1: oracle AUC = 1 dan blind = .5;
+  - kawalan V2.
+- **Tetingkap latihan:** b digabung ke a; 200,000 window PW-TRAIN (seed 20261128, peraturan pw3b).
+- **Penilaian:** semua kejadian PW-EVAL sasaran.
+
+### S1.2 Model (input, bajet dan seed dipadankan)
+
+| Model | Peranan | Resipi |
+|---|---|---|
+| **IB2s** | selector Ising dari kosong | resipi Pindaan 10 (R4 `run_ising_b.py train IB2`) |
+| **B2** | campuran klasik (rujukan utama) | resipi Pindaan 9 R4 |
+| **B1w** | satu komponen (kawalan, AUC dijangka .5) | resipi R4 |
+| **mssg** | PPMI-SVD + k-means (rujukan bukan-energy, deskriptif) | V3b |
+
+- Seed 17/29/43. Data, jadual batch dan bilangan update sama bagi IB2s dan B2.
+- Kos latihan dilapor.
+- Pelaksanaan di Modal CPU: satu kontena bagi setiap model × seed, dengan semakan kesetaraan tempatan lawan Modal.
+
+### S1.3 Penilaian dan estimand
+
+- **Penilai:** sama dengan R4, iaitu posterior selector, 1 − TV, pasangan bal/aa/bb, 200 permutasi null dan 1000 bootstrap sasaran.
+- **Estimand utama:** min atas sasaran 50:50 bagi `Δ = AUC_bal(IB2s) − AUC_bal(B2)`, dengan min tiga seed bagi setiap sasaran.
+  - CI95 bootstrap sasaran berpasangan.
+  - Margin kesetaraan **±.02** AUC, ditetapkan di sini sebelum data.
+- **Kuasa (anggaran pra-data daripada R4):**
+  - sisihan piawai IB2s − B2 per sasaran pada R4 ialah .036;
+  - dengan n = 36, SE ≈ .006 dan separuh lebar CI ≈ .012;
+  - ini cukup untuk membezakan |Δ| ≥ .02 daripada 0, dengan andaian SD serupa.
+  - Jika SD sebenar > .06, keputusan dijangka `inconclusive`.
+
+### S1.4 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | V1 atau V2 gagal, < 24 sasaran layak, atau grid/hash/finite gagal | `benchmark_invalid` |
+| 1 | B2 **atau** IB2s gagal `primary` (di atas null, definisi R4) | `models_not_above_null` (perbandingan tidak bermakna) |
+| 2 | LB95(Δ) > 0 dan min Δ ≥ .02 | `ib_advantage` |
+| 3 | UB95(Δ) < 0 dan min Δ ≤ −.02 | `b2_advantage` |
+| 4 | Keseluruhan CI dalam [−.02, +.02] | `ib_b2_equivalent` |
+| 5 | Selainnya | `ib_b2_inconclusive` |
+
+**Bacaan sekunder (deskriptif, beku):**
+- Δ bagi setiap tertil kesukaran. Hipotesis "Ising membantu pada pasangan sukar" disokong secara deskriptif jika Δ_sukar > Δ_mudah dan LB95(Δ_sukar) > 0.
+- Persetujuan skorer ala D23 (median Spearman).
+- mssg − B2.
+- B1w (dijangka .5).
+- Kawalan.
+
+Selain `ib_advantage` dan `ib_b2_equivalent`, critic Opus dipanggil (dengan Lean) dan placeholder Terra dibuat.
+
+**Dakwaan yang dibenarkan:** "Pada 36 pasangan pseudoword 50:50 baharu dengan kesukaran terkawal (V4), IB2 dari kosong [mengatasi / setara dengan / kalah kepada] B2 dalam AUC_bal sebanyak Δ [CI]."
+
+**Tidak dibenarkan:**
+- generalisasi ke teks sebenar atau SemCor;
+- mekanisme;
+- cip atau THRML.
+
+S1 ialah tier klasik. Ia dijalankan sebagai rujukan untuk laluan hardware, tetapi tidak mendakwa apa-apa tentang hardware.
+
+### S1.5 Persekitaran, larangan dan leakage
+
+- **Tier:** `classical`, `cpu_gpu_simulator` (tempatan, untuk pembinaan fixture) dan `remote_simulator` (Modal, untuk latihan dan penilaian).
+- **Anggaran kos:**
+  - latihan 4 model × 3 seed, kira-kira 1–2 min setiap satu;
+  - penilaian kira-kira 20 min;
+  - kos Modal < $0.30.
+- **Larangan leakage:**
+  - pemilihan sasaran, kesukaran, prevalens dan kelayakan menggunakan **kiraan PW-TRAIN sahaja**;
+  - PW-EVAL dibaca sekali untuk penilaian beku;
+  - tiada tuning model atau ambang selepas melihat AUC;
+  - SemCor dan holdout tidak disentuh.
+- **Fixture sebelum run:**
+  - pemilih sasaran mematuhi pengecualian V3 dan V3b, prevalens 40–60%, tertil d dan keunikan perkataan;
+  - pembinaan d menggunakan PW-TRAIN sahaja;
+  - jadual keputusan, termasuk kes kosong dan NaN;
+  - semakan identiti penilai, iaitu penilai baharu menghasilkan semula angka R4 B2/IB2s pada fixture V3b, ≤ 1e-12.
