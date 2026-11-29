@@ -1462,3 +1462,33 @@ Verdict beku: **`pt_not_converged_realistic`** (aturan 2).
 - Tiada dakwaan tentang cip, Z1, teks sebenar atau scaling.
 
 **Status:** critic Opus (dengan Lean) dipanggil mengikut §R5c.4. Placeholder Terra: `notes/TERRA_R5C_REVIEW.md`.
+
+## R5c: tafsiran disemak selepas critic Opus (`notes/R5C_CRITIC.md`; run post hoc `r5c-critic-posthoc-diagnostics` = `ae2d6df2485f46c18c610d65c56a1bca`)
+
+- [Ukur] **Gate degenerasi tidak dapat dilepasi pada posterior ekstrem, walaupun oleh sampler sempurna.**
+  - Dalam 9 window degenerate, jangkaan bilangan bacaan minoriti ialah .0004–1.56 daripada N = 64,000.
+  - Bagi 20261222:pure:c10:k4 (massa minoriti 5.77e-9), P(sekurang-kurangnya satu bacaan minoriti) ≤ N·r < 4e-4 bagi sebarang sampler yang tepat pada sasaran. Batas ini tidak memerlukan andaian kebebasan.
+  - Bagi sampler i.i.d., P(tiada window yang degenerate) = 2e-12.
+- [Ukur] **Kes |z| 5.37 ialah hingar.**
+  - Enam replikat PT baharu bagi window itu memberi 0–70 bacaan minoriti (jangkaan 12.7) dan z −1.37 hingga .42; 2/6 daripadanya degenerate.
+  - z plug-in juga gagal ke arah sebaliknya: 20261223:mixed:c10:k4 lulus dengan bacaan minoriti 25× berlebihan.
+- [Ukur] **Replika panas (s = .25) bercampur** dan sepadan dengan exact pada s = .25 bagi semua 12 window keras atau ekstrem.
+- [Ukur] **Pepijat pelaksanaan: titik mula tersebar tidak berkesan.**
+  - h dikemas kini pertama daripada P(h | daun), jadi nilai h yang dipaksa ditimpa pada sapuan pertama.
+  - Selepas satu sapuan, P(h = +1) ialah .867 dan .852 bagi dua kumpulan. Mod akhir rantai baseline yang terkunci sepadan dengan separuh mula hanya 49% kali.
+  - Verdict tidak terjejas, tetapi dakwaan "titik mula tersebar" dalam R5c **tidak sah**.
+- [Ukur] **Pembetulan kecil:** bagi dua window degenerate, beza PT − exact ialah 2.25e-5 dan 2.44e-5, bukan ≤ 2e-5. Satu nilai exact ialah .999976, iaitu ≥ .99998 hanya selepas pembundaran.
+- [Lean] `theory/R5cCritic.lean` dibina semula secara bebas: exit 0, tanpa `sorry`, axiom standard sahaja. Ia membuktikan:
+  - batas kesatuan bagi lawatan minoriti;
+  - batas bawah Bernoulli;
+  - SE plug-in = 0 apabila semua min rantai sama;
+  - satu contoh berangka.
+
+  `MeasureTheory` tidak dibina dalam Mathlib yang dipin, jadi batas kesatuan dinyatakan pada ruang laluan terhingga.
+- [Inferens] Hipotesis "PT berpindah ke checkpoint yang dilatih" **belum diuji** bagi massa minoriti < ~1e-4, dan **tidak disangkal**. Hanya satu window keras yang boleh diukur (20261224:pure:c10:k2): PT lulus di situ, manakala kedua-dua baseline gagal.
+- [Inferens] Hipotesis pesaing terkecil: PT betul pada mod majoriti tetapi tersilap besar pada massa minoriti.
+- [Inferens] Nisbah ESS/s didominasi oleh window mudah. Masa kompil dan swap host ialah artifak simulator. Ini menyokong hipotesis PT adaptif, bukan dakwaan hardware.
+- **Tindakan seterusnya (critic: baiki pengukuran):** pindaan yang mengekalkan grid, tangga dan bajet R5c, dan hanya mengubah pengukuran:
+  1. sebelum run, setiap window dikelaskan daripada exact: **boleh diukur** jika N·min(r, 1 − r) ≥ 50, selainnya `unresolvable_at_budget` (tidak menentukan gate);
+  2. bagi window yang boleh diukur, gate berdasarkan ralat log-odds dengan selang berasaskan ekskursi, bukan z plug-in;
+  3. titik mula tersebar dibaiki, dan fixture ditambah untuk menyemak h selepas sapuan pertama.
