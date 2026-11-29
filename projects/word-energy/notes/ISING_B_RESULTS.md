@@ -1985,3 +1985,39 @@ Round trip PT hampir sama (gadget ≈ 2,480–2,530 lawan asal ≈ 2,584–2,604
 - **Skop:** satu window, simulator THRML. Nisbah τ ialah per segmen PT, bukan per unit masa atau tenaga pada cip; satu sapuan gadget hanya 2 blok, berbanding 7 bagi graf asal.
 
 Critic tidak wajib, kerana verdict 3.
+
+## G1 — keputusan (Pindaan 35, 30 November 2026)
+
+**Verdict: `g1_pass`.** Tiada semakan gagal. MLflow `g1-fixture` = `78466bad5a364bb1b94a39816af1ec12`; butiran dalam `.g1_results.json`.
+
+**Fixture:** 11 window k = 2, iaitu:
+- toy × 3;
+- dua gangguan toy × 3 (dengan κ × 2);
+- grid0;
+- W\*.
+
+Ditambah 5 nilai J daun–daun pada toy window 0.
+
+**Keputusan [Ukur]** (nilai maksimum atas semua window):
+
+| Semakan | Maksimum | Had |
+|---|---|---|
+| 1. Formula dua posterior lawan autodiff (relatif kepada ‖∇‖∞) | 1.6e-15 | 1e-10 |
+| 2. Finite difference, 5 arah | 1.5e-10 | 1e-7 |
+| 3. Posterior gadget lawan r_S (k = 2) dan r_{S\j} (k = 1) | 3.0e-15 | 1e-10 |
+| 4. Gradien dengan posterior gadget lawan autodiff | 8.9e-15 | 1e-10 |
+| 5. J ∈ {0, ±1e-8, ±1e-3}: posterior gadget / FD loss | ≤ 5.6e-16 / ≤ 8.9e-10 | 1e-10 / 1e-7 |
+| 6. Oracle IID: \|z\| maksimum (55 ujian, M = 20,000) | 1.85 | 4 |
+
+Pada semakan 5, a(J) ≈ √|J| (a = 1e-4 pada J = 1e-8) dan |da/dJ| = 2,500 pada J = 1e-8, iaitu singular pada J = 0. Latihan berlaku dalam J logik, jadi singulariti ini tidak masuk gradien. Ini disahkan oleh FD yang licin merentasi J = 0.
+
+**Lean** [Lean]: `theory/G1Grad.lean` membuktikan derivatif log(e^f + e^g) = r₊f′ + r₋g′ dan juga derivatif loss A_{S\j} − A_S. Exit 0, aksiom standard sahaja.
+
+Sebelum itu, modul kalkulus Mathlib (`Log.Deriv`, `ExpDeriv`) perlu di-build secara tempatan dari sumber, iaitu 4,426 job, tanpa muat turun cache.
+
+**Bacaan [Inferens].**
+- Pada fixture sintetik k ≤ 2, gradien loss IB2 tepat sama dengan formula dua posterior.
+- Kedua-dua posterior yang diperlukan (konteks penuh dan leave-one-out) ialah tepat marginal h bagi graf gadget.
+- Penganggar linear dengan sampel exact adalah tidak bias.
+- Oleh itu, laluan latihan hibrid "host kira emisi/normaliser/Adam, sampler hanya ambil sampel h daripada gadget" sah secara matematik.
+- G1 **tidak** menguji bias PT terhingga, latihan sebenar, dataset atau extro-sim. Itu skop G2 dan G3.
