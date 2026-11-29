@@ -799,3 +799,30 @@ Data: kolam penuh PW-TRAIN (549,911 window, 270 artikel), kunci `train_*` sahaja
 - **Kontras ini tidak meramal AUC R4 IB2s per sasaran** (ρ ≈ −.11). Jadi pada tahap per-sasaran, ia tidak menyokong anchor/kontras sebagai penjelasan kejayaan R4.
 
 **Status:** keputusan ambigu dan pengukuran tidak stabil. Critic Opus (dengan Lean) dipanggil mengikut AGENT.md, dan placeholder Terra dibuat (`notes/TERRA_D19_REVIEW.md`).
+
+## D19: tafsiran disemak selepas critic Opus (run `d19-critic` = `4315e71099624bf491e91e353d52bd03`, commit `d7adf5a`)
+
+**Pengukuran.**
+- **[Ukur]** Jalur "seperti anchor tulen" ialah **artifak reka bentuk**, bukan dapatan. Kod mengikut spec, tetapi arah `d` diambil daripada separuh pilih dan digunakan semula pada separuh nilai, jadi bias pemenang (*winner's curse*) tidak tertanggal.
+  - Arah yang boleh dihasilkan semula (rel) hanya ≈ .4. Bagi kawalan, rel ≈ 0.
+  - |R| mengikut rel: Spearman −.76.
+- **[Ukur, post hoc]** Pemisahan tiga hala bebas kebocoran (R3) memberi median .34–.45, dengan hanya 9/45 sasaran > 1.
+- **[Ukur]** Calon terpilih ialah perkataan generik yang profil cue-nya pekat. Contoh: `does` dipilih 128/1080 kali, `york` 69, `rather` 51. Perkataan yang sama dipilih untuk sasaran yang tidak berkaitan dan juga untuk kawalan.
+- **Pengesanan G** (21/45 berbanding 0/9) sah secara dalaman, tetapi hanya menunjukkan bahawa *wujud* perkataan yang condong sepanjang kontras. Ia bukan ukuran ketulenan.
+- **ρ = −.11 dengan R4 tidak boleh ditafsir** kerana R didorong oleh penyebut.
+
+**Hipotesis [Inferens].** Anchor/kontras marginal bagi R4 masih **belum diuji, bukan disangkal**. Ukuran post hoc yang lebih bersih tidak menunjukkan kaitan khusus IB (ρ dengan IB2s − B2 ≈ 0). Ini lemah dan tidak menyokong, tetapi kuasanya rendah. Pesaing terkecil: kejayaan R4 per sasaran mengikut kebolehpisahan generik konteks dua origin, yang turut dikongsi B2.
+
+**Lean [Lean].** `theory/D19Critic.lean`: 6 teorem, termasuk r = 2p − 1 dan |R| ≤ 1 bagi campuran.
+- Disahkan semula: `lake env lean` exit 0, tiada `sorry`, axiom standard.
+- R > 1 hanya membuktikan profil sampel bukan campuran tepat. Jadi bacaan awal "lebih ekstrem daripada origin" juga tidak disokong.
+
+**Tindakan seterusnya (critic): repair the measurement.** Pradaftar D19b dengan ciri berikut:
+- pemisahan artikel tiga hala;
+- median atas arah;
+- suntikan melalui pemilihan yang sama;
+- rel per sasaran dengan ambang beku;
+- kawalan berkelompok mengikut artikel;
+- kaitan R4 melalui IB2s − B2 sahaja.
+
+Ini memerlukan keputusan pengguna.
