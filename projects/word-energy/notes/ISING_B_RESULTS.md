@@ -1064,3 +1064,8 @@ Sebagai perbandingan, P17 LOO pada mixed: |σ(π) − .5| = .37, iaitu prior maj
 [Inferens] D19b tidak digunakan dalam keputusan semasa. Ia boleh disambung semula jika jalur utama (prior/selector, P20 dan seterusnya) menemui jalan buntu atau kaitan dengan anchor. Ada dua kerja terbuka jika disambung:
 - baiki V1 dengan kawalan yang mempunyai kontras palsu yang boleh diulang, supaya kawalan itu lepas aturan kelayakan;
 - uji pada sasaran bebas.
+
+**Pembetulan selepas ulasan Terra P20 (`notes/TERRA_P20_REVIEW.md`):**
+- [Ukur] "0 sasaran dengan lebihan > .20" hanya benar bagi **purata seed**. Mengikut seed, bilangannya ialah IB2s 2/1/0 dan IB2d0 1/2/1. Contohnya `any/those` IB2d0 seed 29 mempunyai lebihan +.378.
+- [Ukur] Spearman lebihan lawan AUC dalam strata hampir sifar bagi IB2s (−.05 / +.12 / +.02). Korelasi terkumpul +.4 kebanyakannya datang daripada komposisi strata.
+- [Inferens] P20 belum terbukti menerangkan R4. Namun kawalan prior **tidak** boleh disimpulkan tidak membantu R4, kerana intervensi yang dipadankan pada R4 belum diukur.
