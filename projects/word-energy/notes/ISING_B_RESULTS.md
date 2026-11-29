@@ -1882,3 +1882,40 @@ Kesetaraan tempatan lawan Modal: tepat sama.
 - Kos flashing pada cip tidak diukur, dan tiada dakwaan cip.
 
 Critic wajib (aturan 3), dan sedang dipanggil.
+
+### Pembetulan Terra pada Z1G-PT (`TERRA_Z1GPT_REVIEW.md`)
+
+Verdict `gadget_pt_partial` disahkan betul. Lima perkara dalam rekod di atas perlu dibaca seperti berikut.
+
+1. **Fixture 2** [Ukur]: max |ΔE swap penuh − logik| ialah **2.13e-14** (grid38), bukan ≤ 1.4e-14. Nilai ini masih jauh di bawah had 1e-12.
+2. **Nisbah ESS gadget/asal** [Ukur]:
+
+   | toy0 | toy1 | toy2 | grid0 | grid12 | W\* |
+   |---|---|---|---|---|---|
+   | 1.25 | .98 | .57 | .75 | .55 | .25 |
+
+   Julat ".25–.75×" hanya terpakai pada toy2 dan grid. Setiap nisbah datang daripada satu realisasi seed dengan RNG berbeza, jadi ia bukan perbandingan berpasangan.
+3. **"Sama secara bit dalam keenam-enam run penuh" terlalu kuat.** Bagi run penuh, kod hanya membandingkan 32 `chain_means`; trace cold tidak disimpan. Bitwise penuh (0/6400 elemen berbeza, SHA-256 sama) hanya disahkan pada fixture pendek toy0, oleh Astra secara tempatan. `pt_label` dan `pt_state` berkongsi seed dan jadual, jadi kedua-duanya **bukan dua replikasi bebas**.
+4. **Jurang fail-closed** [Ukur]. Jurang ini tidak berlaku dalam run ini, tetapi menjadi risiko untuk run akan datang:
+   - `decide_rule` tidak menyemak keunikan window/arm atau `isfinite(z)`, jadi 12 baris pendua dengan z = NaN boleh menghasilkan `gadget_pt_mixes`;
+   - `run_job` menetapkan z = 0 apabila SE = 0;
+   - status Lean direkod sebagai string, tidak disemak secara automatik.
+5. **`coupling_reprogrammings` ialah bilangan perubahan label replika** (2 × swap diterima, termasuk warm-up), bukan bilangan flash fizikal, transaksi, latency atau joule.
+
+Dakwaan "PT tanpa full-state write" ialah laluan konseptual yang bergantung pada beberapa andaian backend:
+- state kekal semasa pengaturcaraan semula;
+- κ **dan** bias h (Δ_s) boleh diprogram per replika;
+- sync dan batching.
+
+Paper 2608.01615 §II.2.2 menganggarkan flashing lebih mahal daripada readout (readout ≈ 10²–10³ iterasi Gibbs), dan membincangkan reflash jarang. Itu anggaran paper, bukan ukuran kita.
+
+**Lean** [Lean]: Terra mengesahkan exit 0 dan aksiom standard. Lean hanya membuktikan identiti bersyarat. Invariant implementasi (permutasi `temp_of`, pemegang cold yang unik) belum dibuktikan.
+
+**Tindakan seterusnya yang dicadangkan Terra:** baiki ukuran melalui protokol replikasi W\* berpasangan yang dibekukan. Ia meliputi:
+- semakan keunikan/kelengkapan, z finite dan SE > 0;
+- hash trace cold;
+- beberapa seed bebas;
+- bajet setara yang dilaporkan bagi gadget dan graf asal;
+- ladder dan cutoff tidak diubah.
+
+Verdict P33 tidak berubah.
