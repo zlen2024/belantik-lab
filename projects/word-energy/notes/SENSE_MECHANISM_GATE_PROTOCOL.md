@@ -2617,3 +2617,100 @@ S1 ialah tier klasik. Ia dijalankan sebagai rujukan untuk laluan hardware, tetap
   - pembinaan d menggunakan PW-TRAIN sahaja;
   - jadual keputusan, termasuk kes kosong dan NaN;
   - semakan identiti penilai, iaitu penilai baharu menghasilkan semula angka R4 B2/IB2s pada fixture V3b, ≤ 1e-12.
+
+## Pindaan 31 — S1b (30 November 2026): arm B2-d6, ujian kapasiti untuk S1 (keputusan pengguna "uji dedua lah")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum kod atau run. Pengguna mengarahkan "uji dedua lah", dan arahan itu dianggap sebagai kelulusan pradaftar dan run. **Eksploratori:** sasaran S1 dan hasilnya sudah dilihat. Verdict S1 tidak diubah.
+
+**Latar.** Critic S1 (`S1_CRITIC.md`) mencadangkan H_cap: IB2 lemah pada pasangan mudah kerana kapasiti kontras center (κ 6-dimensi) lebih kecil daripada B2 (t₁ − t₀ 21-dimensi).
+
+**Arm baharu.** B2-d6 ialah campuran klasik K = 2, d = 6 (`sense_mixture_b.init_params(seed, 2000, 2000, 2, 6)`).
+- Resipi sama dengan S1: `optimise_portable`, 6000 update, batch 128, Adam .01, clip 5, seed 17/29/43, 200k window pw4 yang sama.
+- Latihan di Modal (3 job).
+
+**Penilaian.** `evaluate_targets` S1 dijalankan semula dengan skorer {IB2, B2, B2d6}. Checkpoint IB2 dan B2 S1 dimuat dengan hash disemak. Aliran pasangan, null dan bootstrap sama dengan S1, dan angka IB2/B2 mesti sama dengan S1 (≤ 1e-12).
+
+**Kontras utama:** `E = AUC(B2d6) − AUC(IB2)` pada tertil **mudah** (n = 12), dengan CI bootstrap sasaran.
+
+**Bacaan beku:**
+
+| Keadaan | Bacaan |
+|---|---|
+| \|min E\| ≤ .02 | `h_cap_supported` |
+| min E ≥ .03 dan LB95(E) > 0 | `h_cap_rejected` |
+| Selainnya | `h_cap_inconclusive` |
+
+**Deskriptif:**
+- B2d6 − IB2 dan B2 − B2d6 bagi setiap tertil dan secara keseluruhan;
+- kiraan parameter;
+- CE held-out.
+
+Tiada critic wajib, kerana kajian ini eksploratori. Larangan sedia ada kekal.
+
+## Pindaan 32 — Z1G (30 November 2026): fixture gadget auxiliary IB2 pada topologi Z1, k ≤ 2 (keputusan pengguna "uji dedua lah")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum kod atau run. Pengguna mengarahkan "uji dedua lah", dan arahan itu dianggap sebagai kelulusan pradaftar dan run. Verdict R5–R5g dan S1 tidak diubah.
+
+**Latar.** `Z1_CLAIMS_CHECK.md` mengesahkan dua perkara:
+- graf R5 (K7) tidak boleh dipasang terus pada Z1;
+- gadget auxiliary mengekalkan taburan logik dengan tepat, dan penempatan kombinatorik wujud bagi k = 1 dan k = 2.
+
+Terra (`TERRA_S1_REVIEW.md` §6) mencadangkan fixture gadget kecil untuk menguji perwakilan dan pensampelan dalam simulator yang mematuhi graf sasaran.
+
+**Window (6, beku):**
+- toy R5 dengan k = 2: window 0, 1, 2 (`R.toy()`);
+- grid R5c dengan k = 2: indeks 0 (mudah), 12 (mudah) dan 38 (W\*, keras).
+
+**Graf gadget.**
+- Bagi setiap window, setiap tepi daun–daun J digantikan dengan spin bantu t, menggunakan gandingan a = ½ arcosh(e^{2|J|}) ke x dan sign(J)·a ke y. Tepi h–daun, bias daun dan bias h (dengan Δ_w klasik) tidak berubah.
+- Hasilnya 43 spin dan 72 tepi.
+- **Dua warna:** {h, semua t} dan {semua daun}.
+
+### Z1G.1 Ujian
+
+1. **Penempatan (sijil).** Koordinat dicari dengan prosedur deterministik `Z1_CLAIMS_CHECK.md` §3: h pada (0, 0), jiran disusun secara leksikografi, dan padanan augmentasi. Semakan:
+   - setiap tepi logik gadget ialah offset Z1 yang sah;
+   - semua tapak berbeza;
+   - dua warna sepadan dengan pariti tapak.
+
+   Senarai tepi fizikal tambahan antara tapak yang dipakai dilaporkan; tepi ini mesti J = 0.
+2. **Exact.** Spin bantu dimarginalkan secara analitik, dan semua 2^13 keadaan logik dienumerasi. Dibandingkan dengan oracle IB2 asal:
+   - TV taburan bersama logik;
+   - P(h = +1);
+   - O2 bagi setiap cue.
+
+   Had: ≤ 1e-10.
+3. **Pensampelan THRML.** Graf gadget disampel dengan **block Gibbs 2-warna**, iaitu jadual native Z1. Graf asal disampel dengan 7 blok (R5) sebagai baseline. Kedua-duanya:
+   - C = 32 rantai, 1000 warm-up, 2000 × 2 sapuan (sama dengan R5), `hinton_init`;
+   - P(h = +1), R-hat, ESS dan bendera degenerasi.
+
+   Kedua-dua graf dibandingkan dengan exact.
+4. **Julat.** Max |a| dan max |bias|, dilaporkan.
+
+### Z1G.2 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Sijil penempatan gagal bagi mana-mana window | `gadget_not_placeable` |
+| 1 | Exact > 1e-10 bagi mana-mana window | `gadget_not_exact` |
+| 2 | Mana-mana window gadget bertumpu (R-hat ≤ 1.05, ESS ≥ 400, tidak degenerate) tetapi \|z\| > 4 | `gadget_sampling_mismatch` |
+| 3 | Semua 6 window gadget bertumpu dan \|z\| ≤ 4 | `gadget_exact_and_mixes` |
+| 4 | Selainnya | `gadget_exact_mixing_limited` |
+
+Bagi verdict 4, bilangan window yang bertumpu dilaporkan. Window toy κ kuat dijangka tidak bercampur, sama seperti R5; PT pada gadget ialah langkah berasingan.
+
+Critic Opus (dengan Lean) dipanggil bagi verdict 0, 1 dan 2.
+
+**Dakwaan yang dibenarkan:** "Gadget IB2 k ≤ 2 boleh ditempatkan secara kombinatorik pada offset Z1 yang diterbitkan, mengekalkan taburan logik dengan tepat, dan [bercampur / tidak bercampur] di bawah block Gibbs 2-warna dalam simulator THRML."
+
+**Tidak dibenarkan:**
+- kebolehlaksanaan pada cip;
+- julat atau ketepatan J sebenar;
+- kebolehprograman setiap tepi;
+- kelajuan atau tenaga.
+
+**Persekitaran:**
+- `thrml_simulator`;
+- penempatan dan exact di CPU tempatan;
+- sampling di Modal CPU (12 job), ditambah semakan kesetaraan tempatan lawan Modal; kos < $0.05;
+- data sintetik sahaja.
