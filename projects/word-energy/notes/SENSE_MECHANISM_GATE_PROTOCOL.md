@@ -2839,3 +2839,64 @@ Critic Opus (dengan Lean) dipanggil bagi verdict 0, 1, 2, 5 dan 6.
 - tampalan dan fixture di CPU tempatan; run di Modal CPU (6 job dan 1 job kesetaraan), anggaran kos < $0.05;
 - data sintetik dan checkpoint R5c sahaja;
 - tiada SemCor, holdout, Extropic atau perkakasan.
+
+## Pindaan 35 — G1 (30 November 2026): fixture exact tempatan untuk loss dan gradien IB2 serta posterior gadget (keputusan pengguna "Ya, draf dan run G1")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum kod atau run. Gate G1 ini mengikut `TERRA_TRAINING_APPROACH_REVIEW.md` §4 dan §8. Ia hanya tempatan, menggunakan data sintetik, dan tidak memilih dataset atau bajet.
+
+**Matematik yang diuji.** Bagi window (w, S) dan cue yang ditahan j, takrifkan:
+- f_S(h) = log ρ_w(h) + Σ_{i∈S} log p_θ(c_i | w, h)
+- A_S = log Σ_h exp f_S(h)
+- loss ℓ_j = A_{S\j} − A_S (sama dengan `per_position_loss`)
+- ∇ℓ_j = E_{r_{S\j}}[∇f_{S\j}] − E_{r_S}[∇f_S], dengan r_S = softmax_h f_S
+
+∇f merangkumi normaliser emisi log Z_w(h), yang dikira di host. Hanya r_S dan r_{S\j} perlu disampel, dan kedua-duanya ialah marginal h bagi graf gadget, dengan k = |S| dan k = |S| − 1.
+
+**Fixture beku:**
+- **Parameter:**
+  - toy R5 (`R.toy()`);
+  - 2 gangguan rawak toy, dengan SeedSequence([35, s]), s ∈ {1, 2}: semua parameter + 0.3·N(0,1), dan κ × 2;
+  - checkpoint R5c grid 0 dan 38 (W\*).
+- **Window:** setiap set parameter digabungkan dengan setiap window k = 2 berikut:
+  - toy window 0, 1, 2;
+  - grid: (center, cues) window grid itu sendiri.
+- **Loss:** `IBm.make_functions()['loss']` bagi satu window, iaitu purata ℓ_j atas j.
+
+### G1.1 Semakan (float64)
+
+1. **Formula dua posterior:** autodiff ∇loss lawan formula dua posterior (r exact daripada softmax f).
+   - Had: max |beza| ≤ 1e-10 · max(1, ‖∇‖∞).
+2. **Finite difference:** 5 arah rawak d (SeedSequence([35, 99])), beza tengah dengan langkah 1e-5, lawan ∇·d.
+   - Had: ≤ 1e-7 · max(1, |∇·d|).
+3. **Posterior gadget:** P(h = +1) daripada graf gadget (spin bantu dimarginalkan, 2^{1+6k} keadaan dienumerasi; `run_z1g.p_h`), lawan r_S bagi S penuh (k = 2) dan setiap S\j (k = 1).
+   - Had: ≤ 1e-10.
+4. **Gradien dengan posterior gadget:** formula dua posterior dengan r_S dan r_{S\j} diambil daripada gadget, lawan autodiff.
+   - Had: ≤ 1e-10 · max(1, ‖∇‖∞).
+5. **J = 0 dan ±ε:** pada toy window 0, J daun–daun pertama bagi cue pertama ditetapkan kepada J ∈ {0, ±1e-8, ±1e-3}, melalui internal = atanh(J/2).
+   - Semakan 3 diulang, dengan had 1e-10.
+   - Derivatif loss terhadap internal itu juga diuji (FD lawan autodiff, langkah 1e-6, had 1e-7).
+   - a(J) dan |da/dJ| dilaporkan; da/dJ singular pada J = 0. Latihan berlaku dalam parameter logik, jadi singulariti ini tidak masuk gradien.
+6. **Oracle IID:** h diambil tepat daripada r (Bernoulli, M = 20,000 cabutan bagi setiap posterior), dan anggaran Monte Carlo bagi ∇loss·d dibuat atas 5 arah. Tujuannya menunjukkan bahawa penganggar linear dalam posterior adalah tidak bias apabila sampel exact.
+   - Had: semua |z| ≤ 4, dengan z = (anggaran − exact)/MCSE.
+
+**Lean** `theory/G1Grad.lean`: bagi f, g yang boleh dibezakan, derivatif log(e^f + e^g) ialah (e^f f′ + e^g g′)/(e^f + e^g). Inilah identiti dua posterior bagi satu A.
+
+### G1.2 Aturan keputusan (beku)
+
+| Keadaan | Verdict |
+|---|---|
+| Semua semakan 1–6 lulus dan Lean exit 0 | `g1_pass` |
+| Selainnya (semakan yang gagal disenaraikan) | `g1_fail` |
+
+Critic Opus (dengan Lean) dipanggil bagi `g1_fail`.
+
+**Dakwaan yang dibenarkan:** "Pada fixture sintetik k ≤ 2, gradien loss IB2 sama dengan formula dua posterior, dan posterior yang diperlukan ialah tepat marginal h graf gadget. Penganggar dengan sampel exact tidak bias."
+
+**Tidak dibenarkan:**
+- dakwaan tentang gradien PT terhingga (itu G3);
+- latihan;
+- dataset;
+- extro-sim;
+- cip.
+
+**Persekitaran:** classical reference, CPU tempatan sahaja, MLflow `g1-fixture`. Tiada SemCor, holdout, Modal, extro-sim atau perkakasan.
