@@ -960,3 +960,59 @@ Pelaksanaan [Ukur]:
 - Tiada dakwaan tentang SemCor, THRML atau hardware.
 
 **Status:** gate beku memberi `alat_sah`, jadi critic tidak diwajibkan oleh aturan D19b.5. Namun V1 yang kosong ialah masalah ukuran yang bermakna, dan dicadangkan untuk semakan Terra atau critic sebelum bacaan ini digunakan.
+
+## Pindaan 20: kawalan prior oracle π = 0 — `prior_runaway_supported`
+
+Run keputusan: `ising-b-p20-decision` = `38af4ef1769c490bb41469f18ea4018d`. Spec: commit `25e2428`; kod: `ec2aa2b`.
+
+Pelaksanaan [Ukur]:
+- tier klasik;
+- 60 latihan di CPU tempatan, ≈ 18.8 s setiap satu (jumlah 18.8 min, maksimum 22.4 s);
+- tanpa Modal dan tanpa kos;
+- `pi` kekal **tepat 0** dalam kesemua 60 checkpoint.
+
+### AUC_bal 50:50, center 10–19 (min 3 seed) [Ukur]
+
+| g | pure: LOO / LOO-π0 / hard-π0 | mixed: LOO / LOO-π0 / hard-π0 |
+|---|---|---|
+| 20261211 | .991 / .991 / .990 | .581 / **.830** / .692 |
+| 20261212 | .988 / .988 / .985 | .578 / **.855** / .660 |
+| 20261213 | .994 / .994 / .994 | .579 / **.911** / .717 |
+| 20261214 | .987 / .988 / .990 | .564 / **.834** / .592 |
+| 20261215 | .988 / .987 / .987 | .573 / **.852** / .640 |
+
+Gate (i) lulus [Ukur]:
+- LOO-π0: pure 5/5, mixed **5/5**;
+- hard-π0: pure 5/5, mixed 0/5;
+- LOO P17: mixed 0/5.
+
+Kontras utama `Δπ` (LOO-π0 − LOO, mixed) [Ukur]: +.249 / +.276 / +.331 / +.270 / +.279, min **+.281**, positif 5/5.
+
+Verdict beku: **`prior_runaway_supported`** (aturan 2).
+
+**Bacaan sekunder** [Ukur]: hard-π0 − LOO-π0 = −.196 pada mixed (negatif 5/5) dan −.0004 pada pure. Bacaan: **"kredit hard merugikan di bawah prior terkawal"**.
+
+### Deskriptif [Ukur] (min 5 g × 3 seed)
+
+- **Jurang pure − mixed:** LOO-π0 .08–.16 setiap g, berbanding LOO P17 .41–.42. Jurang mengecil kira-kira dua pertiga tetapi tidak hilang.
+- **Kos prior oracle yang salah pada center 90:10 (20–29), LOO-π0 lawan LOO P17:**
+
+  | | bal | aa | bb |
+  |---|---|---|---|
+  | pure | .661 lawan .795 | .662 lawan .798 | .722 lawan .655 |
+  | mixed | .738 lawan .889 | .739 lawan .892 | .806 lawan .745 |
+
+  bal turun ≈ .13–.15, manakala `bb` naik.
+- **Penggunaan komponen minoriti, center 10–19, mixed:** LOO-π0 .466, hard-π0 .445, LOO .100.
+- **|κ| min center 10–19, mixed:** LOO-π0 2.13, hard-π0 .67, LOO 1.72.
+- **Perpecahan palsu center 0–9** (pure / mixed): LOO-π0 .235 / .189, LOO .146 / .078. Center satu-sense lebih kerap dipecah palsu apabila prior dipaksa 50:50.
+- **CE asal center 0–29** (pure / mixed): LOO-π0 4.595 / 4.500, LOO 4.566 / 4.500.
+
+### Tafsiran [Inferens]
+
+- **Dakwaan yang dibenarkan:** pada data P17, membekukan prior selector pada prevalens sebenar memulihkan pemisahan sense IB2 bagi anchor bercampur (mixed .575 → .856, gate 5/5). Kegagalan mixed P17 selaras dengan prior π yang lari. **π = 0 ialah maklumat oracle; kaedah tanpa oracle belum diuji.**
+- **Kaveat Terra (`TERRA_P19_REVIEW.md` §5):** intervensi ini membekukan **seluruh prior** pada semua 70 center, termasuk anchor dan center 90:10. Ia mengubah gradient dan clipping yang berkongsi kod cue. Jadi ia menguji kesan membekukan prior dalam resipi ini, dan **tidak mengasingkan** prior center sasaran sahaja.
+- Jurang pure − mixed tidak hilang sepenuhnya (≈ .13). Ketulenan anchor masih menyumbang, tetapi jauh lebih kecil daripada yang dibaca daripada P17 dan P18. Bacaan `purity_needed` (P17) dan `gap_persists_frozen` (P18) kekal sah sebagai verdict beku. Namun **sebahagian besar** jurang itu kini selaras dengan dinamik prior, bukan ketulenan semata-mata.
+- **Kos:** prior 50:50 yang dipaksa menjejaskan center 90:10 (bal −.13 hingga −.15) dan meningkatkan perpecahan palsu center satu-sense. Kaedah sebenar perlu mempelajari prior tanpa membiarkannya lari, contohnya dengan regularisasi atau had.
+- **Kredit hard:** walaupun prior dikawal, hard tetap lebih teruk daripada LOO pada mixed (−.20) dengan |κ| lebih kecil. Ia selaras dengan bacaan Terra bahawa kegagalan hard bukan disebabkan prior sahaja. Arm "hard untuk emisi, soft untuk prior" belum diuji.
+- Tiada dakwaan tentang R4/pw3b, teks sebenar, SemCor, THRML atau hardware. Critic tidak diwajibkan oleh aturan P20.4 bagi verdict ini.
