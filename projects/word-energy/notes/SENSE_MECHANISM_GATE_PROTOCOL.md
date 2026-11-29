@@ -2714,3 +2714,67 @@ Critic Opus (dengan Lean) dipanggil bagi verdict 0, 1 dan 2.
 - penempatan dan exact di CPU tempatan;
 - sampling di Modal CPU (12 job), ditambah semakan kesetaraan tempatan lawan Modal; kos < $0.05;
 - data sintetik sahaja.
+
+## Pindaan 33 — Z1G-PT (30 November 2026): parallel tempering atas graf gadget Z1 (keputusan pengguna "Draf PT atas gadget"; "Ya, pradaftar dan run")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum kod atau run. Pengguna meluluskan "Ya, pradaftar dan run". Verdict R5–R5g, S1, S1b dan Z1G tidak diubah.
+
+**Latar.** Z1G (Pindaan 32) memberi `gadget_exact_mixing_limited`. Gadget 2-warna tepat dan bercampur pada grid0 dan grid12, tetapi gagal pada toy0–2 dan W\* (grid38), sama seperti graf asal 7-blok. Pada graf asal, PT (R5b/R5d) membaiki pencampuran. Soalan Z1G-PT: adakah PT yang sama berfungsi atas graf gadget 2-warna, dan bolehkah ia dibuat **tanpa menulis keadaan penuh**? `Z1_CLAIMS_CHECK.md` hanya menemui readout, coupling flashing dan clamping pada Z1, bukan full-state write.
+
+**Ladder.** Sama dengan R5b: κ_s ∈ {1, .7, .5, .35, .25}, dengan Δ_s dikira semula bagi setiap replika (`run_r5b_pt.ladder`). Bagi setiap rung, gadget dibina daripada mapping rung itu.
+
+**Fakta struktur** (diperiksa sebagai fixture, dan dibuktikan dalam Lean):
+- Gandingan bantu a hanya bergantung pada J daun–daun (`internal`), yang tidak bergantung pada κ. Jadi a dan semua tepi bantu sama pada setiap rung.
+- Akibatnya, dalam nisbah swap E_i(x) + E_j(y) − E_i(y) − E_j(x), sebutan bantu terbatal. Keputusan swap hanya memerlukan readout h dan daun (1 + 6k spin), bukan spin bantu.
+
+**Dua arm PT atas gadget:**
+
+| Arm | Swap | Keperluan perkakasan (inferens) |
+|---|---|---|
+| `pt_state` | keadaan replika ditukar (seperti R5b) | full-state write |
+| `pt_label` | **label suhu** ditukar: replika fizikal kekal, set gandingan (κ_s, Δ_s) diprogram semula | readout + coupling flashing sahaja |
+
+Bagi kedua-dua arm:
+- Swap DEO pada host, dengan tenaga penuh (atau tenaga logik, yang terbukti sama).
+- Readout daripada replika yang memegang κ = 1.
+- Jadual R5b: C = 32 ensemble, `WARM_SEG` 500, `N_SEG` 2000, 2 sapuan setiap segmen, Gibbs 2-warna dalam setiap replika.
+- **Baseline:** `pt_orig`, iaitu PT R5b atas graf asal 7-blok dengan jadual yang sama.
+
+### Z1P.1 Fixture (tempatan)
+
+1. **Invarian bantu:** set (a, sign·a) sama merentas 5 rung bagi 6 window, ≤ 1e-12.
+2. **Swap logik = swap penuh:** bagi 1000 pasangan keadaan rawak, |ΔE_full − ΔE_logical| ≤ 1e-12.
+3. **Kesetaraan pelaksanaan state/label:** kunci RNG Gibbs disambung kepada *indeks suhu* (bukan slot fizikal), dan uniform swap dikongsi. Maka `pt_state` dan `pt_label` mesti memberi trajektori cold yang **sama secara bit** pada toy0 dengan jadual pendek.
+4. **Lean** `theory/Z1GptSwap.lean`: jika E_s(x) = L_s(x) + A(x), dengan A tidak bergantung pada s, maka nisbah swap hanya bergantung pada L.
+
+### Z1P.2 Run
+
+- 6 window Z1G: toy0–2 dan grid 0/12/38.
+- 3 arm × 6 window = 18 job Modal CPU, ditambah semakan kesetaraan tempatan lawan Modal (1 job).
+- Statistik pada cold readout P(h = +1): `stats_fc` R5b (R-hat, ESS, degenerate), dan z terhadap oracle exact.
+- Dilaporkan juga: kadar terima swap bagi setiap pasangan rung, round trips (`RoundTrips`), dan bilangan pengaturcaraan semula gandingan bagi `pt_label`.
+
+### Z1P.3 Aturan keputusan (beku; dinilai mengikut susunan)
+
+| # | Keadaan | Verdict |
+|---|---|---|
+| 0 | Fixture 1–4 gagal | `gadget_pt_not_valid` |
+| 1 | Mana-mana window `pt_state` atau `pt_label` bertumpu (R-hat ≤ 1.05, ESS ≥ 400, tidak degenerate) tetapi \|z\| > 4 | `gadget_pt_mismatch` |
+| 2 | Semua 6 window bertumpu dengan \|z\| ≤ 4 bagi **kedua-dua** arm gadget | `gadget_pt_mixes` |
+| 3 | Selainnya | `gadget_pt_partial` (lapor bilangan bertumpu bagi setiap arm, berbanding `pt_orig`) |
+
+Critic Opus (dengan Lean) dipanggil bagi verdict 0, 1 dan 3. Terra menyemak.
+
+**Dakwaan yang dibenarkan:** "Dalam simulator THRML, PT dengan swap label suhu atas gadget Z1 2-warna [bercampur / tidak] pada window IB2 k = 2, dan memerlukan hanya readout spin logik dan pengaturcaraan semula gandingan, tanpa penulisan keadaan."
+
+**Tidak dibenarkan:**
+- kos masa atau tenaga flashing pada cip;
+- dakwaan bahawa Z1 menyokong swap berulang secara praktikal;
+- kelajuan;
+- sebarang ukuran cip.
+
+**Persekitaran:**
+- `thrml_simulator`;
+- fixture di CPU tempatan; run di Modal CPU (19 job), anggaran kos < $0.15;
+- data sintetik dan checkpoint R5c sahaja;
+- tiada SemCor, holdout, Extropic atau perkakasan.
