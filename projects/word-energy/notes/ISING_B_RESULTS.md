@@ -1751,3 +1751,15 @@ Run: `s1-decision` = `5b9230d902e244428a81889ff90ae045` (klasik; latihan di Moda
 - **Tindakan seterusnya (critic):** pindaan eksploratori dengan arm **B2-d6** (K = 2, d = 6), iaitu B2 dengan kapasiti kontras seperti IB2, menggunakan resipi dan penilai yang sama.
   - Jika |IB2 − B2-d6| ≤ .02 pada tertil mudah, H_cap disokong.
   - Jika B2-d6 − IB2 ≥ .03, H_cap ditolak.
+
+**Pembetulan S1 selepas ulasan Terra (`notes/TERRA_S1_REVIEW.md`):**
+- [Ukur] **PW-EVAL dibaca sebelum latihan.** `build()` membina window eval, menyemak support eval ≥ 10 bagi setiap origin, dan mengira oracle, blind dan `auc_mssg` dalam `validation.json` sebelum IB2/B2 dilatih. Jadi ayat "PW-EVAL dibaca sekali" **tidak tepat**.
+  - Syarat support eval memang tertulis dalam §S1.1, tetapi bercanggah dengan §S1.5 ("kelayakan PW-TRAIN sahaja").
+  - Tiada bukti tuning IB2/B2 berdasarkan skor itu. Namun proses ini bukan penilaian buta sepenuhnya.
+- [Ukur] **Holdout dalam pembinaan sejarah.** `fit_articles()` memanggil `parse('train')`, yang membaca teks keseluruhan fail train (600 artikel) **sebelum** penapis hash memilih 540 artikel FIT. Jadi dakwaan "holdout tidak dibaca" terlalu kuat.
+  - Yang betul: artikel holdout **dikecualikan sebelum tokenisasi dan pembinaan window**. Tiada artikel holdout masuk ke window.
+  - Ini meliputi semua kerja pseudoword yang menggunakan `fit_articles` (V3, V3b, pw3b, R4, P22, D23 dan S1), bukan S1 sahaja.
+- [Ukur] Arm deskriptif `mssg − B2` yang dijanjikan §S1.4 **tidak** dilaporkan dalam keputusan S1. Skor mssg dalam `validation.json` menggunakan pasangan sendiri, jadi ia bukan perbandingan berpasangan.
+- [Ukur] CI tertil mudah [−.0651, −.01997]: hujung atas berada sedikit **di atas** −.02. Ia di bawah sifar, tetapi tidak sepenuhnya di luar margin.
+- [Inferens] Perbezaan antara tertil memerlukan CI langsung bagi Δ_sukar − Δ_mudah. Ia post hoc, dan perlu disahkan pada sasaran dan artikel bebas.
+- [Ukur] Terra tidak melihat critic Opus S1 kerana critic di-commit selepas HEAD semakan Terra (`487577a`).
