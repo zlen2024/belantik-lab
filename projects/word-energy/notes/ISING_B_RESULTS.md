@@ -2111,3 +2111,32 @@ Had = 0.1·|ΔL_exact| + 3·sd(ΔL_iid) = 0.168; beza gadget–exact terbesar 7e
 - **IB2 lawan B1w** [Ukur]: IB2 tanpa cue lain ≈ 7.00, lebih buruk daripada B1w. Defisitnya pada p(c|w), bukan pada penggunaan konteks. Ini bukan dakwaan semantik.
 - **Lean** `theory/P38Critic.lean`: exit 0, tiada `sorry`, aksiom standard sahaja. Disemak semula oleh agen utama.
 - **Tindakan seterusnya yang dicadangkan:** repair the measurement, iaitu draf Pindaan 39 dengan ujian kesetiaan trajektori terhadap replikat IID. Belum diterima pengguna.
+
+## P38b (Pindaan 39, spec `317237d`): audit optimizer 2×2 lokal — `p38b_explained`
+
+**Verdict: `p38b_explained`.** Run dijalankan di lokal sahaja (Modal USD 0); MLflow `p38b-optimizer-audit`. Kedua-dua syarat sah lulus:
+- R0: kembar exact P38 dihasilkan semula dengan beza 0.
+- R1: gelung beku dibina semula hingga θ_s dengan beza ≤ 3e-10.
+
+[Ukur] Purata ΔL_dev bagi setiap lengan (3 seed × 4 aliran baharu, 16 update, clip 5 + Adam .01):
+
+| Lengan | Purata ΔL_dev | ΔL_dev < 0 |
+|---|---|---|
+| baharu, B16 | +.0181 | 0/12 |
+| baharu, B128 | +.0056 | 0/12 |
+| dipulihkan, B16 | +.0110 | 0/12 |
+| dipulihkan, B128 | −.0001 | 7/12 |
+
+[Ukur] Kesan setiap seed (17 / 29 / 43), semuanya melepasi 2 SE:
+
+| Kesan | Seed 17 | Seed 29 | Seed 43 |
+|---|---|---|---|
+| Reset | +.0039 | +.0075 | +.0077 |
+| Batch | +.0099 | +.0130 | +.0125 |
+| Interaksi (deskriptif) | +.0011 | +.0017 | +.0015 |
+
+Ketiga-tiga ramalan beku tepat, termasuk ramalan bahawa lengan dipulihkan B128 memberi tanda bercampur dengan |ΔL| < 2e-3 pada 11/12 pasangan.
+
+[Inferens] Kegagalan P38 diterangkan oleh dua faktor reka bentuk: Adam yang di-reset dan minibatch kecil (B = 16). Faktor saiz batch lebih besar. Gelung latihan asal pun hanya memberi perubahan sebesar hingar dalam 16 update, jadi ΔL_dev 16 langkah bukan observable yang sesuai untuk menguji hibrid.
+
+Keputusan ini tidak menguji hibrid, dan tidak membenarkan pemilihan optimizer sebagai bukti confirmatory.

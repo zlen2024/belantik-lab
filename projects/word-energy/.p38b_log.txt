@@ -1,0 +1,53 @@
+17 0 fresh16 dL_dev +0.01651 onbatch -0.8470 frac0 0.973
+17 0 fresh128 dL_dev +0.00489 onbatch -0.5359 frac0 0.974
+17 0 restored16 dL_dev +0.01056 onbatch -1.4974 frac0 0.033
+17 0 restored128 dL_dev +0.00167 onbatch -0.4257 frac0 0.030
+17 1 fresh16 dL_dev +0.01600 onbatch -0.8395 frac0 0.975
+17 1 fresh128 dL_dev +0.00580 onbatch -0.5344 frac0 0.972
+17 1 restored16 dL_dev +0.00871 onbatch -1.5351 frac0 0.030
+17 1 restored128 dL_dev +0.00116 onbatch -0.4290 frac0 0.028
+17 2 fresh16 dL_dev +0.01283 onbatch -0.8465 frac0 0.976
+17 2 fresh128 dL_dev +0.00093 onbatch -0.5333 frac0 0.975
+17 2 restored16 dL_dev +0.00930 onbatch -1.4950 frac0 0.030
+17 2 restored128 dL_dev -0.00073 onbatch -0.4337 frac0 0.029
+17 3 fresh16 dL_dev +0.01195 onbatch -0.8538 frac0 0.972
+17 3 fresh128 dL_dev +0.00298 onbatch -0.5269 frac0 0.976
+17 3 restored16 dL_dev +0.01006 onbatch -1.5723 frac0 0.030
+17 3 restored128 dL_dev -0.00027 onbatch -0.4239 frac0 0.029
+SEED 17 R0 diff 0.00e+00 R1 8.32e-11 {"reset": {"mean": 0.003926474920908363, "se": 0.0008261197989031458}, "batch": {"mean": 0.009936993973390762, "se": 0.0004436758542936893}, "interaction": {"mean": 0.0014699397748365595, "se": 0.0009642886805538746}}
+29 0 fresh16 dL_dev +0.01796 onbatch -0.8085 frac0 0.973
+29 0 fresh128 dL_dev +0.00843 onbatch -0.5353 frac0 0.978
+29 0 restored16 dL_dev +0.00682 onbatch -1.3862 frac0 0.030
+29 0 restored128 dL_dev +0.00045 onbatch -0.4303 frac0 0.028
+29 1 fresh16 dL_dev +0.02414 onbatch -0.8355 frac0 0.981
+29 1 fresh128 dL_dev +0.00619 onbatch -0.5279 frac0 0.977
+29 1 restored16 dL_dev +0.01622 onbatch -1.4662 frac0 0.032
+29 1 restored128 dL_dev -0.00030 onbatch -0.4128 frac0 0.028
+29 2 fresh16 dL_dev +0.01820 onbatch -0.8346 frac0 0.981
+29 2 fresh128 dL_dev +0.00502 onbatch -0.5339 frac0 0.979
+29 2 restored16 dL_dev +0.01138 onbatch -1.4570 frac0 0.031
+29 2 restored128 dL_dev -0.00082 onbatch -0.4225 frac0 0.030
+29 3 fresh16 dL_dev +0.02142 onbatch -0.8137 frac0 0.963
+29 3 fresh128 dL_dev +0.00679 onbatch -0.5347 frac0 0.978
+29 3 restored16 dL_dev +0.01412 onbatch -1.4676 frac0 0.031
+29 3 restored128 dL_dev +0.00053 onbatch -0.4239 frac0 0.030
+SEED 29 R0 diff 0.00e+00 R1 5.84e-11 {"reset": {"mean": 0.00747051706261026, "se": 0.0007199239329317088}, "batch": {"mean": 0.012996318187435851, "se": 0.0019312857997184313}, "interaction": {"mean": 0.0016523161392398844, "se": 0.0005106919017818512}}
+43 0 fresh16 dL_dev +0.02096 onbatch -0.8391 frac0 0.983
+43 0 fresh128 dL_dev +0.00804 onbatch -0.5319 frac0 0.978
+43 0 restored16 dL_dev +0.01030 onbatch -1.4896 frac0 0.034
+43 0 restored128 dL_dev -0.00034 onbatch -0.4250 frac0 0.031
+43 1 fresh16 dL_dev +0.02005 onbatch -0.8233 frac0 0.981
+43 1 fresh128 dL_dev +0.00763 onbatch -0.5354 frac0 0.980
+43 1 restored16 dL_dev +0.00953 onbatch -1.4055 frac0 0.034
+43 1 restored128 dL_dev +0.00093 onbatch -0.4290 frac0 0.031
+43 2 fresh16 dL_dev +0.01767 onbatch -0.8698 frac0 0.978
+43 2 fresh128 dL_dev +0.00343 onbatch -0.5355 frac0 0.979
+43 2 restored16 dL_dev +0.01252 onbatch -1.5756 frac0 0.033
+43 2 restored128 dL_dev -0.00244 onbatch -0.4289 frac0 0.031
+43 3 fresh16 dL_dev +0.01972 onbatch -0.8687 frac0 0.979
+43 3 fresh128 dL_dev +0.00696 onbatch -0.5366 frac0 0.979
+43 3 restored16 dL_dev +0.01305 onbatch -1.5866 frac0 0.034
+43 3 restored128 dL_dev -0.00067 onbatch -0.4334 frac0 0.032
+SEED 43 R0 diff 0.00e+00 R1 2.97e-10 {"reset": {"mean": 0.007697420092963814, "se": 0.0008775510238566525}, "batch": {"mean": 0.012531335261597443, "se": 0.0008874338000737618}, "interaction": {"mean": 0.0011097456716719911, "se": 0.00116536467570564}}
+RUN 2f0db8a3e78f4794815ddf422653b64d
+VERDICT p38b_explained {"R0_ok": true, "R1_ok": true, "complete": true, "supported": {"reset": true, "batch": true}, "power_n_neg_of_12": {"fresh16": 0, "fresh128": 0, "restored16": 0, "restored128": 7}, "prediction_restored128": {"n_neg": 7, "n_pos": 5, "n_abs_lt_2e-3": 11, "mixed_and_small_majority": true}, "arm_means": {"fresh16": 0.018117823208717132, "fresh128": 0.005590940470284374, "restored16": 0.011047685585598247, "restored128": -6.852995758503215e-05}}
