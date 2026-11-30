@@ -2251,3 +2251,33 @@ Butiran tambahan:
 3. Jadi masalah yang tinggal ialah **kalibrasi SE dan anggaran peristiwa jarang (rare-event) dengan C = 32 chain**. Ia bukan bukti pepijat kernel: T3 E dikalibrasi, dan T1 E dikalibrasi pada 4 daripada 5 kunci.
 
 Critic dipanggil mengikut protokol.
+
+**Critic P41** (Opus, `notes/P41_CRITIC.md`) dan **Terra** (`notes/TERRA_P41_REVIEW.md`, `3711ef5`)
+
+Run tambahan [Ukur]: 70 run lokal, iaitu T1 E 30, T2 E 30, T3 E 7, T1 D 2, dan replay kunci 0. Replay kunci 0 tepat sama dengan run asal.
+
+Ketakbiasan dan pergerakan antara basin [Ukur]:
+- Purata estimate atas kunci baharu tidak bias berbanding oracle. Nilai t: T1 0.21, T2 0.26, T3 −0.50.
+- Lintasan antara basin hampir tiada: ~1.4e-5 bagi setiap replika bagi setiap segmen. Pada T2, 17 daripada 30 run tiada lintasan langsung.
+- Swap: gandingan aux sama di semua rung, dan tenaga swap sama dengan tenaga penuh dalam 9.3e-15.
+
+[Inferens] Model "chain beku dalam basin" meramalkan z̄ T2 ≈ −2.1, dengan peluang hanya 9% untuk lulus peraturan beku. Jadi sampler yang betul tetapi tidak bercampur antara basin pun akan diberi label `kernel_or_se`.
+
+Punca `hinton_init` terlalu memenuhi basin B [Ukur]:
+- Init mengambil σ(b) per spin tanpa mengambil kira gandingan.
+- Kira-kira 14% keadaan bermula dalam B, dan 26% di puncak halangan.
+- Jisim B bertambah dengan κ, jadi swap menyalurkan replika B ke rung sejuk.
+
+Kunci 0 T1 (titik yang dibangkitkan Terra) [Ukur]: kunci ini langsung tiada B. Residual dalam A ialah −3.57 se; kira-kira 60% ralat diterangkan oleh B yang hilang, dan baki −.009 belum diterangkan.
+
+Lean [Lean]: `theory/P41Critic.lean` membuktikan lima sifat model basin beku: estimate tidak bias, P(tiada B) = (1−m)^C, dan batas bawah ralat. Exit 0, aksiom standard; disemak semula oleh agen utama.
+
+Kesimpulan bersama [Inferens]: kernel nampak betul. Kegagalan datang daripada pergerakan antara basin dan z yang condong.
+
+Pembaikan yang patut diuji:
+- ladder yang turut melembutkan gandingan daun, atau pergerakan cluster-flip exact;
+- gate yang memantau penghunian basin dan bilangan lintasan.
+
+Menambah chain sahaja tidak praktikal: ~1,500 chain diperlukan untuk m = .002.
+
+Tindakan seterusnya yang dipersetujui critic dan Terra: audit invarians satu segmen (lokal, USD 0), ditambah semakan permulaan dari keadaan kunci 0.

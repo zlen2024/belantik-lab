@@ -1,0 +1,319 @@
+{
+ "T1E": {
+  "n": 30,
+  "oracle": 0.4091774931833971,
+  "mean_est_minus_oracle": 0.0005360484832696022,
+  "sd_est": 0.014074894162963888,
+  "t_mean_est": 0.2086025250376478,
+  "mean_reported_se": 0.012708381524715333,
+  "sd_est_over_mean_se": 1.1075284555779943,
+  "mean_z": -0.858635475269748,
+  "sd_z": 2.584654919632358,
+  "frac_abs_z_gt_4": 0.13333333333333333,
+  "z_quantiles_5_25_50_75_95": [
+   -6.91,
+   -0.796,
+   -0.002,
+   0.489,
+   1.157
+  ],
+  "frac_keys_no_B_cold": 0.1,
+  "mean_fracB_cold": 0.03256041666666666,
+  "mass_B": 0.031487998083050354,
+  "mean_z_no_B": -7.1706776845121825,
+  "mean_est_no_B": 0.3888020833333334,
+  "r_A": 0.3900004089239126,
+  "mean_z_with_B": -0.15729745202058854,
+  "crossings_target_cluster_total": 80,
+  "crossings_by_rung_sum": [
+   32,
+   19,
+   13,
+   10,
+   6
+  ],
+  "keys_zero_crossings": 4,
+  "crossings_after_warm_total": 70,
+  "init_B_replicas_mean": 1.8,
+  "B_replicas_end_mean": 1.9333333333333333,
+  "other_cluster": {
+   "crossings_total_mean_per_run": 647.4333333333333,
+   "mean_fracB_cold": 0.026263541666666668,
+   "mass_B": 0.02638529986938135
+  },
+  "residual_z_given_occupancy": {
+   "mean": -0.0801807453900216,
+   "sd": 0.412519892254259,
+   "max_abs": 1.812349802947309,
+   "z_raw_vs_residual_for_no_B_keys": [
+    [
+     -8.47,
+     -1.81
+    ],
+    [
+     -5.64,
+     0.21
+    ],
+    [
+     -7.4,
+     -0.18
+    ]
+   ]
+  }
+ },
+ "T1D": {
+  "n": 2,
+  "oracle": 0.4091774931833971,
+  "mean_est_minus_oracle": 0.23240063181660303,
+  "sd_est": 0.04050396030984181,
+  "t_mean_est": 8.114370123438427,
+  "mean_reported_se": 0.036287374787543306,
+  "sd_est_over_mean_se": 1.1161997953003195,
+  "mean_z": 6.449930447830766,
+  "sd_z": 1.505825159217933,
+  "frac_abs_z_gt_4": 1.0,
+  "z_quantiles_5_25_50_75_95": [
+   5.492,
+   5.918,
+   6.45,
+   6.982,
+   7.408
+  ],
+  "frac_keys_no_B_cold": 0.0,
+  "mean_fracB_cold": 0.412703125,
+  "mass_B": 0.031487998083050354,
+  "mean_z_no_B": null,
+  "mean_est_no_B": null,
+  "r_A": 0.3900004089239126,
+  "mean_z_with_B": 6.449930447830766,
+  "crossings_target_cluster_total": 94,
+  "crossings_by_rung_sum": [
+   25,
+   19,
+   16,
+   20,
+   14
+  ],
+  "keys_zero_crossings": 0,
+  "crossings_after_warm_total": 24,
+  "init_B_replicas_mean": 20.5,
+  "B_replicas_end_mean": 28.5,
+  "other_cluster": {
+   "crossings_total_mean_per_run": 575.0,
+   "mean_fracB_cold": 0.01621875,
+   "mass_B": 0.02638529986938135
+  },
+  "residual_z_given_occupancy": {
+   "mean": 0.009148865925467878,
+   "sd": 0.028370049804543863,
+   "max_abs": 0.02920952052486093,
+   "z_raw_vs_residual_for_no_B_keys": []
+  },
+  "fracB_all_replicas_t0_t10_t50_t200": [
+   0.1282,
+   0.225,
+   0.2219,
+   0.2156
+  ],
+  "fracB_cold_by_block": [
+   0.4506,
+   0.4448,
+   0.4303,
+   0.4322,
+   0.4015,
+   0.3841,
+   0.392,
+   0.4019,
+   0.3916,
+   0.398
+  ]
+ },
+ "T2E": {
+  "n": 30,
+  "oracle": 0.026330656888207158,
+  "mean_est_minus_oracle": 0.00013184311179284536,
+  "sd_est": 0.0028087427009864806,
+  "t_mean_est": 0.2571023908856234,
+  "mean_reported_se": 0.0022613927604190386,
+  "sd_est_over_mean_se": 1.242041077581772,
+  "mean_z": -1.1010586849727213,
+  "sd_z": 1.6155210575274455,
+  "frac_abs_z_gt_4": 0.06666666666666667,
+  "z_quantiles_5_25_50_75_95": [
+   -3.78,
+   -2.308,
+   -1.188,
+   0.604,
+   0.755
+  ],
+  "frac_keys_no_B_cold": 0.6,
+  "mean_fracB_cold": 0.0019541666666666666,
+  "mass_B": 0.002074689609952416,
+  "mean_z_no_B": -2.095225615172931,
+  "mean_est_no_B": 0.02466840277777778,
+  "r_A": 0.024356898597798878,
+  "mean_z_with_B": 0.39019171032759264,
+  "crossings_target_cluster_total": 23,
+  "crossings_by_rung_sum": [
+   2,
+   2,
+   3,
+   6,
+   10
+  ],
+  "keys_zero_crossings": 17,
+  "crossings_after_warm_total": 17,
+  "init_B_replicas_mean": 0.36666666666666664,
+  "B_replicas_end_mean": 0.3333333333333333,
+  "other_cluster": null,
+  "residual_z_given_occupancy": {
+   "mean": 0.24505237300342356,
+   "sd": 0.9279764460712839,
+   "max_abs": 2.2003726563274744,
+   "z_raw_vs_residual_for_no_B_keys": [
+    [
+     -4.19,
+     -1.56
+    ],
+    [
+     -1.9,
+     0.15
+    ],
+    [
+     -0.55,
+     2.2
+    ],
+    [
+     -2.23,
+     0.61
+    ],
+    [
+     -2.61,
+     0.36
+    ],
+    [
+     -0.02,
+     1.89
+    ],
+    [
+     -1.87,
+     0.56
+    ],
+    [
+     -0.93,
+     1.46
+    ],
+    [
+     -0.77,
+     2.0
+    ],
+    [
+     -2.32,
+     0.32
+    ],
+    [
+     -2.28,
+     0.81
+    ],
+    [
+     -3.28,
+     -0.99
+    ]
+   ]
+  }
+ },
+ "T3E": {
+  "n": 7,
+  "oracle": 0.1844755870173467,
+  "mean_est_minus_oracle": -0.0003729084459181409,
+  "sd_est": 0.0019892872504696057,
+  "t_mean_est": -0.4959680958403925,
+  "mean_reported_se": 0.0028700122844287986,
+  "sd_est_over_mean_se": 0.6931284793666037,
+  "mean_z": -0.27588599516123774,
+  "sd_z": 0.6000335273791862,
+  "frac_abs_z_gt_4": 0.0,
+  "z_quantiles_5_25_50_75_95": [
+   -0.882,
+   -0.776,
+   -0.266,
+   0.073,
+   0.56
+  ],
+  "frac_keys_no_B_cold": 0.14285714285714285,
+  "mean_fracB_cold": 0.0023080357142857143,
+  "mass_B": 0.0034161793839855544,
+  "mean_z_no_B": -0.8145179645751222,
+  "mean_est_no_B": 0.18265625000000002,
+  "r_A": 0.18189217585295767,
+  "mean_z_with_B": -0.1861140002589237,
+  "crossings_target_cluster_total": 30,
+  "crossings_by_rung_sum": [
+   5,
+   8,
+   4,
+   5,
+   8
+  ],
+  "keys_zero_crossings": 0,
+  "crossings_after_warm_total": 17,
+  "init_B_replicas_mean": 1.0,
+  "B_replicas_end_mean": 0.14285714285714285,
+  "other_cluster": {
+   "crossings_total_mean_per_run": 2912.8571428571427,
+   "mean_fracB_cold": 0.012553571428571428,
+   "mass_B": 0.012511656033019847
+  },
+  "residual_z_given_occupancy": {
+   "mean": 0.19557499583459334,
+   "sd": 0.5708877894766637,
+   "max_abs": 1.0187960510460616,
+   "z_raw_vs_residual_for_no_B_keys": [
+    [
+     -0.81,
+     0.35
+    ]
+   ]
+  }
+ },
+ "replay_p41_keys": [
+  {
+   "target": 1,
+   "arm": "E",
+   "k": 0,
+   "mean": 0.38112499999999994,
+   "se": 0.0025553351841247395,
+   "z": -10.978009208997669,
+   "fracB_cold": [
+    0.026625,
+    0.0
+   ],
+   "chains_ever_B_cold": [
+    32,
+    0
+   ],
+   "crossings_total": [
+    690,
+    0
+   ],
+   "init_B_replicas_by_rung": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "pred_from_occupancy": 0.3902438772787146,
+   "residual_z": -3.568564051935954
+  }
+ ]
+}
