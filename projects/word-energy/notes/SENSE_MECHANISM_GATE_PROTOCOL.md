@@ -3185,3 +3185,104 @@ Pilot ini **tidak** menilai nilai semantik. PW-EVAL, holdout, GATE dan EVAL tida
 Pengguna meluluskan draf seperti ditulis ("Pradaftar dan run", 30 November 2026): pw2 = dua slot cue pertama; warm 200, N_SEG 1,000; T = 16, B = 16, seed 17/29/43. Status: **beku**.
 
 [Inferens] Pelaksanaan: jika ΔL_ex ≥ 0 bagi mana-mana seed selepas kembar exact dikira di lokal, verdict `p38_invalid` dan lengan hibrid tidak dihantar ke Modal (menjimatkan kos; tidak mengubah peraturan).
+
+## Pindaan 39 — Erratum P38 dan P38b (30 November 2026): audit optimizer 2×2 lokal (cadangan Terra)
+
+### A. Erratum P38 (tidak mengubah verdict)
+
+[Ukur] Terra menemui dua ketidakpadanan antara spec beku `f151dc8` dan kod. Kedua-duanya **tidak aktif**, kerana audit hibrid dan learning gate tidak dijalankan (run berhenti di syarat sah). Verdict `p38_invalid` kekal.
+
+**E1. Bilangan arah audit.**
+- Spec §6 menyebut 5 arah tetap. Tetapi `run_p38.audit` turut menguji arah g/‖g‖, jadi sebenarnya ada 6 arah apabila ‖g‖ > 0.
+- Maka jumlah ujian z_d ialah 3 × 16 × 6 = **288**, bukan 240.
+- Ambang Bonferroni yang betul untuk α keseluruhan 0.01 dua hujung ialah **4.14**, bukan 4.1. Ambang 4.1 adalah sedikit lebih ketat, jadi ralat ini memihak kepada kegagalan, bukan kelulusan.
+
+**E2. Definisi hingar IID dalam learning gate.**
+- Spec §6 menyebut `sd(ΔL_iid)`. `run_p38.learning_ok` pula menggunakan sd merentas seed bagi beza berpasangan (ΔL_iid − ΔL_ex). Tafsiran ini aku pilih sebelum keputusan, dan ia direkod dalam docstring.
+- [Ukur] Pada data P38, sd harfiah ialah .00481, manakala sd berpasangan ≈ .00020. Toleransinya berbeza kira-kira 24 kali ganda.
+- Peraturan untuk protokol seterusnya: setiap pengganti mesti menyatakan **satu** definisi secara eksplisit dalam spec, beserta kalibrasinya, sebelum sebarang keputusan dilihat.
+
+### B. Pindaan 39 — P38b: audit optimizer 2×2 (lokal, Modal USD 0)
+
+#### B1. Soalan
+
+[Inferens] Kenaikan ΔL_dev dalam kembar exact P38 berpunca daripada **reset keadaan Adam**, daripada **saiz minibatch kecil**, atau kedua-duanya? Dan adakah gelung latihan asal sendiri boleh menurunkan L_dev dengan konsisten dalam 16 update?
+
+Audit ini **tidak** menguji hibrid atau gadget PT. Ia juga bukan pemilihan hyperparameter untuk dakwaan confirmatory.
+
+#### B2. Pendedahan
+
+[Ukur] Critic Opus sudah menjalankan keempat-empat sel secara eksploratori, atas minibatch P38 yang sama dan satu aliran sahaja.
+
+| Sel | ΔL_dev (seed 17 / 29 / 43) |
+|---|---|
+| Baharu, B = 16 | +.011 / +.021 / +.019 |
+| Baharu, B = 128 | +.005 / +.004 / +.007 |
+| Dipulihkan, B = 16 | +.008 / +.012 / +.010 |
+| Dipulihkan, B = 128 | −.001 / −.001 / +.001 |
+
+Ramalan di bawah diambil daripada angka ini. Audit beku ini menggunakan **aliran minibatch baharu** yang belum pernah dilihat.
+
+#### B3. Reka bentuk
+
+1. **Titik mula.** θ_s ialah tiga checkpoint `IB2_{17,29,43}_start`, dengan sha256 sama seperti manifest `.p38_classical.json`. Data ialah pw2 daripada pemuat `run_p38` (hanya `pw4_*`).
+2. **Keadaan Adam yang dipulihkan.** Gelung beku (`optimise_portable`: clip 5 kemudian Adam .01, `batches(n, seed, 500)`) dibina semula selama 500 update daripada init yang sama.
+   - **Syarat sah R1:** parameter yang dibina semula sama dengan θ_s yang disimpan, dengan maks |beza| ≤ 1e-8. Jika tidak, verdict `p38b_invalid`.
+3. **Pemulihan P38.**
+   - **Syarat sah R0:** kembar exact P38 dijalankan semula (Adam baharu, tanpa clip, minibatch `[38, seed, t]`). Hasilnya mesti sama dengan `dL_exact` dalam `.p38_results.json`, dengan beza ≤ 1e-9.
+4. **Empat lengan.**
+   - Faktor: keadaan {baharu, dipulihkan} × B {16, 128}.
+   - Semua lengan menggunakan `clip_by_global_norm(5)` kemudian Adam lr .01 (dasar gelung beku) dan berjalan 16 update.
+5. **Aliran minibatch.**
+   - Ada 4 aliran bagi setiap seed, r = 0..3. Setiap aliran memberi 16 batch B = 128 daripada FIT-train, menggunakan `SeedSequence([39, seed, r, t])` tanpa ganti dalam setiap batch.
+   - Batch B = 16 ialah **16 baris pertama** batch B = 128 yang sama, supaya kedua-dua saiz berpasangan.
+6. **Ukuran untuk setiap (seed, aliran, lengan):**
+   - ΔL_dev = L_dev(θ_16) − L_dev(θ_s), atas 10,000 window FIT-dev menggunakan host exact;
+   - jumlah perubahan loss on-batch;
+   - ‖update‖ pada setiap langkah;
+   - pecahan koordinat cue yang bergerak ≥ .5 lr pada t = 0.
+
+#### B4. Analisis beku
+
+Untuk setiap seed, ambil purata atas 4 aliran.
+
+| Kesan | Takrif |
+|---|---|
+| Reset | ½[(baharu − dipulihkan) di B = 16 + (baharu − dipulihkan) di B = 128] |
+| Batch | ½[(B16 − B128) bagi Adam baharu + (B16 − B128) bagi Adam dipulihkan] |
+| Interaksi | (baharu − dipulihkan) di B = 16 − (baharu − dipulihkan) di B = 128 |
+
+- SE bagi setiap kesan dalam setiap seed dikira daripada sisihan antara aliran, sd/√4, menggunakan kontras berpasangan dalam aliran yang sama.
+- Sesuatu kesan direkod **"disokong"** jika ia positif dalam 3/3 seed dan purata seed > 2 × SE dalam setiap seed. Selain itu ia direkod "tidak disokong".
+- Interaksi dilaporkan secara deskriptif sahaja.
+- **Pemerhatian kuasa:** untuk setiap lengan, dilaporkan berapa daripada 12 pasangan (seed, aliran) yang memberi ΔL_dev < 0.
+
+**Ramalan beku** (daripada B2):
+- Kesan reset > 0, disokong.
+- Kesan batch > 0, disokong.
+- Lengan dipulihkan + B128 memberi tanda bercampur, dengan |ΔL_dev| < 2e-3 pada majoriti pasangan.
+
+**Verdict:**
+- `p38b_invalid`: R0 atau R1 gagal, ada nilai bukan finite, atau baris tidak lengkap.
+- `p38b_explained`: kedua-dua kesan disokong.
+- `p38b_partial`: satu kesan sahaja disokong.
+- `p38b_unexplained`: tiada kesan disokong. Critic akan dipanggil dalam kes ini.
+
+#### B5. Rekod dan had
+
+- **Pelaksanaan:** dijalankan di lokal sahaja, tanpa Modal, extro-sim atau perkakasan.
+- **Saiz kerja:** 48 trajektori × 16 update, ditambah R0 dan R1. Anggaran masa kurang daripada 10 minit CPU.
+- **MLflow:** run `p38b-optimizer-audit`, dengan `execution_tier` classical dan `device_class` cpu_gpu_simulator. Tag `semcor_read` dan `pw_eval_read` diset false.
+- **Had:**
+  - FIT-dev berkongsi artikel dengan train dan tidak bebas.
+  - Keputusan ini menerangkan kegagalan P38 sahaja. Ia tidak membuktikan generalisasi dan tidak menguji hibrid.
+  - Pilihan optimizer untuk sebarang Pindaan seterusnya mesti dipradaftar berasingan. Pilihan itu tidak boleh dibenarkan semata-mata kerana ΔL_dev audit ini sebagai bukti confirmatory.
+
+### C. Langkah selepas P38b (tidak termasuk dalam pindaan ini)
+
+[Inferens] Jika verdict `p38b_explained`:
+- Ujian hibrid atas data sebenar perlu observable yang tidak bergantung pada penurunan L_dev dalam 16 langkah. Contohnya ujian kesetiaan trajektori daripada critic Opus: jarak hibrid ke exact berbanding replikat IID.
+- Ujian itu mesti menggunakan definisi E1 dan E2 yang sudah dibetulkan.
+- Itu ialah Pindaan 40. Ia mempunyai kos Modal tersendiri (~USD 1.5–2.2 pada kadar 3×) dan memerlukan kelulusan berasingan.
+
+Keputusan pengguna: "Draf erratum + audit"; "Pradaftar dan run" (30 November 2026). Status: **beku**. Lengan "dipulihkan" bermula dari θ_s yang disimpan dengan keadaan Adam daripada pembinaan semula (R1 memastikan beza parameter ≤ 1e-8).
