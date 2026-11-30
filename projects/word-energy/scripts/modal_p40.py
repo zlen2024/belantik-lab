@@ -1,0 +1,140 @@
+"""Pindaan 40 / P40 on Modal CPU (spec frozen in commit 3a1ac4f).
+  .venv/Scripts/python -m modal run scripts/modal_p40.py            # full run (needs explicit user approval)
+  .venv/Scripts/python scripts/modal_p40.py --local-check           # local pieces only: F1-F3, R1, Lean, exact + IID trajectories (no Modal)
+Gadget keys: key(40) folded with (seed, t, pi); rng SeedSequence([40, seed, t, pi]); pi = 3i + j (j: 0 S, 1 S\\1, 2 S\\2).
+"""
+from pathlib import Path
+import json, subprocess, sys, time
+
+import modal
+
+ROOT = Path(__file__).resolve().parents[1]
+PINS = ['jax==0.12.0.1', 'jaxlib==0.12.0.1', 'numpy==2.5.4', 'optax==0.2.9', 'thrml==0.1.4', 'equinox==0.13.8', 'jaxtyping==0.3.11', 'scipy==1.18.1']
+F_OUT, F_LOCAL = ROOT/'.p40_results.json', ROOT/'.p40_local.json'
+image = modal.Image.debian_slim(python_version='3.13').pip_install(*PINS).env({'PYTHONPATH': '/root'}).add_local_dir(
+    ROOT/'word_energy', remote_path='/root/word_energy', ignore=['**/__pycache__/**'])
+for f_ in ('run_r5_thrml.py', 'run_r5b_pt.py', 'run_z1g.py', 'run_z1gpt.py', 'run_g1.py', 'g23_common.py', 'run_p38.py'):
+    image = image.add_local_file(ROOT/'scripts'/f_, f'/root/scripts/{f_}')
+app = modal.App('word-energy-p40', image=image)
+JOB_EST_S = 3*18.
+
+
+@app.function(cpu=1.0, memory=2048, timeout=1800, retries=0)
+def remote_window(theta, w, c2, seed, t, i, n, warm):
+    from scripts import g23_common as C, run_p38 as Q
+    out = []
+    for j, S in enumerate(Q.subsets(c2)):
+        pi = 3*i + j; r = C.pt_post(theta, w, S, (40, seed, t, pi), (40, seed, t, pi), n=n, warm=warm)
+        r.update({'seed': seed, 't': t, 'post': pi}); out.append(r)
+    return out
+
+
+def lean_ok():
+    r = subprocess.run(['lake', 'env', 'lean', 'G3Linear.lean'], cwd=ROOT/'theory', stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=900)
+    return r.returncode == 0 and 'sorry' not in r.stdout + r.stderr, r.returncode
+
+
+def local_part():
+    """Everything that does not touch Modal. Returns a context dict."""
+    sys.path.insert(0, str(ROOT))
+    import numpy as np
+    from scripts import run_p38 as Q, run_p40 as P, g23_common as C
+    from scripts.run_p38b import load_theta
+    from scripts.modal_p38 import fixtures
+    cls = json.loads((ROOT/'.p38_classical.json').read_text())
+    D, dinfo = Q.load_pw4(); d, h2 = Q.make_pw2(D); assert h2 == cls['pw2_hashes'], 'pw2 differs from P38'
+    f1 = {'keys_read': dinfo['keys_read'], 'ok': sorted(dinfo['keys_read']) == ['pw4_center', 'pw4_cues']}
+    host = Q.Host(); ntr = len(d['train_center']); lean = lean_ok(); ctx = {'Q': Q, 'P': P, 'C': C, 'host': host, 'd': d, 'ntr': ntr, 'dinfo': dinfo, 'h2': h2}
+    thetas, shas, P0, st0, r1, opt = {}, {}, {}, {}, {}, None
+    for s in P.SEEDS:
+        th, shas[s] = load_theta(f'IB2_{s}_start'); assert shas[s] == cls['manifest'][f'IB2_{s}_start']['sha256']; thetas[s] = th
+        opt, prec, st0[s] = P.restored_state(host, s, d['train_center'], d['train_cues']); P0[s] = host.P(th)
+        r1[s] = float(max(np.abs(np.asarray(prec[k]) - th[k]).max() for k in th))
+    fx = fixtures(Q, C, host, d, thetas[17], P.minibatch(ntr, 17, 0))
+    L0 = {s: host.loss(P0[s], d['dev_center'], d['dev_cues']) for s in P.SEEDS}
+    ex = {s: P.trajectory(host, opt, P0[s], st0[s], d, ntr, s, lambda r, t: r) for s in P.SEEDS}
+    d_iid, dL_iid = {}, {}
+    for s in P.SEEDS:
+        d_iid[s], dL_iid[s] = [], []
+        for k in range(P.K_IID):
+            Pk = P.trajectory(host, opt, P0[s], st0[s], d, ntr, s, lambda r, t, k=k, s=s: P.iid_post(r, s, k, t)[0])
+            d_iid[s].append(P.dist(Pk, ex[s])); dL_iid[s].append(host.loss(Pk, d['dev_center'], d['dev_cues']) - L0[s])
+    dL_ex = {s: host.loss(ex[s], d['dev_center'], d['dev_cues']) - L0[s] for s in P.SEEDS}
+    ok_local = bool(f1['ok'] and fx['F2_ok'] and fx['F3_ok'] and lean[0] and all(v <= 1e-8 for v in r1.values()))
+    rep = {'spec_commit': P.SPEC, 'F1': f1, 'fixtures': fx, 'lean': {'ok': lean[0], 'exit': lean[1]}, 'R1_max_abs_diff': r1, 'theta_start_sha256': shas, 'L0_dev': L0,
+           'dL_exact': dL_ex, 'd_iid': d_iid, 'median_d_iid': {s: float(np.median(v)) for s, v in d_iid.items()}, 'dL_iid': dL_iid, 'local_ok': ok_local}
+    print('LOCAL', json.dumps({k: v for k, v in rep.items() if k not in ('d_iid', 'dL_iid')}), flush=True)
+    ctx.update({'thetas': thetas, 'P0': P0, 'st0': st0, 'opt': opt, 'ex': ex, 'rep': rep}); return ctx
+
+
+@app.local_entrypoint()
+def main():
+    import numpy as np, mlflow
+    from word_energy.tracking import RunContract, log_contract, tracking_uri
+    t0 = time.monotonic(); ctx = local_part(); Q, P, C, host, d, ntr, rep = (ctx[k] for k in ('Q', 'P', 'C', 'host', 'd', 'ntr', 'rep'))
+    spent = json.loads((ROOT/'.p38_classical.json').read_text())['cost_usd_upper_cumulative']
+    p38 = json.loads((ROOT/'.p38_results.json').read_text()); spent += p38['cost_usd_upper']
+    # F4: local vs Modal bitwise trace on one window (3 posteriors)
+    i0 = P.minibatch(ntr, 17, 0)[0]; w0, c0 = int(d['train_center'][i0]), [int(x) for x in d['train_cues'][i0][:2]]
+    call = remote_window.spawn(ctx['thetas'][17], w0, c0, 0, 0, 0, 200, 5)
+    loc = [C.pt_post(ctx['thetas'][17], w0, S, (40, 0, 0, j), (40, 0, 0, j), n=200, warm=5) for j, S in enumerate(Q.subsets(c0))]
+    rem = call.get(); secs = sum(r['seconds'] for r in rem); f4 = {'equal': [a['trace_sha256'] == b['trace_sha256'] for a, b in zip(loc, rem)]}; f4['ok'] = all(f4['equal'])
+    print('F4', f4, flush=True); fixtures_ok = bool(rep['local_ok'] and f4['ok'])
+    dirs = P.directions(Q.flat(ctx['P0'][17]).size)
+    rows, audits, cost_ok, stop, gate_fail, Ph = [], [], True, None, False, {}
+    if not fixtures_ok:
+        stop = 'fixtures failed'
+    else:
+        Ps = dict(ctx['P0']); sts = dict(ctx['st0']); per_job = JOB_EST_S
+        for t in range(P.T):
+            specs = {s: P.batch_rows(d, ntr, s, t) for s in P.SEEDS}; est = spent + C.cost(secs + len(P.SEEDS)*P.B*per_job)
+            if est > P.COST_CAP:
+                cost_ok = False; stop = f'cost guard before step {t}: projected {est:.2f}'; break
+            jobs = [({k: np.asarray(v) for k, v in Ps[s].items()}, int(d['train_center'][i]), [int(x) for x in d['train_cues'][i][:2]], s, t, n_i, Q.N_SEG, Q.WARM)
+                    for s in P.SEEDS for n_i, i in enumerate(specs[s][0])]
+            res = list(remote_window.starmap(jobs, return_exceptions=True)); bad = [str(r) for r in res if not isinstance(r, list)]
+            if bad:
+                raise SystemExit(f'job failed: {bad[:3]}')
+            new = [x for r in res for x in r]; rows.extend(new); js = [sum(x['seconds'] for x in r) for r in res]; secs += sum(js); per_job = max(per_job, float(np.percentile(js, 90)))
+            for s in P.SEEDS:
+                _, ws, us = specs[s]; rr = sorted([x for x in new if x['seed'] == s], key=lambda x: x['post'])
+                rh = np.array([x['mean'] for x in rr]); se = np.array([x['se'] for x in rr]); r = host.r_exact(Ps[s], ws, us)
+                audits.append(Q.audit(host, Ps[s], ws, us, Q.coef(P.B), r, rh, se, dirs) | {'seed': s, 't': t})
+                u, sts[s] = ctx['opt'].update(host.grad(Ps[s], ws, us, rh, Q.coef(P.B)), sts[s], Ps[s]); Ps[s] = host.optax.apply_updates(Ps[s], u)
+            nconv = sum(x['converged'] for x in new)
+            print('STEP', t, 'converged', nconv, '/', len(new), 'max|z|', round(max(abs(x['z']) for x in new), 2), 'max|z_d|', round(max(abs(z) for a in audits[-3:] for z in a['z_d']), 2),
+                  'cost_upper_cum', round(spent + C.cost(secs), 3), 'p90_job_s', round(per_job, 1), flush=True)
+            if t == 0 and nconv < len(new):
+                gate_fail = True; stop = 'mixing gate at t = 0'; break
+        else:
+            Ph = Ps
+    d_hyb = {s: P.dist(Ph[s], ctx['ex'][s]) for s in Ph}; dL_hyb = {s: host.loss(Ph[s], d['dev_center'], d['dev_cues']) - rep['L0_dev'][s] for s in Ph}
+    fid_pass, fid_per = P.fidelity_ok(d_hyb, rep['d_iid']) if Ph else (False, {})
+    integrity = P.rows_ok(rows) and len(Ph) == len(P.SEEDS)
+    verdict = 'p40_mixing_fail' if (gate_fail and fixtures_ok and cost_ok) else P.decide(fixtures_ok, integrity, cost_ok, rows, audits, fid_pass)
+    summ = {'n_rows': len(rows), 'n_converged': sum(r['converged'] for r in rows), 'max_abs_z': max((abs(r['z']) for r in rows), default=None),
+            'max_rhat': max((r['rhat'] for r in rows), default=None), 'min_ess': min((r['ess'] for r in rows), default=None), 'max_tau': max((r['tau'] for r in rows), default=None),
+            'max_abs_zd': max((abs(z) for a in audits for z in a['z_d']), default=None), 'min_cos': min((a['cos'] for a in audits if a['g_norm'] >= Q.NORM_FLOOR), default=None),
+            'fid_ratio': {s: d_hyb[s]/rep['median_d_iid'][s] for s in d_hyb}}
+    out = {**rep, 'F4': f4, 'd_hyb': d_hyb, 'dL_hybrid': dL_hyb, 'fidelity': {'pass': fid_pass, 'per_seed': fid_per}, 'audits_hybrid': audits, 'rows': rows, 'summary': summ,
+           'cost_ok': cost_ok, 'stop_reason': stop, 'integrity': integrity, 'verdict': verdict, 'remote_seconds': secs, 'cost_usd_base': C.cost(secs, False),
+           'cost_usd_upper': C.cost(secs), 'cost_usd_upper_cumulative': spent + C.cost(secs), 'wall_seconds': time.monotonic() - t0}
+    F_OUT.write_text(json.dumps(out, indent=1, default=str))
+    mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(Q.EXPERIMENT)
+    with mlflow.start_run(run_name='p40-fidelity') as run:
+        mlflow.set_tags({'stage': 'pindaan40-p40', 'execution_tier': 'thrml_simulator', 'device_class': 'remote_simulator', 'verdict': verdict, 'semcor_read': 'false', 'pw_eval_read': 'false',
+                         'execution_tier_exact': 'classical', 'execution_tier_iid': 'classical', 'execution_tier_hybrid': 'thrml_simulator'})
+        log_contract(mlflow, RunContract('thrml_simulator', 'remote_simulator', 'P40 hybrid IB2 trajectory fidelity: 12 restored-Adam steps, gadget PT vs exact vs 10 IID replicates, WikiText-2 FIT pw2',
+                     'loss = mean_j A_{S\\j} - A_S; logP~ = sum b s + sum J s s', '{-1,+1} spins; r(h=+1)', 'beta = 1; kappa ladder 1,.7,.5,.35,.25',
+                     'gadget pt_state 200 warm + 1000 segments; IID M=1000 K=10; clip 5 + Adam .01 restored state; T=12 B=16', 40, 'WikiText-2 FIT pw2 (pw4_* only)', '190k train / 10k dev (P38 split)',
+                     'gadget k=2 43 spins, k=1 22 spins', 'one hybrid trajectory per seed; 12 steps; simulator only; no extro-sim, no chip', chain_count=32, burn_in=Q.WARM, sample_count=Q.N_SEG),
+                     {'verdict': verdict, 'cost_usd_upper': out['cost_usd_upper']})
+        mlflow.log_dict(out, 'results.json'); mlflow.log_artifact(str(ROOT/'theory'/'G3Linear.lean'), 'lean')
+        for f_ in ('modal_p40.py', 'run_p40.py', 'run_p38.py', 'g23_common.py'):
+            mlflow.log_artifact(str(ROOT/'scripts'/f_), 'source_snapshot')
+        print('RUN', run.info.run_id)
+    print('VERDICT', verdict, stop, json.dumps(summ), 'cost_upper_cum', round(out['cost_usd_upper_cumulative'], 3))
+
+
+if __name__ == '__main__' and '--local-check' in sys.argv:
+    c = local_part(); F_LOCAL.write_text(json.dumps(c['rep'], indent=1, default=str))
