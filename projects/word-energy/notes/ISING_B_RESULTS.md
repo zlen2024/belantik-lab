@@ -2311,3 +2311,45 @@ Tindakan seterusnya yang dipersetujui critic dan Terra: audit invarians satu seg
 - Kegagalan P40 dan P41 datang daripada **mixing antara basin**: halangan basin daun ~12–15 nats tidak dilembutkan oleh ladder yang hanya menskala κ, dan `hinton_init` meletakkan terlalu ramai replika dalam basin B. Z yang condong turut menyumbang.
 - Residual kunci 0 T1 (−.009) paling munasabah ialah peristiwa ekor (z taburan berat), bukan bias kernel dalam A, kerana r_A dikekalkan selepas 10 langkah.
 - Had: lulus tidak membuktikan tiada pepijat langsung, dan tidak membuktikan mixing jangka panjang.
+
+## P43 (Pindaan 43, spec `c3b8690`): pergerakan cluster-flip exact — `p43_calibrated`
+
+**Verdict: `p43_calibrated`.** Dijalankan di lokal sahaja (1,950 s), dengan kos Modal USD 0. MLflow `p43-cluster-flip` `87920ec25b9d420b9fb847ab1ea437ba`.
+
+**Fixture** [Ukur]: F1–F4 semuanya lulus.
+- F1: oracle ≤ 8e-16.
+- F2: apabila CF dimatikan, keputusan bitwise sama dengan `pt_state` (T1–T3).
+- F3: Δlog π CF berbanding beza tenaga gadget penuh, ≤ 7e-15.
+- F4: Lean `P43ClusterFlip` lulus (aux invariant dan detailed balance involusi).
+
+**A. Invarians langkah CF** [Ukur]: ke-90 ujian lulus (max |z| 3.41 berbanding had 3.86). Bilangan pertukaran basin dalam satu langkah CF, daripada 50,000 keadaan bagi setiap rung:
+
+| Sasaran | Pertukaran basin bagi setiap rung |
+|---|---|
+| T1 | 326–3,180 |
+| T2 | 190–237 |
+| T3 | 242–325 |
+
+Bandingkan dengan 0–4 sahaja bagi segmen Gibbs dalam P42.
+
+**B. Kalibrasi** [Ukur]: 20 kunci yang dikongsi, kedua-dua lengan bermula daripada `hinton_init`.
+
+| Sasaran | OLD z̄ (bilangan converged) | CF z̄ (bilangan converged) | max \|z\| CF | Estimate CF berbanding oracle | Pecahan B CF berbanding exact |
+|---|---|---|---|---|---|
+| T1 | +6.29 (0/20) | −0.25 (20/20) | 2.34 | .4085 / .4092 | .0316 / .0315 |
+| T2 | +5.20 (0/20) | +0.05 (20/20) | 2.26 | .0264 / .0263 | .0021 / .0021 |
+| T3 | +3.38 (20/20) | −0.07 (20/20) | 1.72 | .1844 / .1845 | .0033 / .0034 |
+| C0 | −0.19 (20/20) | +0.01 (20/20) | 1.76 | .6915 / .6915 | — |
+
+Masa bagi setiap run CF ialah ~11–14 s, iaitu kira-kira 5–18% lebih lama daripada OLD.
+
+[Inferens]
+- Pergerakan cluster-flip exact menyelesaikan masalah mixing antara basin daun pada ketiga-tiga window sukar.
+- CF pulih daripada `hinton_init` yang buruk dalam warm 200, tanpa memerlukan init exact.
+- Diagnostik R-hat/ESS dan z kini dikalibrasi.
+- Lengan OLD T3 ditanda "converged" walaupun z̄ +3.4. Ini sekali lagi menunjukkan bahawa diagnostik lama tidak mencukupi tanpa CF.
+
+**Had:**
+- Ujian ini meliputi tiga window sukar terpilih dan satu window mudah, pada dua titik θ sahaja.
+- CF ialah langkah host, bukan Gibbs asli pada cip.
+- Basin yang bentuknya bukan flip satu kluster cue tidak ditangani.

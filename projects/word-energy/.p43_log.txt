@@ -1,0 +1,170 @@
+F1 {"oracle_max_abs_diff": {"5": 7.771561172376096e-16, "6": 5.273559366969494e-16}, "keys_read": ["pw4_center", "pw4_cues"], "ok": true}
+F4 (True, 0)
+TARGET 1 F2 True F3 7.105427357601002e-15
+INV 1 max|z| 1.676 basin_changes [3180, 1219, 654, 381, 326]
+TARGET 2 F2 True F3 6.217248937900877e-15
+INV 2 max|z| 1.662 basin_changes [190, 210, 237, 229, 232]
+TARGET 3 F2 True F3 6.217248937900877e-15
+INV 3 max|z| 3.407 basin_changes [325, 284, 264, 254, 242]
+RUN {"target": 1, "k": 0, "arm": "OLD", "mean": 0.6383, "rhat": 1.0821, "ess": 222.087, "z": 7.1077, "converged": false, "cf_acc": null, "seconds": 10.0797, "frac_B": 0.4126, "crossings": 4144}
+RUN {"target": 1, "k": 0, "arm": "CF", "mean": 0.4078, "rhat": 0.9999, "ess": 32000.0, "z": -0.5256, "converged": true, "cf_acc": 0.022, "seconds": 10.5377, "frac_B": 0.031, "crossings": 1973}
+RUN {"target": 1, "k": 1, "arm": "OLD", "mean": 0.6353, "rhat": 1.0895, "ess": 214.0249, "z": 6.8718, "converged": false, "cf_acc": null, "seconds": 8.3767, "frac_B": 0.4013, "crossings": 3899}
+RUN {"target": 1, "k": 1, "arm": "CF", "mean": 0.4102, "rhat": 1.0004, "ess": 23841.1369, "z": 0.3171, "converged": true, "cf_acc": 0.022, "seconds": 9.853, "frac_B": 0.0327, "crossings": 2066}
+RUN {"target": 1, "k": 2, "arm": "OLD", "mean": 0.6436, "rhat": 1.1003, "ess": 196.9235, "z": 6.8683, "converged": false, "cf_acc": null, "seconds": 8.2761, "frac_B": 0.4221, "crossings": 3795}
+RUN {"target": 1, "k": 2, "arm": "CF", "mean": 0.4034, "rhat": 0.9996, "ess": 32000.0, "z": -2.3449, "converged": true, "cf_acc": 0.0226, "seconds": 9.8304, "frac_B": 0.0327, "crossings": 2074}
+RUN {"target": 1, "k": 3, "arm": "OLD", "mean": 0.5761, "rhat": 1.0695, "ess": 258.2034, "z": 5.4274, "converged": false, "cf_acc": null, "seconds": 8.5549, "frac_B": 0.3055, "crossings": 3308}
+RUN {"target": 1, "k": 3, "arm": "CF", "mean": 0.4074, "rhat": 1.0002, "ess": 25893.1294, "z": -0.5698, "converged": true, "cf_acc": 0.0221, "seconds": 10.1631, "frac_B": 0.0322, "crossings": 2041}
+RUN {"target": 1, "k": 4, "arm": "OLD", "mean": 0.6261, "rhat": 1.0849, "ess": 211.3653, "z": 6.5178, "converged": false, "cf_acc": null, "seconds": 8.5123, "frac_B": 0.3882, "crossings": 3887}
+RUN {"target": 1, "k": 4, "arm": "CF", "mean": 0.4091, "rhat": 0.9997, "ess": 32000.0, "z": -0.0344, "converged": true, "cf_acc": 0.0223, "seconds": 10.0692, "frac_B": 0.0316, "crossings": 2010}
+RUN {"target": 1, "k": 5, "arm": "OLD", "mean": 0.6558, "rhat": 1.0888, "ess": 203.8463, "z": 7.4116, "converged": false, "cf_acc": null, "seconds": 8.5904, "frac_B": 0.4394, "crossings": 4241}
+RUN {"target": 1, "k": 5, "arm": "CF", "mean": 0.4065, "rhat": 1.0, "ess": 25247.0203, "z": -0.856, "converged": true, "cf_acc": 0.0224, "seconds": 10.1057, "frac_B": 0.0317, "crossings": 2016}
+RUN {"target": 1, "k": 6, "arm": "OLD", "mean": 0.5832, "rhat": 1.0922, "ess": 200.7107, "z": 4.9991, "converged": false, "cf_acc": null, "seconds": 8.8152, "frac_B": 0.3223, "crossings": 3142}
+RUN {"target": 1, "k": 6, "arm": "CF", "mean": 0.4088, "rhat": 1.0006, "ess": 21956.0168, "z": -0.1006, "converged": true, "cf_acc": 0.0218, "seconds": 10.4353, "frac_B": 0.0317, "crossings": 2019}
+RUN {"target": 1, "k": 7, "arm": "OLD", "mean": 0.714, "rhat": 1.0651, "ess": 270.1829, "z": 11.0891, "converged": false, "cf_acc": null, "seconds": 8.9403, "frac_B": 0.5271, "crossings": 4929}
+RUN {"target": 1, "k": 7, "arm": "CF", "mean": 0.4075, "rhat": 0.9999, "ess": 32000.0, "z": -0.6869, "converged": true, "cf_acc": 0.0226, "seconds": 10.8339, "frac_B": 0.0311, "crossings": 1979}
+RUN {"target": 1, "k": 8, "arm": "OLD", "mean": 0.6161, "rhat": 1.07, "ess": 277.7613, "z": 7.0907, "converged": false, "cf_acc": null, "seconds": 8.9123, "frac_B": 0.3639, "crossings": 3964}
+RUN {"target": 1, "k": 8, "arm": "CF", "mean": 0.4124, "rhat": 1.0003, "ess": 26699.7053, "z": 1.0614, "converged": true, "cf_acc": 0.022, "seconds": 10.5453, "frac_B": 0.0323, "crossings": 2051}
+RUN {"target": 1, "k": 9, "arm": "OLD", "mean": 0.5653, "rhat": 1.0865, "ess": 216.481, "z": 4.6342, "converged": false, "cf_acc": null, "seconds": 8.8679, "frac_B": 0.2881, "crossings": 2691}
+RUN {"target": 1, "k": 9, "arm": "CF", "mean": 0.4078, "rhat": 0.9997, "ess": 32000.0, "z": -0.5955, "converged": true, "cf_acc": 0.0219, "seconds": 10.9057, "frac_B": 0.0312, "crossings": 1985}
+RUN {"target": 1, "k": 10, "arm": "OLD", "mean": 0.5656, "rhat": 1.0931, "ess": 199.2147, "z": 4.4529, "converged": false, "cf_acc": null, "seconds": 9.1119, "frac_B": 0.2962, "crossings": 2836}
+RUN {"target": 1, "k": 10, "arm": "CF", "mean": 0.4077, "rhat": 1.0003, "ess": 27124.7174, "z": -0.4784, "converged": true, "cf_acc": 0.0218, "seconds": 10.8553, "frac_B": 0.0316, "crossings": 2002}
+RUN {"target": 1, "k": 11, "arm": "OLD", "mean": 0.6436, "rhat": 1.0759, "ess": 241.517, "z": 7.6063, "converged": false, "cf_acc": null, "seconds": 9.2937, "frac_B": 0.4194, "crossings": 4239}
+RUN {"target": 1, "k": 11, "arm": "CF", "mean": 0.4098, "rhat": 1.0002, "ess": 25064.4434, "z": 0.2044, "converged": true, "cf_acc": 0.0217, "seconds": 10.9992, "frac_B": 0.0307, "crossings": 1956}
+RUN {"target": 1, "k": 12, "arm": "OLD", "mean": 0.6098, "rhat": 1.1142, "ess": 168.469, "z": 5.3377, "converged": false, "cf_acc": null, "seconds": 9.295, "frac_B": 0.361, "crossings": 3059}
+RUN {"target": 1, "k": 12, "arm": "CF", "mean": 0.4079, "rhat": 0.9999, "ess": 32000.0, "z": -0.4943, "converged": true, "cf_acc": 0.0217, "seconds": 11.6411, "frac_B": 0.0305, "crossings": 1938}
+RUN {"target": 1, "k": 13, "arm": "OLD", "mean": 0.5489, "rhat": 1.075, "ess": 232.2046, "z": 4.2789, "converged": false, "cf_acc": null, "seconds": 9.5678, "frac_B": 0.2569, "crossings": 2786}
+RUN {"target": 1, "k": 13, "arm": "CF", "mean": 0.4094, "rhat": 1.0, "ess": 32000.0, "z": 0.0769, "converged": true, "cf_acc": 0.0222, "seconds": 10.9934, "frac_B": 0.0322, "crossings": 2041}
+RUN {"target": 1, "k": 14, "arm": "OLD", "mean": 0.6319, "rhat": 1.085, "ess": 213.3898, "z": 6.745, "converged": false, "cf_acc": null, "seconds": 9.4865, "frac_B": 0.3944, "crossings": 3872}
+RUN {"target": 1, "k": 14, "arm": "CF", "mean": 0.408, "rhat": 0.9999, "ess": 31557.736, "z": -0.4143, "converged": true, "cf_acc": 0.0222, "seconds": 12.8678, "frac_B": 0.0307, "crossings": 1953}
+RUN {"target": 1, "k": 15, "arm": "OLD", "mean": 0.6677, "rhat": 1.1109, "ess": 176.1931, "z": 7.2835, "converged": false, "cf_acc": null, "seconds": 10.3935, "frac_B": 0.46, "crossings": 3739}
+RUN {"target": 1, "k": 15, "arm": "CF", "mean": 0.4035, "rhat": 1.0, "ess": 23481.9492, "z": -1.7831, "converged": true, "cf_acc": 0.0219, "seconds": 11.8983, "frac_B": 0.0318, "crossings": 2019}
+RUN {"target": 1, "k": 16, "arm": "OLD", "mean": 0.6234, "rhat": 1.0961, "ess": 190.9609, "z": 6.1087, "converged": false, "cf_acc": null, "seconds": 10.2006, "frac_B": 0.3877, "crossings": 3643}
+RUN {"target": 1, "k": 16, "arm": "CF", "mean": 0.4073, "rhat": 1.0001, "ess": 32000.0, "z": -0.7304, "converged": true, "cf_acc": 0.0221, "seconds": 11.5455, "frac_B": 0.0318, "crossings": 2028}
+RUN {"target": 1, "k": 17, "arm": "OLD", "mean": 0.5987, "rhat": 1.1018, "ess": 181.2653, "z": 5.2062, "converged": false, "cf_acc": null, "seconds": 9.4177, "frac_B": 0.3414, "crossings": 3114}
+RUN {"target": 1, "k": 17, "arm": "CF", "mean": 0.4108, "rhat": 1.0, "ess": 32000.0, "z": 0.653, "converged": true, "cf_acc": 0.0216, "seconds": 11.0735, "frac_B": 0.0307, "crossings": 1959}
+RUN {"target": 1, "k": 18, "arm": "OLD", "mean": 0.5712, "rhat": 1.0837, "ess": 219.8887, "z": 4.8551, "converged": false, "cf_acc": null, "seconds": 9.4097, "frac_B": 0.2957, "crossings": 2826}
+RUN {"target": 1, "k": 18, "arm": "CF", "mean": 0.4119, "rhat": 0.9999, "ess": 31332.3713, "z": 0.9701, "converged": true, "cf_acc": 0.0222, "seconds": 11.1001, "frac_B": 0.0314, "crossings": 1994}
+RUN {"target": 1, "k": 19, "arm": "OLD", "mean": 0.6082, "rhat": 1.0904, "ess": 210.2154, "z": 5.9128, "converged": false, "cf_acc": null, "seconds": 9.3616, "frac_B": 0.3521, "crossings": 3413}
+RUN {"target": 1, "k": 19, "arm": "CF", "mean": 0.4118, "rhat": 0.9997, "ess": 32000.0, "z": 1.4039, "converged": true, "cf_acc": 0.0223, "seconds": 11.2449, "frac_B": 0.0321, "crossings": 2044}
+RUN {"target": 2, "k": 0, "arm": "OLD", "mean": 0.1117, "rhat": 1.0809, "ess": 256.2338, "z": 4.3367, "converged": false, "cf_acc": null, "seconds": 10.7137, "frac_B": 0.092, "crossings": 2500}
+RUN {"target": 2, "k": 0, "arm": "CF", "mean": 0.0265, "rhat": 1.0002, "ess": 29182.7297, "z": 0.2132, "converged": true, "cf_acc": 0.0044, "seconds": 11.1823, "frac_B": 0.0023, "crossings": 150}
+RUN {"target": 2, "k": 1, "arm": "OLD", "mean": 0.125, "rhat": 1.0552, "ess": 328.762, "z": 5.4106, "converged": false, "cf_acc": null, "seconds": 10.8211, "frac_B": 0.1064, "crossings": 3056}
+RUN {"target": 2, "k": 1, "arm": "CF", "mean": 0.0262, "rhat": 1.0001, "ess": 21867.9561, "z": -0.1326, "converged": true, "cf_acc": 0.0043, "seconds": 11.133, "frac_B": 0.002, "crossings": 130}
+RUN {"target": 2, "k": 2, "arm": "OLD", "mean": 0.1574, "rhat": 1.0793, "ess": 243.7912, "z": 5.6196, "converged": false, "cf_acc": null, "seconds": 10.4743, "frac_B": 0.1412, "crossings": 3740}
+RUN {"target": 2, "k": 2, "arm": "CF", "mean": 0.0263, "rhat": 1.0001, "ess": 32000.0, "z": 0.0163, "converged": true, "cf_acc": 0.0051, "seconds": 11.2114, "frac_B": 0.0026, "crossings": 166}
+RUN {"target": 2, "k": 3, "arm": "OLD", "mean": 0.147, "rhat": 1.084, "ess": 217.0682, "z": 5.0197, "converged": false, "cf_acc": null, "seconds": 10.414, "frac_B": 0.1292, "crossings": 3394}
+RUN {"target": 2, "k": 3, "arm": "CF", "mean": 0.0269, "rhat": 1.0002, "ess": 31658.7227, "z": 0.5989, "converged": true, "cf_acc": 0.0047, "seconds": 11.2958, "frac_B": 0.0023, "crossings": 147}
+RUN {"target": 2, "k": 4, "arm": "OLD", "mean": 0.148, "rhat": 1.0831, "ess": 222.795, "z": 5.1133, "converged": false, "cf_acc": null, "seconds": 11.2009, "frac_B": 0.1308, "crossings": 3439}
+RUN {"target": 2, "k": 4, "arm": "CF", "mean": 0.0244, "rhat": 0.9999, "ess": 32000.0, "z": -2.2571, "converged": true, "cf_acc": 0.0044, "seconds": 12.2765, "frac_B": 0.0017, "crossings": 108}
+RUN {"target": 2, "k": 5, "arm": "OLD", "mean": 0.1253, "rhat": 1.0944, "ess": 196.813, "z": 4.1942, "converged": false, "cf_acc": null, "seconds": 10.9025, "frac_B": 0.1066, "crossings": 2819}
+RUN {"target": 2, "k": 5, "arm": "CF", "mean": 0.0257, "rhat": 1.0002, "ess": 24225.5953, "z": -0.6328, "converged": true, "cf_acc": 0.0045, "seconds": 11.3495, "frac_B": 0.0022, "crossings": 140}
+RUN {"target": 2, "k": 6, "arm": "OLD", "mean": 0.1091, "rhat": 1.0748, "ess": 241.4905, "z": 4.1264, "converged": false, "cf_acc": null, "seconds": 12.9051, "frac_B": 0.0899, "crossings": 2494}
+RUN {"target": 2, "k": 6, "arm": "CF", "mean": 0.0257, "rhat": 0.9999, "ess": 30051.1807, "z": -0.7394, "converged": true, "cf_acc": 0.0047, "seconds": 12.2288, "frac_B": 0.0022, "crossings": 144}
+RUN {"target": 2, "k": 7, "arm": "OLD", "mean": 0.1627, "rhat": 1.0562, "ess": 344.4293, "z": 6.8554, "converged": false, "cf_acc": null, "seconds": 10.8103, "frac_B": 0.1442, "crossings": 4034}
+RUN {"target": 2, "k": 7, "arm": "CF", "mean": 0.0261, "rhat": 1.0002, "ess": 23713.6829, "z": -0.2592, "converged": true, "cf_acc": 0.0046, "seconds": 11.9811, "frac_B": 0.0022, "crossings": 144}
+RUN {"target": 2, "k": 8, "arm": "OLD", "mean": 0.1266, "rhat": 1.0676, "ess": 277.1083, "z": 5.0204, "converged": false, "cf_acc": null, "seconds": 11.2553, "frac_B": 0.1063, "crossings": 2957}
+RUN {"target": 2, "k": 8, "arm": "CF", "mean": 0.0277, "rhat": 1.0, "ess": 32000.0, "z": 1.559, "converged": true, "cf_acc": 0.0043, "seconds": 11.5261, "frac_B": 0.0026, "crossings": 166}
+RUN {"target": 2, "k": 9, "arm": "OLD", "mean": 0.1347, "rhat": 1.1161, "ess": 162.5321, "z": 4.0464, "converged": false, "cf_acc": null, "seconds": 10.6205, "frac_B": 0.1149, "crossings": 2830}
+RUN {"target": 2, "k": 9, "arm": "CF", "mean": 0.027, "rhat": 0.9999, "ess": 32000.0, "z": 0.7646, "converged": true, "cf_acc": 0.0044, "seconds": 11.1983, "frac_B": 0.0019, "crossings": 121}
+RUN {"target": 2, "k": 10, "arm": "OLD", "mean": 0.1414, "rhat": 1.0661, "ess": 285.5728, "z": 5.5799, "converged": false, "cf_acc": null, "seconds": 10.412, "frac_B": 0.1218, "crossings": 3361}
+RUN {"target": 2, "k": 10, "arm": "CF", "mean": 0.0282, "rhat": 1.0003, "ess": 22294.8787, "z": 1.6751, "converged": true, "cf_acc": 0.0049, "seconds": 12.0052, "frac_B": 0.0022, "crossings": 140}
+RUN {"target": 2, "k": 11, "arm": "OLD", "mean": 0.1466, "rhat": 1.0583, "ess": 333.9592, "z": 6.2124, "converged": false, "cf_acc": null, "seconds": 16.363, "frac_B": 0.1286, "crossings": 3629}
+RUN {"target": 2, "k": 11, "arm": "CF", "mean": 0.0252, "rhat": 0.9999, "ess": 32000.0, "z": -1.4591, "converged": true, "cf_acc": 0.0045, "seconds": 13.0265, "frac_B": 0.0018, "crossings": 114}
+RUN {"target": 2, "k": 12, "arm": "OLD", "mean": 0.1474, "rhat": 1.0798, "ess": 233.8117, "z": 5.2213, "converged": false, "cf_acc": null, "seconds": 11.1574, "frac_B": 0.1283, "crossings": 3362}
+RUN {"target": 2, "k": 12, "arm": "CF", "mean": 0.0271, "rhat": 0.9997, "ess": 32000.0, "z": 1.1498, "converged": true, "cf_acc": 0.0047, "seconds": 12.9716, "frac_B": 0.0021, "crossings": 136}
+RUN {"target": 2, "k": 13, "arm": "OLD", "mean": 0.1337, "rhat": 1.0756, "ess": 268.2374, "z": 5.1665, "converged": false, "cf_acc": null, "seconds": 12.2296, "frac_B": 0.1155, "crossings": 3117}
+RUN {"target": 2, "k": 13, "arm": "CF", "mean": 0.0259, "rhat": 1.0001, "ess": 23558.6054, "z": -0.3796, "converged": true, "cf_acc": 0.0045, "seconds": 12.3317, "frac_B": 0.0019, "crossings": 120}
+RUN {"target": 2, "k": 14, "arm": "OLD", "mean": 0.1676, "rhat": 1.088, "ess": 221.8539, "z": 5.6341, "converged": false, "cf_acc": null, "seconds": 10.6729, "frac_B": 0.1503, "crossings": 3864}
+RUN {"target": 2, "k": 14, "arm": "CF", "mean": 0.0262, "rhat": 0.9997, "ess": 32000.0, "z": -0.1648, "converged": true, "cf_acc": 0.0047, "seconds": 11.6406, "frac_B": 0.0019, "crossings": 122}
+RUN {"target": 2, "k": 15, "arm": "OLD", "mean": 0.1444, "rhat": 1.0938, "ess": 211.1003, "z": 4.8814, "converged": false, "cf_acc": null, "seconds": 10.631, "frac_B": 0.125, "crossings": 3209}
+RUN {"target": 2, "k": 15, "arm": "CF", "mean": 0.0273, "rhat": 1.0002, "ess": 30635.7999, "z": 1.0873, "converged": true, "cf_acc": 0.0047, "seconds": 11.4914, "frac_B": 0.0017, "crossings": 108}
+RUN {"target": 2, "k": 16, "arm": "OLD", "mean": 0.1816, "rhat": 1.0656, "ess": 273.4732, "z": 6.6601, "converged": false, "cf_acc": null, "seconds": 12.028, "frac_B": 0.1658, "crossings": 4359}
+RUN {"target": 2, "k": 16, "arm": "CF", "mean": 0.0277, "rhat": 1.0, "ess": 32000.0, "z": 1.4552, "converged": true, "cf_acc": 0.0046, "seconds": 20.5597, "frac_B": 0.0023, "crossings": 148}
+RUN {"target": 2, "k": 17, "arm": "OLD", "mean": 0.1712, "rhat": 1.1203, "ess": 157.7563, "z": 4.8295, "converged": false, "cf_acc": null, "seconds": 16.4211, "frac_B": 0.1541, "crossings": 3647}
+RUN {"target": 2, "k": 17, "arm": "CF", "mean": 0.0268, "rhat": 1.0001, "ess": 27186.2833, "z": 0.4285, "converged": true, "cf_acc": 0.0047, "seconds": 17.464, "frac_B": 0.0024, "crossings": 152}
+RUN {"target": 2, "k": 18, "arm": "OLD", "mean": 0.1474, "rhat": 1.0895, "ess": 212.4679, "z": 4.9781, "converged": false, "cf_acc": null, "seconds": 18.6982, "frac_B": 0.1298, "crossings": 3286}
+RUN {"target": 2, "k": 18, "arm": "CF", "mean": 0.0261, "rhat": 0.9999, "ess": 31019.773, "z": -0.2617, "converged": true, "cf_acc": 0.0046, "seconds": 27.7091, "frac_B": 0.0022, "crossings": 142}
+RUN {"target": 2, "k": 19, "arm": "OLD", "mean": 0.1827, "rhat": 1.1235, "ess": 159.8926, "z": 5.1158, "converged": false, "cf_acc": null, "seconds": 34.0372, "frac_B": 0.1678, "crossings": 3924}
+RUN {"target": 2, "k": 19, "arm": "CF", "mean": 0.025, "rhat": 0.9999, "ess": 32000.0, "z": -1.7077, "converged": true, "cf_acc": 0.0043, "seconds": 26.0985, "frac_B": 0.0018, "crossings": 114}
+RUN {"target": 3, "k": 0, "arm": "OLD", "mean": 0.2281, "rhat": 1.0194, "ess": 1089.6334, "z": 3.4336, "converged": true, "cf_acc": null, "seconds": 17.906, "frac_B": 0.0611, "crossings": 1467}
+RUN {"target": 3, "k": 0, "arm": "CF", "mean": 0.1837, "rhat": 0.9999, "ess": 32000.0, "z": -0.3979, "converged": true, "cf_acc": 0.0102, "seconds": 19.3229, "frac_B": 0.0029, "crossings": 188}
+RUN {"target": 3, "k": 1, "arm": "OLD", "mean": 0.218, "rhat": 1.0207, "ess": 1414.326, "z": 3.0562, "converged": true, "cf_acc": null, "seconds": 10.8719, "frac_B": 0.0509, "crossings": 1068}
+RUN {"target": 3, "k": 1, "arm": "CF", "mean": 0.1833, "rhat": 0.9998, "ess": 31496.9711, "z": -0.5622, "converged": true, "cf_acc": 0.0104, "seconds": 13.3921, "frac_B": 0.0037, "crossings": 236}
+RUN {"target": 3, "k": 2, "arm": "OLD", "mean": 0.2296, "rhat": 1.0142, "ess": 1525.9863, "z": 4.1933, "converged": true, "cf_acc": null, "seconds": 10.5652, "frac_B": 0.0625, "crossings": 1599}
+RUN {"target": 3, "k": 2, "arm": "CF", "mean": 0.1853, "rhat": 1.0002, "ess": 32000.0, "z": 0.4029, "converged": true, "cf_acc": 0.0107, "seconds": 13.4546, "frac_B": 0.0041, "crossings": 262}
+RUN {"target": 3, "k": 3, "arm": "OLD", "mean": 0.2198, "rhat": 1.0158, "ess": 1271.4443, "z": 3.0401, "converged": true, "cf_acc": null, "seconds": 11.2977, "frac_B": 0.0475, "crossings": 1115}
+RUN {"target": 3, "k": 3, "arm": "CF", "mean": 0.1865, "rhat": 1.0003, "ess": 21888.9923, "z": 0.7689, "converged": true, "cf_acc": 0.0106, "seconds": 11.5892, "frac_B": 0.0033, "crossings": 210}
+RUN {"target": 3, "k": 4, "arm": "OLD", "mean": 0.2057, "rhat": 1.0099, "ess": 2258.587, "z": 2.494, "converged": true, "cf_acc": null, "seconds": 9.8057, "frac_B": 0.0329, "crossings": 815}
+RUN {"target": 3, "k": 4, "arm": "CF", "mean": 0.1833, "rhat": 1.0002, "ess": 22414.9641, "z": -0.4743, "converged": true, "cf_acc": 0.0108, "seconds": 11.1453, "frac_B": 0.0032, "crossings": 205}
+RUN {"target": 3, "k": 5, "arm": "OLD", "mean": 0.2364, "rhat": 1.029, "ess": 763.3809, "z": 3.377, "converged": true, "cf_acc": null, "seconds": 10.0938, "frac_B": 0.0732, "crossings": 1695}
+RUN {"target": 3, "k": 5, "arm": "CF", "mean": 0.1835, "rhat": 0.9999, "ess": 32000.0, "z": -0.5163, "converged": true, "cf_acc": 0.0108, "seconds": 11.3375, "frac_B": 0.0033, "crossings": 208}
+RUN {"target": 3, "k": 6, "arm": "OLD", "mean": 0.2403, "rhat": 1.0245, "ess": 812.1292, "z": 3.726, "converged": true, "cf_acc": null, "seconds": 9.6432, "frac_B": 0.0764, "crossings": 1799}
+RUN {"target": 3, "k": 6, "arm": "CF", "mean": 0.1854, "rhat": 1.0002, "ess": 20311.5317, "z": 0.3299, "converged": true, "cf_acc": 0.0104, "seconds": 11.1913, "frac_B": 0.0028, "crossings": 182}
+RUN {"target": 3, "k": 7, "arm": "OLD", "mean": 0.2406, "rhat": 1.0213, "ess": 995.6005, "z": 4.1446, "converged": true, "cf_acc": null, "seconds": 10.0567, "frac_B": 0.0836, "crossings": 2071}
+RUN {"target": 3, "k": 7, "arm": "CF", "mean": 0.1806, "rhat": 1.0, "ess": 29663.6429, "z": -1.7239, "converged": true, "cf_acc": 0.0102, "seconds": 11.1392, "frac_B": 0.0028, "crossings": 182}
+RUN {"target": 3, "k": 8, "arm": "OLD", "mean": 0.2352, "rhat": 1.017, "ess": 1035.119, "z": 3.8469, "converged": true, "cf_acc": null, "seconds": 9.7387, "frac_B": 0.0716, "crossings": 1849}
+RUN {"target": 3, "k": 8, "arm": "CF", "mean": 0.1838, "rhat": 1.0002, "ess": 28009.6703, "z": -0.273, "converged": true, "cf_acc": 0.0107, "seconds": 11.2041, "frac_B": 0.0037, "crossings": 232}
+RUN {"target": 3, "k": 9, "arm": "OLD", "mean": 0.2149, "rhat": 1.0128, "ess": 1656.6287, "z": 3.0153, "converged": true, "cf_acc": null, "seconds": 9.8519, "frac_B": 0.0414, "crossings": 1078}
+RUN {"target": 3, "k": 9, "arm": "CF", "mean": 0.1864, "rhat": 1.0001, "ess": 25765.9337, "z": 0.8086, "converged": true, "cf_acc": 0.0105, "seconds": 11.4118, "frac_B": 0.003, "crossings": 192}
+RUN {"target": 3, "k": 10, "arm": "OLD", "mean": 0.2118, "rhat": 1.0136, "ess": 1633.1823, "z": 2.6979, "converged": true, "cf_acc": null, "seconds": 9.6235, "frac_B": 0.0428, "crossings": 1024}
+RUN {"target": 3, "k": 10, "arm": "CF", "mean": 0.1818, "rhat": 1.0004, "ess": 24260.1192, "z": -1.0754, "converged": true, "cf_acc": 0.0105, "seconds": 11.8845, "frac_B": 0.0033, "crossings": 212}
+RUN {"target": 3, "k": 11, "arm": "OLD", "mean": 0.2181, "rhat": 1.0151, "ess": 1758.6408, "z": 3.4169, "converged": true, "cf_acc": null, "seconds": 9.9222, "frac_B": 0.0481, "crossings": 1189}
+RUN {"target": 3, "k": 11, "arm": "CF", "mean": 0.1858, "rhat": 1.0006, "ess": 32000.0, "z": 0.6564, "converged": true, "cf_acc": 0.0109, "seconds": 11.9304, "frac_B": 0.0035, "crossings": 222}
+RUN {"target": 3, "k": 12, "arm": "OLD", "mean": 0.2324, "rhat": 1.0253, "ess": 777.6645, "z": 3.1665, "converged": true, "cf_acc": null, "seconds": 11.3635, "frac_B": 0.0648, "crossings": 1501}
+RUN {"target": 3, "k": 12, "arm": "CF", "mean": 0.1861, "rhat": 0.9999, "ess": 32000.0, "z": 0.813, "converged": true, "cf_acc": 0.0109, "seconds": 12.9113, "frac_B": 0.0043, "crossings": 272}
+RUN {"target": 3, "k": 13, "arm": "OLD", "mean": 0.2195, "rhat": 1.0148, "ess": 1410.064, "z": 3.1801, "converged": true, "cf_acc": null, "seconds": 9.643, "frac_B": 0.0491, "crossings": 1220}
+RUN {"target": 3, "k": 13, "arm": "CF", "mean": 0.1852, "rhat": 0.9999, "ess": 32000.0, "z": 0.3779, "converged": true, "cf_acc": 0.0106, "seconds": 12.0517, "frac_B": 0.0032, "crossings": 208}
+RUN {"target": 3, "k": 14, "arm": "OLD", "mean": 0.2164, "rhat": 1.0127, "ess": 1341.8172, "z": 2.8403, "converged": true, "cf_acc": null, "seconds": 10.5126, "frac_B": 0.0446, "crossings": 1132}
+RUN {"target": 3, "k": 14, "arm": "CF", "mean": 0.1865, "rhat": 1.0001, "ess": 22728.5883, "z": 0.7835, "converged": true, "cf_acc": 0.0108, "seconds": 12.3301, "frac_B": 0.0037, "crossings": 240}
+RUN {"target": 3, "k": 15, "arm": "OLD", "mean": 0.2414, "rhat": 1.0222, "ess": 783.4199, "z": 3.7254, "converged": true, "cf_acc": null, "seconds": 11.0532, "frac_B": 0.0775, "crossings": 1818}
+RUN {"target": 3, "k": 15, "arm": "CF", "mean": 0.1859, "rhat": 1.0002, "ess": 18529.4654, "z": 0.5006, "converged": true, "cf_acc": 0.0106, "seconds": 12.4646, "frac_B": 0.0029, "crossings": 184}
+RUN {"target": 3, "k": 16, "arm": "OLD", "mean": 0.2291, "rhat": 1.0279, "ess": 724.2153, "z": 2.859, "converged": true, "cf_acc": null, "seconds": 10.9947, "frac_B": 0.0653, "crossings": 1437}
+RUN {"target": 3, "k": 16, "arm": "CF", "mean": 0.1825, "rhat": 0.9995, "ess": 32000.0, "z": -1.4914, "converged": true, "cf_acc": 0.0108, "seconds": 12.5432, "frac_B": 0.0032, "crossings": 208}
+RUN {"target": 3, "k": 17, "arm": "OLD", "mean": 0.2533, "rhat": 1.03, "ess": 722.1466, "z": 4.2516, "converged": true, "cf_acc": null, "seconds": 11.0888, "frac_B": 0.0952, "crossings": 2194}
+RUN {"target": 3, "k": 17, "arm": "CF", "mean": 0.1825, "rhat": 1.0005, "ess": 20305.2324, "z": -0.7172, "converged": true, "cf_acc": 0.0107, "seconds": 12.2781, "frac_B": 0.003, "crossings": 190}
+RUN {"target": 3, "k": 18, "arm": "OLD", "mean": 0.2113, "rhat": 1.0087, "ess": 3067.6359, "z": 3.645, "converged": true, "cf_acc": null, "seconds": 9.7831, "frac_B": 0.0389, "crossings": 986}
+RUN {"target": 3, "k": 18, "arm": "CF", "mean": 0.1856, "rhat": 1.0004, "ess": 23062.2412, "z": 0.4368, "converged": true, "cf_acc": 0.0105, "seconds": 11.3033, "frac_B": 0.0033, "crossings": 214}
+RUN {"target": 3, "k": 19, "arm": "OLD", "mean": 0.2311, "rhat": 1.022, "ess": 987.7101, "z": 3.4735, "converged": true, "cf_acc": null, "seconds": 9.9716, "frac_B": 0.0646, "crossings": 1519}
+RUN {"target": 3, "k": 19, "arm": "CF", "mean": 0.1845, "rhat": 0.9998, "ess": 32000.0, "z": 0.0276, "converged": true, "cf_acc": 0.0105, "seconds": 12.6822, "frac_B": 0.003, "crossings": 194}
+RUN {"target": 0, "k": 0, "arm": "OLD", "mean": 0.6937, "rhat": 1.0001, "ess": 25523.0716, "z": 0.762, "converged": true, "cf_acc": null, "seconds": 12.143}
+RUN {"target": 0, "k": 0, "arm": "CF", "mean": 0.694, "rhat": 1.0002, "ess": 21135.7783, "z": 0.8021, "converged": true, "cf_acc": 0.1854, "seconds": 11.8116}
+RUN {"target": 0, "k": 1, "arm": "OLD", "mean": 0.6903, "rhat": 1.0003, "ess": 23528.3017, "z": -0.3799, "converged": true, "cf_acc": null, "seconds": 11.8317}
+RUN {"target": 0, "k": 1, "arm": "CF", "mean": 0.6886, "rhat": 1.0005, "ess": 25892.2673, "z": -1.006, "converged": true, "cf_acc": 0.188, "seconds": 12.2732}
+RUN {"target": 0, "k": 2, "arm": "OLD", "mean": 0.6906, "rhat": 1.0001, "ess": 24712.7722, "z": -0.315, "converged": true, "cf_acc": null, "seconds": 12.5024}
+RUN {"target": 0, "k": 2, "arm": "CF", "mean": 0.6903, "rhat": 1.0004, "ess": 27948.8967, "z": -0.4366, "converged": true, "cf_acc": 0.1872, "seconds": 17.337}
+RUN {"target": 0, "k": 3, "arm": "OLD", "mean": 0.6957, "rhat": 1.0001, "ess": 26978.2331, "z": 1.4876, "converged": true, "cf_acc": null, "seconds": 14.7949}
+RUN {"target": 0, "k": 3, "arm": "CF", "mean": 0.6936, "rhat": 1.0, "ess": 27189.7688, "z": 0.7641, "converged": true, "cf_acc": 0.1852, "seconds": 15.5714}
+RUN {"target": 0, "k": 4, "arm": "OLD", "mean": 0.6913, "rhat": 1.0, "ess": 32000.0, "z": -0.0896, "converged": true, "cf_acc": null, "seconds": 12.8889}
+RUN {"target": 0, "k": 4, "arm": "CF", "mean": 0.6912, "rhat": 1.0, "ess": 32000.0, "z": -0.1293, "converged": true, "cf_acc": 0.1892, "seconds": 11.7714}
+RUN {"target": 0, "k": 5, "arm": "OLD", "mean": 0.6893, "rhat": 1.0005, "ess": 18871.6487, "z": -0.6553, "converged": true, "cf_acc": null, "seconds": 10.8667}
+RUN {"target": 0, "k": 5, "arm": "CF", "mean": 0.6892, "rhat": 1.0002, "ess": 18325.2044, "z": -0.6639, "converged": true, "cf_acc": 0.1877, "seconds": 11.6453}
+RUN {"target": 0, "k": 6, "arm": "OLD", "mean": 0.6947, "rhat": 1.0001, "ess": 32000.0, "z": 1.2857, "converged": true, "cf_acc": null, "seconds": 11.2161}
+RUN {"target": 0, "k": 6, "arm": "CF", "mean": 0.6927, "rhat": 1.0001, "ess": 32000.0, "z": 0.5105, "converged": true, "cf_acc": 0.1867, "seconds": 11.7344}
+RUN {"target": 0, "k": 7, "arm": "OLD", "mean": 0.6891, "rhat": 1.0003, "ess": 24761.3077, "z": -0.8248, "converged": true, "cf_acc": null, "seconds": 10.7014}
+RUN {"target": 0, "k": 7, "arm": "CF", "mean": 0.6874, "rhat": 1.0002, "ess": 22363.9129, "z": -1.317, "converged": true, "cf_acc": 0.1884, "seconds": 11.4871}
+RUN {"target": 0, "k": 8, "arm": "OLD", "mean": 0.6884, "rhat": 1.0, "ess": 32000.0, "z": -1.3537, "converged": true, "cf_acc": null, "seconds": 10.5941}
+RUN {"target": 0, "k": 8, "arm": "CF", "mean": 0.6921, "rhat": 1.0002, "ess": 32000.0, "z": 0.2246, "converged": true, "cf_acc": 0.1854, "seconds": 11.526}
+RUN {"target": 0, "k": 9, "arm": "OLD", "mean": 0.6951, "rhat": 1.0004, "ess": 20433.8329, "z": 1.1096, "converged": true, "cf_acc": null, "seconds": 10.9241}
+RUN {"target": 0, "k": 9, "arm": "CF", "mean": 0.6937, "rhat": 1.0003, "ess": 28801.2895, "z": 0.8326, "converged": true, "cf_acc": 0.186, "seconds": 11.7255}
+RUN {"target": 0, "k": 10, "arm": "OLD", "mean": 0.6897, "rhat": 1.0003, "ess": 26838.4562, "z": -0.6489, "converged": true, "cf_acc": null, "seconds": 10.8551}
+RUN {"target": 0, "k": 10, "arm": "CF", "mean": 0.6905, "rhat": 1.0003, "ess": 24211.4712, "z": -0.3223, "converged": true, "cf_acc": 0.1882, "seconds": 11.4831}
+RUN {"target": 0, "k": 11, "arm": "OLD", "mean": 0.6877, "rhat": 0.9998, "ess": 32000.0, "z": -1.5978, "converged": true, "cf_acc": null, "seconds": 10.6411}
+RUN {"target": 0, "k": 11, "arm": "CF", "mean": 0.689, "rhat": 0.9998, "ess": 32000.0, "z": -1.0053, "converged": true, "cf_acc": 0.1861, "seconds": 11.5753}
+RUN {"target": 0, "k": 12, "arm": "OLD", "mean": 0.6884, "rhat": 1.0002, "ess": 32000.0, "z": -1.2297, "converged": true, "cf_acc": null, "seconds": 10.7019}
+RUN {"target": 0, "k": 12, "arm": "CF", "mean": 0.6904, "rhat": 1.0001, "ess": 31319.6796, "z": -0.4024, "converged": true, "cf_acc": 0.1884, "seconds": 11.3659}
+RUN {"target": 0, "k": 13, "arm": "OLD", "mean": 0.693, "rhat": 1.0005, "ess": 17679.3087, "z": 0.4356, "converged": true, "cf_acc": null, "seconds": 13.2372}
+RUN {"target": 0, "k": 13, "arm": "CF", "mean": 0.6934, "rhat": 1.0004, "ess": 25339.3226, "z": 0.6512, "converged": true, "cf_acc": 0.1897, "seconds": 12.6237}
+RUN {"target": 0, "k": 14, "arm": "OLD", "mean": 0.6912, "rhat": 1.0003, "ess": 30728.9791, "z": -0.0906, "converged": true, "cf_acc": null, "seconds": 10.9736}
+RUN {"target": 0, "k": 14, "arm": "CF", "mean": 0.693, "rhat": 1.0004, "ess": 32000.0, "z": 0.6148, "converged": true, "cf_acc": 0.1847, "seconds": 11.3869}
+RUN {"target": 0, "k": 15, "arm": "OLD", "mean": 0.6947, "rhat": 1.0, "ess": 32000.0, "z": 1.2904, "converged": true, "cf_acc": null, "seconds": 10.5899}
+RUN {"target": 0, "k": 15, "arm": "CF", "mean": 0.6921, "rhat": 0.9998, "ess": 31805.4375, "z": 0.2337, "converged": true, "cf_acc": 0.1861, "seconds": 11.4101}
+RUN {"target": 0, "k": 16, "arm": "OLD", "mean": 0.6857, "rhat": 1.0, "ess": 32000.0, "z": -2.6729, "converged": true, "cf_acc": null, "seconds": 10.8342}
+RUN {"target": 0, "k": 16, "arm": "CF", "mean": 0.6878, "rhat": 0.9999, "ess": 32000.0, "z": -1.757, "converged": true, "cf_acc": 0.1859, "seconds": 11.6334}
+RUN {"target": 0, "k": 17, "arm": "OLD", "mean": 0.6906, "rhat": 1.0001, "ess": 32000.0, "z": -0.3483, "converged": true, "cf_acc": null, "seconds": 11.7977}
+RUN {"target": 0, "k": 17, "arm": "CF", "mean": 0.6944, "rhat": 1.0, "ess": 32000.0, "z": 1.427, "converged": true, "cf_acc": 0.1869, "seconds": 12.3265}
+RUN {"target": 0, "k": 18, "arm": "OLD", "mean": 0.6914, "rhat": 1.0005, "ess": 19348.1531, "z": -0.0248, "converged": true, "cf_acc": null, "seconds": 10.6601}
+RUN {"target": 0, "k": 18, "arm": "CF", "mean": 0.6926, "rhat": 1.0005, "ess": 25720.6796, "z": 0.3841, "converged": true, "cf_acc": 0.1875, "seconds": 11.3416}
+RUN {"target": 0, "k": 19, "arm": "OLD", "mean": 0.6914, "rhat": 1.0001, "ess": 32000.0, "z": -0.0321, "converged": true, "cf_acc": null, "seconds": 10.6115}
+RUN {"target": 0, "k": 19, "arm": "CF", "mean": 0.6933, "rhat": 1.0001, "ess": 32000.0, "z": 0.7704, "converged": true, "cf_acc": 0.1862, "seconds": 11.3856}
+RUN_ID 87920ec25b9d420b9fb847ab1ea437ba
+VERDICT p43_calibrated {"0": true, "1": true, "2": true, "3": true} {"0OLD": {"zbar": -0.195, "max": 2.67, "conv": 20}, "0CF": {"zbar": 0.009, "max": 1.76, "conv": 20}, "1OLD": {"zbar": 6.29, "max": 11.09, "conv": 0}, "1CF": {"zbar": -0.246, "max": 2.34, "conv": 20}, "2OLD": {"zbar": 5.201, "max": 6.86, "conv": 0}, "2CF": {"zbar": 0.048, "max": 2.26, "conv": 20}, "3OLD": {"zbar": 3.379, "max": 4.25, "conv": 20}, "3CF": {"zbar": -0.066, "max": 1.72, "conv": 20}}
