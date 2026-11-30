@@ -2216,3 +2216,38 @@ Nilai kos minimum di atas jejak hibrid ialah .989.
 - **Kesimpulan bersama Terra dan critic:** ini kegagalan sempit, iaitu ~2 daripada 576 window. Ia bukan sanggahan latihan hibrid secara umum, tetapi ia menyangkal dakwaan "tiada bias pada setiap window".
 - **Lean** `theory/P40Critic.lean`: exit 0 dan aksiom standard sahaja (disemak semula oleh agen utama).
 - **Tindakan seterusnya dipersetujui kedua-dua pihak:** kawalan lokal berpasangan, iaitu init PT asal lawan init stationary exact bagi setiap rung, pada t5 S, t5 S\1 dan t6 S, dengan 5 kunci setiap satu. Kos Modal USD 0. Belum diluluskan.
+
+## P41 (Pindaan 41, spec `222b337`): kawalan init stationary — `p41_kernel_or_se`
+
+**Verdict: `p41_kernel_or_se`.** Lengan E tidak dikalibrasi pada T1 dan T2. Dijalankan di lokal sahaja (409 s, Modal USD 0). MLflow `p41-stationary-init` `24aaf42f67ba42ffba2622f359aed4e3`.
+
+**Fixture** [Ukur]: semua lulus.
+
+| Fixture | Hasil |
+|---|---|
+| F1: oracle θ yang dibina semula | ≤ 9e-16 |
+| F2: salinan sampler berbanding `pt_post` | bitwise sama |
+| F3: init E | marginal h z −0.04; pecahan B .0312 berbanding jisim exact .0315 |
+| F4: Lean `P41Stationary` (K^n π = π) | exit 0 |
+
+**Ringkasan setiap sasaran** [Ukur]. z̄ ialah purata atas 5 kunci; "Chain dalam B" ialah bilangan chain (daripada 32) yang berada lebih separuh masa dalam basin B.
+
+| Sasaran | z̄ D | z̄ E | Pecahan B, D | Pecahan B, E | Jisim B exact | Chain dalam B, D | Chain dalam B, E |
+|---|---|---|---|---|---|---|---|
+| T1 | +7.10 | −2.40 | .34–.53 | 0–.036 | .0315 | 14–24 | 0–2 |
+| T2 | +5.48 | −2.51 | .10–.16 | ≈ 0 | .0021 | — | — |
+| T3 | +3.15 | −0.18 | .04–.07 | — | .0034 | — | — |
+| C0 | +1.16 | +1.16 | — | — | — | — | — |
+
+Butiran tambahan:
+- **T1 lengan E:** satu kunci tiada chain dalam B, dan memberi z −10.98 dengan se .0026. Empat kunci lain memberi z −0.54 hingga +0.39.
+- **T2 lengan E:** z antara −3.3 dan −0.8.
+- **T3:** semua run lengan D ditanda converged, tetapi z +2.5 hingga +3.4. Lengan E dikalibrasi.
+- **C0:** lengan D dan E memberi hasil yang sama. [Inferens] Ini kesan coupling: kunci yang dikongsi menyebabkan chain bergabung dengan cepat pada window yang mudah.
+
+[Inferens] **Tafsiran.** Ini perlu disemak oleh critic.
+1. **Lengan D:** `hinton_init` meletakkan terlalu banyak chain dalam basin B (10–17×). Basin itu melekit, jadi berlaku bias positif. Ini mengesahkan ada komponen transient permulaan.
+2. **Lengan E:** jangkaan mean memang tidak bias (Lean dan F3). Tetapi dengan 32 chain, basin berjisim 0.2–3% diwakili oleh 0–2 chain. Taburan mean menjadi sangat condong (skewed). Kebanyakan run "terlepas" basin B, jadi ralatnya negatif kecil dengan se yang sangat kecil. Sebab itu z tidak normal, dan z̄ negatif.
+3. Jadi masalah yang tinggal ialah **kalibrasi SE dan anggaran peristiwa jarang (rare-event) dengan C = 32 chain**. Ia bukan bukti pepijat kernel: T3 E dikalibrasi, dan T1 E dikalibrasi pada 4 daripada 5 kunci.
+
+Critic dipanggil mengikut protokol.

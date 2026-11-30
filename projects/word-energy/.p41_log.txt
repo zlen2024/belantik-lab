@@ -1,0 +1,46 @@
+F1 {"oracle_max_abs_diff": {"0": 1.1102230246251565e-16, "1": 7.771561172376096e-16, "2": 5.551115123125783e-16, "3": 8.881784197001252e-16, "4": 8.881784197001252e-16, "5": 7.771561172376096e-16, "6": 5.273559366969494e-16}, "keys_read": ["pw4_center", "pw4_cues"], "ok": true}
+F2 {'equal': True}
+F3 {"marginal_vs_oracle": 1.3322676295501878e-15, "h_mean": 0.40912, "h_z": -0.036977025436967556, "fracB": 0.03115, "massB": 0.031487998083050354, "B_z": -0.6120532502783677, "ok": true}
+F4 lean (True, 0)
+RUN {"target": 1, "k": 0, "arm": "D", "oracle": 0.4092, "mean": 0.7087, "rhat": 1.0736, "ess": 266.5581, "z": 10.7635, "tau": 120.0489, "seconds": 8.5701, "frac_B": 0.5265, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 0, "arm": "E", "oracle": 0.4092, "mean": 0.3811, "rhat": 1.0002, "ess": 32000.0, "z": -10.978, "tau": 1.0, "seconds": 7.2015, "frac_B": 0.0, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 1, "arm": "D", "oracle": 0.4092, "mean": 0.6314, "rhat": 1.0985, "ess": 197.939, "z": 6.4798, "tau": 161.6659, "seconds": 8.6449, "frac_B": 0.3946, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 1, "arm": "E", "oracle": 0.4092, "mean": 0.415, "rhat": 1.0142, "ess": 1100.6523, "z": 0.392, "tau": 29.0737, "seconds": 7.231, "frac_B": 0.0356, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 2, "arm": "D", "oracle": 0.4092, "mean": 0.613, "rhat": 1.0905, "ess": 218.7755, "z": 6.1885, "tau": 146.2687, "seconds": 8.6166, "frac_B": 0.3658, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 2, "arm": "E", "oracle": 0.4092, "mean": 0.4049, "rhat": 1.0107, "ess": 1568.8006, "z": -0.3472, "tau": 20.3977, "seconds": 7.6533, "frac_B": 0.0242, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 3, "arm": "D", "oracle": 0.4092, "mean": 0.5975, "rhat": 1.0973, "ess": 193.9473, "z": 5.3479, "tau": 164.9933, "seconds": 9.0724, "frac_B": 0.3407, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 3, "arm": "E", "oracle": 0.4092, "mean": 0.4031, "rhat": 1.009, "ess": 1896.0595, "z": -0.5373, "tau": 16.8771, "seconds": 7.4705, "frac_B": 0.0257, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 4, "arm": "D", "oracle": 0.4092, "mean": 0.6257, "rhat": 1.0811, "ess": 226.8305, "z": 6.739, "tau": 141.0745, "seconds": 8.4886, "frac_B": 0.3852, "mass_B_exact": 0.0315}
+RUN {"target": 1, "k": 4, "arm": "E", "oracle": 0.4092, "mean": 0.4024, "rhat": 1.01, "ess": 1526.0608, "z": -0.5419, "tau": 20.969, "seconds": 7.2064, "frac_B": 0.0195, "mass_B_exact": 0.0315}
+RUN {"target": 2, "k": 0, "arm": "D", "oracle": 0.0263, "mean": 0.1563, "rhat": 1.0829, "ess": 219.4836, "z": 5.3018, "tau": 145.7967, "seconds": 10.1816, "frac_B": 0.1387, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 0, "arm": "E", "oracle": 0.0263, "mean": 0.0242, "rhat": 1.0, "ess": 32000.0, "z": -3.0529, "tau": 1.0, "seconds": 8.5202, "frac_B": 0.0, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 1, "arm": "D", "oracle": 0.0263, "mean": 0.1593, "rhat": 1.0731, "ess": 252.3588, "z": 5.7706, "tau": 126.8036, "seconds": 9.7572, "frac_B": 0.142, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 1, "arm": "E", "oracle": 0.0263, "mean": 0.024, "rhat": 1.0001, "ess": 30257.2063, "z": -2.6117, "tau": 1.0576, "seconds": 7.9614, "frac_B": 0.0004, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 2, "arm": "D", "oracle": 0.0263, "mean": 0.1763, "rhat": 1.0608, "ess": 299.0039, "z": 6.8062, "tau": 107.022, "seconds": 9.7393, "frac_B": 0.1599, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 2, "arm": "E", "oracle": 0.0263, "mean": 0.0256, "rhat": 0.9999, "ess": 27644.3108, "z": -0.8092, "tau": 1.1576, "seconds": 9.823, "frac_B": 0.0, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 3, "arm": "D", "oracle": 0.0263, "mean": 0.1234, "rhat": 1.0968, "ess": 198.9904, "z": 4.1634, "tau": 160.8118, "seconds": 10.1917, "frac_B": 0.105, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 3, "arm": "E", "oracle": 0.0263, "mean": 0.023, "rhat": 1.0001, "ess": 21805.1265, "z": -3.3139, "tau": 1.4675, "seconds": 9.09, "frac_B": 0.0002, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 4, "arm": "D", "oracle": 0.0263, "mean": 0.1545, "rhat": 1.0809, "ess": 228.6226, "z": 5.3619, "tau": 139.9687, "seconds": 10.5063, "frac_B": 0.1379, "mass_B_exact": 0.0021}
+RUN {"target": 2, "k": 4, "arm": "E", "oracle": 0.0263, "mean": 0.0236, "rhat": 1.0, "ess": 24150.9653, "z": -2.7685, "tau": 1.325, "seconds": 8.3426, "frac_B": 0.0002, "mass_B_exact": 0.0021}
+RUN {"target": 3, "k": 0, "arm": "D", "oracle": 0.1845, "mean": 0.2238, "rhat": 1.0161, "ess": 1306.8218, "z": 3.4067, "tau": 24.4869, "seconds": 8.4397, "frac_B": 0.0577, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 0, "arm": "E", "oracle": 0.1845, "mean": 0.1842, "rhat": 1.0012, "ess": 17092.8976, "z": -0.0972, "tau": 1.8721, "seconds": 6.9439, "frac_B": 0.0045, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 1, "arm": "D", "oracle": 0.1845, "mean": 0.2235, "rhat": 1.0169, "ess": 1233.768, "z": 3.2878, "tau": 25.9368, "seconds": 8.5182, "frac_B": 0.0543, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 1, "arm": "E", "oracle": 0.1845, "mean": 0.1844, "rhat": 1.0004, "ess": 17144.4549, "z": -0.034, "tau": 1.8665, "seconds": 7.3988, "frac_B": 0.0027, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 2, "arm": "D", "oracle": 0.1845, "mean": 0.211, "rhat": 1.0122, "ess": 1492.714, "z": 2.5144, "tau": 21.4375, "seconds": 8.7433, "frac_B": 0.0413, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 2, "arm": "E", "oracle": 0.1845, "mean": 0.1822, "rhat": 1.0003, "ess": 28942.78, "z": -1.0223, "tau": 1.1056, "seconds": 7.1341, "frac_B": 0.0033, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 3, "arm": "D", "oracle": 0.1845, "mean": 0.2332, "rhat": 1.0211, "ess": 876.2986, "z": 3.4121, "tau": 36.5172, "seconds": 8.2115, "frac_B": 0.069, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 3, "arm": "E", "oracle": 0.1845, "mean": 0.1817, "rhat": 0.9999, "ess": 28133.4501, "z": -1.1855, "tau": 1.1374, "seconds": 6.8728, "frac_B": 0.0011, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 4, "arm": "D", "oracle": 0.1845, "mean": 0.2252, "rhat": 1.0179, "ess": 1036.9444, "z": 3.1385, "tau": 30.8599, "seconds": 8.4134, "frac_B": 0.0539, "mass_B_exact": 0.0034}
+RUN {"target": 3, "k": 4, "arm": "E", "oracle": 0.1845, "mean": 0.1916, "rhat": 1.0031, "ess": 6383.5936, "z": 1.4451, "tau": 5.0129, "seconds": 7.0303, "frac_B": 0.0094, "mass_B_exact": 0.0034}
+RUN {"target": 0, "k": 0, "arm": "D", "oracle": 0.6915, "mean": 0.6943, "rhat": 1.0006, "ess": 19601.0193, "z": 0.8486, "tau": 1.6326, "seconds": 9.8663}
+RUN {"target": 0, "k": 0, "arm": "E", "oracle": 0.6915, "mean": 0.6943, "rhat": 1.0006, "ess": 19601.0193, "z": 0.8486, "tau": 1.6326, "seconds": 8.052}
+RUN {"target": 0, "k": 1, "arm": "D", "oracle": 0.6915, "mean": 0.6923, "rhat": 1.0003, "ess": 20210.4847, "z": 0.2441, "tau": 1.5833, "seconds": 9.5757}
+RUN {"target": 0, "k": 1, "arm": "E", "oracle": 0.6915, "mean": 0.6923, "rhat": 1.0003, "ess": 20210.4847, "z": 0.2441, "tau": 1.5833, "seconds": 7.946}
+RUN {"target": 0, "k": 2, "arm": "D", "oracle": 0.6915, "mean": 0.6929, "rhat": 0.9999, "ess": 32000.0, "z": 0.5783, "tau": 1.0, "seconds": 9.3698}
+RUN {"target": 0, "k": 2, "arm": "E", "oracle": 0.6915, "mean": 0.6929, "rhat": 0.9999, "ess": 32000.0, "z": 0.5783, "tau": 1.0, "seconds": 8.1265}
+RUN {"target": 0, "k": 3, "arm": "D", "oracle": 0.6915, "mean": 0.6997, "rhat": 1.0006, "ess": 23153.2605, "z": 2.7424, "tau": 1.3821, "seconds": 9.4192}
+RUN {"target": 0, "k": 3, "arm": "E", "oracle": 0.6915, "mean": 0.6997, "rhat": 1.0006, "ess": 23153.2605, "z": 2.7424, "tau": 1.3821, "seconds": 8.0148}
+RUN {"target": 0, "k": 4, "arm": "D", "oracle": 0.6915, "mean": 0.6958, "rhat": 1.0003, "ess": 22682.5496, "z": 1.3949, "tau": 1.4108, "seconds": 9.6618}
+RUN {"target": 0, "k": 4, "arm": "E", "oracle": 0.6915, "mean": 0.6958, "rhat": 1.0003, "ess": 22682.5496, "z": 1.3949, "tau": 1.4108, "seconds": 7.959}
+RUN_ID 24aaf42f67ba42ffba2622f359aed4e3
+VERDICT p41_kernel_or_se {"0D": {"zbar": 1.162, "max_abs_z": 2.742}, "0E": {"zbar": 1.162, "max_abs_z": 2.742}, "1D": {"zbar": 7.104, "max_abs_z": 10.763}, "1E": {"zbar": -2.402, "max_abs_z": 10.978}, "2D": {"zbar": 5.481, "max_abs_z": 6.806}, "2E": {"zbar": -2.511, "max_abs_z": 3.314}, "3D": {"zbar": 3.152, "max_abs_z": 3.412}, "3E": {"zbar": -0.179, "max_abs_z": 1.445}}
