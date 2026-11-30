@@ -1,0 +1,50 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-ZeXBLo7yokc8vWQT7Ir7G4
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_g3.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   23_common.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g1.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1g.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1gpt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5b_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5_thrml.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+└── ✓ Created Function remote_post.
+G2 g2_pass LEAN (True, 0)
+EXACT L [4.45863, 4.07801, 3.71728, 3.38184, 3.07628, 2.80388]
+IID dL [-1.6559, -1.65551, -1.65423]
+AUDIT {"g_norm": 1.4539, "z_d": [0.6005, -0.2003, -0.9442, 0.5318, -1.4762, -0.3941], "cos": 1.0, "rel_err": 0.0015, "t": 0}
+AUDIT {"g_norm": 1.3639, "z_d": [0.219, -0.3868, -1.1457, 0.791, -0.1153, -0.8062], "cos": 1.0, "rel_err": 0.0011, "t": 1}
+AUDIT {"g_norm": 1.2628, "z_d": [0.0559, -1.0429, -1.1008, -0.4022, -1.346, 0.1037], "cos": 1.0, "rel_err": 0.0014, "t": 2}
+AUDIT {"g_norm": 1.1527, "z_d": [-0.6117, 0.4926, 1.2006, -0.9181, 1.0156, 0.3757], "cos": 1.0, "rel_err": 0.0011, "t": 3}
+AUDIT {"g_norm": 1.0371, "z_d": [0.5798, -0.9297, 0.2361, 0.4699, -0.1235, 0.6778], "cos": 1.0, "rel_err": 0.0012, "t": 4}
+AUDIT {"g_norm": 0.9203, "z_d": [0.3467, -1.8177, -0.3209, 0.1085, -0.1355, 0.2296], "cos": 1.0, "rel_err": 0.0013, "t": 5}
+TRAJ step 0 converged 144 / 144 cost_upper 0.942
+TRAJ step 1 converged 144 / 144 cost_upper 1.201
+TRAJ step 2 converged 144 / 144 cost_upper 1.461
+Container terminated due to preemption. Your Function will be restarted with the same input. For more details, see https://modal.com/docs/guide/preemption
+Container terminated due to preemption. Your Function will be restarted with the same input. For more details, see https://modal.com/docs/guide/preemption
+[modal-client] 2026-11-30T00:52:49+0000 Modal Client → Modal Worker Heartbeat attempt failed (attempt_dur=69.99, time_since_heartbeat_success=69.99, error=ConnectionError('Deadline exceeded'))
+TRAJ step 3 converged 144 / 144 cost_upper 1.732
+TRAJ step 4 converged 144 / 144 cost_upper 2.0
+RUN f11a1cf3ecf947dc91e98b5867b5d8e7
+VERDICT g3_pass {"n_rows": 1008, "n_converged": 1008, "max_abs_z": 3.463020290702433, "max_rhat": 1.0030333968569864, "min_ess": 8742.83930153026, "max_abs_zd": 1.8176701684007517, "min_cos": 0.9999988956921666, "iid_max_abs_zd": 1.6790071683326526, "iid_min_cos": 0.9999175670459912} dL_exact -1.65475 dL_gad {1: -1.65476, 2: -1.65482, 3: -1.65475} cost_upper 2.0
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/zlen2024/main/ap-ZeXBLo7yokc8vWQT7Ir7G4

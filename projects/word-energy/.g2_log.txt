@@ -88,3 +88,5 @@ BIT [true, true, true]
 RUN b99b805f05124b579858b1f036c7d034
 VERDICT g2_pass [] {"max_abs_z": 3.1149935185411195, "max_rhat": 1.0041020753971326, "min_ess": 7033.061189286897, "max_tau": 18.199756344360527, "n_converged": 48, "n": 48} cost_upper 0.102
 Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/zlen2024/main/ap-V6P0SrLYVtxpPQtUkNMVqT

@@ -2021,3 +2021,54 @@ Sebelum itu, modul kalkulus Mathlib (`Log.Deriv`, `ExpDeriv`) perlu di-build sec
 - Penganggar linear dengan sampel exact adalah tidak bias.
 - Oleh itu, laluan latihan hibrid "host kira emisi/normaliser/Adam, sampler hanya ambil sampel h daripada gadget" sah secara matematik.
 - G1 **tidak** menguji bias PT terhingga, latihan sebenar, dataset atau extro-sim. Itu skop G2 dan G3.
+
+## G2 dan G3 (Pindaan 36 dan 37, beku `421eac9`): parity lokal–Modal dan gradien gadget PT — `g2_pass`, `g3_pass`
+
+Tier: classical reference (exact, oracle IID) dan THRML simulator di Modal CPU (`remote_simulator`). Bukan extro-sim, bukan cip. Data: sintetik `generate17(20261221, 'mixed')`, kunci `train_*` sahaja. θ0 = checkpoint P21 (MLflow `f4ee1629…`, hash disemak). Minibatch beku: 16 window k = 2 (pool 13,964).
+
+### G2 — `g2_pass` (MLflow `b99b805f05124b579858b1f036c7d034`)
+
+| Semakan | Keputusan |
+|---|---|
+| Versi pakej lokal = Modal = pin | ya; 56 hash sumber sama; Python 3.13.15 lawan 3.13.18 (direkod sahaja) |
+| Parity host, 27 window (emisi, log Z, mapping, gadget, p_h, loss, ∇loss) | max beza relatif 3.3e-16 (had 1e-12) |
+| Gadget k = 1 | sijil lulus (22 tapak, 36 edge logik, 15 edge fizikal tambahan = 0); TV max 1.8e-15 atas 32 posterior |
+| Jejak sampler bitwise | 3/3 sha256 sama |
+| Pilot mixing, 48 posterior, N_SEG 4000 | 48/48 converged; \|z\| max 3.11; R-hat max 1.004; ESS min 7,033; τ max 18.2 |
+
+[Ukur] Cubaan pertama terputus sambungan Modal ("Connection lost") semasa kiraan host tempatan, sebelum sebarang keputusan; log disimpan (`.g2_log_attempt1_connection_lost.txt`). Pembaikan infrastruktur sahaja (cache `funcs()`, `spawn` kerja remote), protokol tidak berubah, kemudian run semula.
+
+### G3 — `g3_pass` (MLflow `f11a1cf3ecf947dc91e98b5867b5d8e7`)
+
+[Ukur] Audit gradien di 6 checkpoint trajektori exact (gadget seed 1, 288 posterior):
+
+| t | ‖g‖ | \|z_d\| max | cos | ralat relatif |
+|---|---|---|---|---|
+| 0 | 1.454 | 1.48 | 1.0000 | 0.0015 |
+| 1 | 1.364 | 1.15 | 1.0000 | 0.0011 |
+| 2 | 1.263 | 1.35 | 1.0000 | 0.0014 |
+| 3 | 1.153 | 1.20 | 1.0000 | 0.0011 |
+| 4 | 1.037 | 0.93 | 1.0000 | 0.0012 |
+| 5 | 0.920 | 1.82 | 1.0000 | 0.0013 |
+
+Oracle IID (M = 1000): \|z_d\| max 1.68, cos min 0.99992.
+
+[Ukur] Pembelajaran, 5 langkah Adam lr 1e-2 dari L(θ0) = 4.4586:
+
+| Lengan | L(θ5) | ΔL |
+|---|---|---|
+| exact | 2.80388 | −1.65475 |
+| iid seed 1/2/3 | 2.80273 / 2.80313 / 2.80440 | sd 0.00090 |
+| gadget seed 1/2/3 | 2.80387 / 2.80381 / 2.80388 | −1.65476 / −1.65482 / −1.65475 |
+
+Had = 0.1·|ΔL_exact| + 3·sd(ΔL_iid) = 0.168; beza gadget–exact terbesar 7e-5. Semua 1,008 posterior gadget (audit + trajektori) converged; \|z\| max 3.46; R-hat max 1.003; ESS min 8,743. Lean `G3Linear.lean` exit 0 (aksiom standard).
+
+**Kos** (dikira daripada saat dalam container, bukan invois): G2 USD 0.03 asas / 0.10 pada 3×; G3 USD 0.63 / 1.90; jumlah ≈ USD 0.67 asas, 2.00 pada 3× — bawah siling USD 5. Masa dinding G3 9.3 minit.
+
+### Tafsiran dan had
+
+- [Inferens] Pada checkpoint P21 dan minibatch sintetik ini, gradien IB2 yang dianggar dengan gadget PT di Modal tidak bias dalam had MCSE, dan latihan hibrid 5 langkah menurunkan loss exact sama seperti gradien exact. Ini lulus semua gate yang dipradaftar.
+- [Ukur] Minibatch ini **mudah dari segi mixing** (τ ≤ 18, ESS ≥ 7,000). Ia tidak mewakili window sukar seperti W* (τ gadget ≈ 89–157 dalam Z1G-W). G3 tidak menunjukkan prestasi pada window yang lambat.
+- [Inferens] Had pembelajaran (0.168) jauh lebih longgar daripada beza yang diukur (7e-5); keputusan ini kukuh terhadap had tersebut, tetapi had itu sendiri tidak menguji ketepatan halus.
+- [Ukur] Trajektori exact pernah dilihat secara tempatan semasa semakan fixture hos sebelum run G3 (lengan exact sahaja); tiada parameter diubah selepasnya.
+- **Tidak dibuktikan:** latihan penuh, generalisasi, k > 2, WikiText-2, extro-sim, cip, atau kelajuan.
