@@ -2140,3 +2140,56 @@ Ketiga-tiga ramalan beku tepat, termasuk ramalan bahawa lengan dipulihkan B128 m
 [Inferens] Kegagalan P38 diterangkan oleh dua faktor reka bentuk: Adam yang di-reset dan minibatch kecil (B = 16). Faktor saiz batch lebih besar. Gelung latihan asal pun hanya memberi perubahan sebesar hingar dalam 16 update, jadi ΔL_dev 16 langkah bukan observable yang sesuai untuk menguji hibrid.
 
 Keputusan ini tidak menguji hibrid, dan tidak membenarkan pemilihan optimizer sebagai bukti confirmatory.
+
+## P40 (Pindaan 40, spec `3a1ac4f`): kesetiaan trajektori hibrid atas WikiText-2 FIT pw2 — `p40_mixing_fail`
+
+**Verdict: `p40_mixing_fail`.** MLflow `p40-fidelity` `10864095855f4c3aaf7adee2ba78e6f7`. Semua fixture lulus:
+- F1: hanya `pw4_*` dibaca.
+- F2: 3.1e-16.
+- F3: TV 3.3e-15.
+- F4: trace bitwise sama, 3/3.
+- R1: ≤ 3e-10.
+- Lean `G3Linear`: exit 0.
+
+**Posterior** [Ukur]:
+- 1,726 daripada 1,728 posterior converged. Gate mixing pada t = 0 lulus (144/144).
+- Kegagalan tertumpu pada **satu window**: seed 17, t = 5, center 150, cue (53, 1716). Butirannya:
+
+  | Posterior | Oracle | Gadget | z | R-hat | ESS | τ |
+  |---|---|---|---|---|---|---|
+  | S | .409 | .681 | 9.44 | 1.076 | 261 | 122 |
+  | S\1 | .026 | .136 | 4.59 | 1.093 | 207 | 155 |
+
+  Kedua-duanya ditanda "tidak converged".
+- Satu lagi posterior yang ditanda converged turut melepasi ambang: seed 17, t = 6, center 444, dengan z 4.90, ESS 1,251, τ 26.
+- Secara keseluruhan:
+  - z mempunyai min .013 dan sd 1.19;
+  - 3 posterior melepasi |z| > 4.53;
+  - τ mempunyai median 1.07 dan p99 6.4;
+  - z_d gagal pada (17, t5) dengan nilai 9.51, dan pada (17, t6) dengan nilai 4.79.
+
+**Kesetiaan trajektori** [Ukur]. Gate ini tidak menentukan verdict, kerana urutan verdict meletakkan mixing lebih dahulu.
+
+| Seed | d_hib | Median d_iid | Nisbah |
+|---|---|---|---|
+| 17 | .341 | .377 | 0.91 |
+| 29 | .113 | .374 | 0.30 |
+| 43 | .090 | .378 | 0.24 |
+
+Ketiga-tiga nisbah berada di bawah had 3. ΔL_dev deskriptif:
+
+| Seed | Hibrid | Exact |
+|---|---|---|
+| 17 | +.00918 | +.00929 |
+| 29 | +.00305 | +.00303 |
+| 43 | +.00703 | +.00703 |
+
+Nilai kos minimum di atas jejak hibrid ialah .989.
+
+**Kos** [Ukur]: P40 ialah USD 0.47 asas atau 1.41 pada 3×. Kumulatif ialah **USD 3.48 pada 3×** daripada siling 5.
+
+[Inferens]
+- Pada data sebenar wujud window yang jarang tetapi sukar dicampur, serupa W*: τ > 100 berbanding median ~1. Pada N_SEG 1,000, posterior window itu bias, dan diagnostik R-hat/ESS menangkapnya (fail-closed berfungsi).
+- Pada aras trajektori, kesan satu posterior bias itu masih kecil (seed 17 nisbah 0.91). Tetapi ini tidak boleh dijadikan alasan untuk mengabaikan gate.
+- Sama ada posterior di t = 6 itu bias sebenar atau kesan susulan, ia belum ditentukan.
+- Critic dipanggil.
