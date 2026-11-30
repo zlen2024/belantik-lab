@@ -3492,3 +3492,93 @@ Untuk setiap (sasaran, lengan): z̄ ialah min z atas 5 kunci. Di bawah pengangga
 ### 7. Keputusan pengguna
 
 "Draf kawalan lokal"; "Pradaftar dan run" (30 November 2026). Status: **beku**.
+
+## Pindaan 42 — P42 (30 November 2026): audit invarians satu segmen sampler gadget PT (lokal, Modal USD 0; cadangan Terra dan critic Opus P41)
+
+Asas:
+- P41 `p41_kernel_or_se` (`b9f0d12`).
+- Critic Opus P41 (`4274f14`): kernel dan swap nampak betul, dan estimate tidak bias secara purata. Tetapi residual kunci 0 T1 dalam basin A (−3.57 se) belum diterangkan.
+- Terra (`3711ef5`): mencadangkan audit invarians satu segmen.
+
+### 1. Soalan
+
+[Inferens] Adakah **satu langkah sebenar** sampler, iaitu satu segmen Gibbs THRML pada setiap rung diikuti swap PT pada setiap pariti, mengekalkan taburan stationary exact? Jawapan ini memisahkan dua kemungkinan:
+- **pepijat pelaksanaan:** taburan hanyut selepas satu langkah;
+- **masalah mixing atau kalibrasi z:** taburan kekal, jadi masalah P40/P41 datang daripada pergerakan antara basin.
+
+Asas logik [Lean, akan dibuktikan]:
+- Jika setiap kernel rung mengekalkan π_s dan swap mematuhi detailed balance, maka taburan product Π_s π_s kekal.
+- Teras swap Metropolis ialah identiti a·min(1, b/a) = b·min(1, a/b) untuk a, b > 0. Pembuktian Lean meliputi identiti ini sahaja, bukan pelaksanaannya.
+
+### 2. Sasaran
+
+θ dan window sama seperti P41. θ dibina semula dari log P40 dengan `run_p41.reconstruct` (F1). Basin B ditakrif dengan `run_p41.basin_star` pada rung 1, dan takrif yang sama diguna pada semua rung.
+
+| Sasaran | θ | w | S | Jisim B exact (rung 1) |
+|---|---|---|---|---|
+| T1 | t5 | 150 | (53, 1716) | .0315 |
+| T2 | t5 | 150 | (1716) | .0021 |
+| T3 | t6 | 444 | (56, 1285) | .0034 |
+
+### 3. Reka bentuk
+
+1. **Ensemble.** N = **50,000** keadaan product-rung yang bebas bagi setiap sasaran. Untuk setiap rung s:
+   - keadaan logical diambil daripada taburan exact rung s (enumerate, gadget-marginal);
+   - spin aux diambil daripada taburan bersyarat exact, dengan logik yang sama seperti `run_p41.stationary_init`;
+   - init menggunakan `SeedSequence([42, sasaran, 0])`.
+
+   [Inferens] Dengan N = 50,000, B dijangka diwakili oleh ~1,575 / 105 / 170 keadaan, dan SE pecahan B ialah ~7.8e-4 / 2.0e-4 / 2.6e-4. Saiz ini cukup untuk mengesan hanyutan sekecil ~0.1% jisim.
+2. **Peringkat.** Setiap peringkat menggunakan **kod pelaksanaan sebenar**: fungsi `steps[s]` yang sama seperti dalam `pt_state` (THRML `sample_states`, `SamplingSchedule` dengan 2 sweep), di-vmap atas N keadaan, dan peraturan swap yang sama (`B.accept_prob` atas tenaga logical, menukar semua blok).
+
+   | Peringkat | Operasi |
+   |---|---|
+   | S0 | init sahaja; ini juga menyemak init |
+   | S1 | selepas satu segmen Gibbs pada semua rung (kunci `key(42)` di-fold dengan `(sasaran, 1)`) |
+   | S2 | S1 diikuti swap pariti 0 (`rng` `SeedSequence([42, sasaran, 2])`) |
+   | S3 | S1 diikuti swap pariti 1 (`rng` `SeedSequence([42, sasaran, 3])`) |
+
+3. **Statistik.** Untuk setiap (sasaran, peringkat, rung), tiga statistik diukur:
+   - P(h = +1);
+   - P(B);
+   - P(h = +1 dan A).
+
+   Setiap statistik dibandingkan dengan nilai exact rung itu, z = (obs − exact) / √(p(1 − p)/N). Keadaan dalam ensemble adalah bebas, jadi SE binomial adalah sah.
+4. **Ujian dalam-A** (untuk residual kunci 0).
+   - Untuk T1 dan T2, N = 50,000 keadaan diambil daripada taburan exact **bersyarat pada A**, pada semua rung.
+   - Selepas 1 segmen dan selepas 10 segmen, diukur P(h = +1 | A), dibandingkan dengan r_A exact.
+   - [Inferens] Kebocoran ke B kecil, ~1.4e-5 setiap replika setiap segmen (critic P41), jadi kesannya diabaikan dalam toleransi ini.
+   - Ini menguji terus sama ada kernel dalam A mengekalkan r_A = .390. Jika tidak, ia menerangkan baki −.009 pada kunci 0.
+
+### 4. Fixture
+
+1. **F1:** oracle θ yang dibina semula sama ≤ 1e-12 dengan medan `oracle` P40 (t5, t6). Hanya `pw4_*` dibaca.
+2. **F2:** langkah Gibbs yang di-vmap atas ensemble, apabila dijalankan pada 32 keadaan dengan kunci yang sama, memberi keputusan bitwise sama dengan satu panggilan `steps[s]` dalam `pt_state`.
+3. **F3:** nilai exact setiap rung (P(h), P(B), P(h ∩ A)) dikira melalui dua laluan enumerasi, `Z.logical_logweights` dengan dan tanpa gadget. Kedua-duanya mesti sama ≤ 1e-12.
+4. **F4:** `theory/P42Swap.lean` membuktikan identiti swap Metropolis (a·min(1, b/a) = b·min(1, a/b), untuk a, b > 0). Exit 0, tanpa `sorry`, aksiom standard.
+
+### 5. Keputusan beku
+
+Jumlah ujian z ialah 3 sasaran × 4 peringkat × 5 rung × 3 statistik = 180, ditambah 4 ujian dalam-A, iaitu **184**. Dengan Bonferroni pada α keseluruhan 0.01 (dua hujung), ambang ialah **|z| ≤ 4.04**.
+
+**Verdict:**
+1. `p42_invalid`: F1–F4 gagal, atau ada nilai bukan finite.
+2. `p42_init_fail`: ada ujian pada S0 yang gagal. Ini bermakna init ensemble tidak tepat.
+3. `p42_drift`: ada ujian pada S1–S3, atau ujian dalam-A, yang gagal. Ini menunjukkan pepijat pelaksanaan kernel atau swap. Critic dipanggil, dan audit kod dilakukan.
+4. `p42_invariant`: semua ujian lulus. [Inferens] Ini menyokong bahawa kernel dan swap mengekalkan π, dan bahawa kegagalan P40/P41 datang daripada mixing antara basin dan z yang condong. Ia tidak membuktikan bahawa tiada pepijat langsung.
+
+Statistik deskriptif: kadar penerimaan swap setiap pasangan rung, dan bilangan keadaan yang bertukar basin selepas S1.
+
+### 6. Kos dan had
+
+- **Kos:** lokal sahaja, Modal USD 0. Jangkaan masa beberapa minit untuk enumerasi dan ensemble 50,000 × 5 rung × 4 peringkat.
+- **MLflow:** run `p42-invariance`, dengan tag `execution_tier` thrml_simulator, `device_class` cpu_gpu_simulator, serta `semcor_read` dan `pw_eval_read` sama dengan false.
+- **Had:**
+  - Audit ini menguji satu langkah, pada tiga window, di dua titik θ sahaja.
+  - Lulus dalam toleransi tidak membuktikan tiada pepijat, dan tidak membuktikan mixing jangka panjang.
+  - Init exact hanya boleh dibuat kerana graf kecil (k ≤ 2).
+- **Jika `p42_invariant`, langkah seterusnya** ialah reka bentuk sampler yang menangani basin daun. Pilihannya ialah ladder yang turut melembutkan gandingan daun, atau pergerakan cluster-flip exact, bersama gate penghunian basin. Langkah itu memerlukan pindaan baharu.
+
+
+### 7. Keputusan pengguna
+
+"Draf audit invarians"; "Pradaftar dan run" (30 November 2026). Status: **beku**. Nota pelaksanaan: "rung 1" dalam teks ini ialah rung sejuk κ = 1 (indeks 0 dalam `gadget_ladder`). Ujian dalam-A menggunakan langkah PT penuh (Gibbs semua rung diikuti swap pariti t mod 2) dan diukur pada rung sejuk.
