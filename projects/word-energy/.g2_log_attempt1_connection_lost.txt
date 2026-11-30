@@ -1,0 +1,128 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-02EiCVou5KUIm2T2fCWmRt
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_g2.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g2.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   23_common.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g1.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1g.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1gpt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5b_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5_thrml.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+├── ✓ Created Function remote_env.
+├── ✓ Created Function remote_host.
+├── ✓ Created Function remote_bit.
+└── ✓ Created Function remote_pilot.
+{"theta0_run": "f4ee1629333e48ea81eecb38f9cdecdc", "minibatch_idx": [776, 1477, 2335, 6253, 9381, 11784, 12336, 14327, 15248, 24947, 27325, 28541, 29385, 33259, 39363, 40979], "pool_k2": 13964, "mb": [[1, [172, 129]], [2, [278, 284]], [3, [182, 55]], [10, [35, 92]], [15, [90, 279]], [19, [144, 2]], [20, [69, 145]], [23, [150, 214]], [25, [126, 201]], [41, [92, 63]], [45, [80, 137]], [49, [201, 16]], [47, [168, 22]], [56, [95, 201]], [65, [236, 145]], [66, [156, 12]]]}
+ENV {"local_versions_ok": true, "remote_versions_ok": true, "sources_equal": true, "n_sources": 56, "local_python": "3.13.15", "remote_python": "3.13.18", "remote_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41", "source_mismatch": []}
+Stopping app - uncaught exception raised locally: StreamTerminatedError('Connection lost').
+┌───────────────────── Traceback (most recent call last) ─────────────────────┐
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\client.py:429 in recv_message                        │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\stream.py:29 in recv_message                         │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\protocol.py:347 in recv_data                         │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\protocol.py:88 in read                               │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\a │
+│ syncio\queues.py:186 in get                                                 │
+│                                                                             │
+│   185 │   │   │   try:                                                      │
+│ > 186 │   │   │   │   await getter                                          │
+│   187 │   │   │   except:                                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+CancelledError
+
+During handling of the above exception, another exception occurred:
+
+┌───────────────────── Traceback (most recent call last) ─────────────────────┐
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts/m │
+│ odal_g2.py:62 in main                                                       │
+│                                                                             │
+│    61 │   items = G2.windows27(theta, mb); loc_h = {wid: C.host_quantities( │
+│ >  62 │   rem_h, s_h = remote_host.remote([(wid, {k: v for k, v in p.items( │
+│    63 │   per = {wid: C.max_rel_diff(loc_h[wid], rem_h[wid]) for wid in loc │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_object.py:49 in wrapped                               │
+│                                                                             │
+│    48 │   │   await self.hydrate()                                          │
+│ >  49 │   │   return await method(self, *args, **kwargs)                    │
+│    50                                                                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_functions.py:2115 in remote                           │
+│                                                                             │
+│   2114 │   │                                                                │
+│ > 2115 │   │   return await self._call_function(args, kwargs)               │
+│   2116                                                                      │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_functions.py:2050 in _call_function                   │
+│                                                                             │
+│   2049 │   │                                                                │
+│ > 2050 │   │   return await invocation.run_function()                       │
+│   2051                                                                      │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_functions.py:496 in run_function                      │
+│                                                                             │
+│    495 │   │   │   metadata = await self.client.get_input_plane_metadata(se │
+│ >  496 │   │   │   await_response: api_pb2.AttemptAwaitResponse = await sel │
+│    497 │   │   │   │   await_request,                                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_grpc_client.py:164 in direct                          │
+│                                                                             │
+│   163 │   │   self.wrapped_method.channel = await self.client._get_channel( │
+│ > 164 │   │   return await self.client._call_unary(self.wrapped_method, req │
+│   165                                                                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\client.py:611 in _call_unary                           │
+│                                                                             │
+│   610 │   │   coro = grpclib_method(request, timeout=timeout, metadata=meta │
+│ > 611 │   │   return await self._call_safely(coro, grpclib_method.name)     │
+│   612                                                                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\client.py:561 in _call_safely                          │
+│                                                                             │
+│   560 │   │   │   │   request_task.set_name(readable_method)                │
+│ > 561 │   │   │   │   return await request_task                             │
+│   562 │   │   │   except asyncio.CancelledError:                            │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\client.py:913 in __call__                            │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\client.py:428 in recv_message                        │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\utils.py:70 in __exit__                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+StreamTerminatedError: Connection lost

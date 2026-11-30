@@ -1,0 +1,90 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-V6P0SrLYVtxpPQtUkNMVqT
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_g2.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g2.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   23_common.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1g.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5b_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1gpt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g1.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5_thrml.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+├── ✓ Created Function remote_env.
+├── ✓ Created Function remote_host.
+├── ✓ Created Function remote_bit.
+└── ✓ Created Function remote_pilot.
+{"theta0_run": "f4ee1629333e48ea81eecb38f9cdecdc", "minibatch_idx": [776, 1477, 2335, 6253, 9381, 11784, 12336, 14327, 15248, 24947, 27325, 28541, 29385, 33259, 39363, 40979], "pool_k2": 13964, "mb": [[1, [172, 129]], [2, [278, 284]], [3, [182, 55]], [10, [35, 92]], [15, [90, 279]], [19, [144, 2]], [20, [69, 145]], [23, [150, 214]], [25, [126, 201]], [41, [92, 63]], [45, [80, 137]], [49, [201, 16]], [47, [168, 22]], [56, [95, 201]], [65, [236, 145]], [66, [156, 12]]]}
+ENV {"local_versions_ok": true, "remote_versions_ok": true, "sources_equal": true, "n_sources": 56, "local_python": "3.13.15", "remote_python": "3.13.18", "remote_platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.41", "source_mismatch": []}
+HOST 3.3306690738754696e-16
+K1 {"tv_max": 1.812895613353468e-15, "n": 32, "ok": true}
+BIT [true, true, true]
+{"w": 1, "cues": [172, 129], "oracle": 0.3209, "mean": 0.3213, "rhat": 1.0, "ess": 128000.0, "z": 0.2915, "converged": true, "tau": 1.0, "post": 0}
+{"w": 1, "cues": [129], "oracle": 0.3413, "mean": 0.3407, "rhat": 1.0001, "ess": 113650.3959, "z": -0.3949, "converged": true, "tau": 1.1263, "post": 1}
+{"w": 1, "cues": [172], "oracle": 0.3584, "mean": 0.3573, "rhat": 1.0, "ess": 112142.379, "z": -0.7735, "converged": true, "tau": 1.1414, "post": 2}
+{"w": 2, "cues": [278, 284], "oracle": 0.5162, "mean": 0.5209, "rhat": 1.0, "ess": 110788.1066, "z": 3.115, "converged": true, "tau": 1.1554, "post": 3}
+{"w": 2, "cues": [284], "oracle": 0.4859, "mean": 0.4872, "rhat": 1.0001, "ess": 91179.9266, "z": 0.7652, "converged": true, "tau": 1.4038, "post": 4}
+{"w": 2, "cues": [278], "oracle": 0.5081, "mean": 0.5069, "rhat": 1.0, "ess": 128000.0, "z": -1.0276, "converged": true, "tau": 1.0, "post": 5}
+{"w": 3, "cues": [182, 55], "oracle": 0.951, "mean": 0.9515, "rhat": 1.0005, "ess": 31160.3398, "z": 0.3554, "converged": true, "tau": 4.1078, "post": 6}
+{"w": 3, "cues": [55], "oracle": 0.9674, "mean": 0.9678, "rhat": 1.0001, "ess": 67595.9805, "z": 0.4916, "converged": true, "tau": 1.8936, "post": 7}
+{"w": 3, "cues": [182], "oracle": 0.9625, "mean": 0.9618, "rhat": 1.0003, "ess": 51696.992, "z": -0.7709, "converged": true, "tau": 2.476, "post": 8}
+{"w": 10, "cues": [35, 92], "oracle": 0.0034, "mean": 0.0037, "rhat": 1.0041, "ess": 7033.0612, "z": 0.4797, "converged": true, "tau": 18.1998, "post": 9}
+{"w": 10, "cues": [92], "oracle": 0.0279, "mean": 0.0283, "rhat": 1.0003, "ess": 48719.1637, "z": 0.5432, "converged": true, "tau": 2.6273, "post": 10}
+{"w": 10, "cues": [35], "oracle": 0.0927, "mean": 0.0912, "rhat": 1.0007, "ess": 35532.427, "z": -1.0145, "converged": true, "tau": 3.6023, "post": 11}
+{"w": 15, "cues": [90, 279], "oracle": 0.0622, "mean": 0.0609, "rhat": 1.0003, "ess": 47752.0929, "z": -1.2052, "converged": true, "tau": 2.6805, "post": 12}
+{"w": 15, "cues": [279], "oracle": 0.1053, "mean": 0.105, "rhat": 1.0, "ess": 128000.0, "z": -0.4556, "converged": true, "tau": 1.0, "post": 13}
+{"w": 15, "cues": [90], "oracle": 0.3461, "mean": 0.344, "rhat": 1.0004, "ess": 48695.5838, "z": -0.9499, "converged": true, "tau": 2.6286, "post": 14}
+{"w": 19, "cues": [144, 2], "oracle": 0.7702, "mean": 0.7703, "rhat": 1.0001, "ess": 79316.8578, "z": 0.0904, "converged": true, "tau": 1.6138, "post": 15}
+{"w": 19, "cues": [2], "oracle": 0.7084, "mean": 0.7061, "rhat": 1.0001, "ess": 84431.2265, "z": -1.4863, "converged": true, "tau": 1.516, "post": 16}
+{"w": 19, "cues": [144], "oracle": 0.6285, "mean": 0.6271, "rhat": 1.0001, "ess": 88138.1275, "z": -0.8313, "converged": true, "tau": 1.4523, "post": 17}
+{"w": 20, "cues": [69, 145], "oracle": 0.007, "mean": 0.0069, "rhat": 1.0007, "ess": 41877.2129, "z": -0.317, "converged": true, "tau": 3.0566, "post": 18}
+{"w": 20, "cues": [145], "oracle": 0.013, "mean": 0.0139, "rhat": 1.0004, "ess": 49267.2615, "z": 1.6624, "converged": true, "tau": 2.5981, "post": 19}
+{"w": 20, "cues": [69], "oracle": 0.0583, "mean": 0.0599, "rhat": 1.0004, "ess": 66759.2221, "z": 1.7218, "converged": true, "tau": 1.9173, "post": 20}
+{"w": 23, "cues": [150, 214], "oracle": 0.4377, "mean": 0.4392, "rhat": 1.0002, "ess": 96005.8344, "z": 0.913, "converged": true, "tau": 1.3333, "post": 21}
+{"w": 23, "cues": [214], "oracle": 0.3085, "mean": 0.3074, "rhat": 1.0, "ess": 114944.0154, "z": -0.8196, "converged": true, "tau": 1.1136, "post": 22}
+{"w": 23, "cues": [150], "oracle": 0.7975, "mean": 0.798, "rhat": 1.0, "ess": 128000.0, "z": 0.442, "converged": true, "tau": 1.0, "post": 23}
+{"w": 25, "cues": [126, 201], "oracle": 0.0293, "mean": 0.0285, "rhat": 1.0, "ess": 118343.6189, "z": -1.7656, "converged": true, "tau": 1.0816, "post": 24}
+{"w": 25, "cues": [201], "oracle": 0.1085, "mean": 0.1096, "rhat": 1.0001, "ess": 86223.7347, "z": 1.0381, "converged": true, "tau": 1.4845, "post": 25}
+{"w": 25, "cues": [126], "oracle": 0.0915, "mean": 0.0911, "rhat": 1.0, "ess": 111555.9441, "z": -0.4753, "converged": true, "tau": 1.1474, "post": 26}
+{"w": 41, "cues": [92, 63], "oracle": 0.0084, "mean": 0.0083, "rhat": 1.0002, "ess": 120727.0966, "z": -0.6389, "converged": true, "tau": 1.0602, "post": 27}
+{"w": 41, "cues": [63], "oracle": 0.0298, "mean": 0.0298, "rhat": 1.0, "ess": 100364.2288, "z": -0.0784, "converged": true, "tau": 1.2754, "post": 28}
+{"w": 41, "cues": [92], "oracle": 0.1993, "mean": 0.2008, "rhat": 1.0005, "ess": 45439.1709, "z": 0.8057, "converged": true, "tau": 2.817, "post": 29}
+{"w": 45, "cues": [80, 137], "oracle": 0.7342, "mean": 0.7334, "rhat": 1.0009, "ess": 26003.8784, "z": -0.2986, "converged": true, "tau": 4.9223, "post": 30}
+{"w": 45, "cues": [137], "oracle": 0.1032, "mean": 0.102, "rhat": 1.0002, "ess": 61316.1804, "z": -0.9863, "converged": true, "tau": 2.0875, "post": 31}
+{"w": 45, "cues": [80], "oracle": 0.9635, "mean": 0.962, "rhat": 1.0002, "ess": 66428.4843, "z": -2.0951, "converged": true, "tau": 1.9269, "post": 32}
+{"w": 49, "cues": [201, 16], "oracle": 0.001, "mean": 0.0013, "rhat": 1.0001, "ess": 75120.9917, "z": 2.4097, "converged": true, "tau": 1.7039, "post": 33}
+{"w": 49, "cues": [16], "oracle": 0.0203, "mean": 0.0204, "rhat": 1.0, "ess": 128000.0, "z": 0.268, "converged": true, "tau": 1.0, "post": 34}
+{"w": 49, "cues": [201], "oracle": 0.0431, "mean": 0.0424, "rhat": 1.0004, "ess": 65147.9927, "z": -0.8046, "converged": true, "tau": 1.9648, "post": 35}
+{"w": 47, "cues": [168, 22], "oracle": 0.0012, "mean": 0.0013, "rhat": 0.9999, "ess": 128000.0, "z": 0.5156, "converged": true, "tau": 1.0, "post": 36}
+{"w": 47, "cues": [22], "oracle": 0.0439, "mean": 0.0443, "rhat": 1.0, "ess": 112574.1455, "z": 0.6848, "converged": true, "tau": 1.137, "post": 37}
+{"w": 47, "cues": [168], "oracle": 0.0292, "mean": 0.0285, "rhat": 1.0, "ess": 127158.2296, "z": -1.5577, "converged": true, "tau": 1.0066, "post": 38}
+{"w": 56, "cues": [95, 201], "oracle": 0.9942, "mean": 0.9945, "rhat": 1.0, "ess": 128000.0, "z": 1.9905, "converged": true, "tau": 1.0, "post": 39}
+{"w": 56, "cues": [201], "oracle": 0.9476, "mean": 0.9465, "rhat": 1.0002, "ess": 100714.3607, "z": -1.547, "converged": true, "tau": 1.2709, "post": 40}
+{"w": 56, "cues": [95], "oracle": 0.9005, "mean": 0.9007, "rhat": 1.0001, "ess": 89473.412, "z": 0.1618, "converged": true, "tau": 1.4306, "post": 41}
+{"w": 65, "cues": [236, 145], "oracle": 0.0039, "mean": 0.0039, "rhat": 1.0001, "ess": 84627.6524, "z": 0.096, "converged": true, "tau": 1.5125, "post": 42}
+{"w": 65, "cues": [145], "oracle": 0.0688, "mean": 0.0693, "rhat": 1.0002, "ess": 72247.3388, "z": 0.5651, "converged": true, "tau": 1.7717, "post": 43}
+{"w": 65, "cues": [236], "oracle": 0.0513, "mean": 0.0517, "rhat": 1.0005, "ess": 34383.9625, "z": 0.3156, "converged": true, "tau": 3.7227, "post": 44}
+{"w": 66, "cues": [156, 12], "oracle": 0.7733, "mean": 0.7739, "rhat": 0.9999, "ess": 128000.0, "z": 0.6065, "converged": true, "tau": 1.0, "post": 45}
+{"w": 66, "cues": [12], "oracle": 0.6059, "mean": 0.6067, "rhat": 1.0, "ess": 78551.1822, "z": 0.4798, "converged": true, "tau": 1.6295, "post": 46}
+{"w": 66, "cues": [156], "oracle": 0.6008, "mean": 0.6009, "rhat": 1.0001, "ess": 79311.9038, "z": 0.0935, "converged": true, "tau": 1.6139, "post": 47}
+RUN b99b805f05124b579858b1f036c7d034
+VERDICT g2_pass [] {"max_abs_z": 3.1149935185411195, "max_rhat": 1.0041020753971326, "min_ess": 7033.061189286897, "max_tau": 18.199756344360527, "n_converged": 48, "n": 48} cost_upper 0.102
+Stopping app - local entrypoint completed.
