@@ -3286,3 +3286,122 @@ Untuk setiap seed, ambil purata atas 4 aliran.
 - Itu ialah Pindaan 40. Ia mempunyai kos Modal tersendiri (~USD 1.5–2.2 pada kadar 3×) dan memerlukan kelulusan berasingan.
 
 Keputusan pengguna: "Draf erratum + audit"; "Pradaftar dan run" (30 November 2026). Status: **beku**. Lengan "dipulihkan" bermula dari θ_s yang disimpan dengan keadaan Adam daripada pembinaan semula (R1 memastikan beza parameter ≤ 1e-8).
+
+## Pindaan 40 — P40 (30 November 2026): kesetiaan trajektori hibrid IB2 atas WikiText-2 FIT pw2 (keputusan pengguna "Draf Pindaan 40"; "T=12, lebih margin")
+
+Asas:
+- P38 `p38_invalid` (`6fac097`): hibrid tidak diuji.
+- P38b `p38b_explained` (`f23158e`): ΔL_dev 16 langkah dikuasai oleh reset Adam dan B kecil, jadi ia tidak sesuai sebagai observable.
+- Erratum E1 dan E2 (Pindaan 39).
+- Cadangan critic Opus: repair the measurement melalui ujian kesetiaan trajektori.
+
+### 1. Soalan
+
+[Inferens] Bila posterior r(h = +1) datang daripada gadget PT (THRML simulator) dan bukan pengiraan exact, adakah latihan IB2 atas window WikiText-2 FIT sebenar **kekal dekat dengan trajektori exact** sepanjang 12 update? "Dekat" bermaksud tidak lebih jauh daripada yang dijangka dengan hingar posterior IID yang tidak bias.
+
+Pilot ini tidak menilai semantik. Ia tidak menguji ΔL_dev sebagai gate, extro-sim, cip, atau k > 2.
+
+### 2. Apa yang dikekalkan daripada P38
+
+Perkara berikut sama seperti dalam P38:
+- data pw2 (pemuat `pw4_*` sahaja);
+- split 190k / 10k;
+- checkpoint θ_s `IB2_{17,29,43}_start` dengan sha256 manifest P38;
+- sampler gadget `pt_state` (κ-ladder, C = 32, warm 200, N_SEG 1,000);
+- peraturan `converged`;
+- fixture F1–F4 dan Lean `G3Linear`.
+
+### 3. Perubahan daripada P38
+
+1. **Optimizer realistik.** Gelung beku digunakan: `clip_by_global_norm(5)` kemudian Adam .01, dengan **keadaan Adam dipulihkan** daripada pembinaan semula 500 update. Syarat sah R1 ialah beza parameter ≤ 1e-8, seperti dalam P38b.
+2. **Minibatch.** B = 16 window, diambil daripada `SeedSequence([40, seed, t])`, untuk t = 0..11.
+   - [Inferens] B = 128 akan menjadikan kos 8× ganda, iaitu melebihi bajet.
+   - B = 16 masih sah untuk soalan kesetiaan, kerana exact, IID dan hibrid berkongsi minibatch dan keadaan Adam yang sama. Yang dibandingkan hanyalah sumber posterior.
+3. **Lengan.**
+
+   | Lengan | Tier | Bilangan |
+   |---|---|---|
+   | exact | classical, lokal | 1 trajektori setiap seed |
+   | IID | classical, lokal | **K = 10** replikat setiap seed, dengan M = 1,000 dan `SeedSequence([40, 9, seed, k, t])` |
+   | hibrid | thrml_simulator, Modal | 1 trajektori setiap seed |
+
+   Kunci gadget: `key(40)` di-fold dengan `(seed, t, pi)`, dan `rng` ialah `SeedSequence([40, seed, t, pi])`.
+
+### 4. Ukuran dan keputusan
+
+Definisi E2 dinyatakan secara eksplisit di bawah, sebelum sebarang keputusan dilihat.
+
+**Gate mixing (t = 0):** 3 × 48 = 144 posterior diproses dahulu. Jika mana-mana posterior tidak `converged`, run berhenti dengan verdict `p40_mixing_fail`.
+
+**Ujian posterior:** |z| ≤ **4.53** untuk setiap satu daripada 1,728 posterior (Bonferroni, α keseluruhan 0.01, dua hujung).
+
+**Audit gradien (E1 dibetulkan):**
+- Diukur di sepanjang trajektori hibrid. Ada 6 arah: g/‖g‖ dan 5 arah tetap daripada `SeedSequence([40, 99])`.
+- Jumlah ujian 3 × 12 × 6 = 216, jadi syaratnya |z_d| ≤ **4.07**.
+- Juga direkod: kos(ĝ, g) apabila ‖g‖ ≥ 1e-3.
+
+**Ujian kesetiaan trajektori (menggantikan learning gate):** untuk setiap seed:
+- d_hib = ‖θ_T^hib − θ_T^ex‖₂ atas semua parameter;
+- d_k = ‖θ_T^iid,k − θ_T^ex‖₂ untuk k = 1..10.
+
+Lulus jika **d_hib ≤ 3 × median(d_k)** bagi setiap seed.
+
+[Inferens] Kenapa ujian ini bermakna:
+- Ia adalah definisi E2 yang eksplisit: skala hingar diukur terus daripada 10 replikat IID dengan θ_s yang sama, bukan daripada sd merentas seed.
+- Ralat posterior gadget dijangka lebih kecil daripada IID M = 1,000, kerana ESS ≈ 2,000 atau lebih pada N_SEG 1,000. Jadi hibrid yang tidak bias sepatutnya lulus dengan selesa.
+- Bias sistematik pula akan terkumpul sepanjang 12 langkah.
+- Had: kuasa ujian ini untuk bias kecil terhad. Ujian z posterior (se ≈ 0.001) ialah pengesan bias yang utama.
+
+**Deskriptif sahaja, tiada gate:**
+- ΔL_dev bagi setiap lengan;
+- perubahan loss on-batch bagi setiap langkah (hibrid lawan exact);
+- d_hib / median(d_k);
+- τ, ESS dan R-hat.
+
+**Urutan verdict:**
+1. `p40_invalid`: fixture F1–F4, R1, Lean, integriti, atau pengawal kos gagal.
+2. `p40_mixing_fail`.
+3. `p40_bias`: |z| > 4.53, |z_d| > 4.07, atau ada nilai bukan finite.
+4. `p40_fidelity_fail`.
+5. `p40_noisy`: kos < .9 pada ‖g‖ ≥ 1e-3.
+6. `p40_pass`.
+
+**Critic:** dipanggil jika verdict bukan `p40_pass`, menggunakan Opus dengan Lean dan placeholder Terra.
+
+**Lean:** `G3Linear` digunakan semula. [Inferens] Satu lemma tambahan boleh dibuat, iaitu sifat Lipschitz langkah Adam yang dipulihkan terhadap gradien untuk keadaan tetap, tetapi ia tidak diperlukan oleh gate. Jika tiada tuntutan baharu diformalkan, sebabnya akan direkod.
+
+### 5. Kos (anggaran)
+
+[Ukur] P38 tidak menjalankan posterior penuh. Satu-satunya data masa kita ialah G3: ~35.5 s setiap posterior pada 4,500 segmen.
+
+[Inferens] Anggaran: ~18 s setiap posterior pada 1,200 segmen, termasuk overhead.
+
+| Bahagian | Core-s | USD asas | USD 3× |
+|---|---|---|---|
+| Hibrid: 3 × 12 × 48 = 1,728 posterior | ≈ 31,100 | 0.55 | 1.64 |
+| F4 dan overhead | ≈ 300 | 0.01 | 0.02 |
+| Exact, IID (30 trajektori), R1 dan dev | lokal | 0 | 0 |
+| **Jumlah P40** | | **≈ 0.56** | **≈ 1.66** |
+
+- Kumulatif dijangka ≈ 2.07 + 1.66 = **3.73** pada kadar 3×.
+- **Pengawal kos:** sebelum setiap langkah, unjuran dikemas kini menggunakan persentil ke-90 masa job yang diukur. Run berhenti dengan verdict `p40_invalid` jika unjuran kumulatif melepasi **USD 4.75**.
+- [Inferens] Unjuran masih di bawah 4.75 walaupun masa sebenar mencecah ~27 s setiap posterior.
+- Gate mixing pada t = 0 sahaja berharga ≈ USD 0.14 pada kadar 3×.
+
+### 6. Rekod dan had
+
+- MLflow: run `p40-fidelity`, dengan tag `execution_tier` untuk setiap lengan dan `device_class` `remote_simulator`. Tag `semcor_read` dan `pw_eval_read` diset false.
+- Hanya satu trajektori hibrid dijalankan setiap seed, kerana kos. Kebolehubahan hibrid antara run tidak diukur.
+- Tidak dibuktikan:
+  - latihan hibrid penuh;
+  - kesetiaan selepas 12 langkah;
+  - window W* yang sukar;
+  - k > 2;
+  - semantik;
+  - extro-sim;
+  - cip.
+- Laptop mesti kekal hidup sepanjang run (lebih kurang 45–70 minit), kerana ia bertindak sebagai pengawal.
+
+### 7. Keputusan pengguna
+
+Pengguna memilih **T = 12, lebih margin** (30 November 2026); K = 10 dikekalkan. Status: **beku** (spec sahaja). Menjalankan run di Modal memerlukan kelulusan berasingan, kerana pengguna menghentikan Modal sementara.
