@@ -2072,3 +2072,34 @@ Had = 0.1·|ΔL_exact| + 3·sd(ΔL_iid) = 0.168; beza gadget–exact terbesar 7e
 - [Inferens] Had pembelajaran (0.168) jauh lebih longgar daripada beza yang diukur (7e-5); keputusan ini kukuh terhadap had tersebut, tetapi had itu sendiri tidak menguji ketepatan halus.
 - [Ukur] Trajektori exact pernah dilihat secara tempatan semasa semakan fixture hos sebelum run G3 (lengan exact sahaja); tiada parameter diubah selepasnya.
 - **Tidak dibuktikan:** latihan penuh, generalisasi, k > 2, WikiText-2, extro-sim, cip, atau kelajuan.
+
+## P38 (Pindaan 38, spec `f151dc8`): pilot hibrid IB2 atas WikiText-2 FIT pw2 — `p38_invalid`
+
+**Verdict: `p38_invalid`.** Kembar exact menaikkan dev loss pada ketiga-tiga seed, jadi syarat sah ΔL_ex < 0 gagal. Akibatnya, lengan hibrid **tidak dihantar** ke Modal dan tiada posterior gadget dijalankan. MLflow: `p38-classical` `c14d5dfe1cbe4ae69e25f6efd896b783`, `p38-hybrid` `0c6c2386bc664fa09d137dd01bd727f5`.
+
+- **Data** [Ukur]: pemuat hanya membaca `pw4_center` dan `pw4_cues`; `eval_*` tidak dibuka. Set pw2 mengandungi 190,000 window train dan 10,000 window dev.
+- **Fixture** [Ukur]:
+  - F2, identiti gradien pada θ_s seed 17: 3.6e-16.
+  - F3: sijil k = 2 OK; TV 3.1e-15; mapping 6.1e-16.
+  - F4: trace bitwise lokal dan Modal sama, 3/3.
+  - Lean `G3Linear`: exit 0.
+- **Pembelajaran exact** [Ukur]: 16 langkah, Adam lr 1e-2 baharu, B = 16, mula dari checkpoint 500 update.
+
+  | Seed | L0 dev | ΔL_ex | ΔL_iid |
+  |---|---|---|---|
+  | 17 | 7.0878 | +0.0114 | +0.0118 |
+  | 29 | 7.0895 | +0.0209 | +0.0209 |
+  | 43 | 7.0781 | +0.0191 | +0.0192 |
+
+- **Jadual deskriptif (B)** [Ukur]: dev CE selepas 6,000 update, min ± sd atas 3 seed. FIT-dev bukan penilaian bebas; ini bukan dakwaan semantik.
+
+  | Lengan | Dev CE | Parameter |
+  |---|---|---|
+  | IB2 | 6.9910 ± .0009 | 70k |
+  | B2 | 6.8829 ± .0045 | 132k |
+  | B2-d6 | 6.8939 ± .0022 | 42k |
+  | B1w, cue-blind | 6.9252 ± .0051 | 132k |
+
+  IB2 lebih buruk daripada B1w pada CE pw2.
+- **Kos** [Ukur]: classical USD 0.067 pada 3×. Kos hibrid hampir sifar: hanya job F4. Percubaan 1 terputus semasa F4 kerana laptop mati; lognya disimpan dalam `.p38_log_attempt1_laptop_off.txt`. Kumulatif G2 + G3 + P38 ≈ USD 2.07 pada 3×.
+- [Inferens] Keputusan ini adalah tentang reka bentuk ujian (jadual pengoptimum dan saiz minibatch), bukan tentang sampler. Tiada bukti diperoleh tentang gadget PT atas data sebenar. Critic dipanggil.

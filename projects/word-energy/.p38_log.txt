@@ -1,0 +1,40 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-bQyK6A50H1YTxBaKlQne3P
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_p38.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p38.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   23_common.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g1.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1gpt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1g.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5b_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5_thrml.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+├── ✓ Created Function remote_train.
+└── ✓ Created Function remote_window.
+F1 {'keys_read': ['pw4_center', 'pw4_cues'], 'ok': True} F2/F3 {"F2_rel": 3.608224830031759e-16, "F2_ok": true, "F3_cert_ok": true, "F3_tv_max": 3.1354980935334225e-15, "F3_map_max": 6.106226635438361e-16, "F3_ok": true} LEAN (True, 0)
+F4 {'equal': [True, True, True], 'ok': True}
+L0 {17: 7.087822212069796, 29: 7.08951365502425, 43: 7.078078131403716} dL_ex {17: 0.0114465572472211, 29: 0.020868900539344537, 43: 0.019064536865583293} dL_iid {17: 0.011823959389812622, 29: 0.02088341235409441, 43: 0.019158926454196035}
+RUN 0c6c2386bc664fa09d137dd01bd727f5
+VERDICT p38_invalid dL_ex >= 0 for a seed: hybrid not sent {"n_rows": 0, "n_converged": 0, "max_abs_z": null, "max_rhat": null, "min_ess": null, "max_tau": null, "max_abs_zd": null, "min_cos": null, "max_rel_err": null, "literal_sd_dL_iid": 0.004810566173653087} dL_ex {17: 0.0114465572472211, 29: 0.020868900539344537, 43: 0.019064536865583293} dL_hyb {} cost_upper_cum 2.07
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/zlen2024/main/ap-bQyK6A50H1YTxBaKlQne3P

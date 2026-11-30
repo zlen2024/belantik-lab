@@ -1,0 +1,53 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-bwgAicaazwKRwGIU4TMeg1
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_p38.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p38.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g1.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1gpt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1g.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   23_common.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5b_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5_thrml.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+├── ✓ Created Function remote_window.
+└── ✓ Created Function remote_train.
+classical jobs 15 projected cumulative upper 2.19
+IB2_17 {"sha256": "8d457f5101ade8941fd55f5c75db317c5ddb637e51fdfb3297a9fff889f0a09d", "seconds": 135.475500073, "updates": 6000, "n_params": 70000, "loss_first_last": [7.605617720326135, 6.950030739310952], "dev_loss": 6.991031397398295}
+IB2_29 {"sha256": "b8b19af9ecd5fecd77f2297b3a2073bdfc3283487b899568aed00b174ba52e0b", "seconds": 72.714824597, "updates": 6000, "n_params": 70000, "loss_first_last": [7.606209980355468, 6.989841666420173], "dev_loss": 6.990122570665326}
+IB2_43 {"sha256": "7cea0a63aab751ec0d16d26bbe6705d2498875e7a824fa5d103333c3b748dba4", "seconds": 57.392344268, "updates": 6000, "n_params": 70000, "loss_first_last": [7.608742760063893, 6.79852798301228], "dev_loss": 6.9918685263094735}
+B2_17 {"sha256": "be1462c3a0643a7fa6951d283d77d6cd126d77bfcdcccabe320020e323df3ca6", "seconds": 27.639960652000003, "updates": 6000, "n_params": 132000, "loss_first_last": [7.601043204646196, 6.555817991963631], "dev_loss": 6.887401269735911}
+B2_29 {"sha256": "574fe33cac8ae4a8951ef6172ab0324d2cc53ce43fbd7b90589f8e3f12657a98", "seconds": 59.063976324, "updates": 6000, "n_params": 132000, "loss_first_last": [7.6178669138691735, 6.503888838135058], "dev_loss": 6.878463018968922}
+B2_43 {"sha256": "284ddd5ce926326c2e6e49dc505fb2066765704c6a5ba15c5f6debde1b3fd932", "seconds": 29.883140416, "updates": 6000, "n_params": 132000, "loss_first_last": [7.604595842327101, 6.386316844756992], "dev_loss": 6.88289460700293}
+B2d6_17 {"sha256": "c0ad907681680d5c1dd6c193017e3b4e7f2f9049a5b6ebe4e25e41c8dc373be8", "seconds": 43.110363344, "updates": 6000, "n_params": 42000, "loss_first_last": [7.61586536319288, 6.818080774874802], "dev_loss": 6.8962045002056405}
+B2d6_29 {"sha256": "6d5876440ac970c3cd31f835bf674a2d0e6a9a9db06cbeaf79f3a1a351b0ce81", "seconds": 30.563205594999996, "updates": 6000, "n_params": 42000, "loss_first_last": [7.605779947330271, 6.854112888235659], "dev_loss": 6.8935008028588705}
+B2d6_43 {"sha256": "73023fddb8d2dc427821f6b9c1eeabaa2bd0e1f3d1da985a3e1a26eea7e829fc", "seconds": 32.387742609, "updates": 6000, "n_params": 42000, "loss_first_last": [7.599450210478118, 6.736321489195174], "dev_loss": 6.8919561346664295}
+B1w_17 {"sha256": "ba5ab50fef1b4ed15d82e2351d02a619e3d189d47847e8c350a61dded1584d5d", "seconds": 45.688004721, "updates": 6000, "n_params": 132000, "loss_first_last": [7.601286790089236, 6.674366544682445], "dev_loss": 6.929710825308766}
+B1w_29 {"sha256": "e77575e4269fe259b28647d7d1b8d9ec853d62f4758773fd8271c88d5e090f86", "seconds": 28.539686899, "updates": 6000, "n_params": 132000, "loss_first_last": [7.600699359448195, 6.498670502132683], "dev_loss": 6.919710068849033}
+B1w_43 {"sha256": "b830f85f79aaf51413071846a903dc3c927bdb274cf30f83089b43bedfc2d885", "seconds": 38.603749278, "updates": 6000, "n_params": 132000, "loss_first_last": [7.59547464561023, 6.54918689278318], "dev_loss": 6.926231546013459}
+IB2_17_start {"sha256": "708dbbed1c18cd71e5e9b739f66071b46d355d173c07b5f3001cf072aec3667e", "seconds": 7.664431995, "updates": 500, "n_params": 70000, "loss_first_last": [7.605617720326135, 7.092971431289902], "dev_loss": 7.087822212069796}
+IB2_29_start {"sha256": "8e82d16688ae3753923982ac7b896fcae7bf89deeb16410ee3258b2399b4ffee", "seconds": 9.758984144, "updates": 500, "n_params": 70000, "loss_first_last": [7.606209980355468, 7.077744810950362], "dev_loss": 7.08951365502425}
+IB2_43_start {"sha256": "097dbac6139c89a844240ab57a18b71204b4cc79fcc8d4679a8a922b6f0d2638", "seconds": 19.339935935, "updates": 500, "n_params": 70000, "loss_first_last": [7.608742760063893, 7.029790693088629], "dev_loss": 7.078078131403716}
+RUN c14d5dfe1cbe4ae69e25f6efd896b783
+TABLE {"IB2": {"dev_mean": 6.991007498124365, "dev_sd": 0.000873223144049334, "n_params": 70000, "seconds_mean": 88.52755631266666}, "B2": {"dev_mean": 6.882919631902588, "dev_sd": 0.004469177930849625, "n_params": 132000, "seconds_mean": 38.86235913066667}, "B2d6": {"dev_mean": 6.8938871459103135, "dev_sd": 0.0021503716315412727, "n_params": 42000, "seconds_mean": 35.353770516}, "B1w": {"dev_mean": 6.925217480057086, "dev_sd": 0.005076911439510025, "n_params": 132000, "seconds_mean": 37.61048029933334}} cost_upper 0.067
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/zlen2024/main/ap-bwgAicaazwKRwGIU4TMeg1
