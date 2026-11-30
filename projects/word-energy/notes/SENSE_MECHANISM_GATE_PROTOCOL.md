@@ -3582,3 +3582,86 @@ Statistik deskriptif: kadar penerimaan swap setiap pasangan rung, dan bilangan k
 ### 7. Keputusan pengguna
 
 "Draf audit invarians"; "Pradaftar dan run" (30 November 2026). Status: **beku**. Nota pelaksanaan: "rung 1" dalam teks ini ialah rung sejuk κ = 1 (indeks 0 dalam `gadget_ladder`). Ujian dalam-A menggunakan langkah PT penuh (Gibbs semua rung diikuti swap pariti t mod 2) dan diukur pada rung sejuk.
+
+## Pindaan 43 — P43 (30 November 2026): pergerakan cluster-flip exact untuk basin daun (lokal, Modal USD 0)
+
+Asas:
+- P40 `p40_mixing_fail`.
+- P41 `p41_kernel_or_se`.
+- P42 `p42_invariant` (`4abd81f`): kernel dan swap betul. Kegagalan datang daripada mixing antara basin daun yang dipisahkan halangan ~12–15 nats. Ladder yang hanya menskala κ tidak melembutkan halangan ini.
+- Critic Opus P40/P41 dan Terra mencadangkan pergerakan cluster atau ladder yang melembutkan gandingan daun.
+
+### 1. Pilihan reka bentuk
+
+[Inferens] Basin B ialah keadaan apabila **keenam-enam daun bagi satu cue diterbalikkan** berbanding mod A* (critic P40, P41). Jadi pergerakan yang paling langsung ialah **cluster-flip** bagi setiap cue j: terbalikkan semua 6 spin daun cue j, bersama spin aux yang menghubungkan pasangan daun dalam cue itu.
+
+Kenapa ia exact:
+- Proposal ini ialah **involusi deterministik** (flip dua kali kembali ke keadaan asal), jadi ia simetri.
+- Penerimaan Metropolis ialah min(1, π(x′)/π(x)), dan detailed balance dipenuhi oleh identiti `P42Swap.mh_swap`.
+- Bagi setiap aux t pada tepi daun–daun (x, y), sebutan aux·(a·s_x + b·s_y) kekal apabila aux, s_x dan s_y semuanya diterbalikkan (bias aux = 0). Oleh itu Δlog π hanya datang daripada sebutan logical yang melibatkan daun cue j: bias daun dan gandingan h–daun κ. Gandingan dalaman antara daun tidak berubah apabila kesemua 6 daun diterbalikkan.
+
+Kenapa dipilih berbanding ladder yang melembutkan gandingan daun:
+- Ladder baharu memerlukan normaliser, Δ dan aux yang dikira semula pada setiap rung, serta parity baharu.
+- Cluster-flip pula ringkas, exact, dan boleh diuji terus dengan audit invarians gaya P42.
+
+Had untuk perkakasan: seperti swap PT, cluster-flip ialah langkah **host** (bukan Gibbs asli pada cip). Ini dinyatakan terus terang.
+
+**Sampler baharu "PT+CF":** sama seperti `pt_state` (κ-ladder, C = 32, warm 200, N_SEG 1,000, `hinton_init`). Selepas setiap segmen Gibbs dan sebelum swap, satu cadangan cluster-flip dibuat bagi setiap cue j, pada setiap rung dan setiap chain. Rng cluster-flip ialah `SeedSequence([43, sasaran, kunci, 7])`.
+
+### 2. Ujian
+
+#### A. Invarians langkah cluster-flip (gaya P42)
+
+- Sasaran T1, T2 dan T3 (θ P40 yang dibina semula, sama seperti P41/P42).
+- N = 50,000 keadaan product-rung exact. Satu langkah CF diguna pada setiap cue.
+- Diukur P(h), P(B) dan P(h ∩ A) pada 5 rung, sebelum dan selepas langkah, berbanding nilai exact.
+- Jumlah ujian: 3 sasaran × 2 peringkat (sebelum, selepas) × 5 rung × 3 statistik = 90. Dengan Bonferroni pada α = 0.01, **|z| ≤ 3.86**.
+- Deskriptif: kadar penerimaan CF, dan pecahan keadaan yang bertukar basin.
+
+#### B. Kalibrasi sampler penuh (gaya P41, lebih banyak kunci)
+
+- Sasaran T1, T2, T3 dan C0, iaitu sama seperti P41, termasuk peraturan pemilihan C0.
+- Ada dua lengan, menggunakan K = 20 kunci yang dikongsi (`key(43)` di-fold dengan `(sasaran, k)`):
+  - **OLD**: `pt_state` P41 dengan init `hinton_init`;
+  - **CF**: PT+CF dengan init `hinton_init`.
+- Jumlah: 4 × 2 × 20 = 160 run lokal.
+
+**CF dikira dikalibrasi pada sasaran** jika ketiga-tiga syarat dipenuhi:
+1. |z̄| ≤ 3/√20 = **0.67**;
+2. setiap |z| ≤ **3.84** (Bonferroni atas 4 × 20 = 80 run CF);
+3. semua run CF ditanda `converged`.
+
+Deskriptif: pecahan basin B lengan CF berbanding jisim exact, bilangan lintasan basin, R-hat, ESS dan τ, serta masa setiap run (untuk anggaran kos Modal).
+
+### 3. Fixture
+
+1. **F1:** oracle θ yang dibina semula sama ≤ 1e-12. Hanya `pw4_*` dibaca.
+2. **F2:** PT+CF dengan cluster-flip dimatikan memberi trace bitwise sama dengan `run_p41.pt_state`.
+3. **F3:** bagi 1,000 keadaan rawak, Δlog π cluster-flip yang dikira daripada sebutan logical cue j sama ≤ 1e-12 dengan beza tenaga gadget penuh (semua spin termasuk aux).
+4. **F4:** `theory/P43ClusterFlip.lean` membuktikan dua perkara. Pertama, Metropolis dengan proposal involusi memenuhi detailed balance, menggunakan semula `mh_swap`. Kedua, untuk sebarang a, b, x, y, t ∈ {±1}, t·(a·x + b·y) = (−t)·(a·(−x) + b·(−y)). Exit 0, tanpa `sorry`, aksiom standard.
+
+### 4. Verdict beku
+
+1. `p43_invalid`: F1–F4 gagal, ada nilai bukan finite, atau baris tidak lengkap.
+2. `p43_not_invariant`: ujian A gagal (|z| > 3.86). Ini bermakna ada pepijat pada langkah CF. Critic dipanggil.
+3. `p43_calibrated`: ujian A lulus **dan** CF dikalibrasi pada keempat-empat sasaran.
+4. `p43_still_biased`: ujian A lulus tetapi CF tidak dikalibrasi pada mana-mana sasaran. Critic dipanggil.
+
+Lengan OLD ialah rujukan deskriptif sahaja. Ia dijangka mengulangi bias P41: z̄ positif pada T1–T3.
+
+### 5. Kos, rekod, had
+
+- **Kos:** lokal sahaja, Modal USD 0. Bahagian A mengambil beberapa minit, dan bahagian B kira-kira 160 run × ~8–10 s ≈ 25 minit.
+- **MLflow:** run `p43-cluster-flip`, dengan tag `execution_tier` thrml_simulator, `device_class` cpu_gpu_simulator, serta `semcor_read` dan `pw_eval_read` sama dengan false.
+- **Had:**
+  - Ujian ini hanya meliputi tiga window sukar terpilih dan satu window mudah.
+  - Cluster-flip mengandaikan basin terbentuk oleh flip penuh kluster satu cue. Basin dengan bentuk lain tidak ditangani.
+  - Ia ialah langkah host, bukan Gibbs asli pada cip.
+- **Jika `p43_calibrated`:** langkah seterusnya ialah mengulang ujian hibrid P40 dengan PT+CF di Modal.
+  - [Inferens] Kos P40 dahulu ialah USD 1.41 pada 3×, manakala baki sebelum pengawal 4.75 hanya ~USD 1.27. Jadi ulangan penuh T = 12 tidak muat.
+  - Pilihannya ialah T = 8 (≈ USD 0.94 pada 3×), atau pengguna menaikkan siling. Keputusan ini dibuat kemudian.
+
+
+### 6. Keputusan pengguna
+
+"Draf sampler baharu"; "Pradaftar dan run" (30 November 2026). Status: **beku**.
