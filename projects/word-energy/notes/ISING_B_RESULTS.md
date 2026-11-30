@@ -2103,3 +2103,11 @@ Had = 0.1·|ΔL_exact| + 3·sd(ΔL_iid) = 0.168; beza gadget–exact terbesar 7e
   IB2 lebih buruk daripada B1w pada CE pw2.
 - **Kos** [Ukur]: classical USD 0.067 pada 3×. Kos hibrid hampir sifar: hanya job F4. Percubaan 1 terputus semasa F4 kerana laptop mati; lognya disimpan dalam `.p38_log_attempt1_laptop_off.txt`. Kumulatif G2 + G3 + P38 ≈ USD 2.07 pada 3×.
 - [Inferens] Keputusan ini adalah tentang reka bentuk ujian (jadual pengoptimum dan saiz minibatch), bukan tentang sampler. Tiada bukti diperoleh tentang gadget PT atas data sebenar. Critic dipanggil.
+
+**Critic P38** (Opus, `notes/P38_CRITIC.md`):
+- **Bukan bug** [Ukur]: kembar exact dihasilkan semula; surrogate sama dengan autodiff ≤ 5.7e-15; loss minibatch turun 48/48 langkah; θ_s dibina semula ≤ 3e-10.
+- **Punca: reka bentuk gate.** [Lean + Ukur] Langkah pertama Adam baharu ialah lr·sign(g). Semua kira-kira 44k parameter sisi cue bergerak kerana softmax merangkumi semua cue, dan kemas kini cue-only mengulang kenaikan dev loss. Malah sambungan gelung latihan asal (Adam warm, B = 128) untuk 16 update memberi −.0008 / −.0008 / +.0009. Jadi gate ΔL_dev < 0 dalam 16 langkah kurang kuasa walaupun untuk latihan exact.
+- **Hipotesis hibrid:** belum diuji.
+- **IB2 lawan B1w** [Ukur]: IB2 tanpa cue lain ≈ 7.00, lebih buruk daripada B1w. Defisitnya pada p(c|w), bukan pada penggunaan konteks. Ini bukan dakwaan semantik.
+- **Lean** `theory/P38Critic.lean`: exit 0, tiada `sorry`, aksiom standard sahaja. Disemak semula oleh agen utama.
+- **Tindakan seterusnya yang dicadangkan:** repair the measurement, iaitu draf Pindaan 39 dengan ujian kesetiaan trajektori terhadap replikat IID. Belum diterima pengguna.
