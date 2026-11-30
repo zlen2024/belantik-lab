@@ -17,3 +17,16 @@ Rujukan: `notes/TERRA_TRAINING_APPROACH_REVIEW.md` §5–§6 dan perenggan "Kepu
 ## Larangan yang kekal
 
 SemCor tidak dibuka, termasuk 70 fail outer-reserved. WiC tidak digunakan tanpa semakan provenance dan lesen (CC BY-NC 4.0). Tiada run perkakasan atau run berbayar di luar siling ini. Tiada push.
+
+## Tambahan: format artifact Hugging Face (30 November 2026)
+
+Keputusan ini disampaikan daripada sesi fork pengguna ("aku rasa just upload model kita dalam format eqx jugak"; "ya"). **Ia bukan kelulusan untuk upload.** Upload masih memerlukan "ya" eksplisit daripada pengguna, dengan repo private dahulu, dan selepas G4.
+
+Format yang dipilih ialah Equinox `.eqx`, mengikut Extropic-AI/Z1T-0 (`model.eqx`, dimuat melalui `eqx.tree_deserialise_leaves`).
+
+Perkara yang perlu dilaksanakan:
+- Balut parameter IB2 sebagai `eqx.Module` (h, J, emission), dan simpan dengan `eqx.tree_serialise_leaves`.
+- Sertakan loader yang **lengkap**: kelas model, `config.json`, dan requirements yang dipin (jax/equinox/thrml). Loader Z1T-0 mengimport pakej `z1t` yang tiada dalam repo mereka, jadi ia tidak boleh dijalankan daripada HF sahaja. Elakkan masalah itu.
+- Ujian round-trip: simpan, muat semula dalam folder bersih, dan pastikan output bitwise sama.
+- Simpan `gadget_graph.json` (senarai tepi dan koordinat Z1) bersama model. `.safetensors` adalah pilihan.
+- `.eqx` terikat pada struktur Module, jadi pin versi pakej.
