@@ -3053,3 +3053,135 @@ Trajektori exact θ_0, …, θ_5 dikira dahulu. Pada setiap θ_t (6 checkpoint),
 - Run dihentikan jika anggaran kumulatif G2 + G3 pada kadar 3× melepasi USD 4.00, supaya baki siling USD 5 dijaga.
 - Lengan exact dan iid dijalankan secara lokal.
 - MLflow: run `g3-gradient`, dengan tag `execution_tier` bagi setiap lengan.
+
+## Pindaan 38 — P38 (30 November 2026): pilot latihan hibrid IB2 atas WikiText-2 FIT (pw2), keputusan pengguna "Draf pilot WikiText-2"; "Pradaftar dan run"
+
+Asas: keputusan pengguna dalam `TRAINING_DECISIONS_2026-11-30.md`, iaitu WikiText-2 FIT (train sahaja), HF private, dan Modal ≤ USD 5. G2 `g2_pass` (`fc5ce38`) dan G3 `g3_pass` (`5bb8566`).
+
+### 1. Soalan
+
+[Inferens] Ada dua soalan, dan kedua-duanya tidak menyentuh semantik.
+
+- **(A)** Bila posterior IB2 dianggar dengan gadget PT dalam THRML simulator, adakah gradien dan latihan pendek mengikut latihan exact pada **data sebenar**, iaitu window WikiText-2 FIT dengan vocabulary 2,000 dan checkpoint yang dilatih, bukan data sintetik P21?
+- **(B)** Pada split dan evaluator pembangunan yang sama, di mana kedudukan IB2-exact berbanding B2, B2-d6 dan B1w (cue-blind)? Jawapan (B) adalah deskriptif.
+
+Pilot ini **tidak** menilai nilai semantik. PW-EVAL, holdout, GATE dan EVAL tidak disentuh. Data FIT pernah dibaca dalam kerja terdahulu, jadi ia data pembangunan, bukan penilaian bebas.
+
+### 2. Data
+
+1. Sumber data ialah artifact `dataset/v4_windows.npz` daripada run MLflow `s1-v4-fixture`. Pemuat baharu **hanya membaca kunci `pw4_center` dan `pw4_cues`**, kemudian menyemak hash setiap satu dengan `fixture.json`.
+   - Kunci `eval_*` tidak dimuatkan langsung. Pemuat S1, `_load_fixture`, memuatkan `eval_*` juga, jadi ia **tidak** digunakan.
+2. [Ukur] Taburan cue dalam pw4 (200,000 window): 6,248 window ada 2 cue, 14,138 ada 3 cue, dan 179,614 ada 4 cue.
+   - Gadget hanya disahkan untuk k ≤ 2 (G2/G3), jadi P38 membina set **pw2**: `center` dengan dua slot cue pertama, `cues[:, :2]`.
+   - Semua window mempunyai sekurang-kurangnya 2 cue, jadi tiada window dibuang.
+   - Konsekuensinya, objektif P38 **berbeza** daripada S1 (4 cue). Semua lengan dilatih semula atas pw2.
+3. Pecahan menggunakan `SeedSequence([38, 0])`, dengan permutasi indeks window:
+   - **FIT-train**: 190,000 window;
+   - **FIT-dev**: 10,000 window.
+
+   Window daripada artikel yang sama boleh jatuh ke kedua-dua bahagian, kerana npz tidak menyimpan id artikel. Oleh itu FIT-dev **bukan** penilaian bebas, dan ini dilabel dengan jelas.
+
+### 3. Lengan
+
+| Lengan | Tier | Latihan |
+|---|---|---|
+| IB2-exact, B2, B2-d6, B1w | classical (Modal CPU) | Gelung S1 yang dibekukan, `optimise_portable`: Adam .01, clip 5, 6,000 update, batch 128, atas FIT-train. Seed 17, 29, 43. |
+| IB2-start | classical | Sama seperti IB2-exact tetapi `updates=500`. Ia menjadi titik mula θ_s bagi setiap seed. |
+| IB2-hibrid | thrml_simulator (Modal CPU) | Mula dari θ_s dengan Adam baharu (lr 1e-2, tanpa clip, seperti G3). Ada T = 16 langkah, setiap langkah satu minibatch B = 16 window FIT-train, dipilih dengan `SeedSequence([38, seed, t])`. Posterior r(h = +1) diperoleh daripada gadget `pt_state`. |
+| IB2-exact-twin | classical (lokal) | Sama seperti hibrid, dengan minibatch dan keadaan Adam yang sama, tetapi menggunakan posterior exact. |
+| IB2-iid | classical (lokal) | Sama seperti hibrid, tetapi posterior daripada oracle IID dengan M = 1,000, seperti G3. Ia memberi skala hingar rujukan. |
+
+[Inferens] Kenapa hibrid hanya 16 langkah:
+- Latihan penuh memerlukan 6,000 × 128 × 3 ≈ 2.3 juta posterior. Pada kira-kira 12–18 s setiap posterior, itu beribu kali melebihi bajet.
+- Kenapa mula di update 500: pada titik itu loss masih bergerak dengan jelas (sejarah S1: 7.6 → 6.9 sepanjang 6,000 update). Jadi ΔL dalam 16 langkah boleh diukur. Bermula dari checkpoint yang sudah converge akan memberi ΔL yang hampir sifar dan ujian yang lemah.
+
+### 4. Sampler
+
+- Gadget `pt_state` dengan κ-ladder {1, .7, .5, .35, .25} dan C = 32, sama seperti G2/G3.
+- **Panjang chain dikurangkan kepada warm 200 dan N_SEG 1,000**, berbanding 500 dan 4,000 dalam G3.
+  - [Ukur] Asas: dalam G3, τ mempunyai median 1.3 dan maksimum 14.6 atas 1,008 posterior. Pada N_SEG 1,000 jangkaan ESS ≥ 32 × 1,000 / 15 ≈ 2,100, iaitu jauh di atas `ESS_MIN` 400.
+  - [Inferens] Tetapi G3 menggunakan P21 sintetik. Window sebenar mungkin lebih sukar. Sebab itu ada gate mixing di langkah pertama (§6), dan peraturan `converged` (R-hat ≤ 1.05, ESS ≥ 400) tidak dilonggarkan.
+- Kunci: `key(38)` di-fold dengan `(seed, t, pi)`, dan `rng` ialah `SeedSequence([38, seed, t, pi])`. Untuk window i dalam minibatch, pi = 3i + j, dengan j = 0 untuk S, 1 untuk S\1, dan 2 untuk S\2.
+
+### 5. Fixture lokal (sebelum Modal; semuanya mesti lulus)
+
+1. **F1, data:** hash `pw4_*` sama; hash pw2 dan pecahan direkod; pemuat tidak membuka sebarang kunci `eval_*`. Ada ujian yang gagal jika kunci `eval_*` dibaca.
+2. **F2, identiti gradien pada model sebenar:** pada θ_s seed 17, untuk 8 window FIT-train, gradien dua-posterior yang dihimpun daripada posterior exact sama dengan autodiff `loss`, dengan beza relatif ≤ 1e-10.
+   - Ini juga menyemak bahawa `host_quantities` dan `R.mapping` berfungsi untuk vocabulary 2,000.
+3. **F3, sijil gadget k = 2:** pada θ_s dan 2 window, taburan logical gadget yang di-enumerate (2^13) sama dengan model logical: TV ≤ 1e-12.
+4. **F4, parity bitwise:** satu posterior (n = 200, warm = 5) memberi `trace_sha256` yang sama di lokal dan di Modal.
+5. **F5:** ujian jadual keputusan dan learning gate (fail-closed), menggunakan corak yang sama seperti `test_g23.py`.
+
+### 6. Ukuran dan keputusan
+
+**Gate mixing (langkah t = 0, semua seed):**
+- 3 × 48 = 144 posterior diproses dahulu.
+- Jika mana-mana posterior tidak `converged`, run berhenti dengan verdict `p38_mixing_fail`. Dalam kes itu, hanya kos 144 posterior yang dibelanjakan.
+
+**Audit gradien (setiap langkah, sepanjang trajektori hibrid sendiri):**
+- Gradien exact pada θ_t hibrid dikira di lokal tanpa posterior tambahan.
+- Ukuran: z_d = (ĝ − g)·d / MCSE_d untuk 5 arah tetap (`SeedSequence([38, 99])`), serta kos(ĝ, g) apabila ‖g‖ ≥ 1e-3.
+
+**Ambang z dengan koreksi berganda** [Inferens]. Bilangan ujian lebih besar daripada G3, jadi ambang 4 akan menghasilkan kira-kira 14% kegagalan palsu walaupun sampler betul. Ambang ditetapkan pada α keseluruhan 0.01, dua hujung, dengan Bonferroni:
+
+| Ujian | Bilangan | Ambang |
+|---|---|---|
+| \|z\| posterior | 2,304 | ≤ 4.6 |
+| \|z_d\| | 3 seed × 16 langkah × 5 arah = 240 | ≤ 4.1 |
+
+**Ujian pembelajaran:** loss FIT-dev dikira secara exact oleh host. Loss ini ialah held-out cue CE dengan formula yang sama untuk semua lengan.
+- Syarat sah: ΔL_ex = L_dev(θ_T, twin) − L_dev(θ_s) < 0.
+- Lulus: bagi setiap seed, |ΔL_hib − ΔL_ex| ≤ 0.1 |ΔL_ex| + 3 sd(ΔL_iid).
+
+**Urutan verdict:**
+1. `p38_invalid`: fixture, integriti, pengawal kos, atau ΔL_ex ≥ 0.
+2. `p38_mixing_fail`.
+3. `p38_bias`: \|z\| atau \|z_d\| melepasi ambang, atau ada nilai bukan finite.
+4. `p38_learning_fail`.
+5. `p38_noisy`: kos < 0.9 pada ‖g‖ ≥ 1e-3.
+6. `p38_pass`.
+
+**Bahagian (B), deskriptif:**
+- Untuk setiap lengan, dilaporkan L_dev (min ± sd atas 3 seed), bilangan parameter, dan core-s.
+- Tiada margin dan tiada verdict.
+- Tiada pemilihan seed: semua seed dilaporkan.
+
+**Critic:** dipanggil jika verdict bukan `p38_pass` atau jika keputusan bercanggah dengan G3. Ia menggunakan Opus dengan Lean, dan placeholder `TERRA_P38_REVIEW.md`.
+
+**Lean** [Inferens]: tuntutan linear sudah dibuktikan secara umum (n sebarang) dalam `G3Linear.lean`, dan ia digunakan semula dengan semakan exit 0. Tiada tuntutan matematik baharu yang perlu diformalkan. Ambang Bonferroni ialah aritmetik statistik, bukan teorem.
+
+### 7. Kos (anggaran, bukan sebut harga)
+
+[Ukur] Dalam G3, satu posterior (warm 500 + 4,000 segmen) mengambil median 35.5 s di Modal. Di lokal, compile mengambil kira-kira 17 s setiap window (jit bina semula untuk setiap window).
+
+[Inferens] Anggaran P38 menggunakan 18 s setiap posterior pada 1,200 segmen. Angka ini konservatif kerana sudah memasukkan overhead compile. Masa sebenar diukur pada batch pertama dan unjuran dikemas kini.
+
+| Bahagian | Core-s | USD asas | USD 3× |
+|---|---|---|---|
+| Classical: 12 latihan penuh dan 3 IB2-start | ≈ 1,100 | 0.02 | 0.06 |
+| Hibrid: 3 × 16 × 48 = 2,304 posterior × 18 s | ≈ 41,500 | 0.73 | 2.18 |
+| Fixture F4 dan overhead | ≈ 300 | 0.01 | 0.02 |
+| **Jumlah P38** | ≈ 43,000 | **≈ 0.75** | **≈ 2.26** |
+
+- Kumulatif bersama G2 dan G3 (2.00 pada 3×) dijangka ≈ 4.26 pada 3×.
+- **Pengawal kos:** sebelum setiap batch, jika unjuran kumulatif G2 + G3 + P38 pada 3× melepasi **USD 4.75**, run berhenti dengan verdict `p38_invalid`. Siling USD 5 tidak boleh dilepasi.
+- Arm exact-twin, iid dan semua penilaian FIT-dev dijalankan di lokal tanpa kos.
+
+### 8. Rekod dan had
+
+- MLflow: run `p38-classical` dan `p38-hybrid`, dengan tag `execution_tier` untuk setiap lengan (`classical`, `thrml_simulator`), `device_class` `remote_simulator`, dan `semcor_read` `false`. Juga dicatat pw2 hash, θ_s sha, kod dan Lean.
+- Checkpoint disimpan di lokal sahaja. **Muat naik HF private tidak termasuk** dalam run ini dan memerlukan langkah berasingan.
+- Perkara yang tidak dibuktikan oleh pilot ini:
+  - latihan hibrid penuh;
+  - k > 2;
+  - semantik atau prestasi PW-EVAL;
+  - extro-sim;
+  - cip fizikal;
+  - window yang sukar dicampur (W*).
+- Konteks pw2 (2 cue) juga berbeza daripada S1 (4 cue), jadi nombor P38 tidak boleh dibandingkan terus dengan S1.
+
+### 9. Keputusan pengguna
+
+Pengguna meluluskan draf seperti ditulis ("Pradaftar dan run", 30 November 2026): pw2 = dua slot cue pertama; warm 200, N_SEG 1,000; T = 16, B = 16, seed 17/29/43. Status: **beku**.
+
+[Inferens] Pelaksanaan: jika ΔL_ex ≥ 0 bagi mana-mana seed selepas kembar exact dikira di lokal, verdict `p38_invalid` dan lengan hibrid tidak dihantar ke Modal (menjimatkan kos; tidak mengubah peraturan).
