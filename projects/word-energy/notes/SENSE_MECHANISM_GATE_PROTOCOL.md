@@ -3405,3 +3405,90 @@ Lulus jika **d_hib ≤ 3 × median(d_k)** bagi setiap seed.
 ### 7. Keputusan pengguna
 
 Pengguna memilih **T = 12, lebih margin** (30 November 2026); K = 10 dikekalkan. Status: **beku** (spec sahaja). Menjalankan run di Modal memerlukan kelulusan berasingan, kerana pengguna menghentikan Modal sementara.
+
+## Pindaan 41 — P41 (30 November 2026): kawalan init stationary pada window sukar P40 (lokal, Modal USD 0; cadangan critic Opus dan Terra)
+
+Asas: P40 `p40_mixing_fail` (`28bcb96`). Critic Opus (`P40_CRITIC.md`) dan Terra (`TERRA_P40_REVIEW.md`) bersetuju mencadangkan kawalan yang sama.
+
+### 1. Soalan
+
+[Inferens] Bias gadget PT pada window sukar P40 berpunca daripada mana?
+
+- **H_transient:** transient permulaan. Chain bermula jauh daripada taburan stationary, dan basin daun yang terbalik (basin B) tidak sempat diseimbangkan dalam warm 200 + 1,000 segmen.
+- **H_kernel_se:** masalah pada kernel atau penganggar SE itu sendiri. Ini merangkumi pepijat kernel atau swap, atau SE daripada 32 chain yang terkurang anggar apabila chain terperangkap.
+
+**Logik ujian:**
+- [Lean, akan dibuktikan] Kernel K yang mengekalkan π memenuhi K^n π = π bagi setiap n. Jadi jika setiap rung dimulakan tepat daripada taburan stationary (exact), dan kernel Gibbs serta swap PT betul, taburan cold chain ialah π pada setiap langkah. Anggaran r tidak bias pada sebarang panjang run.
+- Oleh itu:
+  - Jika bias hilang dengan init stationary, H_transient disokong.
+  - Jika bias kekal, masalahnya pada kernel atau SE (H_kernel_se).
+
+### 2. Sasaran
+
+θ dibina semula secara deterministik daripada trajektori hibrid seed 17 P40. Caranya: mean posterior yang dilog (`.p40_results.json`, t < 5 dan t < 6) dimasukkan ke `run_p40.restored_state` dan langkah-langkahnya.
+
+| Sasaran | θ | w | S | Oracle | z P40 |
+|---|---|---|---|---|---|
+| T1 | t5 | 150 | (53, 1716) | .409 | 9.44 |
+| T2 | t5 | 150 | (1716) | .026 | 4.59 |
+| T3 | t6 | 444 | (56, 1285) | .184 | 4.90 |
+| C0, kawalan mudah | t5 | posterior P40 pertama di t5 seed 17 dengan τ < 2 dan \|z\| < 2, dipilih dengan peraturan ini sebelum run | | | |
+
+### 3. Lengan dan sampler
+
+Kedua-dua lengan menggunakan sampler gadget `pt_state` yang sama seperti P40: κ-ladder, C = 32, warm 200, N_SEG 1,000, peraturan swap yang sama.
+
+| Lengan | Init |
+|---|---|
+| D (default) | `hinton_init` seperti P40 |
+| E (exact stationary) | Untuk setiap rung κ_s dan setiap chain, keadaan logical diambil daripada taburan gadget-marginal exact rung itu (enumerate 2^13 untuk k = 2, atau 2^7 untuk k = 1, menggunakan `Z.logical_logweights(..., use_gadget=True)`). Kemudian setiap spin auxiliary diambil daripada taburan bersyarat exact, iaitu Bernoulli dengan medan a·x + b·y. |
+
+**Kunci:**
+- Pensampelan: 5 kunci untuk setiap sasaran, `key(41)` di-fold dengan `(sasaran, k)`, k = 0..4. Kunci ini dikongsi oleh kedua-dua lengan (pasangan).
+- Init lengan E: `SeedSequence([41, sasaran, k, 1])`.
+- Swap: `rng` ialah `SeedSequence([41, sasaran, k])`.
+
+Jumlah: 4 sasaran × 2 lengan × 5 kunci = **40 run**, semuanya lokal.
+
+### 4. Fixture (mesti lulus)
+
+1. **F1:** θ yang dibina semula memberi oracle yang sama dengan medan `oracle` dalam `.p40_results.json` bagi semua 48 posterior di t5 dan t6, dengan beza ≤ 1e-12. Kunci data yang dibaca hanyalah `pw4_*`.
+2. **F2:** sampler yang diubah suai, apabila init = `hinton_init`, menghasilkan `trace_sha256` yang sama dengan `g23_common.pt_post` bagi satu posterior (n = 200, warm = 5). Ini mengesahkan tiada perubahan pada kernel.
+3. **F3, ketepatan init E:**
+   - Marginal h bagi taburan enumerate pada rung 1 sama dengan oracle, dengan beza ≤ 1e-12.
+   - Bagi 100,000 draw init pada T1 rung 1, min h berada dalam 4 SE binomial daripada oracle.
+   - Pecahan basin B berada dalam 4 SE daripada jisim exact.
+4. **F4, Lean:** `theory/P41Stationary.lean` membuktikan bahawa jika K π = π maka K^[n] π = π. Ia mesti exit 0, tanpa `sorry`, dan dengan aksiom standard.
+
+### 5. Ukuran dan keputusan beku
+
+Untuk setiap run, direkod: z berbanding oracle, R-hat, ESS, τ, dan pecahan sampel cold chain dalam basin B. Basin B ditakrif seperti critic: kluster 6 daun cue sukar mempunyai overlap < 0 dengan A* = argmax p(kluster | h = −1).
+
+Untuk setiap (sasaran, lengan): z̄ ialah min z atas 5 kunci. Di bawah penganggar yang betul, z̄ ≈ N(0, 1/5), jadi **had 3σ ialah |z̄| ≤ 1.34**.
+
+| Label | Syarat |
+|---|---|
+| E dikalibrasi pada sasaran | \|z̄_E\| ≤ 1.34 dan setiap \|z_E\| ≤ 4 |
+| D bias pada sasaran | z̄_D > 1.34 (arah sama seperti P40) |
+
+**Verdict:**
+1. `p41_invalid`: mana-mana fixture F1–F4 gagal, atau ada nilai bukan finite.
+2. `p41_transient`: E dikalibrasi pada T1, T2, T3 dan C0, **dan** D bias pada T1.
+3. `p41_kernel_or_se`: E tidak dikalibrasi pada mana-mana sasaran T1–T3. [Inferens] Ini bermakna, walaupun bermula dari taburan stationary, anggaran atau SE masih salah. Critic akan dipanggil.
+4. `p41_inconclusive`: kes lain. Contohnya, E dikalibrasi tetapi D tidak bias pada T1 (bias P40 tidak berulang), atau E gagal pada C0 sahaja.
+
+**Deskriptif:** perbandingan pecahan basin B antara D dan E untuk setiap kunci, serta jisim exact basin B.
+
+### 6. Kos dan rekod
+
+- **Kos:** lokal sahaja, Modal USD 0. Dianggarkan ~30–60 s setiap run di lokal, jadi 40 run mengambil ~30–40 minit.
+- **MLflow:** run `p41-stationary-init`, dengan tag `execution_tier` thrml_simulator dan `device_class` cpu_gpu_simulator (lokal). Tag `semcor_read` dan `pw_eval_read` diset false.
+- **Had:**
+  - Kawalan ini hanya untuk 3 window terpilih (post hoc). Ia bukan gate baharu.
+  - Init stationary exact hanya mungkin kerana graf kecil (k ≤ 2). Ia **bukan** penyelesaian yang boleh dibawa ke cip atau ke k yang lebih besar.
+  - Jika `p41_transient`, langkah seterusnya ialah reka bentuk sampler yang menangani basin daun. Pilihannya termasuk warm lebih panjang, ladder yang juga menskala gandingan daun, atau peraturan gate yang lebih ketat daripada R-hat/ESS. Langkah itu memerlukan pindaan baharu dan anggaran kos sendiri.
+
+
+### 7. Keputusan pengguna
+
+"Draf kawalan lokal"; "Pradaftar dan run" (30 November 2026). Status: **beku**.
