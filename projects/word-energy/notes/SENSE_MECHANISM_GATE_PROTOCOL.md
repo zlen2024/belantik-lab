@@ -2900,3 +2900,156 @@ Critic Opus (dengan Lean) dipanggil bagi `g1_fail`.
 - cip.
 
 **Persekitaran:** classical reference, CPU tempatan sahaja, MLflow `g1-fixture`. Tiada SemCor, holdout, Modal, extro-sim atau perkakasan.
+
+## Pindaan 36 — G2 (30 November 2026): parity lokal lawan Modal dan pilot mixing atas data sintetik (keputusan pengguna "Draf G2 dan G3"; "Pradaftar dan run")
+
+> **Status: beku.** Dibekukan oleh commit ini sebelum kod atau run, selepas kelulusan pengguna ("Pradaftar dan run").
+> Rujukan:
+> - `TERRA_TRAINING_APPROACH_REVIEW.md` §4 (G2).
+> - `TRAINING_DECISIONS_2026-11-30.md`: extro-sim belum dibenarkan, jadi G2 ditakrif semula sebagai parity **lokal lawan Modal**. Siling bajet ialah USD 5.
+>
+> Tier: THRML simulator pada CPU tempatan dan pada Modal (`remote_simulator`). Bukan extro-sim, bukan cip.
+
+**Data.**
+- 11 window fixture G1 (sintetik).
+- Minibatch G3 (Pindaan 37): 16 window k = 2 daripada `generate17(20261221, 'mixed')`, membaca kunci `train_*` sahaja.
+  - Kunci `eval_*` hanya dijana dalam memori oleh generator dan masuk ke `data_hash` untuk mengesahkan identiti checkpoint (amalan sedia ada sejak S1/R5). Nilainya tidak digunakan.
+- θ0 = checkpoint P21 (`loo_warm`, g 20261221, `mixed`, seed 17). Dimuat dengan `run_ising_b_warm.load` beserta semakan hash checkpoint.
+- Tiada teks, SemCor atau holdout.
+
+### G2.1 Semakan
+
+1. **Persekitaran**
+   - Versi pakej Modal = pin = versi tempatan: jax/jaxlib 0.12.0.1, numpy 2.5.4, optax 0.2.9, thrml 0.1.4, equinox 0.13.8, jaxtyping 0.3.11, scipy 1.18.1.
+   - sha256 setiap fail sumber yang dihantar (`word_energy/` dan skrip `scripts/run_*` yang digunakan) sama antara lokal dan remote.
+   - Versi Python dan platform direkod.
+2. **Parity deterministik host (float64)**
+   - Bagi 27 window (11 G1 + 16 minibatch), kira di lokal dan di Modal:
+     - log Z_w(h);
+     - `R.mapping` (b, J);
+     - gadget (b_g, J_g);
+     - p_h exact bagi S (k = 2) dan setiap S\j (k = 1);
+     - loss;
+     - ∇loss autodiff.
+   - Had: max |lokal − remote| ≤ 1e-12 · max(1, |x|).
+3. **Gadget k = 1 (lokal)**
+   - Sijil penempatan `Z.certificate(Z.place(1), 1)` lulus.
+   - TV exact (enumerasi, `Z.exact_compare`) antara gadget dan graf logik ≤ 1e-12, pada 16 posterior k = 1 dalam minibatch.
+   - G1 sudah menyemak p_h untuk k = 1. Semakan ini menambah sijil penempatan dan TV untuk graf yang benar-benar disampel.
+4. **Parity sampler bitwise**
+   - Tetapan: 3 window minibatch pertama, `pt_state`, n = 200, warm = 5, kunci SeedSequence([36, i]).
+   - sha256 jejak h sejuk mesti sama antara lokal dan Modal.
+5. **Pilot mixing (Modal)**
+   - 16 window × 3 posterior (S, S\1, S\2) = 48 job.
+   - Gadget `pt_state`, seed 0 (tidak digunakan dalam G3), warm 500, N_SEG 4000, C = 32, tangga κ {1, .7, .5, .35, .25}.
+   - Setiap posterior mesti:
+     - `converged`: R-hat ≤ 1.05, ESS ≥ 400, tidak degenerate;
+     - |z| ≤ 4 lawan p_h exact.
+   - Fail-closed (Pindaan 34): jika baris tak lengkap, ada pendua, NaN atau SE = 0, semakan ini gagal.
+   - Dilaporkan: τ, ESS dan max |z|.
+
+### G2.2 Aturan keputusan (beku)
+
+| Keadaan | Verdict |
+|---|---|
+| Semakan 1–5 lulus | `g2_pass` |
+| Selainnya (semakan yang gagal disenaraikan) | `g2_fail` |
+
+Jika verdict ialah `g2_fail`, G3 tidak dijalankan dan critic Opus (dengan Lean) dipanggil.
+
+**Dakwaan dibenarkan:** "Kod host dan sampler gadget memberi hasil yang sama di lokal dan di Modal. Pada θ0 dan minibatch sintetik ini, gadget PT N_SEG 4000 mencapai mixing yang ditetapkan."
+
+**Tidak dibenarkan:** dakwaan tentang extro-sim, cip atau latihan.
+
+**Kos anggaran**
+- Lebih kurang 50 job × ≤ 45 s × 1 core, 2 GiB, iaitu ≈ 2,300 core-s.
+- ≈ USD 0.04 pada kadar asas, ≈ USD 0.12 pada kadar 3×.
+- MLflow: run `g2-parity`.
+
+## Pindaan 37 — G3 (30 November 2026): gradien dan pembelajaran (exact, oracle IID, gadget PT) pada minibatch yang sama
+
+> **Status: beku** (commit yang sama dengan Pindaan 36). G3 hanya dijalankan jika G2 = `g2_pass`.
+> Rujukan: `TERRA_TRAINING_APPROACH_REVIEW.md` §4 (G3; Astra, disemak Terra).
+>
+> Tier: classical reference (exact, oracle IID) dan THRML simulator di Modal (gadget). Bukan extro-sim, bukan cip.
+
+**Reka bentuk hibrid**
+- Host mengira emisi, log Z_w(h), ∇f dan Adam.
+- Sampler hanya menganggar r_S(h = +1) dan r_{S\j}(h = +1).
+- Gradien minibatch:
+  ĝ = (1/B) Σ_windows (1/k) Σ_j [ Σ_h r̂_{S\j}(h) ∇f_{S\j}(h) − Σ_h r̂_S(h) ∇f_S(h) ], dengan B = 16 dan k = 2.
+- Oleh sebab h binari, ĝ − g = (1/B) Σ (±koef)(r̂ − r)(∇f(+1) − ∇f(−1)). Ralat gradien adalah linear dalam ralat posterior, jadi MCSE gradien boleh dipropagasi terus daripada SE setiap posterior.
+
+**Minibatch beku**
+- 16 window dengan `train_k` = 2, dicabut tanpa ganti daripada 13,964 window k = 2 dalam `train_*` bagi `generate17(20261221, 'mixed')`.
+- Cabutan guna `np.random.default_rng(SeedSequence([37, 1]))`.
+- Minibatch yang sama digunakan untuk semua lengan dan semua langkah.
+
+**Lengan**
+- **exact:** r = softmax f.
+- **iid:** M = 1000 cabutan Bernoulli bagi setiap posterior; seed 1, 2, 3.
+- **gadget:** `pt_state`, warm 500, N_SEG 4000, C = 32; kunci fold_in(fold_in(key(37), seed), indeks posterior); seed 1, 2, 3.
+
+**Optimiser:** Adam (optax 0.2.9), lr 1e-2, T = 5 langkah, bermula dari θ0 (checkpoint P21, sama seperti G2).
+
+### G3.1 Audit gradien pada checkpoint trajektori exact
+
+Trajektori exact θ_0, …, θ_5 dikira dahulu. Pada setiap θ_t (6 checkpoint), lengan gadget seed 1 dan lengan iid seed 1 masing-masing menganggar ĝ.
+
+1. **Posterior:** setiap posterior gadget mesti `converged` dan |z| ≤ 4 lawan exact.
+2. **Ketakbiasan gradien:**
+   - z_d = (ĝ − g)·d / MCSE_d.
+   - MCSE_d dipropagasi daripada SE posterior: berasaskan ESS bagi gadget, binomial bagi iid.
+   - d ∈ {g/‖g‖} ∪ {5 arah unit rawak, SeedSequence([37, 99])}.
+   - Semua |z_d| mesti ≤ 4.
+3. **Arah:**
+   - Jika ‖g‖ ≥ 1e-3 (lantai norma), cos(ĝ_gadget, g) mesti ≥ 0.9.
+   - Ralat relatif ‖ĝ − g‖ / max(‖g‖, 1e-3) dilaporkan bagi gadget dan iid.
+   - Di bawah lantai norma, hanya z_d yang dinilai.
+
+### G3.2 Pembelajaran (trajektori berpasangan)
+
+- Setiap lengan menjalankan trajektorinya sendiri sebanyak 5 langkah dari θ0: exact sekali, iid × 3 seed, gadget × 3 seed.
+- Loss minibatch exact L(θ) dinilai pada setiap θ.
+- Bagi gadget, setiap langkah memerlukan 48 posterior baharu pada θ trajektori gadget itu sendiri. Semakan G3.1 no. 1 diulang pada setiap posterior tersebut.
+- ΔL = L(θ_5) − L(θ_0).
+- Lulus jika, bagi setiap seed gadget:
+  - L(θ_5^gad) < L(θ_0); dan
+  - |ΔL_gad − ΔL_exact| ≤ 0.1·|ΔL_exact| + 3·sd(ΔL_iid), dengan sd diambil atas 3 seed iid.
+- Jika ΔL_exact ≥ 0, verdict ialah `g3_invalid`: tetapan lr dan T tidak menguji pembelajaran. lr tidak ditala semula dalam pindaan ini.
+
+**Lean** `theory/G3Linear.lean`
+- Pernyataan: bagi r, r̂ dengan r_0 + r_1 = 1 = r̂_0 + r̂_1, Σ_z r̂_z v_z − Σ_z r_z v_z = (r̂_0 − r_0)(v_0 − v_1).
+- Ini asas propagasi MCSE di atas. Ia tidak membuktikan mixing atau ketakbiasan PT.
+
+**Integriti:** setiap baris mesti unik dan lengkap mengikut (checkpoint/langkah, lengan, seed, posterior). Nilai z, SE, R-hat dan ESS mesti terhingga, dan SE > 0. Jika tidak, verdict ialah `g3_invalid`.
+
+### G3.3 Aturan keputusan (beku; diperiksa mengikut urutan)
+
+| Keadaan | Verdict |
+|---|---|
+| G2 ≠ `g2_pass`, Lean gagal, integriti gagal, atau ΔL_exact ≥ 0 | `g3_invalid` |
+| Ada posterior gadget yang tidak `converged` | `g3_mixing_fail` |
+| Semua converged, tetapi ada \|z\| > 4 (posterior atau z_d) | `g3_bias` |
+| Semakan G3.2 gagal | `g3_learning_fail` |
+| G3.2 lulus, tetapi cos < 0.9 pada mana-mana checkpoint di atas lantai norma | `g3_noisy` |
+| Semua lulus | `g3_pass` |
+
+- Selain `g3_pass`, critic Opus (dengan Lean) dipanggil.
+- Jika sampel gagal, fallback ialah latihan exact klasik yang dilabel jujur sebagai classical. Fallback ini memerlukan kelulusan berasingan.
+
+**Dakwaan dibenarkan (`g3_pass`):** "Pada checkpoint P21 dan satu minibatch sintetik k = 2, gradien IB2 yang dianggar dengan gadget PT di Modal adalah tidak bias dalam had MCSE, dan 5 langkah Adam menurunkan loss exact setara dengan gradien exact."
+
+**Tidak dibenarkan:** latihan penuh, generalisasi, k > 2, WikiText-2, extro-sim, cip, kelajuan.
+
+**Kos anggaran**
+- Audit: 6 × 48 = 288 job.
+- Trajektori gadget: 3 × 5 × 48 = 720 job.
+- Jumlah ≈ 1,008 job × ≤ 45 s ≈ 45,000 core-s (1 core, 2 GiB).
+- ≈ USD 0.79 pada kadar asas, ≈ USD 2.40 pada kadar 3×.
+
+**Pengawal kos**
+- Jumlah core-s dikira semasa run.
+- Run dihentikan jika anggaran kumulatif G2 + G3 pada kadar 3× melepasi USD 4.00, supaya baki siling USD 5 dijaga.
+- Lengan exact dan iid dijalankan secara lokal.
+- MLflow: run `g3-gradient`, dengan tag `execution_tier` bagi setiap lengan.
