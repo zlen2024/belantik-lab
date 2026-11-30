@@ -2193,3 +2193,26 @@ Nilai kos minimum di atas jejak hibrid ialah .989.
 - Pada aras trajektori, kesan satu posterior bias itu masih kecil (seed 17 nisbah 0.91). Tetapi ini tidak boleh dijadikan alasan untuk mengabaikan gate.
 - Sama ada posterior di t = 6 itu bias sebenar atau kesan susulan, ia belum ditentukan.
 - Critic dipanggil.
+
+**Critic P40** (Opus, `notes/P40_CRITIC.md`) dan **Terra** (`notes/TERRA_P40_REVIEW.md`, `e7dfb87`):
+
+- **Pembinaan semula** [Ukur]:
+  - θ seed 17 dibina semula; oracle sama ≤ 8.9e-16.
+  - Mapping, marginal gadget dan oracle sama ≤ 1.3e-15.
+- **Mekanisme** [Ukur]:
+  - Cue 1716 (dan cue 1285 di t6) membentuk basin kedua apabila 6 daun diterbalikkan. Jisim basin ini kecil: .0315 untuk S dan .0021 untuk S\1.
+  - Halangannya ~12–15 nats. Ladder κ tidak mengecilkan halangan ini, kerana ia hanya menskala κ dan tidak menyentuh gandingan daun.
+- **Rerun lokal untuk S** [Ukur]: z turun apabila chain dipanjangkan, iaitu konsisten dengan transient permulaan.
+
+  | Konfigurasi | z |
+  |---|---|
+  | N_SEG 1,000 | 7.6 |
+  | N_SEG 4,000 | 5.1–6.1 |
+  | N_SEG 16,000 | 3.3 |
+  | warm 4,000 | 2.0–2.3 |
+
+- **Diagnostik R-hat/ESS tidak menangkap bias** [Ukur]: posterior t6 dan run N_SEG 16,000 lulus R-hat/ESS walaupun masih bias.
+- **Gate kesetiaan tidak informatif** [Inferens]: SE gadget ≈ 0.18× SE IID, jadi had 3× membenarkan kira-kira 16× hingar gadget.
+- **Kesimpulan bersama Terra dan critic:** ini kegagalan sempit, iaitu ~2 daripada 576 window. Ia bukan sanggahan latihan hibrid secara umum, tetapi ia menyangkal dakwaan "tiada bias pada setiap window".
+- **Lean** `theory/P40Critic.lean`: exit 0 dan aksiom standard sahaja (disemak semula oleh agen utama).
+- **Tindakan seterusnya dipersetujui kedua-dua pihak:** kawalan lokal berpasangan, iaitu init PT asal lawan init stationary exact bagi setiap rung, pada t5 S, t5 S\1 dan t6 S, dengan 5 kunci setiap satu. Kos Modal USD 0. Belum diluluskan.
