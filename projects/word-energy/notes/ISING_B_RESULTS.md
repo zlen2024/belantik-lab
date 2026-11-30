@@ -2281,3 +2281,33 @@ Pembaikan yang patut diuji:
 Menambah chain sahaja tidak praktikal: ~1,500 chain diperlukan untuk m = .002.
 
 Tindakan seterusnya yang dipersetujui critic dan Terra: audit invarians satu segmen (lokal, USD 0), ditambah semakan permulaan dari keadaan kunci 0.
+
+## P42 (Pindaan 42, spec `d2290a5`): audit invarians satu segmen — `p42_invariant`
+
+**Verdict: `p42_invariant`.** Ke-184 ujian lulus: max |z| 2.97 berbanding had 4.04, dan taburan z mempunyai min .15, sd 1.07. Dijalankan di lokal sahaja (95 s, Modal USD 0). MLflow `p42-invariance` `7398d26888004b149fdd2883bde0336c`.
+
+**Fixture** [Ukur]: semua lulus.
+
+| Fixture | Hasil |
+|---|---|
+| F1, oracle θ | ≤ 8e-16 |
+| F2, langkah vmap + swap lawan `pt_state` (T1–T3) | bitwise sama |
+| F3, dua laluan enumerasi | ≤ 1.4e-15 |
+| F4, Lean `P42Swap` (identiti swap Metropolis) | exit 0 |
+
+**Keputusan** [Ukur]:
+- **Invarians.** Untuk 50,000 keadaan product-rung exact bagi setiap sasaran, P(h), P(B) dan P(h ∩ A) pada setiap rung kekal selepas satu segmen Gibbs dan selepas swap pada pariti 0 dan 1.
+- **Ujian dalam-A.** r_A dikekalkan.
+
+  | Sasaran | r_A exact | 1 langkah PT | 10 langkah PT |
+  |---|---|---|---|
+  | T1 | .3900 | .3917 (z .77) | .3899 (z −.06) |
+  | T2 | .0244 | .0257 (z 1.89) | .0243 (z −.05) |
+
+- **Pertukaran basin dalam satu segmen:** hanya 0–4 daripada 50,000 keadaan bagi setiap rung, iaitu konsisten dengan kadar lintasan ~1e-5. Kadar penerimaan swap ialah .87–.98.
+
+[Inferens] **Tafsiran.**
+- Kernel Gibbs THRML dan swap PT dalam pelaksanaan kita mengekalkan taburan stationary exact. Ini benar pada tahap satu langkah, untuk tiga window, pada dua titik θ.
+- Kegagalan P40 dan P41 datang daripada **mixing antara basin**: halangan basin daun ~12–15 nats tidak dilembutkan oleh ladder yang hanya menskala κ, dan `hinton_init` meletakkan terlalu ramai replika dalam basin B. Z yang condong turut menyumbang.
+- Residual kunci 0 T1 (−.009) paling munasabah ialah peristiwa ekor (z taburan berat), bukan bias kernel dalam A, kerana r_A dikekalkan selepas 10 langkah.
+- Had: lulus tidak membuktikan tiada pepijat langsung, dan tidak membuktikan mixing jangka panjang.

@@ -1,0 +1,10 @@
+F1 {"oracle_max_abs_diff": {"5": 7.771561172376096e-16, "6": 5.273559366969494e-16}, "keys_read": ["pw4_center", "pw4_cues"], "ok": true}
+F4 (True, 0)
+TARGET 1 oracle 0.4091774931833971 massB 0.031487998083050354 F2 True F3 1.4432899320127035e-15
+DONE 1 worst {"target": 1, "stage": "S1", "rung": 2, "stat": "h", "obs": 0.48238, "exact": 0.4757420263110384, "z": 2.972091991838372}
+TARGET 2 oracle 0.026330656888207158 massB 0.002074689609952416 F2 True F3 1.4432899320127035e-15
+DONE 2 worst {"target": 2, "stage": "S2", "rung": 1, "stat": "B", "obs": 0.00268, "exact": 0.0021699627671134393, "z": 2.450938734287619}
+TARGET 3 oracle 0.1844755870173467 massB 0.0034161793839855544 F2 True F3 1.27675647831893e-15
+DONE 3 worst {"target": 3, "stage": "S0", "rung": 4, "stat": "B", "obs": 0.00286, "exact": 0.0023815531935674353, "z": 2.1948572699455644}
+RUN_ID 7398d26888004b149fdd2883bde0336c
+VERDICT p42_invariant n_tests 184 max|z| 2.972 fails []
