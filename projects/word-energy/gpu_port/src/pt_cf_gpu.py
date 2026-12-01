@@ -23,6 +23,29 @@ from scripts import run_z1g as graph
 _SCAN_CACHE = {}
 
 
+_KEY_TAPE_CACHE = {}
+
+
+def _key_tape_for(nr, chains, steps):
+    """Compiled function key -> (steps, nr, chains) key tape, equal to the reference loop
+    ``key, kr = split(key); keys = split(kr, chains)`` repeated nr times per step (threefry is deterministic)."""
+    jax, jnp, _ = ref._imports()
+    ck = (nr, chains, steps)
+    if ck not in _KEY_TAPE_CACHE:
+        def body(key, _):
+            per_rung = []
+            for _r in range(nr):
+                key, kr = jax.random.split(key)
+                per_rung.append(jax.random.split(kr, chains))
+            return key, jnp.stack(per_rung)
+
+        def tape(key):
+            _, out = jax.lax.scan(body, key, None, length=steps)
+            return out
+        _KEY_TAPE_CACHE[ck] = jax.jit(tape)
+    return _KEY_TAPE_CACHE[ck]
+
+
 def _scan_for(k, nr, chains, ng, idx, logical_edges, sets, gibbs, use_cf):
     """Return reusable compiled scan; model parameters remain dynamic inputs.
 
@@ -138,13 +161,9 @@ def pt_cf_gpu(lad, k, key, rng, warm, n, cf_rng=None, init_fn=None):
     state = tuple(jnp.stack([jnp.asarray(physical[s][b]) for s in range(nr)]) for b in range(len(idx)))
 
     # Keep the exact reference sequence, including the order of RNG draws.
-    keys, cfu, swu = [], [], []
+    key_tape = _key_tape_for(nr, chains, warm + n)(key)           # A3: same split chain as the reference, generated on the device in one scan
+    cfu, swu = [], []
     for t in range(warm + n):
-        krungs = []
-        for _ in range(nr):
-            key, kr = jax.random.split(key)
-            krungs.append(jax.random.split(kr, chains))
-        keys.append(jnp.stack(krungs))
         u = np.zeros((nr, k, chains), dtype=np.float64)
         if cf_rng is not None:
             for s in range(nr):
@@ -156,7 +175,6 @@ def pt_cf_gpu(lad, k, key, rng, warm, n, cf_rng=None, init_fn=None):
             u[i] = rng.random(chains)
         swu.append(u)
 
-    key_tape = jnp.stack(keys)
     cf_tape = jnp.asarray(np.stack(cfu))
     swap_tape = jnp.asarray(np.stack(swu))
     scan = _scan_for(k, nr, chains, ng, idx, lad[0]['logical'][1], sets, gibbs, cf_rng is not None)

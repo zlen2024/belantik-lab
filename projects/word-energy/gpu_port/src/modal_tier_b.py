@@ -54,6 +54,8 @@ def gpu_job(payload):
         h = output_hashes(out); sig = (len(c['cues']), c['warm'] + c['n']); cold = sig not in seen; seen.add(sig)
         equal = (h == c['ref_hashes']) if c.get('ref_hashes') else None
         rows.append({'name': c['name'], 'equal': equal, 'seconds': secs, 'cold': cold, 'k': len(c['cues']), 'segments': c['warm'] + c['n'], 'hashes': h})
+        if payload.get('return_x'):
+            rows[-1]['x'] = out[0]
         if equal is False and len(arrays) < payload.get('max_mismatch_arrays', 0):
             arrays[c['name']] = {'cold_h': out[0], 'logical_spins': out[1], 'swap_acc': list(out[2]), 'cf_acc': out[3]}
     return {'info': info, 'rows': rows, 'partial': partial, 'elapsed_s': time.monotonic() - t_start, 'mismatch_arrays': arrays,
@@ -106,3 +108,66 @@ def main(subset: str = 'smoke', budget_s: float = 150., max_mismatch_arrays: int
                                 'elapsed_s': round(elapsed, 1), 'cost_nominal_usd': round(res['cost_nominal_usd'], 4), 'cost_upper_usd': round(res['cost_upper_usd'], 4)}, default=str), flush=True)
     for r in rows:
         print('CASE', r['name'], 'equal', r['equal'], 'cold' if r['cold'] else 'hot', round(r['seconds'], 2), flush=True)
+
+
+def _stats_from_x(theta, w, cues, x):
+    """Posterior summary from the cold readings x only (same post-processing as run_p48.pt_post_fast)."""
+    import numpy as np
+    from scripts import run_r5_thrml as R, run_r5b_pt as Bm, run_z1gpt as G
+    p = {a: np.asarray(v) for a, v in theta.items()}; f, PP, _, _ = R.classical(p); ex = R.exact_posterior(f, PP, w, list(cues)); st = Bm.stats_fc(x); z = G.score_z(st, ex)
+    return {'mean': float(st['mean']), 'se': float(st['se']), 'oracle': float(ex), 'z': float(z), 'rhat': float(st['rhat']), 'ess': float(st['ess']), 'converged': bool(G.converged(st, z))}
+
+
+@app.local_entrypoint()
+def tier_c(steps: int = 2, budget_s: float = 300.):
+    """Tier C, Branch 1 (frozen in CRITIC.md section 1): 2 steps x 3 seeds = 288 posteriors, M3, key(51); CPU official vs GPU arm.
+    Host optimizer (optax, restored Adam) runs locally for BOTH arms; only the sampler differs. Pass iff every posterior output is bitwise equal and theta after 2 updates is bitwise equal."""
+    import numpy as np
+    sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from word_energy.ising.exact_training import _imports
+    _, _, optax = _imports()
+    from scripts import fast_pt, run_p38 as Q, run_p40 as P40, run_p47, run_p48 as P
+    from scripts.run_p38b import load_theta
+    from word_energy.sense_gate_training import CLIP, LR
+    from fingerprint import output_hashes
+    D, dinfo = Q.load_pw4(); d, _ = Q.make_pw2(D); ntr = len(d['train_center']); host = Q.Host(); opt = optax.chain(optax.clip_by_global_norm(CLIP), optax.adam(LR))
+    assert sorted(dinfo['keys_read']) == ['pw4_center', 'pw4_cues']
+    start = {}
+    for s in P.SEEDS:
+        th, _ = load_theta(f'IB2_{s}_start'); _, _, st = P40.restored_state(host, s, d['train_center'], d['train_cues']); start[s] = (host.P(th), st)
+    arms = {a: {s: start[s][0] for s in P.SEEDS} for a in ('cpu', 'gpu')}; states = {a: {s: start[s][1] for s in P.SEEDS} for a in ('cpu', 'gpu')}
+    thetas_all, rec, gpu_cost, infos = {}, [], 0., []
+    for t in range(steps):
+        per_arm = {}
+        for arm in ('cpu', 'gpu'):
+            cases = []
+            for s in P.SEEDS:
+                idx, ws, us = P.batch_rows(d, ntr, s, t); th = {k: np.asarray(v) for k, v in arms[arm][s].items()}; thetas_all[f'{arm}_{s}_{t}'] = th
+                for n_i, i in enumerate(idx):
+                    w, c2 = int(d['train_center'][i]), [int(x) for x in d['train_cues'][i][:2]]
+                    for j, S in enumerate(Q.subsets(c2)):
+                        pi = 3*n_i + j; cases.append({'name': f'{arm}_{s}_{t}_{pi}', 'theta_key': f'{arm}_{s}_{t}', 'w': w, 'cues': [int(x) for x in S], 'key_path': [51, s, t, pi], 'warm': 50, 'n': 100, 'seed': s})
+            if arm == 'cpu':
+                outs = {}
+                for c in cases:
+                    out, _ = run_p47.run(fast_pt.pt_cf_cached, thetas_all[c['theta_key']], c['w'], c['cues'], tuple(c['key_path']), c['warm'], c['n']); outs[c['name']] = (output_hashes(out), out[0])
+            else:
+                use = {k: v for k, v in thetas_all.items() if k.startswith('gpu_') and k.endswith(f'_{t}')}
+                res = gpu_job.remote({'thetas': use, 'cases': cases, 'budget_s': budget_s, 'return_x': True}); infos.append(res.get('info'))
+                if res.get('error') or res.get('partial') or len(res['rows']) != len(cases):
+                    raise SystemExit(f'GPU call failed or partial: {res.get("error")} partial={res.get("partial")}')
+                gpu_cost += res['elapsed_s']*RATE_UPPER; outs = {r['name']: (r['hashes'], r['x']) for r in res['rows']}
+            per_arm[arm] = (cases, outs)
+            for s in P.SEEDS:
+                idx, ws, us = P.batch_rows(d, ntr, s, t); cs = [c for c in cases if c['seed'] == s]
+                rh = np.array([_stats_from_x(thetas_all[c['theta_key']], c['w'], c['cues'], outs[c['name']][1])['mean'] for c in cs])
+                u, states[arm][s] = opt.update(host.grad(arms[arm][s], ws, us, rh, Q.coef(P.B)), states[arm][s], arms[arm][s]); arms[arm][s] = host.optax.apply_updates(arms[arm][s], u)
+        cc, co = per_arm['cpu']; gc, go = per_arm['gpu']
+        eq = [co[a['name']][0] == go[b['name']][0] for a, b in zip(cc, gc)]
+        theta_eq = {s: all(np.asarray(arms['cpu'][s][k]).tobytes() == np.asarray(arms['gpu'][s][k]).tobytes() for k in arms['cpu'][s]) for s in P.SEEDS}
+        rec.append({'t': t, 'n_posteriors': len(cc), 'n_equal': int(sum(eq)), 'theta_equal_after_update': theta_eq}); print('STEP', t, json.dumps(rec[-1]), flush=True)
+    ok = all(r['n_equal'] == r['n_posteriors'] for r in rec) and all(all(r['theta_equal_after_update'].values()) for r in rec) and len(rec) == steps
+    res = {'steps': rec, 'pass': bool(ok), 'n_total': sum(r['n_posteriors'] for r in rec), 'gpu_cost_upper_usd': gpu_cost, 'gpu_info': infos[:1], 'sampler': 'M3 warm50 n100 key(51)',
+           'optimizer': 'optax clip5+adam.01 on host (laptop) for both arms'}
+    (ROOT/'gpu_port'/'results'/'tier_c_smoke.json').write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
+    print('TIER_C', json.dumps({k: res[k] for k in ('pass', 'n_total', 'gpu_cost_upper_usd')}), flush=True)
