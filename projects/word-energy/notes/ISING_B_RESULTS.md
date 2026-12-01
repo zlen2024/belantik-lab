@@ -2484,3 +2484,31 @@ Pemanasan (kompilasi pertama setiap k): lama 5.4 / 6.9 s, baharu 0.9 / 1.4 s.
 [Ukur] Dua job `l4` (`01a23206-3953-7591-9840-9885505ca445`, `01a23207-d127-74f6-8d7f-d37d3253ff70`) gagal sebelum kod berjalan dengan ralat platform `executor: failed to fetch input: artifact status 404 Not Found` (job pertama juga `500: database error` semasa menunggu). Diagnosis dua job `cpu` yang hanya memulangkan panjang input (1 KB dan 5.6 MB) gagal dengan ralat yang sama (`01a2320d-95d5-739a-914d-685ac8077db8`, `01a2320d-d9bf-7191-ba14-14a294972c47`), jadi puncanya bukan saiz input atau kod projek. Jumlah caj ≈ USD 0.0009; baki USD 1.59.
 
 [Inferens] Laluan extro-sim tidak tersedia pada masa ini; tiada data kelajuan L4. Mengikut panduan extro-sim, ralat platform yang berulang dilaporkan kepada sokongan dengan id job di atas. Tiada percubaan lanjut dibuat.
+
+## P48 (Pindaan 48/48a/48b/48c, spec `cef9e27`): latihan hibrid IB2 T = 100 dengan PT+CF M3 + cache — `p48_invalid` (kegagalan penganggar pada kebarangkalian ekstrem)
+
+Langkah 0–26 di Modal (`remote_simulator`, retry/resume Pindaan 48a, kelulusan kos 48b); langkah 27–99 di laptop (Pindaan 48c, 10 proses, USD 0, ~135–190 s setiap langkah). MLflow run `2779509f245141e69c700ff1cf1f029e` (`p48-long-hybrid`). Kos Modal P48 USD 0.60 pada 3× (termasuk caj konservatif retry dan cubaan 2 yang hilang); kumulatif **USD 5.03**.
+
+**Fixture** [Ukur]: F1–F3, R1, Lean (`G3Linear`, `P43ClusterFlip`) lulus; **F4 `pt_cf_cached` lokal = Modal bitwise (3/3)**; gate mixing t = 0 lulus (144/144).
+
+**Verdict beku** [Ukur]: `p48_invalid`, kerana `rows_ok` gagal: **6 daripada 14,400** posterior mempunyai se = 0 dan z = NaN. Kesemuanya ialah posterior dengan oracle ekstrem (r ≤ 3.5e-4 atau ≥ 0.9993) yang memberi 3,200 sampel semuanya sama (M3: 32 rantai × 100). Daripada 10 baris dengan min(r, 1−r) × 3,200 < 3, 6 gagal begini. Satu baris lain mempunyai |z| = 5.44 > 4.96 (seed 43, t 75: oracle .9943, mean .9981, se .0007; se berasaskan oracle .0013 memberi z ≈ 2.9).
+
+**Selain itu** [Ukur]:
+- 14,394 / 14,400 converged; max R-hat 1.018; min ESS 1,035; purata z (finite) +0.0006, sd 1.04; pecahan |z| > 3 ialah 0.61% (normal: 0.27%).
+- Audit gradien: max |z_d| **3.86** (had 4.54), min kos(ĝ, g) **.9987**.
+- **Kesetiaan lulus pada keempat-empat checkpoint** (d_hib / median d_iid; had 3):
+
+| t | seed 17 | seed 29 | seed 43 |
+|---|---|---|---|
+| 25 | .64 | .54 | .52 |
+| 50 | .53 | .55 | .54 |
+| 75 | .53 | .51 | .63 |
+| 100 | .58 | .55 | .67 |
+
+- ΔL_dev pada t = 100 (exact / hibrid / purata IID): seed 17 +.0647 / +.0661 / +.0649; seed 29 +.0746 / +.0752 / +.0747; seed 43 +.0712 / +.0718 / +.0709.
+
+[Inferens]
+- Trajektori hibrid PT+CF kekal dalam band hingar IID sepanjang 100 update pada ketiga-tiga seed. Kegagalan verdict datang daripada penganggar Wald (se = √(p̂(1−p̂)/n)) apabila p̂ ∈ {0, 1} atau hampir, pada sampel pendek M3, bukan daripada bias sampler: posterior tersebut converge (R-hat ~1, τ ~1) dan purata z ≈ 0. Ekor |z| yang lebih berat (0.61%) konsisten dengan se yang terlalu kecil pada kebarangkalian ekstrem.
+- M3 dipilih dalam P46 tanpa posterior ekstrem sebegini; margin nipis yang dicatat dalam P46 kini nyata.
+
+**Had:** satu trajektori hibrid setiap seed; B = 16; tiada semantik; langkah 27–99 di laptop, bukan Modal; CF ialah langkah host.

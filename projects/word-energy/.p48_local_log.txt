@@ -1,0 +1,95 @@
+2026/12/01 22:36:51 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+LOCAL RESUME from step 27 workers 10
+STEP 27 converged 144 / 144 max|z| 2.6 max|z_d| 3.1 step_s 277.1
+STEP 28 converged 144 / 144 max|z| 3.41 max|z_d| 1.98 step_s 210.9
+STEP 29 converged 144 / 144 max|z| 2.96 max|z_d| 2.13 step_s 189.7
+STEP 30 converged 144 / 144 max|z| 3.37 max|z_d| 2.42 step_s 193.3
+STEP 31 converged 144 / 144 max|z| 3.14 max|z_d| 2.1 step_s 185.6
+STEP 32 converged 144 / 144 max|z| 2.71 max|z_d| 2.32 step_s 177.1
+STEP 33 converged 144 / 144 max|z| 4.44 max|z_d| 2.35 step_s 193.2
+STEP 34 converged 144 / 144 max|z| 3.1 max|z_d| 2.18 step_s 187.0
+STEP 35 converged 144 / 144 max|z| 2.71 max|z_d| 2.02 step_s 187.0
+STEP 36 converged 144 / 144 max|z| 3.29 max|z_d| 1.79 step_s 193.5
+STEP 37 converged 144 / 144 max|z| 4.52 max|z_d| 2.56 step_s 186.2
+STEP 38 converged 144 / 144 max|z| 3.12 max|z_d| 2.08 step_s 125.6
+STEP 39 converged 144 / 144 max|z| 2.68 max|z_d| 1.77 step_s 133.4
+STEP 40 converged 144 / 144 max|z| 2.64 max|z_d| 2.47 step_s 135.8
+STEP 41 converged 144 / 144 max|z| 3.59 max|z_d| 1.25 step_s 137.4
+STEP 42 converged 144 / 144 max|z| 2.76 max|z_d| 2.06 step_s 143.0
+STEP 43 converged 144 / 144 max|z| 4.94 max|z_d| 1.77 step_s 136.4
+STEP 44 converged 144 / 144 max|z| 3.55 max|z_d| 2.28 step_s 143.2
+STEP 45 converged 144 / 144 max|z| 3.84 max|z_d| 2.48 step_s 136.2
+STEP 46 converged 144 / 144 max|z| 3.56 max|z_d| 2.3 step_s 130.9
+STEP 47 converged 143 / 144 max|z| 3.31 max|z_d| 1.78 step_s 132.8
+STEP 48 converged 144 / 144 max|z| 4.31 max|z_d| 2.25 step_s 142.4
+STEP 49 converged 144 / 144 max|z| 2.43 max|z_d| 2.14 step_s 145.2
+STEP 50 converged 143 / 144 max|z| 2.88 max|z_d| 1.96 step_s 140.4
+STEP 51 converged 144 / 144 max|z| 3.49 max|z_d| 2.25 step_s 157.6
+STEP 52 converged 144 / 144 max|z| 3.04 max|z_d| 2.03 step_s 177.0
+STEP 53 converged 144 / 144 max|z| 3.4 max|z_d| 2.05 step_s 148.4
+STEP 54 converged 144 / 144 max|z| 2.56 max|z_d| 1.68 step_s 142.5
+STEP 55 converged 144 / 144 max|z| 3.71 max|z_d| 2.12 step_s 142.2
+STEP 56 converged 144 / 144 max|z| 3.22 max|z_d| 3.04 step_s 143.3
+STEP 57 converged 144 / 144 max|z| 2.86 max|z_d| 2.85 step_s 142.5
+STEP 58 converged 144 / 144 max|z| 2.99 max|z_d| 1.75 step_s 142.9
+STEP 59 converged 144 / 144 max|z| 2.23 max|z_d| 2.12 step_s 137.2
+STEP 60 converged 143 / 144 max|z| 3.38 max|z_d| 1.2 step_s 152.7
+STEP 61 converged 144 / 144 max|z| 2.31 max|z_d| 1.91 step_s 153.3
+STEP 62 converged 144 / 144 max|z| 3.4 max|z_d| 1.79 step_s 163.1
+STEP 63 converged 144 / 144 max|z| 3.53 max|z_d| 2.31 step_s 180.9
+STEP 64 converged 144 / 144 max|z| 3.07 max|z_d| 1.86 step_s 188.2
+STEP 65 converged 144 / 144 max|z| 3.32 max|z_d| 1.63 step_s 173.8
+STEP 66 converged 144 / 144 max|z| 2.79 max|z_d| 1.99 step_s 163.4
+STEP 67 converged 144 / 144 max|z| 2.56 max|z_d| 3.15 step_s 181.4
+STEP 68 converged 144 / 144 max|z| 2.78 max|z_d| 1.8 step_s 173.1
+STEP 69 converged 144 / 144 max|z| 3.07 max|z_d| 1.22 step_s 164.0
+STEP 70 converged 144 / 144 max|z| 3.5 max|z_d| 1.96 step_s 159.8
+STEP 71 converged 144 / 144 max|z| 2.89 max|z_d| 2.73 step_s 186.6
+STEP 72 converged 144 / 144 max|z| 2.25 max|z_d| 1.67 step_s 155.4
+STEP 73 converged 144 / 144 max|z| 2.71 max|z_d| 1.7 step_s 150.9
+STEP 74 converged 144 / 144 max|z| 2.88 max|z_d| 2.23 step_s 148.8
+STEP 75 converged 144 / 144 max|z| 5.44 max|z_d| 2.18 step_s 150.6
+STEP 76 converged 144 / 144 max|z| 2.74 max|z_d| 2.15 step_s 144.1
+STEP 77 converged 144 / 144 max|z| 4.18 max|z_d| 2.47 step_s 147.3
+STEP 78 converged 144 / 144 max|z| 3.18 max|z_d| 1.78 step_s 145.3
+STEP 79 converged 144 / 144 max|z| 2.95 max|z_d| 2.1 step_s 158.4
+STEP 80 converged 144 / 144 max|z| 3.39 max|z_d| 2.78 step_s 162.3
+STEP 81 converged 144 / 144 max|z| 4.77 max|z_d| 2.04 step_s 158.3
+STEP 82 converged 143 / 144 max|z| 2.56 max|z_d| 1.48 step_s 153.6
+STEP 83 converged 144 / 144 max|z| 2.72 max|z_d| 2.66 step_s 157.5
+STEP 84 converged 144 / 144 max|z| 2.56 max|z_d| 2.01 step_s 152.2
+STEP 85 converged 144 / 144 max|z| 3.28 max|z_d| 1.38 step_s 152.6
+STEP 86 converged 144 / 144 max|z| 2.63 max|z_d| 1.64 step_s 151.5
+STEP 87 converged 144 / 144 max|z| 2.88 max|z_d| 2.58 step_s 156.4
+STEP 88 converged 144 / 144 max|z| 2.76 max|z_d| 1.52 step_s 151.2
+STEP 89 converged 144 / 144 max|z| 3.97 max|z_d| 2.09 step_s 149.0
+STEP 90 converged 144 / 144 max|z| 2.58 max|z_d| 1.73 step_s 155.2
+STEP 91 converged 144 / 144 max|z| 3.01 max|z_d| 1.68 step_s 156.1
+STEP 92 converged 144 / 144 max|z| 3.39 max|z_d| 1.13 step_s 147.6
+STEP 93 converged 144 / 144 max|z| 3.22 max|z_d| 2.29 step_s 149.4
+STEP 94 converged 144 / 144 max|z| 3.24 max|z_d| 2.42 step_s 155.4
+STEP 95 converged 144 / 144 max|z| 3.2 max|z_d| 1.51 step_s 155.6
+STEP 96 converged 143 / 144 max|z| 2.85 max|z_d| 2.43 step_s 168.0
+STEP 97 converged 144 / 144 max|z| 3.15 max|z_d| 2.57 step_s 152.8
+STEP 98 converged 144 / 144 max|z| 3.15 max|z_d| 2.75 step_s 170.4
+STEP 99 converged 144 / 144 max|z| 3.17 max|z_d| 1.85 step_s 169.0
+Traceback (most recent call last):
+  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\run_p48_local.py", line 115, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\run_p48_local.py", line 102, in main
+    log_contract(mlflow, RunContract('thrml_simulator', 'remote_simulator+cpu_gpu_simulator', 'P48 hybrid IB2 T=100: PT+CF M3 cached sampler vs exact vs 10 IID replicates (steps 0-26 Modal, 27-99 local)',
+                         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 'loss = mean_j A_{S\\j} - A_S; logP~ = sum b s + sum J s s', '{-1,+1} spins; r(h=+1)', 'beta = 1; kappa ladder 1,.7,.5,.35,.25',
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 'gadget PT+CF (fast_pt.pt_cf_cached) 50 warm + 100 segments; IID M=1000 K=10; clip 5 + Adam .01 restored state; T=100 B=16', 48, 'WikiText-2 FIT pw2 (pw4_* only)',
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 '190k train / 10k dev (P38 split)', 'gadget k=2 43 spins, k=1 22 spins', 'one hybrid trajectory per seed; simulator + host CF move; no chip',
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 chain_count=32, burn_in=P.WARM, sample_count=P.N_SEG), {'verdict': verdict})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 18, in __init__
+  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_energy\tracking.py", line 46, in __post_init__
+    raise ValueError(f"Unknown device class: {self.device_class}")
+ValueError: Unknown device class: remote_simulator+cpu_gpu_simulator
+EXIT 1
