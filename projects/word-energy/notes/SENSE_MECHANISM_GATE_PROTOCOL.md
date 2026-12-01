@@ -3665,3 +3665,72 @@ Lengan OLD ialah rujukan deskriptif sahaja. Ia dijangka mengulangi bias P41: z̄
 ### 6. Keputusan pengguna
 
 "Draf sampler baharu"; "Pradaftar dan run" (30 November 2026). Status: **beku**.
+
+## Pindaan 44 — P44 (1 Disember 2026): kesetiaan trajektori hibrid IB2 dengan PT+CF, T = 8 (Modal; keputusan pengguna "Draf T=8 dalam bajet"; "Pradaftar dan run")
+
+Asas:
+- P40 `p40_mixing_fail` (`28bcb96`).
+- P41–P43: kernel betul, tetapi PT tidak menyeberang antara basin (`b9f0d12`, `4abd81f`).
+- P43 `p43_calibrated` (`b4ac976`): PT+CF dikalibrasi pada ketiga-tiga window sukar.
+
+### 1. Soalan
+
+[Inferens] Jika posterior datang daripada gadget **PT+CF** (THRML simulator ditambah langkah cluster-flip di host), adakah latihan IB2 atas window WikiText-2 FIT sebenar kekal dekat dengan trajektori exact? Ini diuji pada trajektori sebenar, bukan window terpilih post hoc.
+
+### 2. Dikekalkan daripada P40 (satu pemboleh ubah sahaja berubah)
+
+Semua elemen P40 berikut dikekalkan:
+- data pw2 (`pw4_*` sahaja), split 190k / 10k;
+- θ_s `IB2_{17,29,43}_start` dengan sha256 manifest P38;
+- Adam dipulihkan daripada 500 update, syarat R1 ≤ 1e-8;
+- B = 16, minibatch `SeedSequence([40, seed, t])`;
+- κ-ladder, C = 32, warm 200, N_SEG 1,000, dengan init `hinton_init`;
+- peraturan `converged` (R-hat ≤ 1.05, ESS ≥ 400);
+- K = 10 replikat IID, M = 1,000, `SeedSequence([40, 9, seed, k, t])`;
+- 6 arah audit daripada `SeedSequence([40, 99])`.
+
+**Satu-satunya perubahan sampler:** `pt_state` diganti dengan `run_p43.pt_cf`, iaitu satu cadangan CF bagi setiap cue, rung dan rantai selepas setiap segmen Gibbs.
+
+### 3. Perubahan lain
+
+1. **T = 8** (t = 0..7), atas sebab bajet. Minibatch P40 dikekalkan dengan sengaja supaya window sukar seed 17 (t5 w150, t6 w444) termasuk dalam ujian.
+2. **Kunci gadget:** `key(44)` di-fold dengan `(seed, t, pi)`; `rng` ialah `SeedSequence([44, seed, t, pi])`; RNG CF ialah `SeedSequence([44, seed, t, pi, 7])`.
+3. **Lengan exact dan IID** dikira semula secara lokal untuk T = 8.
+
+### 4. Ukuran dan keputusan (Bonferroni, α keseluruhan 0.01, dua hujung)
+
+- **Gate mixing t = 0:** 144 posterior. Jika mana-mana tidak converge, verdict `p44_mixing_fail` dan run berhenti.
+- **Ujian z posterior:** |z| ≤ **4.45** bagi setiap 3 × 8 × 48 = 1,152 posterior.
+- **Audit gradien:** 3 × 8 × 6 = 144 ujian, |z_d| ≤ **3.98**. kos(ĝ, g) direkod apabila ‖g‖ ≥ 1e-3.
+- **Kesetiaan:** d_hib ≤ 3 × median(d_k) bagi setiap seed, pada θ_8.
+- **Deskriptif sahaja:** z baris window sukar P40, kadar penerimaan CF, τ/ESS/R-hat, ΔL_dev, d_hib / median(d_k).
+
+**Urutan verdict:**
+1. `p44_invalid`: F1–F4, R1, Lean, integriti, atau pengawal kos gagal.
+2. `p44_mixing_fail`.
+3. `p44_bias`.
+4. `p44_fidelity_fail`.
+5. `p44_noisy` (kos < .9).
+6. `p44_pass`.
+
+Critic Opus dengan Lean, beserta placeholder Terra, dipanggil jika verdict bukan `p44_pass`.
+
+**Fixture:** F1 (`pw4_*` sahaja), F2 dan F3 (fixture P38), R1, F4 (trace bitwise lokal = Modal untuk satu window dengan PT+CF). **Lean:** `G3Linear` dan `P43ClusterFlip` diguna semula (exit 0, tanpa `sorry`); tiada tuntutan baharu.
+
+### 5. Kos
+
+[Ukur] P40 menggunakan 26,791 core-s untuk 1,728 posterior, iaitu ~15.5 s setiap satu.
+
+[Inferens] Hibrid 1,152 posterior × 15.5 s × 1.05–1.18 (tambahan masa CF) ≈ USD 0.97–1.09 pada kadar 3×; dengan F4 dan overhead ≈ **0.99–1.11**. Kumulatif ≈ 3.48 + 1.11 = **4.59**.
+
+**Pengawal kos:** sama seperti P40. Sebelum setiap langkah, unjuran dikira dengan p90 masa job. Run berhenti dengan `p44_invalid` jika unjuran kumulatif melebihi **USD 4.75**; langkah yang sudah siap direkod secara deskriptif.
+
+### 6. Rekod dan had
+
+- MLflow run `p44-fidelity`, `device_class` `remote_simulator`, `semcor_read=false`, `pw_eval_read=false`. Tag: CF ialah langkah host, bukan Gibbs asli; pada Z1 ia memerlukan host dalam gelung.
+- Had: satu trajektori hibrid setiap seed; 8 langkah; basin selain flip satu kluster cue tidak ditangani. Tidak menguji semantik, extro-sim, cip, atau k > 2.
+- Laptop mesti kekal hidup (~15–20 minit).
+
+### 7. Keputusan pengguna
+
+"Draf T=8 dalam bajet"; "Pradaftar dan run" (1 Disember 2026), termasuk kelulusan Modal ~USD 1.1. Status: **beku**.
