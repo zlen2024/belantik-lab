@@ -1,0 +1,7 @@
+2026/12/01 22:33:13 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+ADAM max|diff| 1.0408340855860843e-17
+JOB 01a23206-3953-7591-9840-9885505ca445
+
+RUN 029da9f873804af0b72773f357e18ae7
+P49 {"job_id": "01a23206-3953-7591-9840-9885505ca445", "status": "provisioning", "charged_total_usd": 0.0, "error": "ExtropicError: 500: database error", "summary": null, "info": null}
+EXIT 0

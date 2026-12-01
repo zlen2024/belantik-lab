@@ -1,0 +1,7 @@
+2026/12/01 22:34:57 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+ADAM max|diff| 1.0408340855860843e-17
+JOB 01a23207-d127-74f6-8d7f-d37d3253ff70
+
+RUN 0fc8495d7ec241f7987e63ce767f79fb
+P49 {"job_id": "01a23207-d127-74f6-8d7f-d37d3253ff70", "status": "failed", "charged_total_usd": 0.0004437315, "error": "JobFailed: we couldn't run your job \u2014 this is on us, not your code. Try again; if it keeps happening contact support with job 01a23207-d127-74f6-8d7f-d37d3253ff70.", "summary": null, "info": null}
+EXIT 0

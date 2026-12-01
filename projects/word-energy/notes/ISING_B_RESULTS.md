@@ -2476,3 +2476,11 @@ Pemanasan (kompilasi pertama setiap k): lama 5.4 / 6.9 s, baharu 0.9 / 1.4 s.
 - Penjimatan lanjut (gabungan rung, kunci dalam jit) akan memecahkan kesetaraan bitwise dan dikecualikan daripada P47.
 
 **Had:** bitwise dan masa diukur di laptop sahaja; F4 dalam run Modal seterusnya mesti memeriksa bitwise lokal = Modal untuk `pt_cf_cached`.
+
+## P49 (Pindaan 49, spec `543290f`): probe extro-sim L4 — tidak dapat dijalankan (kerosakan platform)
+
+[Ukur] Semakan lokal (Pindaan 49a): Adam tulisan tangan = optax ≤ 1.0e-17; satu langkah (27) melalui fungsi job dengan stub optax: 144/144 converged, max |z| 2.60, max |z_d| 3.10, 435.8 s di laptop.
+
+[Ukur] Dua job `l4` (`01a23206-3953-7591-9840-9885505ca445`, `01a23207-d127-74f6-8d7f-d37d3253ff70`) gagal sebelum kod berjalan dengan ralat platform `executor: failed to fetch input: artifact status 404 Not Found` (job pertama juga `500: database error` semasa menunggu). Diagnosis dua job `cpu` yang hanya memulangkan panjang input (1 KB dan 5.6 MB) gagal dengan ralat yang sama (`01a2320d-95d5-739a-914d-685ac8077db8`, `01a2320d-d9bf-7191-ba14-14a294972c47`), jadi puncanya bukan saiz input atau kod projek. Jumlah caj ≈ USD 0.0009; baki USD 1.59.
+
+[Inferens] Laluan extro-sim tidak tersedia pada masa ini; tiada data kelajuan L4. Mengikut panduan extro-sim, ralat platform yang berulang dilaporkan kepada sokongan dengan id job di atas. Tiada percubaan lanjut dibuat.

@@ -1,0 +1,9 @@
+{
+ "spec": "543290f",
+ "job_id": "01a23206-3953-7591-9840-9885505ca445",
+ "status": "provisioning",
+ "charged_total_usd": 0.0,
+ "error": "ExtropicError: 500: database error",
+ "wall_local_s": 32.22891369997524,
+ "adam_diff": 1.0408340855860843e-17
+}
