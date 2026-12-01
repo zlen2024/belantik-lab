@@ -1,0 +1,283 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-5m7tekRvXojAox1ISgk5pv
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_p48.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p43.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p48.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\f
+│   ast_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p42.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p41.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p40.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p38.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   23_common.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g1.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1g.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1gpt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5b_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5_thrml.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+└── ✓ Created Function remote_windows.
+2026/12/01 20:29:22 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+EXACT done
+IID done seed 17
+IID done seed 29
+IID done seed 43
+LOCAL {"spec_commit": "cef9e27", "F1": {"keys_read": ["pw4_center", "pw4_cues"], "ok": true}, "fixtures": {"F2_rel": 3.0531133177191805e-16, "F2_ok": true, "F3_cert_ok": true, "F3_tv_max": 3.333846740724561e-15, "F3_map_max": 6.661338147750939e-16, "F3_ok": true}, "lean": {"ok": true, "exit": [0, 0], "files": ["G3Linear.lean", "P43ClusterFlip.lean"]}, "R1_max_abs_diff": {"17": 8.32231505931702e-11, "29": 5.837159922084112e-11, "43": 2.966215190136623e-10}, "theta_start_sha256": {"17": "708dbbed1c18cd71e5e9b739f66071b46d355d173c07b5f3001cf072aec3667e", "29": "8e82d16688ae3753923982ac7b896fcae7bf89deeb16410ee3258b2399b4ffee", "43": "097dbac6139c89a844240ab57a18b71204b4cc79fcc8d4679a8a922b6f0d2638"}, "L0_dev": {"17": 7.087822212069796, "29": 7.08951365502425, "43": 7.078078131403716}, "dL_exact": {"25": {"17": 0.025773334071935494, "29": 0.02085460606652223, "43": 0.01870535531781936}, "50": {"17": 0.046183512846537766, "29": 0.043078289533361236, "43": 0.0447590263631108}, "75": {"17": 0.05761870587055462, "29": 0.06219946778804175, "43": 0.061378218555467434}, "100": {"17": 0.0647081029660832, "29": 0.07464204101619298, "43": 0.0712080611332242}}, "median_d_iid": {"25": {"17": 0.7744014413088092, "29": 0.7673729766595259, "43": 0.8229729270796416}, "50": {"17": 1.619995326047948, "29": 1.3986762420039303, "43": 1.42959183996496}, "75": {"17": 2.3758587544809324, "29": 2.2385237482221885, "43": 2.1753544373074463}, "100": {"17": 3.2086861592943765, "29": 3.164251379785285, "43": 2.8857882763689373}}, "dL_iid_mean": {"25": {"17": 0.025775430333022077, "29": 0.02090084874864555, "43": 0.01862107188698605}, "50": {"17": 0.04630818907436467, "29": 0.04337359228546474, "43": 0.04476077014615383}, "75": {"17": 0.05752903834739751, "29": 0.06231496805459465, "43": 0.06086125449652489}, "100": {"17": 0.06490253313260164, "29": 0.07473369723150816, "43": 0.07090029322131972}}, "local_ok": true}
+F4 {'equal': [True, True, True], 'ok': True}
+STEP 0 converged 144 / 144 max|z| 2.84 max|z_d| 1.75 cost_upper_cum 4.445 p90_job_s 39.1 mean_post_s 2.46
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+SSL connection is closed
+Stopping app - uncaught exception raised locally: AttributeError("'Connection' object has no attribute '_transport'").
+┌───────────────────── Traceback (most recent call last) ─────────────────────┐
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts/m │
+│ odal_p48.py:104 in main                                                     │
+│                                                                             │
+│   103 │   │   │   │   jobs += [(th, wins[a:a + P.WIN_PER_JOB], s, t, P.N_SE │
+│ > 104 │   │   │   res = list(remote_windows.starmap(jobs, return_exceptions │
+│   105 │   │   │   if bad:                                                   │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_utils\async_utils.py:858 in __iter__                  │
+│                                                                             │
+│    857 │   │   │   with Runner() as runner:                                 │
+│ >  858 │   │   │   │   yield from run_async_gen(runner, self._async_iterabl │
+│    859 │   │   except NestedEventLoops:                                     │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_utils\async_utils.py:958 in run_async_gen             │
+│                                                                             │
+│    957 │   │   │   else:                                                    │
+│ >  958 │   │   │   │   next_yield = runner.run(gen.asend(next_send))  # typ │
+│    959 │   │   except KeyboardInterrupt as e:                               │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\synchronicity\async_utils.py:82 in run                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\a │
+│ syncio\base_events.py:726 in run_until_complete                             │
+│                                                                             │
+│    725 │   │                                                                │
+│ >  726 │   │   return future.result()                                       │
+│    727                                                                      │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\synchronicity\async_utils.py:48 in wrapper_coro              │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_utils\async_utils.py:768 in asend                     │
+│                                                                             │
+│    767 │   │   self.iterated = True                                         │
+│ >  768 │   │   return await self.gen.asend(value)                           │
+│    769                                                                      │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\parallel_map.py:1063 in _starmap_async                 │
+│                                                                             │
+│   1062 │   _maybe_warn_about_wrap_exceptions("starmap.aio", wrap_returned_e │
+│ > 1063 │   async for output in _map_helper(                                 │
+│   1064 │   │   self,                                                        │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\parallel_map.py:1015 in _map_helper                    │
+│                                                                             │
+│   1014 │   ) as map_output_stream:                                          │
+│ > 1015 │   │   async for output in map_output_stream:                       │
+│   1016 │   │   │   yield output                                             │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_utils\async_utils.py:1132 in async_merge              │
+│                                                                             │
+│   1131 │   │   │   │   │   assert_type(item, ExceptionWrapper)              │
+│ > 1132 │   │   │   │   │   raise item.value                                 │
+│   1133                                                                      │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_utils\async_utils.py:1111 in producer                 │
+│                                                                             │
+│   1110 │   │   │   async with aclosing(generator) as stream:                │
+│ > 1111 │   │   │   │   async for item in stream:                            │
+│   1112 │   │   │   │   │   await queue.put(ValueWrapper(item))              │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_object.py:61 in wrapped                               │
+│                                                                             │
+│    60 │   │   async with aclosing(method(self, *args, **kwargs)) as stream: │
+│ >  61 │   │   │   async for item in stream:                                 │
+│    62 │   │   │   │   yield item                                            │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_functions.py:1992 in _map                             │
+│                                                                             │
+│   1991 │   │   │   ) as stream:                                             │
+│ > 1992 │   │   │   │   async for item in stream:                            │
+│   1993 │   │   │   │   │   yield item                                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\parallel_map.py:971 in _map_invocation_inputplane      │
+│                                                                             │
+│    970 │   ) as merged:                                                     │
+│ >  971 │   │   async for maybe_output in merged:                            │
+│    972 │   │   │   if maybe_output is not None:  # ignore None sentinels    │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_utils\async_utils.py:1132 in async_merge              │
+│                                                                             │
+│   1131 │   │   │   │   │   assert_type(item, ExceptionWrapper)              │
+│ > 1132 │   │   │   │   │   raise item.value                                 │
+│   1133                                                                      │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_utils\async_utils.py:1111 in producer                 │
+│                                                                             │
+│   1110 │   │   │   async with aclosing(generator) as stream:                │
+│ > 1111 │   │   │   │   async for item in stream:                            │
+│   1112 │   │   │   │   │   await queue.put(ValueWrapper(item))              │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\parallel_map.py:818 in check_lost_inputs               │
+│                                                                             │
+│    817 │   │   │   │   metadata = await client.get_input_plane_metadata(fun │
+│ >  818 │   │   │   │   response: api_pb2.MapCheckInputsResponse = await inp │
+│    819 │   │   │   │   │   request, metadata=metadata                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\_grpc_client.py:164 in direct                          │
+│                                                                             │
+│   163 │   │   self.wrapped_method.channel = await self.client._get_channel( │
+│ > 164 │   │   return await self.client._call_unary(self.wrapped_method, req │
+│   165                                                                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\client.py:611 in _call_unary                           │
+│                                                                             │
+│   610 │   │   coro = grpclib_method(request, timeout=timeout, metadata=meta │
+│ > 611 │   │   return await self._call_safely(coro, grpclib_method.name)     │
+│   612                                                                       │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\modal\client.py:561 in _call_safely                          │
+│                                                                             │
+│   560 │   │   │   │   request_task.set_name(readable_method)                │
+│ > 561 │   │   │   │   return await request_task                             │
+│   562 │   │   │   except asyncio.CancelledError:                            │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\client.py:912 in __call__                            │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\client.py:242 in send_message                        │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\client.py:211 in send_request                        │
+│                                                                             │
+│ C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib │
+│ \site-packages\grpclib\protocol.py:224 in get_peer                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+AttributeError: 'Connection' object has no attribute '_transport'
+EXIT 1

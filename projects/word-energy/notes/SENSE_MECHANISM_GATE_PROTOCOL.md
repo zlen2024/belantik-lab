@@ -3885,3 +3885,14 @@ Data pw2 (`pw4_*` sahaja), split 190k / 10k; θ_s `IB2_{17,29,43}_start` (sha256
 - Had: satu trajektori hibrid setiap seed; B = 16; tiada semantik; CF langkah host (laluan Z1 belum diuji); margin M3 nipis (jika `p48_bias`, critic mesti membezakan ralat kalibrasi M3 daripada bias); laptop mesti hidup ~1–1.5 jam.
 
 Status: **beku**.
+
+### Pindaan 48a (1 Disember 2026): retry dan resume pemandu P48 (pelaksanaan sahaja; keputusan pengguna "Tambah retry/resume")
+
+[Ukur] Cubaan 1 dihentikan kerana pengguna perlu balik (peringkat lokal, tiada job Modal). Cubaan 2 lulus F1–F4 (F4 `pt_cf_cached` lokal = Modal bitwise 3/3) dan langkah 0 (144/144 converged, max |z| 2.84, max |z_d| 1.75), kemudian gagal kerana sambungan rangkaian ke Modal terputus ("SSL connection is closed"). Log: `.p48_log_attempt1_stopped_user_left.txt`, `.p48_log_attempt2_network_ssl_closed.txt`.
+
+Perubahan pemandu `modal_p48.py` sahaja; **tiada perubahan saintifik** (data, kunci, sampler, ambang, gate, verdict kekal seperti Pindaan 48):
+1. **Retry:** jika panggilan Modal bagi sesuatu langkah gagal kerana ralat sambungan, seluruh langkah dihantar semula dengan kunci yang sama (hasil deterministik), sehingga 6 cubaan dengan jeda 60 s. Gagal selepas itu → run berhenti tanpa verdict (boleh disambung).
+2. **Resume:** keputusan bahagian lokal (exact, IID, fixture, θ_s, keadaan Adam) dan keadaan selepas setiap langkah (θ, keadaan Adam, baris, audit, checkpoint, saat jauh) disimpan secara atomik dalam `.p48_state/`, berkunci pada spec. Run yang disambung bermula dari langkah seterusnya. Pengoptimum dibina semula sebagai `clip_by_global_norm(5)` + Adam .01, sama seperti `restored_state`.
+3. **Perakaunan kos:** cubaan 2 yang hilang dicaj secara konservatif USD 0.10 (3×) ke dalam kumulatif; setiap langkah yang diulang kerana retry dicaj unjuran `n_job × p90` saat sebagai kos hilang. Pengawal 9.50 kekal.
+
+Status: **beku**.
