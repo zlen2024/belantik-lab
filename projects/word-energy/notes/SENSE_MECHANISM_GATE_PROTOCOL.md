@@ -3806,3 +3806,40 @@ Satu lengan **lulus** jika kedua-dua:
 - Had: ini bukan pengesahan latihan; setting yang dipilih mesti dipradaftar semula dalam run hibrid berasingan. Pemilihan lengan termurah merentas 4 lengan ialah pemilihan berbilang. θ daripada dua trajektori sahaja.
 
 Status: **beku**.
+
+## Pindaan 47 — P47 (1 Disember 2026): guna semula kompilasi JIT dalam PT+CF (lokal, Modal USD 0; keputusan pengguna "Draf guna semula JIT"; "Pradaftar dan run")
+
+Asas: P46 `p46_reduce_M3`, tetapi 150 segmen cuma 1.76× lebih pantas daripada 1,200. [Ukur] Profil cProfile satu panggilan `pt_cf` (sebelum spec ini, tanpa ubah kod): ~3.7 s kompilasi XLA berulang setiap posterior (12 kompilasi; panggilan pertama sesuatu proses ~7.2 s), kerana `pt_cf` membina `SpinNode`, `IsingEBM` dan closure `jax.jit` baharu setiap panggilan; overhead host ~8 ms setiap segmen; struktur tepi gadget sama merentas rung dan merentas window dengan k yang sama.
+
+### 1. Soalan
+
+Bolehkah PT+CF dipercepatkan dengan mengkompil sekali bagi setiap struktur graf, sambil menghasilkan trace yang **bitwise sama** dengan `run_p43.pt_cf`?
+
+### 2. Perubahan dibenarkan (fungsi baharu `scripts/fast_pt.py: pt_cf_cached`, antara muka sama)
+
+1. Cache mengikut struktur (k, senarai tepi gadget, blok): `SpinNode`, `Block` dan fungsi langkah `jax.jit(vmap(...))` dibina sekali; `bg`, `Jg` diberi sebagai input traced.
+2. `hinton_init` memakai nod dan blok yang sama dari cache supaya `eqx.filter_jit` tidak mengkompil semula.
+3. Pengurangan penukaran host↔device yang tidak mengubah urutan kunci RNG atau operasi.
+
+Perubahan yang mengubah urutan kunci (gabungan rung, split kunci dalam jit) dikecualikan.
+
+### 3. Ujian
+
+- **Kesetaraan (gate utama, mesti 100%):** 4 sasaran H dan 54 posterior S P46 (θ dibina semula seperti P46), pada setting M3 (50/100) dan R (200/1000), kunci P46 (`(46, lengan_idx, sasaran, 0)` untuk H, `(46, lengan_idx, 1000 + j)` untuk S). `x`, `L`, kadar swap dan kadar penerimaan CF daripada `pt_cf_cached` mesti bitwise sama dengan `pt_cf`. Jumlah **116 perbandingan**.
+- **Kelajuan:** purata saat setiap posterior bagi 54 posterior S pada M3, dalam satu proses, selepas satu panggilan pemanasan bagi setiap k untuk kedua-dua sampler; susunan bergilir (lama dahulu bagi j genap, baharu dahulu bagi j ganjil). Speedup = purata lama / purata baharu. **Gate: ≥ 2×.** Masa pemanasan dilaporkan berasingan; masa R deskriptif.
+
+### 4. Verdict
+
+1. `p47_invalid`: perbandingan tidak lengkap atau berganda (116 kunci unik `(setting, set, id)`), ralat, atau masa bukan finite.
+2. `p47_not_bitwise`: sekurang-kurangnya satu perbandingan berbeza; sampler lama dikekalkan dan kes berbeza dilaporkan.
+3. `p47_no_gain`: bitwise sama tetapi speedup < 2.
+4. `p47_faster`: bitwise sama dan speedup ≥ 2.
+
+Ujian unit: jadual `decide` fail-closed; cache k = 1 dan k = 2 berasingan. Lean: tiada tuntutan baharu (kesetaraan implementasi diperiksa bitwise).
+
+### 5. Kos, rekod, had
+
+- Lokal, Modal USD 0, ~20–30 minit. MLflow run `p47-jit-reuse`, `cpu_gpu_simulator`, `semcor_read=false`, `pw_eval_read=false`.
+- Had: bitwise di laptop tidak menjamin bitwise di Modal (F4 run Modal seterusnya akan memeriksa); masa diukur di laptop sahaja; kesan di Modal bergantung pada penggunaan semula kontena, tidak diuji di sini.
+
+Status: **beku**.
