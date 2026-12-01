@@ -3843,3 +3843,45 @@ Ujian unit: jadual `decide` fail-closed; cache k = 1 dan k = 2 berasingan. Lean:
 - Had: bitwise di laptop tidak menjamin bitwise di Modal (F4 run Modal seterusnya akan memeriksa); masa diukur di laptop sahaja; kesan di Modal bergantung pada penggunaan semula kontena, tidak diuji di sini.
 
 Status: **beku**.
+
+## Pindaan 48 — P48 (1 Disember 2026): latihan hibrid IB2 T = 100 dengan PT+CF M3 + cache (Modal; keputusan pengguna "Draf latihan panjang"; "Pradaftar dan run", termasuk kelulusan Modal ≤ USD 1.6)
+
+Asas: P44 `p44_pass` (T = 8); P46 `p46_reduce_M3` (setting mesti dipradaftar semula dalam run hibrid; ini run itu); P47 `p47_faster`; kritik Terra (gate titik akhir lemah, horizon pendek).
+
+### 1. Soalan
+
+Adakah latihan hibrid IB2 dengan PT+CF kekal dekat dengan trajektori exact sepanjang **100 update**, dengan sampler M3 (warm 50, N_SEG 100) dan `fast_pt.pt_cf_cached`?
+
+### 2. Dikekalkan daripada P44
+
+Data pw2 (`pw4_*` sahaja), split 190k / 10k; θ_s `IB2_{17,29,43}_start` (sha256 manifest P38); Adam dipulihkan (R1 ≤ 1e-8); B = 16, minibatch `SeedSequence([40, seed, t])` (t = 0..7 sama dengan P44); κ-ladder, C = 32, `hinton_init`, peraturan `converged`; K = 10 replikat IID (M = 1,000, `SeedSequence([40, 9, seed, k, t])`); 6 arah audit (`SeedSequence([40, 99])`).
+
+### 3. Perubahan
+
+1. **T = 100.**
+2. **Sampler:** `fast_pt.pt_cf_cached`, warm 50, N_SEG 100.
+3. **Kunci:** `key(48)` di-fold dengan `(seed, t, pi)`; `rng` `SeedSequence([48, seed, t, pi])`; RNG CF `SeedSequence([48, seed, t, pi, 7])`.
+4. **Job Modal:** 4 window (12 posterior) setiap job, 12 job setiap langkah.
+
+### 4. Ukuran dan keputusan (union bound gabungan α ≤ 0.02, E3)
+
+- **Gate mixing t = 0:** 144 posterior; jika mana-mana tidak converge, `p48_mixing_fail` dan berhenti.
+- **Ujian z posterior:** |z| ≤ **4.96** bagi setiap 3 × 100 × 48 = 14,400 posterior.
+- **Audit gradien:** |z_d| ≤ **4.54** bagi 3 × 100 × 6 = 1,800 ujian; kos(ĝ, g) ≥ .9 apabila ‖g‖ ≥ 1e-3; `audits_ok` (E5) dengan T = 100.
+- **Kesetiaan pada 4 checkpoint:** d_hib(t) ≤ 3 × median d_iid(t) bagi setiap seed dan setiap t ∈ {25, 50, 75, 100} (θ selepas t update).
+- **Deskriptif:** ΔL_dev pada checkpoint (exact / hibrid / purata IID), τ, ESS, R-hat, kadar CF, masa setiap posterior di Modal.
+
+**Urutan verdict:** `p48_invalid` (F1–F4, R1, Lean, integriti, `audits_ok`, pengawal kos) → `p48_mixing_fail` → `p48_bias` → `p48_fidelity_fail` (mana-mana checkpoint) → `p48_noisy` → `p48_pass`. Critic Opus dengan Lean dan placeholder Terra jika bukan `p48_pass`.
+
+**Fixture:** F1 (`pw4_*` sahaja); F2, F3 (fixture P38); R1; **F4** trace `pt_cf_cached` lokal = Modal bitwise pada satu window (3 posterior). Lean: `G3Linear`, `P43ClusterFlip` diguna semula (exit 0, tanpa `sorry`).
+
+### 5. Kos
+
+[Inferens] 14,400 posterior × ~1–2 s di Modal + permulaan kontena ≈ 16,000–30,000 core-s ≈ **USD 0.9–1.6 pada 3×**; kumulatif ≤ ~6.0. **Pengawal kos:** sebelum setiap langkah, unjuran dengan p90 masa job; berhenti dengan `p48_invalid` jika kumulatif melebihi **USD 9.50**. Masa dikira daripada masa dalam fungsi (konvensyen P40), yang tidak termasuk permulaan interpreter kontena; ini direkod sebagai had. Exact dan 30 trajektori IID dijalankan lokal (USD 0).
+
+### 6. Rekod dan had
+
+- MLflow run `p48-long-hybrid`, `remote_simulator`, tier hibrid `thrml_simulator+host_cluster_flip`, `semcor_read=false`, `pw_eval_read=false`. θ_100 hibrid disimpan lokal di `.p48_train/`, tidak dimuat naik.
+- Had: satu trajektori hibrid setiap seed; B = 16; tiada semantik; CF langkah host (laluan Z1 belum diuji); margin M3 nipis (jika `p48_bias`, critic mesti membezakan ralat kalibrasi M3 daripada bias); laptop mesti hidup ~1–1.5 jam.
+
+Status: **beku**.
