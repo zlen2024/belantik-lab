@@ -1,0 +1,36 @@
+# Log pendekatan port GPU
+
+Satu entri bagi setiap pendekatan. Entri lama **jangan dipadam**; tandakan status sahaja.
+
+Templat:
+
+```
+## A<n>: <nama ringkas>   [status: dicuba / ditolak / diterima / digantikan oleh A<m>]
+Tarikh, commit:
+Idea:
+Perubahan berbanding pt_cf_cached:
+Kesan pada urutan kunci RNG:
+Keputusan Tier A (bitwise CPU):
+Keputusan Tier B (GPU):
+Masa (rujuk BENCHMARKS.md):
+Isu Astra (rujuk ASTRA_REVIEW_LOG.md):
+Sebab diterima / ditolak:
+```
+
+---
+
+## A1: JAX scan + host random tape [status: digantikan oleh A2 dalam pembangunan]
+
+Tarikh: 2026-12-01; candidate hash `c685e54a66374e13f7575df279230d8d08e4ff565e58af96531cfcfeaeab428f` sebelum perubahan susulan. Idea: prajana NumPy CF/swap dalam urutan asal, kemudian jalankan Gibbs → CF → swap melalui `lax.scan`. RNG JAX displit mengikut urutan sampler rasmi. Tier A: belum lulus atau gagal; ujian parity sintetik dihentikan semasa kompilasi selepas ~2–3 min untuk mengelakkan gangguan pada mesin yang dikongsi. Ujian alias RNG sahaja lulus, tetapi penolakan alias itu sendiri menyempitkan antara muka. Tier B/C tidak dijalankan. Astra pusingan 1: **2.40/10**, enam isu dalam `ASTRA_REVIEW_LOG.md`; JIT semula setiap posterior dan nonfinite antara blocker/major. Belum diukur speedup.
+
+## A2: cache scan mengikut struktur [status: prototaip, belum diterima]
+
+Parameter/bias/tape ialah input dinamik, dengan cache kompilasi dan sokongan RNG alias menurut urutan kod. Astra semak SHA-256 `ea3d54963e45f086ce409b4a8d5dde1944f921afc0c977e1cc4444dfd5cab62e` dan memberi **3.35/10**; ujian input nonfinite lulus 1/1. Tiada bukti parity, kelajuan, Tier B atau Tier C. `ASTRA_REVIEW_LOG.md` merekod blocker.
+
+Susulan semakan: ujian sintetik A2 `SyntheticParity.test_aliased_generators` lulus (1 ujian, 204.232 s); ujian pertukaran struktur A/B/A, k=1/k=2 dan CF off juga lulus (118.692 s). Ini bukti terhad untuk fixture CPU, bukan pengganti 116 kes atau ujian GPU. Pengawal perbandingan bukan finite/dtype/signed-zero juga lulus. Lean komposisi invariant lulus secara bersyarat; butir dan aksiom dalam `CRITIC.md`. Tier A berjalan dan log kemajuannya ditulis sebagai `pass=false` selepas setiap kes untuk kekal fail-closed jika proses terganggu. Semua perubahan susulan belum disemak semula oleh Astra.
+
+Harness dikemas kini dengan diagnosis byte/indeks mismatch dan fingerprint output selepas proses Tier A bermula; proses sedia ada menggunakan versi harness yang telah dimuat tanpa tambahan ini. Ini tidak mengubah calon sampler atau aturan lulus; jika ada mismatch, ulang kes tersebut dengan harness baharu untuk menyiasatnya. Fingerprint sahaja tidak menunjukkan lokasi mismatch atau menggantikan fixture GPU. Dua ujian pengawal dan lokasi mismatch lulus.
+
+Keputusan akhir CPU 2026-12-02: `results/tier_a.json` lengkap, `valid=true`, `equal=116`, `pass=true`, proses exit 0; oracle maksimum `2.4424906541753444e-15`. Hash calon sama dengan versi A2 yang dinyatakan. Ini tidak merangkumi GPU, latihan atau semakan Astra susulan. Proses lama tidak menyimpan fingerprint bagi 116 kes, maka keputusan ini sahaja tidak menyediakan fingerprint CPU untuk dibandingkan secara offline dengan GPU.
+
+Susulan kritik pusingan 3: `src/swap_guard.py` membandingkan secara tepat koefisien residual tenaga gadget tolak logical merentas rung; `src/guarded_sampler.py` menolak ladder sebelum memanggil sampler jika syarat gagal. `python -m unittest gpu_port.tests.test_swap_guard gpu_port.tests.test_tier_a_guard -v` lulus 4 ujian, termasuk ladder toy k=1/k=2, perubahan coupling auxiliary dan wrapper yang tidak memanggil sampler apabila input invalid. Guard/wrapper ini tidak disertakan dalam 116 panggilan yang sudah selesai, tidak membuktikan pelaksanaan swap dan belum diintegrasikan ke latihan.
