@@ -3734,3 +3734,22 @@ Critic Opus dengan Lean, beserta placeholder Terra, dipanggil jika verdict bukan
 ### 7. Keputusan pengguna
 
 "Draf T=8 dalam bajet"; "Pradaftar dan run" (1 Disember 2026), termasuk kelulusan Modal ~USD 1.1. Status: **beku**.
+
+## Pindaan 45 — P45 (1 Disember 2026): erratum P40–P44 dan pengetatan fail-closed (lokal, USD 0; tindakan semakan Terra/Astra `notes/TERRA_P42_P44_REVIEW.md`; keputusan pengguna "Draf erratum + ujian"; "Pradaftar dan run")
+
+Erratum ini **tidak mengubah verdict sejarah**. Ia membetulkan pernyataan spec dan mengetatkan fungsi `decide` untuk run masa depan.
+
+- **E3 (α, P40 dan P44).** "α keseluruhan 0.01" dibetulkan: setiap keluarga (posterior, gradien) diberi α 0.01, jadi jaminan union bound gabungan ialah **≤ 0.02**, dengan andaian z normal dan terkalibrasi. Ambang 4.53/4.07 (P40) dan 4.45/3.98 (P44) kekal.
+- **E4 (`run_p43.decide`).** Urutan semakan menjadi: (1) fixture serta tepat 90 ujian invarians yang unik dan finite; (2) invarians, |z| ≤ 3.86, jika gagal `p43_not_invariant`; (3) barulah tepat 160 baris B dengan kunci `(target, k, arm)` unik dan z finite. Sebelum ini kegagalan A memberi `p43_invalid` kerana B dilangkau.
+- **E5 (`run_p40.decide`, `run_p44.decide`).** `audits_ok(audits, T)` diwajibkan: tepat 3 × T audit dengan kunci `(seed, t)` unik, setiap satu 6 `z_d` finite, `g_norm` dan `cos` finite. Jika gagal, verdict `*_invalid`.
+- **E6 (`run_p42.decide`).** Tepat 184 ujian dengan kunci `(target, stage, rung, stat)` unik diwajibkan; jika tidak, `p42_invalid`.
+- **E7 (P44 §2).** "Satu pemboleh ubah sahaja berubah" dibetulkan: PT → PT+CF ialah satu-satunya perubahan sampler, tetapi T (12 → 8) dan kunci gadget (key(40) → key(44)) turut berubah. P44 bukan perbandingan berpasangan dengan P40 pada θ yang sama.
+- **E8 (P43 "crossings").** Angka ini mengira perubahan label basin slot sejuk, termasuk akibat swap; ia bukan lintasan satu replika. Deskriptif sahaja.
+
+**Ujian regresi:**
+- P43: 90 ujian dengan satu z 4.0 dan B kosong → `p43_not_invariant`; 89 ujian → `p43_invalid`; baris B berganda → `p43_invalid`.
+- P40/P44: audit kosong, berganda, 5 `z_d`, `g_norm` atau `cos` NaN → `*_invalid`.
+- P42: 183 ujian → `p42_invalid`.
+- **Sejarah:** `decide` baharu dijalankan semula atas `.p40/.p42/.p43/.p44_results.json` mesti memberi `p40_mixing_fail`, `p42_invariant`, `p43_calibrated`, `p44_pass`. Jika ada yang berubah, berhenti dan laporkan tanpa membaiki.
+
+Tiada run baharu, tiada MLflow run, kos USD 0. Status: **beku**.
