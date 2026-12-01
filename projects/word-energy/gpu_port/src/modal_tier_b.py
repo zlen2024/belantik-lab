@@ -12,7 +12,8 @@ import time
 
 import modal
 
-ROOT = Path(__file__).resolve().parents[2]
+_PARENTS = Path(__file__).resolve().parents
+ROOT = _PARENTS[2] if len(_PARENTS) > 2 else Path('/root')       # inside the container the file sits at /root/modal_tier_b.py
 PINS = ['jax[cuda12]==0.12.0.1', 'numpy==2.5.4', 'optax==0.2.9', 'thrml==0.1.4', 'equinox==0.13.8', 'jaxtyping==0.3.11', 'scipy==1.18.1']
 GPU, CPU, MEM_MB = 'T4', 2.0, 8192
 RATE_NOMINAL = 0.000150 + CPU*0.0000131 + (MEM_MB/1024)*0.00000222                    # USD / s, Modal pricing page (read 2026-12-02)
@@ -73,7 +74,13 @@ def _cases(subset):
         pick = ['M3_H_0', 'M3_S_0', 'M3_S_1', 'R_H_0']
         cases = [c for n in pick for c in cases if c['name'] == n]
     elif subset == 'full':
-        cases.sort(key=lambda c: (c['n'] > 100, c['name']))         # M3 first, then R
+        cases.sort(key=lambda c: (c['n'] > 100, c['name']))         # M3 first, then R, then the 144-posterior P48 step (benchmark, also bitwise-checked)
+        from bench_ref import bench_cases
+        bthetas, bcases = bench_cases(); bench = json.loads((ROOT/'gpu_port'/'results'/'cpu_bench.json').read_text(encoding='utf-8'))
+        refs = {r['name']: r['ref_hashes'] for r in bench['rows']}
+        for k, v in bthetas.items():
+            thetas[k] = v
+        cases += [dict(c, ref_hashes=refs[c['name']]) for c in bcases]
     used = {c['theta_key'] for c in cases}
     return {k: v for k, v in thetas.items() if k in used}, cases
 

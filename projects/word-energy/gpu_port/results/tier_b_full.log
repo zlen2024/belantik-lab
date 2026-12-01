@@ -1,0 +1,16 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-3rCu2Ungqy6LsuyYTEGeL8
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\gpu_port\
+│   src\modal_tier_b.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\gpu_port\
+│   src
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts
+└── ✓ Created Function gpu_job.
+2026/12/02 07:23:15 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.

@@ -1,0 +1,86 @@
+{
+ "info": {
+  "backend": "gpu",
+  "devices": [
+   "gpu:Tesla T4"
+  ],
+  "nvidia_smi": "Tesla T4, 620.70.06, 15360 MiB",
+  "jax": "0.12.0.1",
+  "versions": {
+   "jaxlib": "0.12.0.1",
+   "jax-cuda12-plugin": "0.12.0.1",
+   "jax-cuda12-pjrt": "0.12.0.1",
+   "nvidia-cuda-runtime-cu12": "12.9.79",
+   "nvidia-cudnn-cu12": "9.28.1.4",
+   "thrml": "0.1.4",
+   "numpy": "2.5.4",
+   "scipy": "1.18.1"
+  }
+ },
+ "rows": [
+  {
+   "name": "M3_H_0",
+   "equal": true,
+   "seconds": 8.678137694,
+   "cold": true,
+   "k": 1,
+   "segments": 150,
+   "hashes": {
+    "cold_h": "f06360089741682807addb59dbe4d4e7995a39dd2ee116842ca4cdc28df3cb2e",
+    "logical_spins": "982c4122ed45f3481a9a2db4b00b355dd1a720656560c195117c8abb7623eeab",
+    "acceptance_rates": "cc825acbcc64cbb4facaca5fca889e9ae1e43c4d14c90802bc8e07e1e9f23cd8"
+   }
+  },
+  {
+   "name": "M3_S_0",
+   "equal": true,
+   "seconds": 0.6663946960000011,
+   "cold": false,
+   "k": 1,
+   "segments": 150,
+   "hashes": {
+    "cold_h": "b3a6105083cadb5930316cc6f3bbbdedb3679fcd8692677def2548bba4990eb1",
+    "logical_spins": "858759b740c2ea72a68ee5fcb7e4cfc87d749b4696c7c334884a7cd283a7bb6d",
+    "acceptance_rates": "5165006e893f6a9448fec32bdcb0240748a5b05f11bb407790e58502f347e19c"
+   }
+  },
+  {
+   "name": "M3_S_1",
+   "equal": true,
+   "seconds": 0.5617840560000005,
+   "cold": false,
+   "k": 1,
+   "segments": 150,
+   "hashes": {
+    "cold_h": "f329f8b7e51b4fd9b10b9715ea8a39636d51427454f3148b2baab7a2b753be27",
+    "logical_spins": "1f982236371d3ade3eb1e519936a2f23e34c3d8554dfbe112d7a339ea4e0d9f8",
+    "acceptance_rates": "1635bb0c83991513b4a36e0d0044f4d13e01de826b4fd4a96083a03ee94866bc"
+   }
+  },
+  {
+   "name": "R_H_0",
+   "equal": true,
+   "seconds": 12.533791230000002,
+   "cold": true,
+   "k": 1,
+   "segments": 1200,
+   "hashes": {
+    "cold_h": "f70a6fbc784c27cd9579a22ebd4be10e74c4dcf0099bb819dc3e24ed0249daf3",
+    "logical_spins": "086fe89ecade6839d445407f51cc8fdfcd1839fbf50e0c6c7d42eb145486861d",
+    "acceptance_rates": "4e806e9d15a512348711f87fff9bdc48454274b49ce6cd7cd5578fe232abb303"
+   }
+  }
+ ],
+ "partial": false,
+ "elapsed_s": 32.637570457,
+ "devices_after": [
+  "cuda:0"
+ ],
+ "subset": "smoke",
+ "budget_s": 150.0,
+ "wall_local_s": 45.11948890000349,
+ "rate_nominal_usd_s": 0.00019396,
+ "rate_upper_usd_s": 0.00028188,
+ "cost_nominal_usd": 0.006330383165839721,
+ "cost_upper_usd": 0.00919987836041916
+}
