@@ -3753,3 +3753,56 @@ Erratum ini **tidak mengubah verdict sejarah**. Ia membetulkan pernyataan spec d
 - **Sejarah:** `decide` baharu dijalankan semula atas `.p40/.p42/.p43/.p44_results.json` mesti memberi `p40_mixing_fail`, `p42_invariant`, `p43_calibrated`, `p44_pass`. Jika ada yang berubah, berhenti dan laporkan tanpa membaiki.
 
 Tiada run baharu, tiada MLflow run, kos USD 0. Status: **beku**.
+
+## Pindaan 46 — P46 (1 Disember 2026): panjang minimum PT+CF (warm, N_SEG) yang masih dikalibrasi (lokal, Modal USD 0; keputusan pengguna "Draf N_SEG lokal"; "Pradaftar dan run")
+
+Asas: P44 `p44_pass` dengan τ ≤ 2.8 dan ESS minimum 11,572, sedangkan `converged` cuma perlukan ESS ≥ 400. Masa job Modal hampir berkadar dengan warm + N_SEG.
+
+### 1. Soalan
+
+Apakah (warm, N_SEG) terkecil yang masih memberi posterior PT+CF dikalibrasi dan `converged`, sama ada dari `hinton_init` yang buruk (window sukar) atau pada posterior latihan sebenar?
+
+### 2. Lengan
+
+Semua PT+CF (`run_p43.pt_cf`, CF hidup), C = 32, κ-ladder sama, init `hinton_init`:
+
+| Lengan | warm | N_SEG | Segmen |
+|---|---|---|---|
+| R (rujukan) | 200 | 1,000 | 1,200 |
+| M1 | 100 | 300 | 400 |
+| M2 | 50 | 200 | 250 |
+| M3 | 50 | 100 | 150 |
+
+Kunci: `key(46)` di-fold dengan `(lengan_idx, sasaran, k)` untuk set H dan `(lengan_idx, 1000 + j)` untuk set S; `rng` `SeedSequence` dengan laluan yang sama; RNG CF menambah 7 di hujung laluan.
+
+### 3. Sasaran (hanya `pw4_*`)
+
+1. **Set H:** T1, T2, T3, C0 daripada P43 (`run_p41.reconstruct`, `run_p41.targets`), θ P40 seed 17 dibina semula. 20 kunci setiap sasaran setiap lengan.
+2. **Set S:** 48 baris dipilih tanpa ganti dengan `SeedSequence([46])` daripada 1,146 baris P44 bukan-sukar (disusun mengikut `(seed, t, post)`), ditambah 6 baris window sukar P44 = **54 posterior**. θ_t hibrid P44 dibina semula secara deterministik daripada min yang dilog (seperti P41). Satu kunci setiap posterior setiap lengan.
+
+### 4. Peraturan beku
+
+Satu lengan **lulus** jika kedua-dua:
+- **H:** bagi setiap sasaran, |z̄| ≤ 3/√20 = **0.67**, setiap |z| ≤ **3.84** (Bonferroni atas 80), dan 20/20 `converged`.
+- **S:** semua 54 `converged`, setiap |z| ≤ **3.74** (`norm.isf(.005/54)`; draf menyebut ≈ 3.89 sebagai anggaran, nilai tepat dibekukan di sini), dan |z̄| ≤ 3/√54 = **0.41**.
+
+**Verdict:**
+1. `p46_invalid`: fixture gagal, baris tidak lengkap atau berganda (H: 4 × 4 × 20 = 320 kunci unik `(lengan, sasaran, k)`; S: 4 × 54 = 216 kunci unik `(lengan, j)`), nilai bukan finite, atau lengan R gagal.
+2. `p46_reduce_<lengan>`: lengan termurah yang lulus dengan syarat semua lengan lebih mahal juga lulus (berjalan R → M1 → M2 → M3 dan berhenti pada kegagalan pertama).
+3. `p46_keep_default`: hanya R lulus.
+
+### 5. Fixture
+
+- **F1:** θ P40 (t5, t6) dan θ P44 (setiap seed, t = 0..7) yang dibina semula memberi oracle sama dengan yang dilog, ≤ 1e-12; hanya `pw4_center`, `pw4_cues` dibaca.
+- **F2:** fungsi pensampelan P46, dengan kunci P43 `(43, 1, 0)` dan warm 200 + N_SEG 1,000, menghasilkan semula baris CF P43 sasaran 1, k 0 (`mean` sama tepat).
+- **F3:** jadual `decide` P46 diuji fail-closed dalam `tests/test_p46.py`.
+- **Lean:** tiada tuntutan baharu yang boleh diformalkan; kesahihan CF dan komposisi sudah dibuktikan (`P43ClusterFlip`, audit Terra). P46 ialah soalan empirikal tentang mixing dan masa.
+
+**Deskriptif:** masa setiap run, ESS, τ, R-hat, kadar penerimaan CF, pecahan basin B berbanding exact pada set H.
+
+### 6. Kos, rekod, had
+
+- Lokal sahaja, Modal USD 0, ~50 minit. MLflow run `p46-nseg`, `execution_tier` thrml_simulator, `device_class` cpu_gpu_simulator, `semcor_read=false`, `pw_eval_read=false`.
+- Had: ini bukan pengesahan latihan; setting yang dipilih mesti dipradaftar semula dalam run hibrid berasingan. Pemilihan lengan termurah merentas 4 lengan ialah pemilihan berbilang. θ daripada dua trajektori sahaja.
+
+Status: **beku**.
