@@ -1,0 +1,14 @@
+2026/12/01 09:58:00 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+F1 {"diff_p40": 7.771561172376096e-16, "diff_p44": 2.4424906541753444e-15, "keys_read": ["pw4_center", "pw4_cues"], "ok": true}
+F2 {"mean": 0.40775000000000006, "p43_mean": 0.40775000000000006, "ok": true}
+ARM R H done 1360 s
+ARM R {"pass": true, "H": {"0": true, "1": true, "2": true, "3": true}, "S": true, "zbar_H": {"0": 0.257, "1": -0.108, "2": -0.106, "3": 0.155}, "max_z_S": 3.45, "zbar_S": -0.248, "conv": 134, "min_ess": 16058, "sec_mean": 14.3}
+ARM M1 H done 2668 s
+ARM M1 {"pass": true, "H": {"0": true, "1": true, "2": true, "3": true}, "S": true, "zbar_H": {"0": 0.054, "1": -0.127, "2": -0.158, "3": 0.19}, "max_z_S": 3.27, "zbar_S": 0.198, "conv": 134, "min_ess": 5485, "sec_mean": 8.96}
+ARM M2 H done 3812 s
+ARM M2 {"pass": true, "H": {"0": true, "1": true, "2": true, "3": true}, "S": true, "zbar_H": {"0": 0.43, "1": -0.454, "2": -0.045, "3": -0.066}, "max_z_S": 3.11, "zbar_S": 0.273, "conv": 134, "min_ess": 3265, "sec_mean": 8.62}
+ARM M3 H done 4921 s
+ARM M3 {"pass": true, "H": {"0": true, "1": true, "2": true, "3": true}, "S": true, "zbar_H": {"0": -0.217, "1": 0.085, "2": -0.509, "3": 0.274}, "max_z_S": 2.28, "zbar_S": 0.15, "conv": 134, "min_ess": 1644, "sec_mean": 8.14}
+RUN_ID a3c7c919dc894690b05425db4f4e56f1
+VERDICT p46_reduce_M3 {"R": true, "M1": true, "M2": true, "M3": true} {"R": {"pass": true, "seconds_mean": 14.295356238059092, "max_abs_z_H": 2.833765300929702, "max_abs_z_S": 3.4507665159353773, "zbar_S": -0.24758436918818952, "n_conv": 134, "min_ess": 16057.627710429373}, "M1": {"pass": true, "seconds_mean": 8.955054850746276, "max_abs_z_H": 3.102017179139488, "max_abs_z_S": 3.272402774208656, "zbar_S": 0.1976397861503494, "n_conv": 134, "min_ess": 5485.264535826052}, "M2": {"pass": true, "seconds_mean": 8.62176074850618, "max_abs_z_H": 2.7975711196219746, "max_abs_z_S": 3.110417795807084, "zbar_S": 0.27276117873211425, "n_conv": 134, "min_ess": 3265.167804956349}, "M3": {"pass": true, "seconds_mean": 8.14184605522705, "max_abs_z_H": 3.6564746190093174, "max_abs_z_S": 2.279288861225708, "zbar_S": 0.1498685347080133, "n_conv": 134, "min_ess": 1643.6086104559924}}
+EXIT 0

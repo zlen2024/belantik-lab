@@ -2426,3 +2426,30 @@ Daripada tindakan tunggal semakan Terra/Astra (`notes/TERRA_P42_P44_REVIEW.md`).
 - **Ujian regresi** [Ukur]: kes kegagalan baharu dalam `tests/test_p40.py`, `test_p42.py`, `test_p43.py`, `test_p44.py`. Satu kes lama berubah mengikut spec: audit `z_d` NaN kini `p44_invalid` (dahulu `p44_bias`).
 - **Verdict sejarah** [Ukur], `tests/test_p45_history.py`: `decide` baharu atas artifak yang dirakam memberi `p40_mixing_fail`, `p42_invariant`, `p43_calibrated`, `p44_pass`, sama seperti yang direkod. Semua audit P40 (36) dan P44 (24) lulus `audits_ok`.
 - Semua ujian P38–P45 lulus.
+
+## P46 (Pindaan 46, spec `fa4d744`): panjang minimum PT+CF — `p46_reduce_M3`
+
+Kod `d03b12b`. MLflow run `a3c7c919dc894690b05425db4f4e56f1` (`p46-nseg`, lokal `cpu_gpu_simulator`). Masa dinding 90 minit. Modal USD 0.
+
+**Fixture** [Ukur]:
+- F1: θ P40 (t5/t6) dan θ P44 (3 seed × t = 0..7) yang dibina semula memberi oracle sama, ≤ 2.4e-15; hanya `pw4_center` dan `pw4_cues` dibaca.
+- F2: baris CF P43 (sasaran 1, k 0) dihasilkan semula tepat (mean .40775).
+
+**Keputusan** [Ukur]: semua lengan PT+CF bermula dari `hinton_init`; setiap lengan 80 run H + 54 run S, semua 134 `converged`.
+
+| Lengan (warm/N_SEG) | z̄ H: C0 / T1 / T2 / T3 (had .67) | max \|z\| H (3.84) | max \|z\| S (3.74) | z̄ S (.41) | min ESS | max R-hat | s/run | Lulus |
+|---|---|---|---|---|---|---|---|---|
+| R 200/1000 | +.26 / −.11 / −.11 / +.16 | 2.83 | 3.45 | −.25 | 16,058 | 1.0006 | 14.3 | ya |
+| M1 100/300 | +.05 / −.13 / −.16 / +.19 | 3.10 | 3.27 | +.20 | 5,485 | 1.0018 | 9.0 | ya |
+| M2 50/200 | +.43 / −.45 / −.05 / −.07 | 2.80 | 3.11 | +.27 | 3,265 | 1.0033 | 8.6 | ya |
+| M3 50/100 | −.22 / +.09 / −.51 / +.27 | **3.66** | 2.28 | +.15 | 1,644 | 1.0067 | 8.1 | ya |
+
+Pecahan basin B pada set H sepadan dengan jisim exact bagi semua lengan (contohnya T1 .0312–.0317 berbanding .0315; T3 M3 .0038 berbanding .0034).
+
+[Inferens]
+- Dengan CF, warm 50 cukup untuk pulih daripada `hinton_init` pada window sukar, dan 100 segmen sampel masih memberi z terkalibrasi.
+- **Penjimatan masa jauh lebih kecil daripada jangkaan:** 150 segmen (M3) cuma 1.76× lebih pantas berbanding 1,200 segmen (R), iaitu 8.1 s berbanding 14.3 s. Kira-kira ~7 s setiap run ialah overhead tetap (pembinaan ladder dan kompilasi JIT THRML bagi setiap posterior), bukan sampling. Anggaran draf "T = 12 penuh ≈ USD 0.3" **salah**; dengan M3 ia lebih kurang USD 0.8 pada 3×.
+- Tuas kos seterusnya ialah overhead tetap itu (contohnya kompilasi sekali bagi setiap struktur graf dengan parameter sebagai input traced), bukan panjang rantai.
+- Margin M3 nipis: max |z| H 3.66 berbanding had 3.84, dan z̄ T2 −.51 berbanding .67. M2 mempunyai margin lebih selesa dengan masa hampir sama (8.6 s). Ini pemerhatian sahaja; verdict beku tetap `p46_reduce_M3`.
+
+**Had:** bukan pengesahan latihan; setting dipilih daripada 4 lengan (pemilihan berbilang) dan mesti dipradaftar semula dalam run hibrid; θ daripada dua trajektori sahaja; masa diukur pada laptop, bukan Modal.
