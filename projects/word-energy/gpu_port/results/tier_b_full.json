@@ -21,7 +21,7 @@
   {
    "name": "M3_H_0",
    "equal": true,
-   "seconds": 8.765259766999998,
+   "seconds": 9.507696614,
    "cold": true,
    "k": 1,
    "segments": 150,
@@ -34,7 +34,7 @@
   {
    "name": "M3_H_1",
    "equal": true,
-   "seconds": 9.465266583000002,
+   "seconds": 8.586263525,
    "cold": true,
    "k": 2,
    "segments": 150,
@@ -47,7 +47,7 @@
   {
    "name": "M3_H_2",
    "equal": true,
-   "seconds": 0.5283881669999992,
+   "seconds": 0.13863201899999922,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -60,7 +60,7 @@
   {
    "name": "M3_H_3",
    "equal": true,
-   "seconds": 0.5986781940000014,
+   "seconds": 0.20309702800000196,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -73,7 +73,7 @@
   {
    "name": "M3_S_0",
    "equal": true,
-   "seconds": 0.5490790220000008,
+   "seconds": 0.12809394399999974,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -86,7 +86,7 @@
   {
    "name": "M3_S_1",
    "equal": true,
-   "seconds": 0.5362489199999985,
+   "seconds": 0.12787491699999975,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -99,7 +99,7 @@
   {
    "name": "M3_S_10",
    "equal": true,
-   "seconds": 0.6078622719999984,
+   "seconds": 0.20141857099999783,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -112,7 +112,7 @@
   {
    "name": "M3_S_11",
    "equal": true,
-   "seconds": 0.5097062390000033,
+   "seconds": 0.1251453030000036,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -125,7 +125,7 @@
   {
    "name": "M3_S_12",
    "equal": true,
-   "seconds": 0.5310626950000028,
+   "seconds": 0.1272694100000038,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -138,7 +138,7 @@
   {
    "name": "M3_S_13",
    "equal": true,
-   "seconds": 0.5346100539999981,
+   "seconds": 0.12765089399999852,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -151,7 +151,7 @@
   {
    "name": "M3_S_14",
    "equal": true,
-   "seconds": 0.5705203349999977,
+   "seconds": 0.12456441700000198,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -164,7 +164,7 @@
   {
    "name": "M3_S_15",
    "equal": true,
-   "seconds": 0.5984504999999984,
+   "seconds": 0.19822708000000233,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -177,7 +177,7 @@
   {
    "name": "M3_S_16",
    "equal": true,
-   "seconds": 0.5297169279999991,
+   "seconds": 0.12426104800000104,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -190,7 +190,7 @@
   {
    "name": "M3_S_17",
    "equal": true,
-   "seconds": 0.5285407630000023,
+   "seconds": 0.1254666159999971,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -203,7 +203,7 @@
   {
    "name": "M3_S_18",
    "equal": true,
-   "seconds": 0.5265144030000002,
+   "seconds": 0.12773060499999644,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -216,7 +216,7 @@
   {
    "name": "M3_S_19",
    "equal": true,
-   "seconds": 0.5687386090000004,
+   "seconds": 0.1271108220000059,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -229,7 +229,7 @@
   {
    "name": "M3_S_2",
    "equal": true,
-   "seconds": 0.6202418989999998,
+   "seconds": 0.19824801300000416,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -242,7 +242,7 @@
   {
    "name": "M3_S_20",
    "equal": true,
-   "seconds": 0.5100594029999996,
+   "seconds": 0.1263976239999991,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -255,7 +255,7 @@
   {
    "name": "M3_S_21",
    "equal": true,
-   "seconds": 0.5826507820000018,
+   "seconds": 0.19774160300000432,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -268,7 +268,7 @@
   {
    "name": "M3_S_22",
    "equal": true,
-   "seconds": 0.5085694919999995,
+   "seconds": 0.12447376299999746,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -281,7 +281,7 @@
   {
    "name": "M3_S_23",
    "equal": true,
-   "seconds": 0.5911741820000032,
+   "seconds": 0.19833354699999717,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -294,7 +294,7 @@
   {
    "name": "M3_S_24",
    "equal": true,
-   "seconds": 0.524354105999997,
+   "seconds": 0.12406363299999867,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -307,7 +307,7 @@
   {
    "name": "M3_S_25",
    "equal": true,
-   "seconds": 0.5717838369999981,
+   "seconds": 0.12690462799999835,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -320,7 +320,7 @@
   {
    "name": "M3_S_26",
    "equal": true,
-   "seconds": 0.5240263920000032,
+   "seconds": 0.12676062400000632,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -333,7 +333,7 @@
   {
    "name": "M3_S_27",
    "equal": true,
-   "seconds": 0.5785125079999958,
+   "seconds": 0.19925894500000396,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -346,7 +346,7 @@
   {
    "name": "M3_S_28",
    "equal": true,
-   "seconds": 0.5945756979999999,
+   "seconds": 0.19766943399999803,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -359,7 +359,7 @@
   {
    "name": "M3_S_29",
    "equal": true,
-   "seconds": 0.5830406700000026,
+   "seconds": 0.20302652699999868,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -372,7 +372,7 @@
   {
    "name": "M3_S_3",
    "equal": true,
-   "seconds": 0.512350988999998,
+   "seconds": 0.12748886400000004,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -385,7 +385,7 @@
   {
    "name": "M3_S_30",
    "equal": true,
-   "seconds": 0.5093094380000025,
+   "seconds": 0.12592296100000056,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -398,7 +398,7 @@
   {
    "name": "M3_S_31",
    "equal": true,
-   "seconds": 0.5062056239999961,
+   "seconds": 0.1267394280000005,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -411,7 +411,7 @@
   {
    "name": "M3_S_32",
    "equal": true,
-   "seconds": 0.5094116260000092,
+   "seconds": 0.12600970399999767,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -424,7 +424,7 @@
   {
    "name": "M3_S_33",
    "equal": true,
-   "seconds": 0.5365203180000009,
+   "seconds": 0.12432892100000004,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -437,7 +437,7 @@
   {
    "name": "M3_S_34",
    "equal": true,
-   "seconds": 0.5114484249999975,
+   "seconds": 0.12747628399999655,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -450,7 +450,7 @@
   {
    "name": "M3_S_35",
    "equal": true,
-   "seconds": 0.5061582569999956,
+   "seconds": 0.12503172699999965,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -463,7 +463,7 @@
   {
    "name": "M3_S_36",
    "equal": true,
-   "seconds": 0.5889984119999951,
+   "seconds": 0.1992478439999985,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -476,7 +476,7 @@
   {
    "name": "M3_S_37",
    "equal": true,
-   "seconds": 0.5806250050000017,
+   "seconds": 0.19985240699999451,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -489,7 +489,7 @@
   {
    "name": "M3_S_38",
    "equal": true,
-   "seconds": 0.5135702769999995,
+   "seconds": 0.12440508899999969,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -502,7 +502,7 @@
   {
    "name": "M3_S_39",
    "equal": true,
-   "seconds": 0.5127027129999959,
+   "seconds": 0.12537976200000145,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -515,7 +515,7 @@
   {
    "name": "M3_S_4",
    "equal": true,
-   "seconds": 0.5215432690000057,
+   "seconds": 0.12765860100000026,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -528,7 +528,7 @@
   {
    "name": "M3_S_40",
    "equal": true,
-   "seconds": 0.5274008619999933,
+   "seconds": 0.12420097500000082,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -541,7 +541,7 @@
   {
    "name": "M3_S_41",
    "equal": true,
-   "seconds": 0.5423639100000059,
+   "seconds": 0.12415416399999657,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -554,7 +554,7 @@
   {
    "name": "M3_S_42",
    "equal": true,
-   "seconds": 0.527981663999995,
+   "seconds": 0.12686874900000333,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -567,7 +567,7 @@
   {
    "name": "M3_S_43",
    "equal": true,
-   "seconds": 0.5146401320000109,
+   "seconds": 0.12786906600000236,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -580,7 +580,7 @@
   {
    "name": "M3_S_44",
    "equal": true,
-   "seconds": 0.582736182000005,
+   "seconds": 0.2010214339999976,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -593,7 +593,7 @@
   {
    "name": "M3_S_45",
    "equal": true,
-   "seconds": 0.5162025089999958,
+   "seconds": 0.12774661899999984,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -606,7 +606,7 @@
   {
    "name": "M3_S_46",
    "equal": true,
-   "seconds": 0.5044604389999989,
+   "seconds": 0.12820901900000337,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -619,7 +619,7 @@
   {
    "name": "M3_S_47",
    "equal": true,
-   "seconds": 0.5845610939999943,
+   "seconds": 0.19922588400000052,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -632,7 +632,7 @@
   {
    "name": "M3_S_48",
    "equal": true,
-   "seconds": 0.5893424140000008,
+   "seconds": 0.19771455999999432,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -645,7 +645,7 @@
   {
    "name": "M3_S_49",
    "equal": true,
-   "seconds": 0.513324568999991,
+   "seconds": 0.1246752750000013,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -658,7 +658,7 @@
   {
    "name": "M3_S_5",
    "equal": true,
-   "seconds": 0.5673961960000042,
+   "seconds": 0.12894863799999712,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -671,7 +671,7 @@
   {
    "name": "M3_S_50",
    "equal": true,
-   "seconds": 0.5260808800000092,
+   "seconds": 0.12754483000000505,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -684,7 +684,7 @@
   {
    "name": "M3_S_51",
    "equal": true,
-   "seconds": 0.5890301809999983,
+   "seconds": 0.19911082800000202,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -697,7 +697,7 @@
   {
    "name": "M3_S_52",
    "equal": true,
-   "seconds": 0.5173055369999986,
+   "seconds": 0.12462790399999335,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -710,7 +710,7 @@
   {
    "name": "M3_S_53",
    "equal": true,
-   "seconds": 0.5128268010000028,
+   "seconds": 0.12511317199999894,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -723,7 +723,7 @@
   {
    "name": "M3_S_6",
    "equal": true,
-   "seconds": 0.5127007730000059,
+   "seconds": 0.12380778200000009,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -736,7 +736,7 @@
   {
    "name": "M3_S_7",
    "equal": true,
-   "seconds": 0.582961381000004,
+   "seconds": 0.20048077999999236,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -749,7 +749,7 @@
   {
    "name": "M3_S_8",
    "equal": true,
-   "seconds": 0.5862588389999956,
+   "seconds": 0.1979391590000006,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -762,7 +762,7 @@
   {
    "name": "M3_S_9",
    "equal": true,
-   "seconds": 0.5045046540000016,
+   "seconds": 0.12697027400000138,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -775,7 +775,7 @@
   {
    "name": "R_H_0",
    "equal": true,
-   "seconds": 12.371909626999994,
+   "seconds": 9.03283689700001,
    "cold": true,
    "k": 1,
    "segments": 1200,
@@ -788,7 +788,7 @@
   {
    "name": "R_H_1",
    "equal": true,
-   "seconds": 12.506694710000005,
+   "seconds": 8.795724241000002,
    "cold": true,
    "k": 2,
    "segments": 1200,
@@ -801,7 +801,7 @@
   {
    "name": "R_H_2",
    "equal": true,
-   "seconds": 4.119104563999997,
+   "seconds": 0.8467403310000066,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -814,7 +814,7 @@
   {
    "name": "R_H_3",
    "equal": true,
-   "seconds": 4.643368869,
+   "seconds": 1.39387318,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -827,7 +827,7 @@
   {
    "name": "R_S_0",
    "equal": true,
-   "seconds": 4.176469873000002,
+   "seconds": 0.8436898479999968,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -840,7 +840,7 @@
   {
    "name": "R_S_1",
    "equal": true,
-   "seconds": 4.24664342600002,
+   "seconds": 0.8411868150000004,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -853,7 +853,7 @@
   {
    "name": "R_S_10",
    "equal": true,
-   "seconds": 4.665976610999991,
+   "seconds": 1.4126202470000067,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -866,7 +866,7 @@
   {
    "name": "R_S_11",
    "equal": true,
-   "seconds": 4.129459217000004,
+   "seconds": 0.8433900099999931,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -879,7 +879,7 @@
   {
    "name": "R_S_12",
    "equal": true,
-   "seconds": 4.036252513000022,
+   "seconds": 0.8420352459999947,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -892,7 +892,7 @@
   {
    "name": "R_S_13",
    "equal": true,
-   "seconds": 4.106998411999996,
+   "seconds": 0.8424042919999977,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -905,7 +905,7 @@
   {
    "name": "R_S_14",
    "equal": true,
-   "seconds": 4.097635771,
+   "seconds": 0.8437706349999985,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -918,7 +918,7 @@
   {
    "name": "R_S_15",
    "equal": true,
-   "seconds": 4.728574094999999,
+   "seconds": 1.4001415529999974,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -931,7 +931,7 @@
   {
    "name": "R_S_16",
    "equal": true,
-   "seconds": 4.092960955999985,
+   "seconds": 0.843947084000007,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -944,7 +944,7 @@
   {
    "name": "R_S_17",
    "equal": true,
-   "seconds": 4.045088083999985,
+   "seconds": 0.8420594629999982,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -957,7 +957,7 @@
   {
    "name": "R_S_18",
    "equal": true,
-   "seconds": 4.189612635000003,
+   "seconds": 0.8443062220000002,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -970,7 +970,7 @@
   {
    "name": "R_S_19",
    "equal": true,
-   "seconds": 4.069472372999996,
+   "seconds": 0.8403906989999967,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -983,7 +983,7 @@
   {
    "name": "R_S_2",
    "equal": true,
-   "seconds": 4.684342084999997,
+   "seconds": 1.397366918000003,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -996,7 +996,7 @@
   {
    "name": "R_S_20",
    "equal": true,
-   "seconds": 4.082155079000017,
+   "seconds": 0.8414985010000038,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1009,7 +1009,7 @@
   {
    "name": "R_S_21",
    "equal": true,
-   "seconds": 4.612563921000003,
+   "seconds": 1.3941890560000019,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1022,7 +1022,7 @@
   {
    "name": "R_S_22",
    "equal": true,
-   "seconds": 4.0827005349999865,
+   "seconds": 0.8435974819999927,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1035,7 +1035,7 @@
   {
    "name": "R_S_23",
    "equal": true,
-   "seconds": 4.645447452000013,
+   "seconds": 1.403276120000001,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1048,7 +1048,7 @@
   {
    "name": "R_S_24",
    "equal": true,
-   "seconds": 4.2044616610000105,
+   "seconds": 0.8453124400000007,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1061,7 +1061,7 @@
   {
    "name": "R_S_25",
    "equal": true,
-   "seconds": 4.133035699000004,
+   "seconds": 0.841932209999996,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1074,7 +1074,7 @@
   {
    "name": "R_S_26",
    "equal": true,
-   "seconds": 4.187093599999997,
+   "seconds": 0.8391989839999923,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1087,7 +1087,7 @@
   {
    "name": "R_S_27",
    "equal": true,
-   "seconds": 4.6435873880000145,
+   "seconds": 1.4017755319999878,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1100,7 +1100,7 @@
   {
    "name": "R_S_28",
    "equal": true,
-   "seconds": 4.655155478000012,
+   "seconds": 1.3963627109999948,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1113,7 +1113,7 @@
   {
    "name": "R_S_29",
    "equal": true,
-   "seconds": 4.581304283000009,
+   "seconds": 1.39928089,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1126,7 +1126,7 @@
   {
    "name": "R_S_3",
    "equal": true,
-   "seconds": 4.121845962000009,
+   "seconds": 0.8423521590000007,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1139,7 +1139,7 @@
   {
    "name": "R_S_30",
    "equal": true,
-   "seconds": 4.118961866999996,
+   "seconds": 0.8422233720000065,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1152,7 +1152,7 @@
   {
    "name": "R_S_31",
    "equal": true,
-   "seconds": 4.032746634999967,
+   "seconds": 0.8524256219999984,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1165,7 +1165,7 @@
   {
    "name": "R_S_32",
    "equal": true,
-   "seconds": 4.149994423999999,
+   "seconds": 0.8401032149999992,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1178,7 +1178,7 @@
   {
    "name": "R_S_33",
    "equal": true,
-   "seconds": 4.0645074470000395,
+   "seconds": 0.844962995000003,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1191,7 +1191,7 @@
   {
    "name": "R_S_34",
    "equal": true,
-   "seconds": 4.097168442999987,
+   "seconds": 0.8426422960000082,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1204,7 +1204,7 @@
   {
    "name": "R_S_35",
    "equal": true,
-   "seconds": 4.115499182999997,
+   "seconds": 0.8395565179999949,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1217,7 +1217,7 @@
   {
    "name": "R_S_36",
    "equal": true,
-   "seconds": 4.638244433000011,
+   "seconds": 1.3970232480000107,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1230,7 +1230,7 @@
   {
    "name": "R_S_37",
    "equal": true,
-   "seconds": 4.706165505000001,
+   "seconds": 1.397088703999998,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1243,7 +1243,7 @@
   {
    "name": "R_S_38",
    "equal": true,
-   "seconds": 4.093276696999965,
+   "seconds": 0.8397175419999883,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1256,7 +1256,7 @@
   {
    "name": "R_S_39",
    "equal": true,
-   "seconds": 4.199694920000013,
+   "seconds": 0.8419357209999987,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1269,7 +1269,7 @@
   {
    "name": "R_S_4",
    "equal": true,
-   "seconds": 4.074128704000032,
+   "seconds": 0.8416538079999896,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1282,7 +1282,7 @@
   {
    "name": "R_S_40",
    "equal": true,
-   "seconds": 4.131930382000007,
+   "seconds": 0.8528779919999749,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1295,7 +1295,7 @@
   {
    "name": "R_S_41",
    "equal": true,
-   "seconds": 4.208163532000015,
+   "seconds": 0.8447369170000059,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1308,7 +1308,7 @@
   {
    "name": "R_S_42",
    "equal": true,
-   "seconds": 4.109805623999989,
+   "seconds": 0.8463339589999919,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1321,7 +1321,7 @@
   {
    "name": "R_S_43",
    "equal": true,
-   "seconds": 4.102296856999999,
+   "seconds": 0.8432032129999811,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1334,7 +1334,7 @@
   {
    "name": "R_S_44",
    "equal": true,
-   "seconds": 4.596038883000006,
+   "seconds": 1.4136549849999938,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1347,7 +1347,7 @@
   {
    "name": "R_S_45",
    "equal": true,
-   "seconds": 4.21489724700001,
+   "seconds": 0.8398229390000154,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1360,7 +1360,7 @@
   {
    "name": "R_S_46",
    "equal": true,
-   "seconds": 4.159855420999975,
+   "seconds": 0.8437459220000108,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1373,7 +1373,7 @@
   {
    "name": "R_S_47",
    "equal": true,
-   "seconds": 4.6533283659999825,
+   "seconds": 1.392667160000002,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1386,7 +1386,7 @@
   {
    "name": "R_S_48",
    "equal": true,
-   "seconds": 4.632489213999975,
+   "seconds": 1.3949707799999942,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1399,7 +1399,7 @@
   {
    "name": "R_S_49",
    "equal": true,
-   "seconds": 4.1537973139999735,
+   "seconds": 0.8404109570000173,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1412,7 +1412,7 @@
   {
    "name": "R_S_5",
    "equal": true,
-   "seconds": 4.086864755000022,
+   "seconds": 0.840552573999986,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1425,7 +1425,7 @@
   {
    "name": "R_S_50",
    "equal": true,
-   "seconds": 4.096072563000007,
+   "seconds": 0.8410617469999977,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1438,7 +1438,7 @@
   {
    "name": "R_S_51",
    "equal": true,
-   "seconds": 4.638620949000028,
+   "seconds": 1.3947008240000116,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1451,7 +1451,7 @@
   {
    "name": "R_S_52",
    "equal": true,
-   "seconds": 4.0863314470000205,
+   "seconds": 0.8424243329999968,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1464,7 +1464,7 @@
   {
    "name": "R_S_53",
    "equal": true,
-   "seconds": 4.06516603,
+   "seconds": 0.8449277080000002,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1477,7 +1477,7 @@
   {
    "name": "R_S_6",
    "equal": true,
-   "seconds": 4.146436157999972,
+   "seconds": 0.8428507090000039,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1490,7 +1490,7 @@
   {
    "name": "R_S_7",
    "equal": true,
-   "seconds": 4.689773591000005,
+   "seconds": 1.3960012089999907,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1503,7 +1503,7 @@
   {
    "name": "R_S_8",
    "equal": true,
-   "seconds": 4.690286029999982,
+   "seconds": 1.391377791999986,
    "cold": false,
    "k": 2,
    "segments": 1200,
@@ -1516,7 +1516,7 @@
   {
    "name": "R_S_9",
    "equal": true,
-   "seconds": 4.120819089000008,
+   "seconds": 0.8449555159999989,
    "cold": false,
    "k": 1,
    "segments": 1200,
@@ -1529,7 +1529,7 @@
   {
    "name": "B_17_0",
    "equal": true,
-   "seconds": 0.6065392609999662,
+   "seconds": 0.23405577599999106,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1542,7 +1542,7 @@
   {
    "name": "B_17_1",
    "equal": true,
-   "seconds": 0.5186095369999748,
+   "seconds": 0.13192898500000183,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1555,7 +1555,7 @@
   {
    "name": "B_17_2",
    "equal": true,
-   "seconds": 0.5032215319999978,
+   "seconds": 0.1274568869999939,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1568,7 +1568,7 @@
   {
    "name": "B_17_3",
    "equal": true,
-   "seconds": 0.5767236140000023,
+   "seconds": 0.1999681359999954,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1581,7 +1581,7 @@
   {
    "name": "B_17_4",
    "equal": true,
-   "seconds": 0.509586172000013,
+   "seconds": 0.12392425600000934,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1594,7 +1594,7 @@
   {
    "name": "B_17_5",
    "equal": true,
-   "seconds": 0.5139419110000176,
+   "seconds": 0.12953120399998852,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1607,7 +1607,7 @@
   {
    "name": "B_17_6",
    "equal": true,
-   "seconds": 0.5850917490000143,
+   "seconds": 0.19993059399999424,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1620,7 +1620,7 @@
   {
    "name": "B_17_7",
    "equal": true,
-   "seconds": 0.5086391319999848,
+   "seconds": 0.1282340409999847,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1633,7 +1633,7 @@
   {
    "name": "B_17_8",
    "equal": true,
-   "seconds": 0.5110346970000137,
+   "seconds": 0.12786854100002643,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1646,7 +1646,7 @@
   {
    "name": "B_17_9",
    "equal": true,
-   "seconds": 0.6186034780000114,
+   "seconds": 0.1978548710000041,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1659,7 +1659,7 @@
   {
    "name": "B_17_10",
    "equal": true,
-   "seconds": 0.5158068460000322,
+   "seconds": 0.12398168699999701,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1672,7 +1672,7 @@
   {
    "name": "B_17_11",
    "equal": true,
-   "seconds": 0.514178185999981,
+   "seconds": 0.12356103799999119,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1685,7 +1685,7 @@
   {
    "name": "B_17_12",
    "equal": true,
-   "seconds": 0.5824219940000148,
+   "seconds": 0.19872295000001827,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1698,7 +1698,7 @@
   {
    "name": "B_17_13",
    "equal": true,
-   "seconds": 0.5142626580000069,
+   "seconds": 0.13031094400000143,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1711,7 +1711,7 @@
   {
    "name": "B_17_14",
    "equal": true,
-   "seconds": 0.5125006240000403,
+   "seconds": 0.1277394509999965,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1724,7 +1724,7 @@
   {
    "name": "B_17_15",
    "equal": true,
-   "seconds": 0.5773645880000231,
+   "seconds": 0.19893147099998032,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1737,7 +1737,7 @@
   {
    "name": "B_17_16",
    "equal": true,
-   "seconds": 0.5214196709999896,
+   "seconds": 0.12855456899998785,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1750,7 +1750,7 @@
   {
    "name": "B_17_17",
    "equal": true,
-   "seconds": 0.5331240799999932,
+   "seconds": 0.12625327300000322,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1763,7 +1763,7 @@
   {
    "name": "B_17_18",
    "equal": true,
-   "seconds": 0.5747128330000351,
+   "seconds": 0.19910565000000702,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1776,7 +1776,7 @@
   {
    "name": "B_17_19",
    "equal": true,
-   "seconds": 0.5278522600000315,
+   "seconds": 0.12796416500000873,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1789,7 +1789,7 @@
   {
    "name": "B_17_20",
    "equal": true,
-   "seconds": 0.5127841319999789,
+   "seconds": 0.12562142900000595,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1802,7 +1802,7 @@
   {
    "name": "B_17_21",
    "equal": true,
-   "seconds": 0.5808591440000441,
+   "seconds": 0.1999519250000219,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1815,7 +1815,7 @@
   {
    "name": "B_17_22",
    "equal": true,
-   "seconds": 0.517925326000011,
+   "seconds": 0.12726207999997996,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1828,7 +1828,7 @@
   {
    "name": "B_17_23",
    "equal": true,
-   "seconds": 0.582329231000017,
+   "seconds": 0.1292522589999976,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1841,7 +1841,7 @@
   {
    "name": "B_17_24",
    "equal": true,
-   "seconds": 0.5779388790000439,
+   "seconds": 0.19912523400000737,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1854,7 +1854,7 @@
   {
    "name": "B_17_25",
    "equal": true,
-   "seconds": 0.5402814159999707,
+   "seconds": 0.12702767499999368,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1867,7 +1867,7 @@
   {
    "name": "B_17_26",
    "equal": true,
-   "seconds": 0.5562990390000095,
+   "seconds": 0.12565751699997918,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1880,7 +1880,7 @@
   {
    "name": "B_17_27",
    "equal": true,
-   "seconds": 0.6102221360000044,
+   "seconds": 0.20162135900000067,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1893,7 +1893,7 @@
   {
    "name": "B_17_28",
    "equal": true,
-   "seconds": 0.5230821719999881,
+   "seconds": 0.1295270779999953,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1906,7 +1906,7 @@
   {
    "name": "B_17_29",
    "equal": true,
-   "seconds": 0.5510915360000013,
+   "seconds": 0.12717259699999772,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1919,7 +1919,7 @@
   {
    "name": "B_17_30",
    "equal": true,
-   "seconds": 0.5774147719999974,
+   "seconds": 0.19908759999998438,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1932,7 +1932,7 @@
   {
    "name": "B_17_31",
    "equal": true,
-   "seconds": 0.5577520249999566,
+   "seconds": 0.12430347299999767,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1945,7 +1945,7 @@
   {
    "name": "B_17_32",
    "equal": true,
-   "seconds": 0.519457118000048,
+   "seconds": 0.12859624999998687,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1958,7 +1958,7 @@
   {
    "name": "B_17_33",
    "equal": true,
-   "seconds": 0.620149572999992,
+   "seconds": 0.1997040790000142,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -1971,7 +1971,7 @@
   {
    "name": "B_17_34",
    "equal": true,
-   "seconds": 0.5200705849999849,
+   "seconds": 0.12743492199999196,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1984,7 +1984,7 @@
   {
    "name": "B_17_35",
    "equal": true,
-   "seconds": 0.5066440110000485,
+   "seconds": 0.1285836979999999,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -1997,7 +1997,7 @@
   {
    "name": "B_17_36",
    "equal": true,
-   "seconds": 0.6168127729999924,
+   "seconds": 0.20064834699999778,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2010,7 +2010,7 @@
   {
    "name": "B_17_37",
    "equal": true,
-   "seconds": 0.690816763999976,
+   "seconds": 0.12708758600001602,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2023,7 +2023,7 @@
   {
    "name": "B_17_38",
    "equal": true,
-   "seconds": 0.6303142560000197,
+   "seconds": 0.12977901699997574,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2036,7 +2036,7 @@
   {
    "name": "B_17_39",
    "equal": true,
-   "seconds": 0.5859307810000018,
+   "seconds": 0.198446840999992,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2049,7 +2049,7 @@
   {
    "name": "B_17_40",
    "equal": true,
-   "seconds": 0.510217474000001,
+   "seconds": 0.12611147599997707,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2062,7 +2062,7 @@
   {
    "name": "B_17_41",
    "equal": true,
-   "seconds": 0.5050716910000119,
+   "seconds": 0.12777420399999073,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2075,7 +2075,7 @@
   {
    "name": "B_17_42",
    "equal": true,
-   "seconds": 0.5839246770000273,
+   "seconds": 0.19991393099999755,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2088,7 +2088,7 @@
   {
    "name": "B_17_43",
    "equal": true,
-   "seconds": 0.5115750690000027,
+   "seconds": 0.12821213999998804,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2101,7 +2101,7 @@
   {
    "name": "B_17_44",
    "equal": true,
-   "seconds": 0.5866137680000065,
+   "seconds": 0.12430690600001526,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2114,7 +2114,7 @@
   {
    "name": "B_17_45",
    "equal": true,
-   "seconds": 0.5835740239999723,
+   "seconds": 0.19655661400000213,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2127,7 +2127,7 @@
   {
    "name": "B_17_46",
    "equal": true,
-   "seconds": 0.5138326869999901,
+   "seconds": 0.12344025299998407,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2140,7 +2140,7 @@
   {
    "name": "B_17_47",
    "equal": true,
-   "seconds": 0.5451611980000166,
+   "seconds": 0.12425334499999963,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2153,7 +2153,7 @@
   {
    "name": "B_29_0",
    "equal": true,
-   "seconds": 0.5825230689999898,
+   "seconds": 0.1993227890000071,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2166,7 +2166,7 @@
   {
    "name": "B_29_1",
    "equal": true,
-   "seconds": 0.5211557789999688,
+   "seconds": 0.1278676100000098,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2179,7 +2179,7 @@
   {
    "name": "B_29_2",
    "equal": true,
-   "seconds": 0.5189512310000168,
+   "seconds": 0.1285941880000223,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2192,7 +2192,7 @@
   {
    "name": "B_29_3",
    "equal": true,
-   "seconds": 0.5913441099999659,
+   "seconds": 0.19935950799998636,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2205,7 +2205,7 @@
   {
    "name": "B_29_4",
    "equal": true,
-   "seconds": 0.5082824739999978,
+   "seconds": 0.12662861299997985,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2218,7 +2218,7 @@
   {
    "name": "B_29_5",
    "equal": true,
-   "seconds": 0.5050276279999935,
+   "seconds": 0.1273008209999773,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2231,7 +2231,7 @@
   {
    "name": "B_29_6",
    "equal": true,
-   "seconds": 0.578703647999987,
+   "seconds": 0.20039802000002283,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2244,7 +2244,7 @@
   {
    "name": "B_29_7",
    "equal": true,
-   "seconds": 0.5176200970000195,
+   "seconds": 0.12513863099999867,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2257,7 +2257,7 @@
   {
    "name": "B_29_8",
    "equal": true,
-   "seconds": 0.521636860000001,
+   "seconds": 0.12761118499997792,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2270,7 +2270,7 @@
   {
    "name": "B_29_9",
    "equal": true,
-   "seconds": 0.6263236590000361,
+   "seconds": 0.20069173400000295,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2283,7 +2283,7 @@
   {
    "name": "B_29_10",
    "equal": true,
-   "seconds": 0.5142961710000122,
+   "seconds": 0.1271842280000044,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2296,7 +2296,7 @@
   {
    "name": "B_29_11",
    "equal": true,
-   "seconds": 0.5132056589999934,
+   "seconds": 0.12699369500001012,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2309,7 +2309,7 @@
   {
    "name": "B_29_12",
    "equal": true,
-   "seconds": 0.582066373000032,
+   "seconds": 0.20010381699998447,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2322,7 +2322,7 @@
   {
    "name": "B_29_13",
    "equal": true,
-   "seconds": 0.5124468660000048,
+   "seconds": 0.12715070499999115,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2335,7 +2335,7 @@
   {
    "name": "B_29_14",
    "equal": true,
-   "seconds": 0.5234134030000064,
+   "seconds": 0.1260574389999931,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2348,7 +2348,7 @@
   {
    "name": "B_29_15",
    "equal": true,
-   "seconds": 0.5827342140000269,
+   "seconds": 0.1982705439999961,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2361,7 +2361,7 @@
   {
    "name": "B_29_16",
    "equal": true,
-   "seconds": 0.512407096000004,
+   "seconds": 0.1257210260000079,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2374,7 +2374,7 @@
   {
    "name": "B_29_17",
    "equal": true,
-   "seconds": 0.5507971750000138,
+   "seconds": 0.1291137009999943,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2387,7 +2387,7 @@
   {
    "name": "B_29_18",
    "equal": true,
-   "seconds": 0.5791721699999925,
+   "seconds": 0.199599682000013,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2400,7 +2400,7 @@
   {
    "name": "B_29_19",
    "equal": true,
-   "seconds": 0.5248592949999988,
+   "seconds": 0.12409959000001436,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2413,7 +2413,7 @@
   {
    "name": "B_29_20",
    "equal": true,
-   "seconds": 0.5203603420000036,
+   "seconds": 0.1273367960000087,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2426,7 +2426,7 @@
   {
    "name": "B_29_21",
    "equal": true,
-   "seconds": 0.5847428519999767,
+   "seconds": 0.19650953600000776,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2439,7 +2439,7 @@
   {
    "name": "B_29_22",
    "equal": true,
-   "seconds": 0.5176054840000006,
+   "seconds": 0.1280552610000143,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2452,7 +2452,7 @@
   {
    "name": "B_29_23",
    "equal": true,
-   "seconds": 0.5299463489999994,
+   "seconds": 0.12621991800000387,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2465,7 +2465,7 @@
   {
    "name": "B_29_24",
    "equal": true,
-   "seconds": 0.6450348080000481,
+   "seconds": 0.1958996500000012,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2478,7 +2478,7 @@
   {
    "name": "B_29_25",
    "equal": true,
-   "seconds": 0.5159586909999803,
+   "seconds": 0.12736073199999964,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2491,7 +2491,7 @@
   {
    "name": "B_29_26",
    "equal": true,
-   "seconds": 0.5093673220000028,
+   "seconds": 0.12807602300000553,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2504,7 +2504,7 @@
   {
    "name": "B_29_27",
    "equal": true,
-   "seconds": 0.5859944540000015,
+   "seconds": 0.1984420390000139,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2517,7 +2517,7 @@
   {
    "name": "B_29_28",
    "equal": true,
-   "seconds": 0.5192810170000257,
+   "seconds": 0.12669165700000917,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2530,7 +2530,7 @@
   {
    "name": "B_29_29",
    "equal": true,
-   "seconds": 0.5691318300000034,
+   "seconds": 0.13079009599999836,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2543,7 +2543,7 @@
   {
    "name": "B_29_30",
    "equal": true,
-   "seconds": 0.627744483000015,
+   "seconds": 0.19807368700000438,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2556,7 +2556,7 @@
   {
    "name": "B_29_31",
    "equal": true,
-   "seconds": 0.5451362329999938,
+   "seconds": 0.12998429699999292,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2569,7 +2569,7 @@
   {
    "name": "B_29_32",
    "equal": true,
-   "seconds": 0.5548464900000454,
+   "seconds": 0.12694661700001575,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2582,7 +2582,7 @@
   {
    "name": "B_29_33",
    "equal": true,
-   "seconds": 0.5847421099999792,
+   "seconds": 0.20977640299997802,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2595,7 +2595,7 @@
   {
    "name": "B_29_34",
    "equal": true,
-   "seconds": 0.512070897000001,
+   "seconds": 0.13574083699998596,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2608,7 +2608,7 @@
   {
    "name": "B_29_35",
    "equal": true,
-   "seconds": 0.5120828519999918,
+   "seconds": 0.13221307099999535,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2621,7 +2621,7 @@
   {
    "name": "B_29_36",
    "equal": true,
-   "seconds": 0.5948247039999615,
+   "seconds": 0.21273893700001167,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2634,7 +2634,7 @@
   {
    "name": "B_29_37",
    "equal": true,
-   "seconds": 0.5337987190000035,
+   "seconds": 0.13225951399999758,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2647,7 +2647,7 @@
   {
    "name": "B_29_38",
    "equal": true,
-   "seconds": 0.5184476730000256,
+   "seconds": 0.12787853000000382,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2660,7 +2660,7 @@
   {
    "name": "B_29_39",
    "equal": true,
-   "seconds": 0.5844683660000101,
+   "seconds": 0.20846203800002172,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2673,7 +2673,7 @@
   {
    "name": "B_29_40",
    "equal": true,
-   "seconds": 0.5075158669999951,
+   "seconds": 0.12652645599999346,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2686,7 +2686,7 @@
   {
    "name": "B_29_41",
    "equal": true,
-   "seconds": 0.5087028589999818,
+   "seconds": 0.12738316600001554,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2699,7 +2699,7 @@
   {
    "name": "B_29_42",
    "equal": true,
-   "seconds": 0.60353406400003,
+   "seconds": 0.19717944900000361,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2712,7 +2712,7 @@
   {
    "name": "B_29_43",
    "equal": true,
-   "seconds": 0.5206706000000167,
+   "seconds": 0.1269607419999943,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2725,7 +2725,7 @@
   {
    "name": "B_29_44",
    "equal": true,
-   "seconds": 0.5153996660000075,
+   "seconds": 0.1258525460000044,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2738,7 +2738,7 @@
   {
    "name": "B_29_45",
    "equal": true,
-   "seconds": 0.5797073690000047,
+   "seconds": 0.1964067250000312,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2751,7 +2751,7 @@
   {
    "name": "B_29_46",
    "equal": true,
-   "seconds": 0.5078822130000162,
+   "seconds": 0.12525202300003002,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2764,7 +2764,7 @@
   {
    "name": "B_29_47",
    "equal": true,
-   "seconds": 0.5129692339999679,
+   "seconds": 0.12535432699996818,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2777,7 +2777,7 @@
   {
    "name": "B_43_0",
    "equal": true,
-   "seconds": 0.5804225379999934,
+   "seconds": 0.19834826299995711,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2790,7 +2790,7 @@
   {
    "name": "B_43_1",
    "equal": true,
-   "seconds": 0.870372046,
+   "seconds": 0.12976182300002392,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2803,7 +2803,7 @@
   {
    "name": "B_43_2",
    "equal": true,
-   "seconds": 0.5347823019999964,
+   "seconds": 0.12587928100003865,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2816,7 +2816,7 @@
   {
    "name": "B_43_3",
    "equal": true,
-   "seconds": 0.5861544210000034,
+   "seconds": 0.19640049899999212,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2829,7 +2829,7 @@
   {
    "name": "B_43_4",
    "equal": true,
-   "seconds": 0.5129139470000155,
+   "seconds": 0.12413763500001096,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2842,7 +2842,7 @@
   {
    "name": "B_43_5",
    "equal": true,
-   "seconds": 0.5553607199999533,
+   "seconds": 0.12508296400000063,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2855,7 +2855,7 @@
   {
    "name": "B_43_6",
    "equal": true,
-   "seconds": 0.5830781480000269,
+   "seconds": 0.20063900999997486,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2868,7 +2868,7 @@
   {
    "name": "B_43_7",
    "equal": true,
-   "seconds": 0.5052704550000726,
+   "seconds": 0.12846485299996857,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2881,7 +2881,7 @@
   {
    "name": "B_43_8",
    "equal": true,
-   "seconds": 0.5147117919999573,
+   "seconds": 0.1283155560000182,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2894,7 +2894,7 @@
   {
    "name": "B_43_9",
    "equal": true,
-   "seconds": 0.5928079399999433,
+   "seconds": 0.2004183159999684,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2907,7 +2907,7 @@
   {
    "name": "B_43_10",
    "equal": true,
-   "seconds": 0.5167454360000647,
+   "seconds": 0.124415139000007,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2920,7 +2920,7 @@
   {
    "name": "B_43_11",
    "equal": true,
-   "seconds": 0.5178820940000151,
+   "seconds": 0.12352444200001855,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2933,7 +2933,7 @@
   {
    "name": "B_43_12",
    "equal": true,
-   "seconds": 0.5804359630000135,
+   "seconds": 0.19584798699997918,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2946,7 +2946,7 @@
   {
    "name": "B_43_13",
    "equal": true,
-   "seconds": 0.5178188249999494,
+   "seconds": 0.12731212900001765,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2959,7 +2959,7 @@
   {
    "name": "B_43_14",
    "equal": true,
-   "seconds": 0.5232801370000288,
+   "seconds": 0.12425399800002879,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2972,7 +2972,7 @@
   {
    "name": "B_43_15",
    "equal": true,
-   "seconds": 0.6167437459999974,
+   "seconds": 0.19679668200001288,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -2985,7 +2985,7 @@
   {
    "name": "B_43_16",
    "equal": true,
-   "seconds": 0.5102343639999845,
+   "seconds": 0.12554229300002362,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -2998,7 +2998,7 @@
   {
    "name": "B_43_17",
    "equal": true,
-   "seconds": 0.5202782809999462,
+   "seconds": 0.1278666479999515,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3011,7 +3011,7 @@
   {
    "name": "B_43_18",
    "equal": true,
-   "seconds": 0.5964855590000298,
+   "seconds": 0.1983902449999846,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3024,7 +3024,7 @@
   {
    "name": "B_43_19",
    "equal": true,
-   "seconds": 0.516175432999944,
+   "seconds": 0.12498638599998912,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3037,7 +3037,7 @@
   {
    "name": "B_43_20",
    "equal": true,
-   "seconds": 0.5184136579999858,
+   "seconds": 0.12612418499998057,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3050,7 +3050,7 @@
   {
    "name": "B_43_21",
    "equal": true,
-   "seconds": 0.5772459700000354,
+   "seconds": 0.1967271880000112,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3063,7 +3063,7 @@
   {
    "name": "B_43_22",
    "equal": true,
-   "seconds": 0.5136640729999726,
+   "seconds": 0.126592793000043,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3076,7 +3076,7 @@
   {
    "name": "B_43_23",
    "equal": true,
-   "seconds": 0.5490483340000765,
+   "seconds": 0.12787358500003165,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3089,7 +3089,7 @@
   {
    "name": "B_43_24",
    "equal": true,
-   "seconds": 0.5847163610000052,
+   "seconds": 0.19982186699996873,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3102,7 +3102,7 @@
   {
    "name": "B_43_25",
    "equal": true,
-   "seconds": 0.5137239939999745,
+   "seconds": 0.12524807200003352,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3115,7 +3115,7 @@
   {
    "name": "B_43_26",
    "equal": true,
-   "seconds": 0.5164422469999863,
+   "seconds": 0.1294095959999595,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3128,7 +3128,7 @@
   {
    "name": "B_43_27",
    "equal": true,
-   "seconds": 0.5852382240000225,
+   "seconds": 0.19991405899997972,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3141,7 +3141,7 @@
   {
    "name": "B_43_28",
    "equal": true,
-   "seconds": 0.5198251669999081,
+   "seconds": 0.12534437300001855,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3154,7 +3154,7 @@
   {
    "name": "B_43_29",
    "equal": true,
-   "seconds": 0.519548048000047,
+   "seconds": 0.1272212560000412,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3167,7 +3167,7 @@
   {
    "name": "B_43_30",
    "equal": true,
-   "seconds": 0.5856827389999353,
+   "seconds": 0.20031888599999093,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3180,7 +3180,7 @@
   {
    "name": "B_43_31",
    "equal": true,
-   "seconds": 0.5095135469999832,
+   "seconds": 0.12694326999996974,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3193,7 +3193,7 @@
   {
    "name": "B_43_32",
    "equal": true,
-   "seconds": 0.5133032779999667,
+   "seconds": 0.12703538900001377,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3206,7 +3206,7 @@
   {
    "name": "B_43_33",
    "equal": true,
-   "seconds": 0.582502575000035,
+   "seconds": 0.19846363400000655,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3219,7 +3219,7 @@
   {
    "name": "B_43_34",
    "equal": true,
-   "seconds": 0.5087724780000826,
+   "seconds": 0.126343549000012,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3232,7 +3232,7 @@
   {
    "name": "B_43_35",
    "equal": true,
-   "seconds": 0.5142268419999709,
+   "seconds": 0.12825732299995707,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3245,7 +3245,7 @@
   {
    "name": "B_43_36",
    "equal": true,
-   "seconds": 0.598611343000016,
+   "seconds": 0.199415192999993,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3258,7 +3258,7 @@
   {
    "name": "B_43_37",
    "equal": true,
-   "seconds": 0.5173653939999667,
+   "seconds": 0.1279224259999978,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3271,7 +3271,7 @@
   {
    "name": "B_43_38",
    "equal": true,
-   "seconds": 0.5153909680000197,
+   "seconds": 0.12873649199997317,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3284,7 +3284,7 @@
   {
    "name": "B_43_39",
    "equal": true,
-   "seconds": 0.6096878140000399,
+   "seconds": 0.20116482800000313,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3297,7 +3297,7 @@
   {
    "name": "B_43_40",
    "equal": true,
-   "seconds": 0.5022083999999722,
+   "seconds": 0.1277505529999985,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3310,7 +3310,7 @@
   {
    "name": "B_43_41",
    "equal": true,
-   "seconds": 0.5160693229998969,
+   "seconds": 0.12826710300004152,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3323,7 +3323,7 @@
   {
    "name": "B_43_42",
    "equal": true,
-   "seconds": 0.5844522419999976,
+   "seconds": 0.20186406900000975,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3336,7 +3336,7 @@
   {
    "name": "B_43_43",
    "equal": true,
-   "seconds": 0.513403401000005,
+   "seconds": 0.12651254799999379,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3349,7 +3349,7 @@
   {
    "name": "B_43_44",
    "equal": true,
-   "seconds": 0.5157584150000503,
+   "seconds": 0.12609289699997817,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3362,7 +3362,7 @@
   {
    "name": "B_43_45",
    "equal": true,
-   "seconds": 0.5830008079999516,
+   "seconds": 0.19831870100000515,
    "cold": false,
    "k": 2,
    "segments": 150,
@@ -3375,7 +3375,7 @@
   {
    "name": "B_43_46",
    "equal": true,
-   "seconds": 0.5062566299999389,
+   "seconds": 0.12797009100000878,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3388,7 +3388,7 @@
   {
    "name": "B_43_47",
    "equal": true,
-   "seconds": 0.511111733000007,
+   "seconds": 0.12819123600002058,
    "cold": false,
    "k": 1,
    "segments": 150,
@@ -3400,15 +3400,15 @@
   }
  ],
  "partial": false,
- "elapsed_s": 560.109775281,
+ "elapsed_s": 292.454741883,
  "devices_after": [
   "cuda:0"
  ],
  "subset": "full",
- "budget_s": 700.0,
- "wall_local_s": 577.6496243000147,
+ "budget_s": 400.0,
+ "wall_local_s": 324.61485519999405,
  "rate_nominal_usd_s": 0.00019396,
  "rate_upper_usd_s": 0.00028188,
- "cost_nominal_usd": 0.10863889201350276,
- "cost_upper_usd": 0.15788374345620826
+ "cost_nominal_usd": 0.05672452173562668,
+ "cost_upper_usd": 0.08243714264198003
 }
