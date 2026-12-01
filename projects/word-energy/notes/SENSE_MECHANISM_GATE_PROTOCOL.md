@@ -3896,3 +3896,7 @@ Perubahan pemandu `modal_p48.py` sahaja; **tiada perubahan saintifik** (data, ku
 3. **Perakaunan kos:** cubaan 2 yang hilang dicaj secara konservatif USD 0.10 (3×) ke dalam kumulatif; setiap langkah yang diulang kerana retry dicaj unjuran `n_job × p90` saat sebagai kos hilang. Pengawal 9.50 kekal.
 
 Status: **beku**.
+
+### Pindaan 48b (1 Disember 2026): kelulusan kos P48 dinaikkan kepada USD 2.5 (keputusan pengguna "Sambung, lulus 2.5")
+
+[Ukur] Cubaan 3 dihentikan oleh agen pada langkah 7/100 (7 langkah lulus: 1,008/1,008 converged, max |z| ≤ 2.84, max |z_d| ≤ 2.26; 3 retry sambungan) kerana unjuran kos P48 (~USD 1.9–2.5 pada 3×) melebihi kelulusan ≤ 1.6: masa sebenar ~2.2 s setiap posterior di Modal, bukan ~1 s. Pengguna meluluskan sehingga **USD 2.5** untuk P48. Pemandu kini berhenti dengan `p48_invalid` (boleh disambung) jika unjuran kumulatif melebihi **4.426 + 2.5 = 6.93**, selain pengawal 9.50. Run disambung dari langkah 7 melalui `.p48_state/` tanpa perubahan saintifik.

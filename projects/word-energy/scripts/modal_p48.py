@@ -76,6 +76,7 @@ def local_part():
 
 
 D_STATE = ROOT/'.p48_state'; LOST_ATTEMPT2_USD = 0.10; RETRIES, RETRY_WAIT_S = 6, 60
+P48_APPROVED_CAP = 4.426144053640582 + 2.5        # Pindaan 48b: user approved up to USD 2.5 for P48
 
 
 def _save(name, obj):
@@ -144,7 +145,7 @@ def main():
         Ps = {s: host.P(v) for s, v in st['Ps'].items()}; sts = dict(st['sts']); n_jobs = len(P.SEEDS)*P.B//P.WIN_PER_JOB
         for t in range(st['t_next'], P.T):
             specs = {s: P.batch_rows(d, ntr, s, t) for s in P.SEEDS}; est = spent + C.cost(secs + secs_lost + n_jobs*per_job)
-            if est > P.COST_CAP:
+            if est > min(P.COST_CAP, P48_APPROVED_CAP):
                 cost_ok = False; stop = f'cost guard before step {t}: projected {est:.2f}'; break
             jobs = []
             for s in P.SEEDS:
