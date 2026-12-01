@@ -30,3 +30,11 @@ Perkara yang perlu dilaksanakan:
 - Ujian round-trip: simpan, muat semula dalam folder bersih, dan pastikan output bitwise sama.
 - Simpan `gadget_graph.json` (senarai tepi dan koordinat Z1) bersama model. `.safetensors` adalah pilihan.
 - `.eqx` terikat pada struktur Module, jadi pin versi pakej.
+
+## Siling bajet Modal dinaikkan (1 Disember 2026)
+
+Keputusan pengguna: "Naikkan siling dulu", "USD 10".
+- Siling Modal kini **USD 10** (kumulatif, kadar atas 3×), menggantikan USD 5. Ia meliputi semua run G2/G3/pilot/P-series.
+- Pengawal kos: **USD 9.50** (95%). Skrip baharu memakai `COST_CAP = 9.5`; skrip lama yang beku (P40, P44) kekal dengan 4.75.
+- Kumulatif setakat P44: USD 4.43 pada 3×, jadi baki sebelum pengawal ≈ 5.07.
+- Setiap run masih memerlukan pradaftar, kelulusan, dan anggaran kos. extro-sim masih TIDAK dibenarkan.
