@@ -1,0 +1,64 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-rQR8h6nMVsn9xv6MqmspAR
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_p44.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p44.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p42.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p43.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p40.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p38.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_p41.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   23_common.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_g1.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1gpt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_z1g.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5_thrml.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\r
+│   un_r5b_pt.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+└── ✓ Created Function remote_window.
+2026/12/01 09:19:41 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+LOCAL {"spec_commit": "ae1bab3", "F1": {"keys_read": ["pw4_center", "pw4_cues"], "ok": true}, "fixtures": {"F2_rel": 3.0531133177191805e-16, "F2_ok": true, "F3_cert_ok": true, "F3_tv_max": 3.333846740724561e-15, "F3_map_max": 6.661338147750939e-16, "F3_ok": true}, "lean": {"ok": true, "exit": [0, 0], "files": ["G3Linear.lean", "P43ClusterFlip.lean"]}, "R1_max_abs_diff": {"17": 8.32231505931702e-11, "29": 5.837159922084112e-11, "43": 2.966215190136623e-10}, "theta_start_sha256": {"17": "708dbbed1c18cd71e5e9b739f66071b46d355d173c07b5f3001cf072aec3667e", "29": "8e82d16688ae3753923982ac7b896fcae7bf89deeb16410ee3258b2399b4ffee", "43": "097dbac6139c89a844240ab57a18b71204b4cc79fcc8d4679a8a922b6f0d2638"}, "L0_dev": {"17": 7.087822212069796, "29": 7.08951365502425, "43": 7.078078131403716}, "dL_exact": {"17": 0.004521408661412707, "29": 0.00018699991967618956, "43": 0.002601886472695547}, "median_d_iid": {"17": 0.23004322639584482, "29": 0.24715014699133392, "43": 0.21332089557962763}, "local_ok": true}
+F4 {'equal': [True, True, True], 'ok': True}
+STEP 0 converged 144 / 144 max|z| 3.58 max|z_d| 1.56 cost_upper_cum 3.615 p90_job_s 72.0
+STEP 1 converged 144 / 144 max|z| 2.56 max|z_d| 2.73 cost_upper_cum 3.73 p90_job_s 72.0
+STEP 2 converged 144 / 144 max|z| 3.17 max|z_d| 1.57 cost_upper_cum 3.85 p90_job_s 72.0
+STEP 3 converged 144 / 144 max|z| 2.81 max|z_d| 1.35 cost_upper_cum 3.966 p90_job_s 72.0
+STEP 4 converged 144 / 144 max|z| 3.36 max|z_d| 2.05 cost_upper_cum 4.081 p90_job_s 72.0
+STEP 5 converged 144 / 144 max|z| 2.36 max|z_d| 2.76 cost_upper_cum 4.195 p90_job_s 72.0
+STEP 6 converged 144 / 144 max|z| 3.02 max|z_d| 2.16 cost_upper_cum 4.309 p90_job_s 72.0
+STEP 7 converged 144 / 144 max|z| 2.68 max|z_d| 1.6 cost_upper_cum 4.426 p90_job_s 72.0
+RUN 7f32be6acb9c47d6869229d6978a1a8c
+VERDICT p44_pass None {"n_rows": 1152, "n_converged": 1152, "max_abs_z": 3.5801076278992574, "max_rhat": 1.0011138522504865, "min_ess": 11572.367490648985, "max_tau": 2.765207726582957, "max_abs_zd": 2.763366816033874, "min_cos": 0.9998846076898223, "fid_ratio": {"17": 0.32697179247650204, "29": 0.13167633144255067, "43": 0.1623670879230291}, "mean_cf_acc": 0.09197807933666087} cost_upper_cum 4.426
+Stopping app - local entrypoint completed.
+[modal-client] 2026-12-01T09:31:45+0800 Timed out waiting for final app logs.
+✓ App completed. View run at 
+https://modal.com/apps/zlen2024/main/ap-rQR8h6nMVsn9xv6MqmspAR
+EXIT 0

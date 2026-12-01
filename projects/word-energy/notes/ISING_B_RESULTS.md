@@ -2353,3 +2353,63 @@ Masa bagi setiap run CF ialah ~11–14 s, iaitu kira-kira 5–18% lebih lama dar
 - Ujian ini meliputi tiga window sukar terpilih dan satu window mudah, pada dua titik θ sahaja.
 - CF ialah langkah host, bukan Gibbs asli pada cip.
 - Basin yang bentuknya bukan flip satu kluster cue tidak ditangani.
+
+## P44 (Pindaan 44, spec `ae1bab3`): kesetiaan trajektori hibrid dengan PT+CF, T = 8 — `p44_pass`
+
+Kod `23056f4`. MLflow run `7f32be6acb9c47d6869229d6978a1a8c` (`p44-fidelity`, `remote_simulator`, tier hibrid `thrml_simulator+host_cluster_flip`). Masa dinding 712 s.
+
+**Fixture** [Ukur]:
+- F1: hanya `pw4_center` dan `pw4_cues` dibaca.
+- F2 (rel 3e-16) dan F3 (TV 3e-15) lulus.
+- R1 ≤ 3e-10.
+- Lean `G3Linear` dan `P43ClusterFlip` exit 0.
+- F4: trace lokal = Modal secara bitwise (3/3).
+- Semakan tambahan sebelum run: `pt_post_cf` dengan CF dimatikan menghasilkan trace yang bitwise sama dengan sampler P40 (`g23_common.pt_post`).
+
+**Ujian beku** [Ukur]:
+
+| Ujian | Ambang | P44 (PT+CF) | P40 (PT) |
+|---|---|---|---|
+| Converged | semua | **1,152 / 1,152** | 1,726 / 1,728 |
+| max \|z\| posterior | 4.45 | **3.58** | 9.44 |
+| max \|z_d\| | 3.98 | **2.76** | 9.51 |
+| min kos(ĝ, g) | .9 | **.99988** | .989 |
+| max R-hat / min ESS / max τ | — | 1.0011 / 11,572 / 2.8 | 1.093 / 207 / 155 |
+| d_hib / median(d_k): seed 17, 29, 43 | ≤ 3 | **.33 / .13 / .16** | .91 / .30 / .24 (T = 12) |
+
+- Gate mixing t = 0 lulus 144/144. Setiap langkah t = 0..7 juga 144/144.
+- Purata kadar penerimaan CF ialah 0.092.
+
+**Window sukar P40 (seed 17)** [Ukur], deskriptif. Ini θ trajektori P44, bukan θ P40.
+
+| Window | Posterior | z | Estimate / oracle |
+|---|---|---|---|
+| t5 w150 | [53, 1716] | −0.89 | .4065 / .4092 |
+| t5 w150 | [1716] | +0.59 | .0269 / .0263 |
+| t5 w150 | [53] | −1.99 | .9669 / .9690 |
+| t6 w444 | [56, 1285] | +2.71 | .1903 / .1841 |
+| t6 w444 | [1285] | −1.56 | .1115 / .1140 |
+| t6 w444 | [56] | +0.89 | .7353 / .7332 |
+
+Semuanya converge dengan ESS ≥ 27,000. Dalam P40, t5 w150 memberi z 9.4.
+
+**ΔL_dev** [Ukur], deskriptif:
+
+| Seed | exact | hibrid | purata IID |
+|---|---|---|---|
+| 17 | +.00452 | +.00451 | +.00453 |
+| 29 | +.00019 | +.00019 | +.00020 |
+| 43 | +.00260 | +.00259 | +.00258 |
+
+**Kos** [Ukur]: USD 0.32 asas, **0.95 pada kadar 3×**. Kumulatif **4.43** pada 3×, di bawah pengawal 4.75. Baki sebelum pengawal ~0.32, dan sebelum siling USD 5 ~0.57.
+
+[Inferens]
+- Dengan PT+CF, latihan hibrid IB2 kekal pada trajektori exact sepanjang 8 langkah. Hibrid berada 3–8× lebih dekat kepada trajektori exact berbanding replikat IID M = 1,000.
+- Ini menutup kegagalan P40: punca kegagalan itu ialah mixing antara basin daun, dan CF menyelesaikannya dalam latihan sebenar, bukan hanya pada window terpilih.
+- τ turun daripada ≤ 155 kepada ≤ 2.8. Jadi selepas CF, N_SEG 1,000 jauh melebihi keperluan. Peluang penjimatan kos ini belum diuji.
+
+**Had:**
+- Satu trajektori hibrid bagi setiap seed, dan hanya 8 langkah dengan B = 16.
+- CF ialah langkah host. Pada Z1 ia memerlukan host dalam gelung, dan itu belum diuji.
+- Basin dengan bentuk lain tidak ditangani.
+- Tidak menguji semantik, latihan penuh, extro-sim, cip, atau k > 2.
