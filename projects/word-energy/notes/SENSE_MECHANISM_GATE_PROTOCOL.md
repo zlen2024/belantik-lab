@@ -3920,3 +3920,7 @@ Status: **beku**.
 **Rekod:** MLflow run `p49-extrosim-probe`, `execution_tier` thrml_simulator, `device_class` remote_simulator, backend `extro-sim l4`, `semcor_read=false`, `pw_eval_read=false`. Sebarang run extro-sim seterusnya (sehingga baki USD 0.5) memerlukan pradaftar dan kelulusan berasingan.
 
 Status: **beku**.
+
+### Pindaan 49a (1 Disember 2026): semakan lokal P49 dan penjagaan masa dalam langkah (pelaksanaan sahaja)
+
+[Ukur] Semakan lokal: Adam tulisan tangan = optax ≤ 1.0e-17 (selepas float64 dihidupkan sebelum keadaan Adam dinyahpickle; semakan pertama 1.9e-9 kerana keadaan dimuat dalam float32); satu langkah penuh (langkah 27) melalui fungsi job dengan stub optax: 144/144 converged, max |z| 2.60, max |z_d| 3.10, **435.8 s** di laptop (~3 s setiap posterior termasuk pembinaan ladder dan posterior exact, bukan 0.8 s sampler sahaja seperti P47). [Inferens] Dalam bajet 500 s, L4 dijangka menyiapkan ~1 langkah. Untuk tidak terlanggar timeout keras (hasil hilang), job kini juga berhenti di tengah langkah apabila masa berlalu > 500 s dan memulangkan baris langkah separa (tanpa kemas kini) sebagai data kelajuan deskriptif.
