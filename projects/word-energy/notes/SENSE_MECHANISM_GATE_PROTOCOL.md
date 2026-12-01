@@ -3900,3 +3900,23 @@ Status: **beku**.
 ### Pindaan 48b (1 Disember 2026): kelulusan kos P48 dinaikkan kepada USD 2.5 (keputusan pengguna "Sambung, lulus 2.5")
 
 [Ukur] Cubaan 3 dihentikan oleh agen pada langkah 7/100 (7 langkah lulus: 1,008/1,008 converged, max |z| ≤ 2.84, max |z_d| ≤ 2.26; 3 retry sambungan) kerana unjuran kos P48 (~USD 1.9–2.5 pada 3×) melebihi kelulusan ≤ 1.6: masa sebenar ~2.2 s setiap posterior di Modal, bukan ~1 s. Pengguna meluluskan sehingga **USD 2.5** untuk P48. Pemandu kini berhenti dengan `p48_invalid` (boleh disambung) jika unjuran kumulatif melebihi **4.426 + 2.5 = 6.93**, selain pengawal 9.50. Run disambung dari langkah 7 melalui `.p48_state/` tanpa perubahan saintifik.
+
+## Pindaan 49 — P49 (1 Disember 2026): probe extro-sim L4 — sambungan trajektori P48 (deskriptif; keputusan pengguna "kita try extro sim L4 for 0.7 dollar cap...try for 0.2 dolar dulu,,,tengok berapa step siap")
+
+**Kebenaran:** pengguna kini membenarkan extro-sim (Extropic cloud **simulator**, bukan cip fizikal) dengan siling **USD 0.7**; cubaan pertama dihadkan **USD 0.2**. [Ukur] Kadar L4 daripada job lepas: 4 vCPU × 0.000013755 + L4 0.0002331 + 16 GB × 0.000002331 ≈ **USD 0.000325 sesaat** (~1.17/jam); baki akaun USD 1.59.
+
+**Status P48:** dihentikan oleh agen pada langkah 27/100; verdict beku mesti `p48_invalid` (seed 43, t 13: oracle 0.00021, 0 hit daripada 3,200 sampel → se = 0, z = NaN). Keputusan separa dan critic direkod berasingan.
+
+**Soalan (deskriptif sahaja):** berapa langkah latihan hibrid P48 siap di extro-sim L4 dalam ≤ USD 0.2, dan adakah posterior di sana kekal terkalibrasi?
+
+**Reka bentuk:**
+- Satu job extro-sim (`tier l4`) menyambung trajektori P48 dari keadaan langkah 27 yang disimpan (`.p48_state/step.pkl`: θ, keadaan Adam) dengan minibatch, kunci (`key(48)`), sampler (`fast_pt.pt_cf_cached`, M3) dan audit yang sama seperti P48.
+- Sandbox tiada `optax`: Adam (clip global norm 5 + Adam .01) ditulis tangan dan diperiksa sama dengan optax secara lokal (≤ 1e-12) sebelum dihantar; stub `optax.apply_updates` disuntik dalam sandbox.
+- Kod projek dihantar melalui cloudpickle by value. Versi jax/thrml sandbox mungkin berbeza; tiada tuntutan bitwise.
+- **Kawalan kos:** job berhenti sendiri sebelum memulakan langkah baharu jika masa berlalu + masa langkah terakhir melebihi **500 s**; `timeout_s` keras **560 s** (≤ USD 0.19). Langkah separa dibuang.
+
+**Rekod deskriptif:** langkah siap, saat setiap langkah dan setiap posterior, `charged_total`, peranti dan versi jax/thrml sandbox, bilangan converged, max |z|, max |z_d|, kos(ĝ, g). Perbandingan kos: Modal P48 ≈ USD 0.017 setiap langkah (3×). Tiada verdict lulus/gagal; tiada tuntutan cip.
+
+**Rekod:** MLflow run `p49-extrosim-probe`, `execution_tier` thrml_simulator, `device_class` remote_simulator, backend `extro-sim l4`, `semcor_read=false`, `pw_eval_read=false`. Sebarang run extro-sim seterusnya (sehingga baki USD 0.5) memerlukan pradaftar dan kelulusan berasingan.
+
+Status: **beku**.

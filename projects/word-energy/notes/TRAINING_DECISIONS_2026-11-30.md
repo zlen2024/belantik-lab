@@ -38,3 +38,10 @@ Keputusan pengguna: "Naikkan siling dulu", "USD 10".
 - Pengawal kos: **USD 9.50** (95%). Skrip baharu memakai `COST_CAP = 9.5`; skrip lama yang beku (P40, P44) kekal dengan 4.75.
 - Kumulatif setakat P44: USD 4.43 pada 3×, jadi baki sebelum pengawal ≈ 5.07.
 - Setiap run masih memerlukan pradaftar, kelulusan, dan anggaran kos. extro-sim masih TIDAK dibenarkan.
+
+## extro-sim dibenarkan untuk probe (1 Disember 2026)
+
+Keputusan pengguna: "kita try extro sim L4 for 0.7 dollar cap...try for 0.2 dolar dulu,,,tengok berapa step siap".
+- extro-sim (Extropic cloud simulator, bukan cip) kini dibenarkan dengan siling **USD 0.7**; cubaan pertama ≤ **USD 0.2** (P49).
+- Siling Modal USD 10 berasingan dan tidak berubah.
+- Setiap job extro-sim masih memerlukan pradaftar dan anggaran kos.
