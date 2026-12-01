@@ -46,3 +46,22 @@ class Rules(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Driver(unittest.TestCase):                    # Pindaan 48a: retry/resume helpers
+    def test_conn_error_and_state_roundtrip(self):
+        import tempfile, numpy as np, optax, jax.numpy as jnp
+        from scripts import modal_p48 as M
+        self.assertTrue(M._is_conn_error(AttributeError("'Connection' object has no attribute '_transport'")))
+        self.assertTrue(M._is_conn_error(OSError('SSL connection is closed')))
+        self.assertFalse(M._is_conn_error(ValueError('shape mismatch')))
+        old = M.D_STATE
+        with tempfile.TemporaryDirectory() as td:
+            M.D_STATE = Path(td)/'s'
+            opt = optax.chain(optax.clip_by_global_norm(5.), optax.adam(.01)); p = {'a': jnp.ones(3)}; st = opt.init(p)
+            u, st = opt.update({'a': jnp.ones(3)}, st, p)
+            M._save('x.pkl', {'spec': A.SPEC, 'sts': st, 'rows': [{'z': 1.}]})
+            back = M._load('x.pkl', A.SPEC); self.assertIsNotNone(back); self.assertIsNone(M._load('x.pkl', 'other'))
+            u2, _ = opt.update({'a': jnp.ones(3)}, back['sts'], p); u1, _ = opt.update({'a': jnp.ones(3)}, st, p)
+            self.assertTrue(np.array_equal(np.asarray(u1['a']), np.asarray(u2['a'])))
+        M.D_STATE = old

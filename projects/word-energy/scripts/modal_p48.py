@@ -75,33 +75,90 @@ def local_part():
     ctx.update({'thetas': thetas, 'P0': P0, 'st0': st0, 'opt': opt, 'ex': ex, 'rep': rep}); return ctx
 
 
+D_STATE = ROOT/'.p48_state'; LOST_ATTEMPT2_USD = 0.10; RETRIES, RETRY_WAIT_S = 6, 60
+
+
+def _save(name, obj):
+    """Atomic pickle into .p48_state/ (Pindaan 48a)."""
+    import pickle
+    D_STATE.mkdir(exist_ok=True); tmp = D_STATE/(name + '.tmp')
+    with open(tmp, 'wb') as fh:
+        pickle.dump(obj, fh)
+    tmp.replace(D_STATE/name)
+
+
+def _load(name, spec):
+    import pickle
+    f = D_STATE/name
+    if not f.exists():
+        return None
+    with open(f, 'rb') as fh:
+        obj = pickle.load(fh)
+    return obj if obj.get('spec') == spec else None
+
+
+def _is_conn_error(e):
+    s = f'{type(e).__name__}: {e}'
+    return any(x in s for x in ('SSL', 'Connection', 'connection', '_transport', 'getaddrinfo', 'StreamTerminated', 'Timeout', 'timed out', 'GRPC', 'grpc', 'Unavailable'))
+
+
 @app.local_entrypoint()
 def main():
-    import numpy as np, mlflow
+    import numpy as np, mlflow, optax
     from word_energy.tracking import RunContract, log_contract, tracking_uri
-    t0 = time.monotonic(); ctx = local_part(); Q, P, C, host, d, ntr, rep = (ctx[k] for k in ('Q', 'P', 'C', 'host', 'd', 'ntr', 'rep'))
-    spent = 4.426144053640582                       # cumulative upper after P44 (.p44_results.json); P45-P47 local (USD 0)
-    assert abs(json.loads((ROOT/'.p44_results.json').read_text())['cost_usd_upper_cumulative'] - spent) < 1e-9
-    i0 = P.minibatch(ntr, 17, 0)[0]; w0, c0 = int(d['train_center'][i0]), [int(x) for x in d['train_cues'][i0][:2]]
-    rem = remote_windows.remote(ctx['thetas'][17], [(0, w0, c0)], 0, 0, 20, 5)
-    loc = [P.pt_post_fast(ctx['thetas'][17], w0, S, (48, 0, 0, j), n=20, warm=5) for j, S in enumerate(Q.subsets(c0))]
-    secs = sum(r['seconds'] for r in rem); f4 = {'equal': [a['trace_sha256'] == b['trace_sha256'] for a, b in zip(loc, rem)]}; f4['ok'] = all(f4['equal'])
-    print('F4', f4, flush=True); fixtures_ok = bool(rep['local_ok'] and f4['ok'])
-    dirs = P.directions(Q.flat(ctx['P0'][17]).size)
-    rows, audits, cost_ok, stop, gate_fail, Ph, per_post = [], [], True, None, False, {}, []
+    sys.path.insert(0, str(ROOT))
+    from scripts import run_p38 as Q, run_p48 as P, g23_common as C
+    from word_energy.sense_gate_training import CLIP, LR
+    t0 = time.monotonic()
+    loc_state = _load('local.pkl', P.SPEC)
+    if loc_state is None:
+        ctx = local_part(); host, d, ntr, rep = ctx['host'], ctx['d'], ctx['ntr'], ctx['rep']
+        _save('local.pkl', {'spec': P.SPEC, 'rep': rep, 'ex': {s: {c: {k: np.asarray(v) for k, v in pp.items()} for c, pp in e.items()} for s, e in ctx['ex'].items()},
+                            'thetas': ctx['thetas'], 'P0': {s: {k: np.asarray(v) for k, v in pp.items()} for s, pp in ctx['P0'].items()}, 'st0': ctx['st0']})
+        ex, thetas, P0, st0 = ctx['ex'], ctx['thetas'], ctx['P0'], ctx['st0']
+    else:
+        print('RESUME local part from .p48_state/local.pkl', flush=True)
+        D, _ = Q.load_pw4(); d, _ = Q.make_pw2(D); host = Q.Host(); ntr = len(d['train_center']); rep = loc_state['rep']
+        ex, thetas, P0, st0 = loc_state['ex'], loc_state['thetas'], {s: host.P(v) for s, v in loc_state['P0'].items()}, loc_state['st0']
+    opt = optax.chain(optax.clip_by_global_norm(CLIP), optax.adam(LR))
+    spent = 4.426144053640582 + LOST_ATTEMPT2_USD   # cumulative upper after P44 (.p44_results.json) + lost attempt 2 (Pindaan 48a); P45-P47 local
+    assert abs(json.loads((ROOT/'.p44_results.json').read_text())['cost_usd_upper_cumulative'] - 4.426144053640582) < 1e-9
+    st = _load('step.pkl', P.SPEC)
+    if st is None:
+        i0 = P.minibatch(ntr, 17, 0)[0]; w0, c0 = int(d['train_center'][i0]), [int(x) for x in d['train_cues'][i0][:2]]
+        rem = remote_windows.remote(thetas[17], [(0, w0, c0)], 0, 0, 20, 5)
+        loc = [P.pt_post_fast(thetas[17], w0, S, (48, 0, 0, j), n=20, warm=5) for j, S in enumerate(Q.subsets(c0))]
+        f4 = {'equal': [a['trace_sha256'] == b['trace_sha256'] for a, b in zip(loc, rem)]}; f4['ok'] = all(f4['equal'])
+        st = {'spec': P.SPEC, 'f4': f4, 't_next': 0, 'Ps': {s: {k: np.asarray(v) for k, v in pp.items()} for s, pp in P0.items()}, 'sts': dict(st0), 'rows': [], 'audits': [],
+              'Ph': {}, 'secs': sum(r['seconds'] for r in rem), 'secs_lost': 0., 'per_post': [], 'per_job': JOB_EST_S, 'retries': 0}
+        _save('step.pkl', st)
+    else:
+        print('RESUME from step', st['t_next'], flush=True)
+    f4 = st['f4']; print('F4', f4, flush=True); fixtures_ok = bool(rep['local_ok'] and f4['ok'])
+    dirs = P.directions(Q.flat(P0[17]).size)
+    rows, audits, Ph, per_post = st['rows'], st['audits'], {c: {s: host.P(v) for s, v in m.items()} for c, m in st['Ph'].items()}, st['per_post']
+    secs, secs_lost, per_job = st['secs'], st['secs_lost'], st['per_job']; cost_ok, stop, gate_fail = True, None, False
     if not fixtures_ok:
         stop = 'fixtures failed'
     else:
-        Ps = dict(ctx['P0']); sts = dict(ctx['st0']); per_job = JOB_EST_S; n_jobs = len(P.SEEDS)*P.B//P.WIN_PER_JOB
-        for t in range(P.T):
-            specs = {s: P.batch_rows(d, ntr, s, t) for s in P.SEEDS}; est = spent + C.cost(secs + n_jobs*per_job)
+        Ps = {s: host.P(v) for s, v in st['Ps'].items()}; sts = dict(st['sts']); n_jobs = len(P.SEEDS)*P.B//P.WIN_PER_JOB
+        for t in range(st['t_next'], P.T):
+            specs = {s: P.batch_rows(d, ntr, s, t) for s in P.SEEDS}; est = spent + C.cost(secs + secs_lost + n_jobs*per_job)
             if est > P.COST_CAP:
                 cost_ok = False; stop = f'cost guard before step {t}: projected {est:.2f}'; break
             jobs = []
             for s in P.SEEDS:
                 th = {k: np.asarray(v) for k, v in Ps[s].items()}; wins = [(n_i, int(d['train_center'][i]), [int(x) for x in d['train_cues'][i][:2]]) for n_i, i in enumerate(specs[s][0])]
                 jobs += [(th, wins[a:a + P.WIN_PER_JOB], s, t, P.N_SEG, P.WARM) for a in range(0, len(wins), P.WIN_PER_JOB)]
-            res = list(remote_windows.starmap(jobs, return_exceptions=True)); bad = [str(r) for r in res if not isinstance(r, list)]
+            for attempt in range(RETRIES):
+                try:
+                    res = list(remote_windows.starmap(jobs, return_exceptions=True)); break
+                except Exception as e:                    # connection loss (Pindaan 48a): resend the whole step with the same keys
+                    if not _is_conn_error(e) or attempt == RETRIES - 1:
+                        raise
+                    secs_lost += n_jobs*per_job; st['retries'] += 1
+                    print('RETRY step', t, 'attempt', attempt + 1, type(e).__name__, str(e)[:120], flush=True); time.sleep(RETRY_WAIT_S)
+            bad = [str(r) for r in res if not isinstance(r, list)]
             if bad:
                 raise SystemExit(f'job failed: {bad[:3]}')
             new = [x for r in res for x in r]; rows.extend(new); js = [sum(x['seconds'] for x in r) for r in res]; secs += sum(js)
@@ -110,17 +167,21 @@ def main():
                 _, ws, us = specs[s]; rr = sorted([x for x in new if x['seed'] == s], key=lambda x: x['post'])
                 rh = np.array([x['mean'] for x in rr]); se = np.array([x['se'] for x in rr]); r = host.r_exact(Ps[s], ws, us)
                 audits.append(Q.audit(host, Ps[s], ws, us, Q.coef(P.B), r, rh, se, dirs) | {'seed': s, 't': t})
-                u, sts[s] = ctx['opt'].update(host.grad(Ps[s], ws, us, rh, Q.coef(P.B)), sts[s], Ps[s]); Ps[s] = host.optax.apply_updates(Ps[s], u)
+                u, sts[s] = opt.update(host.grad(Ps[s], ws, us, rh, Q.coef(P.B)), sts[s], Ps[s]); Ps[s] = host.optax.apply_updates(Ps[s], u)
                 if t + 1 in P.CHECKS:
                     Ph.setdefault(t + 1, {})[s] = Ps[s]
             nconv = sum(x['converged'] for x in new)
             if t % 5 == 0 or t == P.T - 1 or nconv < len(new):
                 print('STEP', t, 'converged', nconv, '/', len(new), 'max|z|', round(max(abs(x['z']) for x in new), 2), 'max|z_d|', round(max(abs(z) for a in audits[-3:] for z in a['z_d']), 2),
-                      'cost_upper_cum', round(spent + C.cost(secs), 3), 'p90_job_s', round(per_job, 1), 'mean_post_s', round(float(np.mean([x['seconds'] for x in new])), 2), flush=True)
+                      'cost_upper_cum', round(spent + C.cost(secs + secs_lost), 3), 'p90_job_s', round(per_job, 1), 'mean_post_s', round(float(np.mean([x['seconds'] for x in new])), 2), flush=True)
             if t == 0 and nconv < len(new):
                 gate_fail = True; stop = 'mixing gate at t = 0'; break
+            st.update({'t_next': t + 1, 'Ps': {s: {k: np.asarray(v) for k, v in pp.items()} for s, pp in Ps.items()}, 'sts': dict(sts), 'rows': rows, 'audits': audits,
+                       'Ph': {c: {s: {k: np.asarray(v) for k, v in pp.items()} for s, pp in m.items()} for c, m in Ph.items()}, 'secs': secs, 'secs_lost': secs_lost,
+                       'per_post': per_post, 'per_job': per_job})
+            _save('step.pkl', st)
     complete = all(c in Ph and len(Ph[c]) == len(P.SEEDS) for c in P.CHECKS)
-    d_hyb = {c: {s: P.dist(Ph[c][s], ctx['ex'][s][c]) for s in Ph[c]} for c in Ph}
+    d_hyb = {c: {s: P.dist(Ph[c][s], ex[s][c]) for s in Ph[c]} for c in Ph}
     dL_hyb = {c: {s: host.loss(Ph[c][s], d['dev_center'], d['dev_cues']) - rep['L0_dev'][s] for s in Ph[c]} for c in Ph}
     fid_pass, fid_per = P.fidelity_ok(d_hyb, rep['d_iid']) if complete else (False, {})
     integrity = P.rows_ok(rows) and complete
@@ -140,7 +201,9 @@ def main():
         json.dump(compact, fh)
     out = {**{k: v for k, v in rep.items() if k != 'd_iid'}, 'd_iid': rep['d_iid'], 'F4': f4, 'd_hyb': d_hyb, 'dL_hybrid': dL_hyb, 'fidelity': {'pass': fid_pass, 'per_checkpoint': fid_per},
            'audits_hybrid': audits, 'summary': summ, 'cost_ok': cost_ok, 'stop_reason': stop, 'integrity': integrity, 'verdict': verdict, 'remote_seconds': secs,
-           'cost_usd_base': C.cost(secs, False), 'cost_usd_upper': C.cost(secs), 'cost_usd_upper_cumulative': spent + C.cost(secs), 'wall_seconds': time.monotonic() - t0}
+           'remote_seconds_lost_retries': secs_lost, 'lost_attempt2_usd_upper': LOST_ATTEMPT2_USD, 'retries': st['retries'],
+           'cost_usd_base': C.cost(secs + secs_lost, False), 'cost_usd_upper': C.cost(secs + secs_lost) + LOST_ATTEMPT2_USD,
+           'cost_usd_upper_cumulative': spent + C.cost(secs + secs_lost), 'wall_seconds': time.monotonic() - t0}
     F_OUT.write_text(json.dumps(out, indent=1, default=str))
     mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(Q.EXPERIMENT)
     with mlflow.start_run(run_name='p48-long-hybrid') as run:
