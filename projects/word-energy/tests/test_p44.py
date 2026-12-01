@@ -9,7 +9,11 @@ def rows(z=0., conv=True):
     return [{'seed': s, 't': t, 'post': pi, 'z': z, 'mean': .5, 'se': .01, 'rhat': 1., 'ess': 900., 'converged': conv} for (s, t, pi) in A.expected_keys()]
 
 
-AUD = [{'z_d': [0.]*6, 'g_norm': 1., 'cos': .99}]
+AUD = [{'seed': s, 't': t, 'z_d': [0.]*6, 'g_norm': 1., 'cos': .99} for s in A.SEEDS for t in range(A.T)]
+
+
+def aud(**kw):
+    return AUD[:-1] + [dict(AUD[-1], **kw)]
 
 
 class Rules(unittest.TestCase):
@@ -28,10 +32,15 @@ class Rules(unittest.TestCase):
         self.assertEqual(A.decide(True, True, True, rows(conv=False), AUD, True), 'p44_mixing_fail')
         self.assertEqual(A.decide(True, True, True, rows(4.5), AUD, True), 'p44_bias')
         self.assertEqual(A.decide(True, True, True, rows(4.4), AUD, True), 'p44_pass')
-        self.assertEqual(A.decide(True, True, True, r, [{'z_d': [4.0] + [0.]*5, 'g_norm': 1., 'cos': .99}], True), 'p44_bias')
-        self.assertEqual(A.decide(True, True, True, r, [{'z_d': [math.nan]*6, 'g_norm': 1., 'cos': .99}], True), 'p44_bias')
+        self.assertEqual(A.decide(True, True, True, r, aud(z_d=[4.0] + [0.]*5), True), 'p44_bias')
+        self.assertEqual(A.decide(True, True, True, r, aud(z_d=[math.nan]*6), True), 'p44_invalid')
         self.assertEqual(A.decide(True, True, True, r, AUD, False), 'p44_fidelity_fail')
-        self.assertEqual(A.decide(True, True, True, r, [{'z_d': [0.]*6, 'g_norm': 1., 'cos': .8}], True), 'p44_noisy')
+        self.assertEqual(A.decide(True, True, True, r, aud(cos=.8), True), 'p44_noisy')
+
+    def test_audits_fail_closed(self):            # Pindaan 45 E5
+        r = rows()
+        for bad in ([], AUD + [AUD[0]], AUD[:-1] + [dict(AUD[0])], aud(z_d=[0.]*5), aud(g_norm=math.nan), aud(cos=math.nan)):
+            self.assertEqual(A.decide(True, True, True, r, bad, True), 'p44_invalid')
 
     def test_minibatches_match_p40(self):
         from scripts import run_p40 as P40

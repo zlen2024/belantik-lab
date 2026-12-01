@@ -75,8 +75,16 @@ def rows_ok(rows):
     return all(all(np.isfinite(r[k]) for k in ('z', 'mean', 'se', 'rhat', 'ess')) and r['se'] > 0 for r in rows)
 
 
+def audits_ok(audits, T_):
+    """Pindaan 45 E5: exactly 3 x T audits with unique (seed, t), each with 6 finite z_d (g/|g| + N_DIR fixed) and finite g_norm and cos."""
+    keys = {(a.get('seed'), a.get('t')) for a in audits}
+    if len(audits) != len(SEEDS)*T_ or keys != {(s, t) for s in SEEDS for t in range(T_)}:
+        return False
+    return all(len(a['z_d']) == Q.N_DIR + 1 and all(np.isfinite(z) for z in a['z_d']) and np.isfinite(a['g_norm']) and np.isfinite(a['cos']) for a in audits)
+
+
 def decide(fixtures_ok, integrity, cost_ok, rows, audits, fid_pass):
-    if not (fixtures_ok and integrity and cost_ok):
+    if not (fixtures_ok and integrity and cost_ok and audits_ok(audits, T)):
         return 'p40_invalid'
     if any(not r['converged'] for r in rows):
         return 'p40_mixing_fail'

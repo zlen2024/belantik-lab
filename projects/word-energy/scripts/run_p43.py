@@ -92,11 +92,18 @@ def run_one(theta, w, S, target, k, arm, pos):
     return out
 
 
+N_INV_TESTS = 90                  # Pindaan 45 E4: invariance checked before part B rows (B is skipped when A fails)
+
+
 def decide(fixtures_ok, inv_tests, rows, n_expected):
-    if not fixtures_ok or len(rows) != n_expected or not all(np.isfinite(r['z']) for r in rows) or not all(np.isfinite(t['z']) for t in inv_tests):
+    ikeys = {(t['target'], t['stage'], t['rung'], t['stat']) for t in inv_tests}
+    if not fixtures_ok or len(inv_tests) != N_INV_TESTS or len(ikeys) != N_INV_TESTS or not all(np.isfinite(t['z']) for t in inv_tests):
         return 'p43_invalid', {}
     if any(abs(t['z']) > Z_INV for t in inv_tests):
         return 'p43_not_invariant', {}
+    rkeys = {(r['target'], r['k'], r['arm']) for r in rows}
+    if len(rows) != n_expected or len(rkeys) != n_expected or not all(np.isfinite(r['z']) for r in rows):
+        return 'p43_invalid', {}
     cal = {}
     for tg in (0, 1, 2, 3):
         zs = [r['z'] for r in rows if r['arm'] == 'CF' and r['target'] == tg]; conv = all(r['converged'] for r in rows if r['arm'] == 'CF' and r['target'] == tg)

@@ -54,7 +54,7 @@ def rows_ok(rows):
 
 
 def decide(fixtures_ok, integrity, cost_ok, rows, audits, fid_pass):
-    if not (fixtures_ok and integrity and cost_ok):
+    if not (fixtures_ok and integrity and cost_ok and P40.audits_ok(audits, T)):           # Pindaan 45 E5
         return 'p44_invalid'
     if any(not r['converged'] for r in rows):
         return 'p44_mixing_fail'

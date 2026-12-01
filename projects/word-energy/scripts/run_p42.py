@@ -96,8 +96,12 @@ def zscore(obs, p, n):
     v = p*(1 - p)/n; return (obs - p)/math.sqrt(v) if v > 0 else (0. if obs == p else float('inf'))
 
 
+N_TESTS = 184                     # Pindaan 45 E6: exact count with unique (target, stage, rung, stat) keys
+
+
 def decide(fixtures_ok, tests):
-    if not fixtures_ok or not all(np.isfinite(t['z']) for t in tests):
+    keys = {(t['target'], t['stage'], t['rung'], t['stat']) for t in tests}
+    if not fixtures_ok or len(tests) != N_TESTS or len(keys) != N_TESTS or not all(np.isfinite(t['z']) for t in tests):
         return 'p42_invalid'
     if any(abs(t['z']) > Z_MAX for t in tests if t['stage'] == 'S0'):
         return 'p42_init_fail'

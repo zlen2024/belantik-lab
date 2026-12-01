@@ -2413,3 +2413,16 @@ Semuanya converge dengan ESS ≥ 27,000. Dalam P40, t5 w150 memberi z 9.4.
 - CF ialah langkah host. Pada Z1 ia memerlukan host dalam gelung, dan itu belum diuji.
 - Basin dengan bentuk lain tidak ditangani.
 - Tidak menguji semantik, latihan penuh, extro-sim, cip, atau k > 2.
+
+## P45 (Pindaan 45, spec `6e0398d`): erratum P40–P44 dan pengetatan fail-closed — verdict sejarah tidak berubah
+
+Daripada tindakan tunggal semakan Terra/Astra (`notes/TERRA_P42_P44_REVIEW.md`). Lokal, USD 0, tiada MLflow run.
+
+- **Erratum spec** (E3, E7, E8, dalam protokol Pindaan 45): α gabungan dua keluarga ≤ 0.02 (union bound), bukan 0.01; P44 juga mengubah T dan kunci gadget, bukan sampler sahaja; "crossings" P43 termasuk perubahan akibat swap.
+- **Pembetulan kod** [Ukur]:
+  - `run_p43.decide`: ujian invarians (tepat 90, unik, finite) disemak sebelum baris B, jadi kegagalan A kini memberi `p43_not_invariant`.
+  - `run_p40.audits_ok` (diguna oleh P40 dan P44): tepat 3 × T audit `(seed, t)` unik, 6 `z_d` finite, `g_norm` dan `cos` finite; jika tidak, `*_invalid`.
+  - `run_p42.decide`: tepat 184 ujian dengan kunci unik.
+- **Ujian regresi** [Ukur]: kes kegagalan baharu dalam `tests/test_p40.py`, `test_p42.py`, `test_p43.py`, `test_p44.py`. Satu kes lama berubah mengikut spec: audit `z_d` NaN kini `p44_invalid` (dahulu `p44_bias`).
+- **Verdict sejarah** [Ukur], `tests/test_p45_history.py`: `decide` baharu atas artifak yang dirakam memberi `p40_mixing_fail`, `p42_invariant`, `p43_calibrated`, `p44_pass`, sama seperti yang direkod. Semua audit P40 (36) dan P44 (24) lulus `audits_ok`.
+- Semua ujian P38–P45 lulus.
