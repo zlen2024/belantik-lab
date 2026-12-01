@@ -1,0 +1,7 @@
+2026/12/01 11:39:22 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+WARMUP {"old_k2": 5.42, "new_k2": 0.88, "old_k1": 6.91, "new_k1": 1.44}
+SETTING M3 {"n": 58, "equal": 58, "t_old_S": 7.95, "t_new_S": 0.8}
+SETTING R {"n": 58, "equal": 58, "t_old_S": 13.12, "t_new_S": 6.09}
+RUN_ID 709581406dfd4faaa8d087249e00cf48
+VERDICT p47_faster {"n_equal": 116, "n": 116, "speedup_M3": 9.937932953202194, "speedup_R": 2.1533734581704618, "mean_s": {"M3_t_old": 7.953553664811706, "M3_t_new": 0.8003227333354987, "R_t_old": 13.11853500925591, "R_t_new": 6.092085401852038}, "warmup": {"old_k2": 5.421855200023856, "new_k2": 0.8843834999715909, "old_k1": 6.910290800035, "new_k1": 1.4417039999971166}, "cache_structures": 2}
+EXIT 0

@@ -2453,3 +2453,26 @@ Pecahan basin B pada set H sepadan dengan jisim exact bagi semua lengan (contohn
 - Margin M3 nipis: max |z| H 3.66 berbanding had 3.84, dan z̄ T2 −.51 berbanding .67. M2 mempunyai margin lebih selesa dengan masa hampir sama (8.6 s). Ini pemerhatian sahaja; verdict beku tetap `p46_reduce_M3`.
 
 **Had:** bukan pengesahan latihan; setting dipilih daripada 4 lengan (pemilihan berbilang) dan mesti dipradaftar semula dalam run hibrid; θ daripada dua trajektori sahaja; masa diukur pada laptop, bukan Modal.
+
+## P47 (Pindaan 47, spec `58673a6`): guna semula kompilasi JIT dalam PT+CF — `p47_faster`
+
+Kod `8db7352` (`scripts/fast_pt.py: pt_cf_cached`). MLflow run `709581406dfd4faaa8d087249e00cf48` (`p47-jit-reuse`, lokal). Modal USD 0.
+
+**Kesetaraan** [Ukur]: **116 / 116** perbandingan bitwise sama (`x`, `L`, kadar swap, kadar penerimaan CF) berbanding `run_p43.pt_cf`, pada 4 sasaran H dan 54 posterior S P46, setting M3 (50/100) dan R (200/1000). Hanya 2 struktur graf dikompil (k = 1 dan k = 2).
+
+**Kelajuan** [Ukur, laptop, purata 54 posterior S, susunan bergilir, selepas pemanasan]:
+
+| Setting | `pt_cf` (s) | `pt_cf_cached` (s) | Speedup |
+|---|---|---|---|
+| M3 (150 segmen) | 7.95 | **0.80** | **9.9×** |
+| R (1,200 segmen) | 13.12 | 6.09 | 2.2× |
+
+Pemanasan (kompilasi pertama setiap k): lama 5.4 / 6.9 s, baharu 0.9 / 1.4 s.
+
+[Inferens]
+- Kompilasi berulang memang punca utama overhead. Selepas cache, masa hampir berkadar dengan bilangan segmen (~5 ms setiap segmen, gelung host: swap, CF, penukaran array).
+- Gabungan M3 + cache memberi ~16× lebih pantas berbanding sampler P44 (R tanpa cache) di laptop.
+- Anggaran kasar Modal: latihan hibrid T = 12, 3 seed (1,728 posterior) ≈ 1,700–3,500 core-s termasuk permulaan kontena, iaitu ~USD 0.1–0.2 pada 3×, berbanding USD 1.41 untuk P40. Ini belum diukur di Modal; cache hidup dalam proses, jadi kontena perlu memproses banyak window.
+- Penjimatan lanjut (gabungan rung, kunci dalam jit) akan memecahkan kesetaraan bitwise dan dikecualikan daripada P47.
+
+**Had:** bitwise dan masa diukur di laptop sahaja; F4 dalam run Modal seterusnya mesti memeriksa bitwise lokal = Modal untuk `pt_cf_cached`.
