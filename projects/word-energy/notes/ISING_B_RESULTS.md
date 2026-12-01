@@ -2508,7 +2508,14 @@ Langkah 0–26 di Modal (`remote_simulator`, retry/resume Pindaan 48a, kelulusan
 - ΔL_dev pada t = 100 (exact / hibrid / purata IID): seed 17 +.0647 / +.0661 / +.0649; seed 29 +.0746 / +.0752 / +.0747; seed 43 +.0712 / +.0718 / +.0709.
 
 [Inferens]
-- Trajektori hibrid PT+CF kekal dalam band hingar IID sepanjang 100 update pada ketiga-tiga seed. Kegagalan verdict datang daripada penganggar Wald (se = √(p̂(1−p̂)/n)) apabila p̂ ∈ {0, 1} atau hampir, pada sampel pendek M3, bukan daripada bias sampler: posterior tersebut converge (R-hat ~1, τ ~1) dan purata z ≈ 0. Ekor |z| yang lebih berat (0.61%) konsisten dengan se yang terlalu kecil pada kebarangkalian ekstrem.
+- Trajektori hibrid PT+CF kekal dalam band hingar IID sepanjang 100 update pada ketiga-tiga seed. Kegagalan verdict datang daripada penganggar SE (**pembetulan critic:** bukan Wald, tetapi sd 32 purata rantai / √32, jadi se = 0 apabila semua purata rantai sama) apabila p̂ ∈ {0, 1} atau hampir, pada sampel pendek M3, bukan daripada bias sampler: posterior tersebut converge (R-hat ~1, τ ~1) dan purata z ≈ 0. Ekor |z| yang lebih berat (0.61%) konsisten dengan se yang terlalu kecil pada kebarangkalian ekstrem.
 - M3 dipilih dalam P46 tanpa posterior ekstrem sebegini; margin nipis yang dicatat dalam P46 kini nyata.
 
 **Had:** satu trajektori hibrid setiap seed; B = 16; tiada semantik; langkah 27–99 di laptop, bukan Modal; CF ialah langkah host.
+
+**Critic Opus P48** (`notes/P48_CRITIC.md`, `theory/P48Critic.lean` exit 0, aksiom standard) [ringkasan]:
+- [Ukur] Simulasi sampler i.i.d. exact dengan oracle P48 sebenar: penganggar SE P48 gagal `rows_ok` atau gate 4.96 dalam **400/400** run (purata 4.1 baris se = 0; P48: 6). Ketujuh-tujuh baris bermasalah dihasilkan semula bitwise; 20 kunci M3 bebas setiap satu: 459 hit sisi jarang berbanding 461.5 dijangka (z −0.12). Jadi `p48_invalid` ialah kegagalan pengukuran, bukan bias sampler.
+- [Ukur] 82/88 baris dengan |z| > 3 ialah baris pukal biasa; z mengikut lebih kurang t₃₁, jadi ambang normal 4.96 memberi FWER ≈ 0.29 (P40 ≈ 0.13, P44 ≈ 0.11; ralat ini hanya menjadikan gate lebih ketat, jadi `p44_pass` kekal). Nota keputusan di atas yang mengaitkan ekor 0.61% dengan kebarangkalian ekstrem dibetulkan oleh dapatan ini.
+- [Ukur] Main semula trajektori daripada min yang dilog: jarak 0.0 pada t = 27, setiap checkpoint dan npz t = 100 (resume Adam betul); F4 dan semakan kunci bersih. Isu kecil: `device_class` gabungan dalam cubaan MLflow pertama (run akhir memakai `remote_simulator`).
+- [Inferens] Hipotesis 100 update disokong secara deskriptif tetapi tidak diuji kuat: nisbah kesetiaan purata .565 berbanding .563 yang dijangka daripada hingar sahaja.
+- **Satu tindakan seterusnya (repair the measurement):** skor varians-oracle z* = (r̂ − r)/√(r(1 − r)·max(1, τ̂)/3,200), ujian binomial exact dua hujung apabila λ < 20, buang syarat se > 0; sahkan pada null simulasi (FWER ≤ 0.01) sebelum dipakai pada run baharu dengan kunci baharu. P48 kekal `p48_invalid`.
