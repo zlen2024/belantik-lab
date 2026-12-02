@@ -65,6 +65,6 @@ Kos GPU (konservatif berasaskan masa fungsi; nominal dalam kurungan): ujian asap
 | A3 GPU T4, tanpa batch | 21.46 | — |
 | **A4 GPU T4 (batch, ladder dicache)** | **4.3–5.9** | **≈ 10.4** (4.3 + 6.1) |
 
-Tafsiran: 81.5 → 20.45 s (≈ 4×) ialah kesan algoritma A3; A4 di GPU memberi ≈ 3.8–4.7× lagi berbanding A3/A4 di CPU (kesan GPU + batching); batching sahaja di CPU tidak memberi kelebihan. Mesin berbeza (laptop 12 teras lawan T4 dengan 2 vCPU), tidak diukur pada mesin yang sama, dan CPU laptop dikongsi.
+Tafsiran: 81.5 → 20.45 s (≈ 4×) ialah kesan algoritma A3; A4 di GPU memberi ≈ 2.8–4.8× lagi berbanding A3/A4 di CPU laptop (julat penuh: GPU 4.3–5.9 s lawan CPU 16.5–20.45 s; kesan GPU + batching); batching sahaja di CPU memberi paling banyak ≈ 1.24× (16.5 s lawan 20.45 s) dan tidak konsisten merentas ulangan (20.4 s pada ulangan kedua). Mesin berbeza (laptop 12 teras lawan T4 dengan 2 vCPU), tidak diukur pada mesin yang sama, dan CPU laptop dikongsi.
 
 Kos GPU konservatif (masa fungsi): + 0.047 untuk run lima ulangan, jadi jumlah ≈ **0.62** (≈ 0.67 dengan permulaan kontena), nominal ≈ 0.42.

@@ -20,55 +20,57 @@ Status: **BEKU pada commit yang mengandungi bahagian ini; tidak boleh diubah sel
 
 ## 2. Keputusan Tier A / B / C
 
-Dikemas kini oleh critic akhir **Opus 5.5**, pusingan 8 (2 Disember 2026, commit disemak 94c8e57). Semua angka di bawah disemak semula terhadap artifak. Critic tidak menjalankan sebarang job GPU.
+Dikemas kini oleh critic akhir **Opus 5.5**, pusingan 9 (2 Disember 2026, commit disemak d802c96). Semua angka di bawah disemak semula terhadap artifak. Critic tidak menjalankan sebarang job GPU.
 
 | Tier | A3 (`guarded_pt_cf`) | A4 (`pt_cf_gpu_batch` melalui `batch_harness`) | Had |
 |---|---|---|---|
-| A (CPU, bitwise) | **116/116** (`tier_a_guarded.json`) | **116/116** (`tier_a_batch.json`; juga tanpa cache), hash calon = fail semasa | Kesamaan output, bukan aritmetik |
-| B (GPU T4, bitwise) | 260/260 (`tier_b_full.json`, tanpa SHA, didedahkan) | **260/260** (+ 144 hot), hash dibandingkan semula oleh critic dengan rujukan, semua finite; digest pokok `500d1eed…` sepadan, dan critic membina semula digest itu daripada `ca67d43`/`494b8af` | Satu GPU, jax 0.12.0.1, chunk 48 |
+| A (CPU, bitwise) | **116/116** (`tier_a_guarded.json`) | **116/116**: artifak `tier_a_batch.json` (harness lama) dan pengesahan critic dengan harness semasa (`batch_harness.py` `1a7d1009…`, 116/116, `partial=False`) | Pemandu `tier_a_batch.py` kini rosak (`NameError`, isu 32); kesamaan output, bukan aritmetik |
+| B (GPU T4, bitwise) | 260/260 (`tier_b_full.json`, tanpa SHA, didedahkan) | **116/116 + 5 × 144/144** (`tier_b_batch.json`); hash dibandingkan semula oleh critic; digest pokok `60ee6dce…` (312 fail) = pokok semasa, fail demi fail | Satu GPU, jax 0.12.0.1, chunk 48 |
 | C (Cabang 1) | **Lulus** (`tier_c_smoke.json`) | **Lulus** (`tier_c_smoke_a4.json`) | Sama-secara-binaan bersyarat, 2 update |
 
-Bagi kedua-dua lengan Tier C, digest hash output per posterior (t, seed, pi) ialah `9e00ed57…` dan hash θ selepas t=1 ialah `e8f1c9a7…/5fe609e6…/8ec60623…`. Kedua-duanya sama dengan pengiraan semula CPU bebas oleh critic. Padding diuji di GPU (kumpulan 40 dan 18 dipad kepada 48). Ujian unit 12/12. Bahagian 1 fail ini bait-sama dengan f6ed832. Kos konservatif berasaskan masa fungsi ≈ USD 0.57 (nominal ≈ 0.39); siling USD 5 dilaporkan tetapi tidak dapat disahkan daripada repo; invois Modal tidak disemak.
+Bagi kedua-dua lengan Tier C, digest hash output (t, seed, pi) ialah `9e00ed57…` dan hash θ selepas t=1 ialah `e8f1c9a7…/5fe609e6…/8ec60623…`. Kedua-duanya sama dengan pengiraan semula CPU bebas oleh critic. Ujian unit 12/12. Bahagian 1 fail ini bait-sama dengan f6ed832. Kos konservatif berasaskan masa fungsi ≈ USD 0.62 (nominal ≈ 0.42). Siling USD 5 dipetik daripada mesej sembang pengguna dan tidak boleh disahkan daripada repo. Invois Modal tidak disemak.
 
 ## 3. Lean 4
 
-Semua arahan: `cd theory && lake env lean ../gpu_port/theory/<fail>.lean` (`leanprover/lean4:v4.36.0`, Mathlib dipin). Semua enam fail disemak semula pada pusingan 8: **exit 0**, aksiom `[propext, Classical.choice, Quot.sound]` sahaja, tiada `sorryAx`.
+Arahan: `cd theory && lake env lean ../gpu_port/theory/<fail>.lean` (`leanprover/lean4:v4.36.0`, Mathlib dipin). Lapan fail, semuanya **exit 0**, aksiom `[propext, Classical.choice, Quot.sound]` sahaja, tiada `sorryAx`. Ada amaran nama deprecated sahaja.
 
-| Fail | Pernyataan utama | Had |
-|---|---|---|
-| `KernelComposition.lean` | Komposisi tiga kernel π-invarian adalah π-invarian | Bersyarat |
-| `SwapAndPadding.lean` | Pembatalan residual swap; faktor 2 spin pad | Lema padding tiada padanan kod |
-| `DecisionAgreement.lean` (critic) | Keputusan Metropolis berbeza hanya dalam selang panjang ≤ `|δ₁-δ₂|` | Tiada ukuran jurang float sebenar |
-| `CFResidual.lean` (critic) | Syarat guard CF ⇒ residual invarian di bawah flip ⇒ log-ratio CF penuh = logical | Kecukupan sahaja |
-| `MetropolisKernel.lean` (Sonnet) | Metropolis dengan cadangan involusi: stokastik, detailed balance, π-invarian | Amaran nama deprecated |
-| **`ScanInvariantMH.lean` (critic, baharu)** | `exp(min 0 δ) = min 1 (exp δ)`; jika δ = beza log-weight penuh, kernel kod = kernel Metropolis bagi `π = exp ∘ lw`; Gibbs π-invarian diikuti **sebarang senarai** gerakan CF/swap involutif mengekalkan π (`scan_step_invariant`) | Premis `hG` (Gibbs THRML) tidak dibuktikan; lema Metropolis dinyatakan semula, bukan diimport |
+| Fail | Pernyataan utama |
+|---|---|
+| `KernelComposition.lean` | Komposisi kernel π-invarian (bersyarat) |
+| `SwapAndPadding.lean` | Pembatalan residual swap; faktor 2 spin pad (lema padding tiada padanan kod) |
+| `DecisionAgreement.lean` (critic) | Keputusan Metropolis berbeza hanya dalam selang panjang ≤ `|δ₁-δ₂|` |
+| `CFResidual.lean` (critic) | Syarat guard CF ⇒ residual invarian ⇒ δ CF logical = δ penuh |
+| `MetropolisKernel.lean` (Sonnet) | Metropolis dengan cadangan involusi mengekalkan π |
+| `GibbsKernel.lean` (Sonnet) | Kernel heat-bath blok: stokastik, detailed balance, mengekalkan π |
+| `ScanInvariantMH.lean` (critic) | Ambang kod `exp(min 0 δ)` = penerimaan Metropolis; Gibbs π-invarian + senarai gerakan CF/swap mengekalkan π |
+| **`ScanStepFull.lean` (critic, baharu)** | Tanpa premis Gibbs: senarai kemas kini blok heat-bath diikuti senarai gerakan CF/swap (δ = beza log-weight penuh, cadangan involusi) mengekalkan `π = exp ∘ lw` (`full_step_invariant`) |
 
-Tidak dibuktikan: invarians sapuan Gibbs THRML; bahawa kod Python/JAX/CUDA melaksanakan kernel ini (hanya disemak melalui perbandingan bitwise pada kes diuji); kesamaan float; kesamaan rantai kunci threefry (empirik sahaja); mixing; trajektori latihan panjang; prestasi model.
+Masih **tidak** dibuktikan: bahawa THRML `sample_states`, scan JAX atau CUDA melaksanakan kernel dan urutan ini (hanya disemak bitwise pada kes yang diuji); pewarnaan blok; gabungan rasmi lema residual ke dalam premis `hdiff` dalam satu teorem; float; RNG/threefry; mixing; latihan panjang; prestasi model.
 
 ## 4. Kritik eksperimen
 
-Fakta terukur: A3 dan A4 lulus Tier A, B dan C. Provenance A4 SHA-terikat dan dibina semula secara bebas. Lengan GPU Tier C disahkan secara bebas. Tiada kebocoran data (`keys_read` = `pw4_center`, `pw4_cues`).
+Fakta terukur: A3 dan A4 lulus Tier A, B dan C. A4 GPU SHA-terikat fail demi fail kepada HEAD. Lima ulangan GPU memberi sampler 4.31–4.34 s dan ladder bercache ≈ 6.1 s. A4 di CPU memberi 16.5–20.4 s (hot), dan ladder tanpa cache 141.5 s. Tiada kebocoran data.
 
-Kelemahan yang tinggal (semuanya minor; butiran di `ASTRA_REVIEW_LOG.md` pusingan 8, isu 22-31):
-1. Kelajuan A4: tiada penanda aras A4 di CPU bagi langkah 144 posterior hot, jadi sumbangan GPU berbanding batching tidak dipisahkan. Satu larian sahaja setiap konfigurasi, walaupun masa sampler berbeza ≈ 30% antara dua kontena (4.51 lawan 5.94 s). Angka hujung-ke-hujung "≈ 200 s" bergantung pada masa ladder laptop yang tiada artifak.
-2. Rekod: `README.md:29` bercanggah dengan Pendedahan di `README.md:37`. Artifak membuang senarai hash per fail, dan digest pokok merangkumi fail tidak dijejak. Kos konservatif melepasi siling asal 0.50, dan kenaikan siling tidak dapat disahkan.
-3. Ujian: `gpu_batch_posteriors` mengabaikan bajet dan menetapkan `partial` secara tegar; `assertRaises(Exception)` terlalu luas.
-4. Gate beku menamakan `guarded_pt_cf`; Tier C A4 menggunakan harness lain dengan guard dan kriteria yang sama (sisihan kecil).
+Kelemahan yang tinggal (semuanya minor; butiran di `ASTRA_REVIEW_LOG.md` pusingan 9):
+1. `tier_a_batch.py:33`: regresi `NameError` (fail-closed), dan artifak A4 Tier A datang daripada harness lama. Critic sudah mengesahkan Tier A A4 dengan harness semasa (116/116).
+2. Nisbah "3.8–4.7×" hanya menggunakan job GPU terbaik; julat penuh ≈ 2.8–4.8×. Ayat "batching sahaja di CPU tiada kelebihan" juga longgar (sehingga 1.24×). Mesin berbeza, tidak terkawal (didedahkan).
+3. `bench_a4_cpu.py` tidak menyemak hash output.
+4. Siling dan invois tidak boleh disahkan; MLflow tidak digunakan (didedahkan); gate menamakan `guarded_pt_cf`.
 
 ## 5. Kritik hipotesis
 
-**H1 (kesetaraan output):** disokong pada skop fixture bagi A3 dan A4. Bukti: 116 + 144(×2) + 288 posterior bitwise di GPU dan disahkan secara bebas. Kesamaan ini berlaku pada peringkat keputusan. Batching boleh mengubah aritmetik dalam lorong tanpa mengubah keputusan. Generalisasi ke GPU lain, versi JAX lain, saiz chunk lain atau run panjang tidak dibuktikan. Satu mismatch hash dalam audit sampel akan mengubah kesimpulan.
+**H1 (kesetaraan output):** disokong pada skop fixture bagi A3 dan A4. Bukti: 116 + 144 × 5 + 288 posterior bitwise di GPU, dengan pengesahan bebas. Kesamaan ini berlaku pada peringkat keputusan (`DecisionAgreement.lean`). Generalisasi ke GPU lain, versi JAX lain, saiz chunk lain atau run panjang tidak dibuktikan. Satu mismatch hash dalam audit sampel semasa run sebenar akan mengubah kesimpulan.
 
-**H2 (GPU mempercepatkan latihan):** kini **disokong secara sederhana** untuk A4. Masa sampler bagi satu langkah 144 posterior ialah 5.9 s di T4, berbanding 20.45 s bagi A3 di CPU laptop (3.4×) dan 81.5 s bagi rujukan (13.7×), hot-lawan-hot, dengan ladder dipisahkan. Had: mesin berbeza, satu larian, dan A4 di CPU belum diukur. Hipotesis bersaing terkecil: batching sahaja (di CPU) memberi sebahagian besar keuntungan. Ujian yang membezakan: A4 di CPU pada 144 posterior hot.
+**H2 (GPU mempercepatkan latihan):** **disokong** untuk A4. Sampler bagi satu langkah 144 posterior ialah 4.3–5.9 s di T4, berbanding 16.5–20.4 s bagi A4 atau A3 di CPU laptop (≈ 2.8–4.8×) dan 81.5 s bagi rujukan (≈ 14–19×). Hujung-ke-hujung: ≈ 10.4 s lawan 223 s bagi saluran rasmi, tetapi kebanyakan keuntungan itu datang daripada cache ladder, yang juga berguna di CPU (≈ 25.5 s). Had: mesin berbeza dan tidak terkawal.
 
 **H3 (model tidak kalah):** Cabang 1 lulus bagi A3 dan A4 dengan rekod lengkap. Ini sama-secara-binaan bersyarat selepas 2 update, bukan non-inferiority statistik latihan panjang.
 
 ## 6. Verdict dan tindakan
 
-**VERDICT (Opus 5.5, pusingan 8): `gpu_equivalent`** bagi A3 dan A4 (Tier A dan B bitwise, Tier C Cabang 1 lulus), pada skop fixture: peringkat keputusan, Tesla T4, jax 0.12.0.1, chunk 48.
+**VERDICT (Opus 5.5, pusingan 9): `gpu_equivalent`** bagi A3 dan A4 (Tier A dan B bitwise, Tier C Cabang 1 lulus), pada skop fixture: peringkat keputusan, Tesla T4, jax 0.12.0.1, chunk 48.
 
-Gate keras: Tier A 100% ✔; Tier B jujur dan SHA-terikat (A4) ✔; Tier C lulus ✔; Lean 6/6 exit 0 tanpa `sorryAx` ✔; tiada blocker atau major ✔. **Markah 9.20/10 < 9.5**, jadi sasaran pengguna belum dicapai. Kesimpulan semakan: **PERLU PEMBAIKAN (minor sahaja)**.
+Gate keras: Tier A 100% ✔ (A4 dengan harness semasa disahkan oleh critic); Tier B jujur dan SHA-terikat ✔; Tier C lulus ✔; Lean 8/8 exit 0 tanpa `sorryAx` ✔; tiada blocker atau major ✔. **Markah 9.40/10 < 9.5**, jadi sasaran pengguna belum dicapai. Kesimpulan semakan: **PERLU PEMBAIKAN (minor sahaja)**.
 
-Cadangan untuk G4: A4 di GPU ialah calon pertama yang memberi kelebihan kelajuan sebenar. Ia **layak dicadangkan melalui Pindaan baharu yang diluluskan pengguna setelah markah ≥ 9.5**. Pindaan itu mesti merangkumi audit hash sampel posterior lawan `pt_cf_cached` semasa run, rekod digest pokok kod, dan backend/versi yang sama (T4, jax 0.12.0.1); jika tidak, ujian Tier B baharu diperlukan. Sampler rasmi kekal `fast_pt.pt_cf_cached` sehingga Pindaan diluluskan.
+Cadangan untuk G4: A4 di GPU ialah calon yang disokong data (kesetaraan output pada fixture dan kelajuan sebenar). Ia **layak dicadangkan melalui Pindaan baharu yang diluluskan pengguna setelah markah ≥ 9.5**. Pindaan itu mesti merangkumi audit hash sampel posterior lawan `pt_cf_cached` semasa run, rekod digest pokok kod setiap job, dan backend/versi yang sama (T4, jax 0.12.0.1, chunk 48); jika tidak, Tier B baharu diperlukan. Sampler rasmi kekal `fast_pt.pt_cf_cached` sehingga Pindaan diluluskan.
 
-**Satu tindakan seterusnya yang terhad (repair the measurement):** Sonnet (a) membetulkan `README.md:29` dan angka hujung-ke-hujung `BENCHMARKS.md:49` (guna artifak atau buang); (b) menyimpan senarai hash per fail dalam artifak dan menghormati `budget_s`/`partial` dalam `gpu_batch_posteriors`; (c) menjadikan `assertRaises` khusus; (d) mengukur A4 di CPU pada langkah 144 posterior hot (laptop, tanpa GPU) dan mengulang fasa P48 A4 di GPU ≥ 3 kali untuk julat masa (anggaran < USD 0.10). Kemudian semakan critic baharu. Jangan ubah bahagian 1.
+**Satu tindakan seterusnya yang terhad (repair the measurement, tanpa GPU):** Sonnet (a) membaiki `tier_a_batch.py:33` (letak `elapsed` sebelum semakan `partial`) dan menjalankan semula `tier_a_batch.json` dengan harness semasa; (b) melaporkan nisbah GPU lawan CPU sebagai julat penuh ≈ 2.8–4.8× dan membetulkan ayat batching; (c) menambah semakan hash rujukan dalam `bench_a4_cpu.py` (dan menjalankannya semula jika mahu). Kemudian semakan critic baharu. Jangan ubah bahagian 1.

@@ -242,3 +242,51 @@ Potongan skor: ketepatan −0.10 (22, 14); Tier C −0.05 (21); Lean −0.10 (31
 Gate keras: Tier A 116/116 (A3 dan A4) ✔; Tier B jujur, 260/260 SHA-terikat (A4) ✔; Tier C Cabang 1 lulus (A3 dan A4, rekod lengkap, disahkan secara bebas) ✔; Lean 6/6 exit 0 tanpa `sorryAx` ✔; tiada blocker atau major ✔. **Markah 9.20 < 9.5.**
 
 Kesimpulan pusingan: **PERLU PEMBAIKAN (minor sahaja)**. Jalan ke ≥ 9.5 (anggaran +0.35): betulkan isu 23, 26 dan 28; simpan senarai hash per fail; ukur A4 di CPU bagi langkah 144 posterior hot; dan ulang fasa P48 di GPU ≥ 3 kali untuk julat masa (kos kecil).
+
+## Pusingan 9 (Opus 5.5): 2026-12-02, commit yang disemak d802c96 (baharu: 5b83264, d802c96), pendekatan A4 (A3 + batch `vmap`)
+
+Penyemak: **Opus 5.5**. Saya menyemak kod dan artifak. Tiada Modal, GPU, cloud atau hardware dijalankan; hanya CPU dan kunci `pw4_*`.
+
+**Semakan sendiri (fakta terukur):**
+- Ujian unit (5 modul): **12/12 OK** (78.9 s). Ujian struktur campuran kini `assertRaisesRegex(ValueError, ...)`.
+- **Tier B A4, run lima ulangan** (`tier_b_batch.json`): identiti 116/116 dan 5 × 144/144. Saya membandingkan semula setiap hash dengan `cpu_ref_index.json`/`cpu_bench.json`: semuanya sama dan finite. Tesla T4, jax 0.12.0.1. Digest pokok `60ee6dce…` (312 fail) sepadan; senarai hash per fail kini disimpan, dan **semua 312 hash sama dengan pokok kerja semasa**, jadi kod yang dijalankan di GPU = HEAD. Masa sampler 4.31–4.34 s, ladder bercache 6.08–6.21 s.
+- **Tier A A4 dengan harness semasa** (critic, CPU, `batch_harness.py` `1a7d1009…`): **116/116** bitwise terhadap rujukan yang disimpan, `partial=False` (439 s). Ini perlu kerana `tier_a_batch.json` (10:55) dihasilkan sebelum `batch_harness.py` berubah (11:28), dan pemandu `tier_a_batch.py` kini rosak (isu 32).
+- `cpu_bench_a4.json`: sampler A4 di CPU 36.4 s (cold), 20.4 s dan 16.5 s; ladder tanpa cache 141.45 s; hujung-ke-hujung rasmi 81.47 + 141.45 = 222.9 s. Semuanya sepadan dengan README/BENCHMARKS.
+- Kos: 0.573 + 0.047 = 0.62 konservatif (nominal ≈ 0.42), sepadan dengan artifak. Siling USD 5 dipetik daripada mesej sembang pengguna; ia didedahkan dan tidak boleh disahkan daripada repo.
+- `README.md:29` kini konsisten dengan Pendedahan `README.md:37`.
+- `run_cases` (`batch_harness.py:53-79`) mengembalikan bendera `partial`. `gpu_batch_posteriors` hanya memulangkan baris yang siap dan `partial` sebenar (`modal_tier_b.py:167-175`), dan `tier_c` gagal tertutup jika separa. `gpu_job_batch` menggugurkan fasa separa, dan `batch()` gagal tertutup jika ada fasa yang digugurkan.
+- **Lean:** `GibbsKernel.lean` (Sonnet) exit 0, aksiom standard. Critic menambah **`ScanStepFull.lean`** (exit 0, `[propext, Classical.choice, Quot.sound]`, tiada `sorryAx`). Ia menggugurkan premis `hG`: satu langkah penuh, iaitu senarai kemas kini blok heat-bath diikuti senarai gerakan CF/swap Metropolis dengan ambang kod `exp(min 0 δ)` dan δ = beza log-weight penuh, mengekalkan `π = exp ∘ lw` (`full_step_invariant`). Lapan fail Lean, semuanya exit 0.
+
+Skor **9.40/10** (+0.20): ketepatan 2.90/3, Tier C 1.95/2, Lean 1.40/1.5, ujian 1.35/1.5, kelajuan 0.90/1, rekod 0.90/1. **Belum mencapai 9.5.** Semua gate keras lulus dan tiada isu blocker atau major.
+
+Status isu pusingan 8:
+
+| # | Status disahkan |
+|---|---|
+| 22 (aritmetik batch, skop) | Kekal minor (had skop) |
+| 23 (`README.md:29`) | **Dibaiki** |
+| 24 (tiada A4 CPU) | **Dibaiki:** `cpu_bench_a4.json`, 3 ulangan |
+| 25 (satu larian; "cold" bukan cold) | **Dibaiki:** 5 ulangan dalam satu job, julat antara job dilaporkan; fasa dinamakan semula `bench_1..5` |
+| 26 (hujung-ke-hujung tanpa sumber) | **Dibaiki:** 81.5 + 141.5 = 223 s, kedua-duanya bersumberkan artifak |
+| 27 (hash per fail dibuang) | **Dibaiki:** disimpan; critic mengesahkan 312/312 sama dengan pokok semasa |
+| 28 (bajet/`partial`; `assertRaises` luas) | **Dibaiki** |
+| 29 (siling USD 5) | Didedahkan dengan petikan sembang dan kronologi; tidak boleh disahkan daripada repo (kekal minor) |
+| 30 (gate menamakan `guarded_pt_cf`) | Kekal minor (rekod) |
+| 31 (premis Gibbs) | **Dibaiki pada tahap algoritma:** `GibbsKernel.lean` + `ScanStepFull.lean` |
+
+Isu pusingan 9 (semua minor):
+
+| # | Keparahan | Fail:baris | Isu | Bukti | Status |
+|---|---|---|---|---|---|
+| 32 | minor | `src/tier_a_batch.py:31-33`, `:44`, `:48` | Regresi: `elapsed = time.monotonic() - t0` diletakkan selepas `raise` dalam blok `if partial:`, jadi kod itu tidak pernah dicapai, dan laluan biasa akan gagal dengan `NameError` di baris 44. Pemandu Tier A A4 kini tidak boleh dijalankan. Kegagalannya tertutup (crash, bukan lulus palsu), dan artifak rekod `tier_a_batch.json` datang daripada harness lama | Kod; mtime 10:55 < 11:28; critic menjalankan Tier A A4 semasa secara berasingan: 116/116 | terbuka |
+| 33 | minor | `README.md:31`, `BENCHMARKS.md` (tafsiran pusingan 8) | "≈ 3.8–4.7× berbanding A4/A3 di CPU" hanya menggunakan job GPU terbaik (4.3 s). Dengan julat antara job 4.3–5.9 s, nisbahnya ≈ 2.8–4.8×. Ayat "batching sahaja di CPU tiada kelebihan" juga longgar, kerana A4 CPU 16.5–20.4 s lawan A3 20.45 s (sehingga 1.24×) | `cpu_bench_a4.json`, `tier_b_batch*.json` | terbuka |
+| 34 | minor | `src/bench_a4_cpu.py:29-31` | Penanda aras A4 CPU tidak menyemak bahawa output bitwise sama dengan rujukan (masa sahaja) | Kod | terbuka |
+| 35 | minor | `theory/CFResidual.lean`, `theory/SwapAndPadding.lean`, `theory/ScanStepFull.lean` | Premis `hdiff` (δ logical = δ penuh) dibekalkan oleh lema residual dalam fail berasingan dan tidak digabungkan secara rasmi dalam satu teorem; lema padding tiada padanan kod; amaran nama deprecated | Lean | terbuka |
+
+Isu minor yang kekal: 14/22 (kesamaan peringkat keputusan; satu GPU dan versi; chunk 48), 21 (Tier C bagi 2 update), 29 (siling dan invois), 30 (nama entri dalam gate), 19 (MLflow, didedahkan).
+
+Potongan skor: ketepatan −0.10 (14/22); Tier C −0.05 (21); Lean −0.05 (35, gabungan `hdiff`) dan −0.05 (35, padding/amaran); ujian −0.10 (32) dan −0.05 (34); kelajuan −0.05 (33) dan −0.05 (mesin berbeza, tidak terkawal); rekod −0.05 (29) dan −0.05 (19).
+
+Gate keras: Tier A 116/116 (A3; A4 dengan harness semasa, disahkan critic) ✔; Tier B jujur, SHA-terikat, 116/116 + 5 × 144/144 ✔; Tier C Cabang 1 lulus (A3 dan A4) ✔; Lean 8/8 exit 0 tanpa `sorryAx` ✔; tiada blocker atau major ✔. **Markah 9.40 < 9.5.**
+
+Kesimpulan pusingan: **PERLU PEMBAIKAN (minor sahaja)**. Pembaikan yang disyorkan untuk mencapai ≥ 9.5, semuanya tanpa GPU: baiki `tier_a_batch.py:33` dan jalankan semula `tier_a_batch.json` dengan harness semasa (+0.10); laporkan nisbah kelajuan sebagai julat penuh 2.8–4.8× dan betulkan ayat batching (+0.05); tambah semakan hash dalam `bench_a4_cpu.py` (+0.05).

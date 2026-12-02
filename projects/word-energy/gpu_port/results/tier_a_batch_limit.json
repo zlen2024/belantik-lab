@@ -1,0 +1,86 @@
+{
+ "backend": "cpu",
+ "entry": "pt_cf_gpu_batch via batch_harness (guards applied)",
+ "chunk": 48,
+ "n": 4,
+ "equal": 4,
+ "rows": [
+  {
+   "name": "M3_H_1",
+   "equal": true,
+   "candidate_hashes": {
+    "cold_h": "8a5ffdaaa21fd7c78c4e173fe33fe21c5fdc9ee75f255d0c688ee5297c9649f3",
+    "logical_spins": "d3afd4e9bbafe63cdb811ff1d11770883949a8143b61f2e9758b52b596294bc0",
+    "acceptance_rates": "7e6bbd53801d25333592889513b5a42b73273df1c6f9677731829004436d07d0"
+   },
+   "reference_hashes": {
+    "cold_h": "8a5ffdaaa21fd7c78c4e173fe33fe21c5fdc9ee75f255d0c688ee5297c9649f3",
+    "logical_spins": "d3afd4e9bbafe63cdb811ff1d11770883949a8143b61f2e9758b52b596294bc0",
+    "acceptance_rates": "7e6bbd53801d25333592889513b5a42b73273df1c6f9677731829004436d07d0"
+   }
+  },
+  {
+   "name": "M3_H_2",
+   "equal": true,
+   "candidate_hashes": {
+    "cold_h": "80bdbb53ba1fc81105f479acfd07d665ba285d23bd3e7ecc41c09c6282b50544",
+    "logical_spins": "5631ea67b10830b1bd1a90e64fcd27bb1147e094e0c37a07b4e31add2ade5b4f",
+    "acceptance_rates": "c7b856bc69ec10abf67ecba4817c177ae15273b21824c5651cd1eccb8bbfcd8b"
+   },
+   "reference_hashes": {
+    "cold_h": "80bdbb53ba1fc81105f479acfd07d665ba285d23bd3e7ecc41c09c6282b50544",
+    "logical_spins": "5631ea67b10830b1bd1a90e64fcd27bb1147e094e0c37a07b4e31add2ade5b4f",
+    "acceptance_rates": "c7b856bc69ec10abf67ecba4817c177ae15273b21824c5651cd1eccb8bbfcd8b"
+   }
+  },
+  {
+   "name": "M3_H_3",
+   "equal": true,
+   "candidate_hashes": {
+    "cold_h": "292e5da477877af65b653cd1a265fef836413468889121465f13b8d8ae701643",
+    "logical_spins": "fa219782d0a6d21ea12db98eaacb45d6498291235053d7c95e11b5049f7a9cd6",
+    "acceptance_rates": "3ae88db5da45dbf1e14fde763b15d5af32c90c3a6031c0a123756c1260543155"
+   },
+   "reference_hashes": {
+    "cold_h": "292e5da477877af65b653cd1a265fef836413468889121465f13b8d8ae701643",
+    "logical_spins": "fa219782d0a6d21ea12db98eaacb45d6498291235053d7c95e11b5049f7a9cd6",
+    "acceptance_rates": "3ae88db5da45dbf1e14fde763b15d5af32c90c3a6031c0a123756c1260543155"
+   }
+  },
+  {
+   "name": "M3_H_0",
+   "equal": true,
+   "candidate_hashes": {
+    "cold_h": "f06360089741682807addb59dbe4d4e7995a39dd2ee116842ca4cdc28df3cb2e",
+    "logical_spins": "982c4122ed45f3481a9a2db4b00b355dd1a720656560c195117c8abb7623eeab",
+    "acceptance_rates": "cc825acbcc64cbb4facaca5fca889e9ae1e43c4d14c90802bc8e07e1e9f23cd8"
+   },
+   "reference_hashes": {
+    "cold_h": "f06360089741682807addb59dbe4d4e7995a39dd2ee116842ca4cdc28df3cb2e",
+    "logical_spins": "982c4122ed45f3481a9a2db4b00b355dd1a720656560c195117c8abb7623eeab",
+    "acceptance_rates": "cc825acbcc64cbb4facaca5fca889e9ae1e43c4d14c90802bc8e07e1e9f23cd8"
+   }
+  }
+ ],
+ "group_seconds": {
+  "k2_w50_n100": 28.860753000015393,
+  "k1_w50_n100": 15.436376700003166
+ },
+ "host_inputs_seconds": 5.832818399998359,
+ "elapsed_seconds": 50.13027109997347,
+ "candidate": {
+  "pt_cf_gpu.py": "bf15bc93976d483a9445dd225328dd557b83a6e7c34fea9f05304f32a58cb23c",
+  "pt_cf_gpu_batch.py": "d837e53f2fc31fcf2186573721d2943e78e1c93d7db3f328945f46a9a645a2f3",
+  "batch_harness.py": "1a7d1009d3247dce203590cad87fc687bcb26d05054330836634738e710daa1f",
+  "guarded_sampler.py": "4bfe2ee775bc00f1a7c52058ac1d8d2364bf1d3220d55b1f5aa6e45be7106b04",
+  "swap_guard.py": "849d4cdcb19f9548f1219918bffb99ba9a7526fb77cbfc8ccc1d6f09dabc4d14"
+ },
+ "jax": "0.12.0.1",
+ "oracle_max_diff": 2.4424906541753444e-15,
+ "keys_read": [
+  "pw4_center",
+  "pw4_cues"
+ ],
+ "valid": false,
+ "pass": false
+}

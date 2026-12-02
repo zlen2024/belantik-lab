@@ -25,10 +25,14 @@ def main(repeats=3):
     for c in cases:                                              # official pipeline: ladder rebuilt for every posterior (no cache)
         inputs_for(thetas[c['theta_key']], c['w'], c['cues'], tuple(c['key_path']))
     ladder_uncached = time.monotonic() - t0
+    from fingerprint import output_hashes
+    refs = {r['name']: r['ref_hashes'] for r in ref['rows']}
     runs = []
     for r in range(repeats):
         out, gsecs, t_in, partial = run_cases(cases, thetas, chunk=48, guard=True)
-        runs.append({'candidate_seconds': sum(gsecs.values()), 'groups': gsecs, 'ladder_cached_seconds': t_in})
+        if partial or any(output_hashes(out[c['name']]) != refs[c['name']] for c in cases):
+            raise RuntimeError('A4 CPU output differs from the stored reference fingerprints')
+        runs.append({'candidate_seconds': sum(gsecs.values()), 'groups': gsecs, 'ladder_cached_seconds': t_in, 'all_144_equal': True})
         print('RUN', r, round(runs[-1]['candidate_seconds'], 2), round(t_in, 2), flush=True)
     res = {'backend': 'cpu', 'jax': jax.__version__, 'n': len(cases), 'ladder_uncached_seconds': ladder_uncached, 'runs': runs,
            'cpu_reference_sampler_total_s': ref['cpu_ref_total_s'], 'cpu_a3_total_s': ref['cpu_cand_total_s'],

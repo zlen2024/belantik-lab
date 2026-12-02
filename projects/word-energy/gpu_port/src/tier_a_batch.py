@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(Path(__file__).resolve().p
 os.environ.setdefault('JAX_PLATFORMS', 'cpu')
 
 
-def main(chunk=48):
+def main(chunk=48, limit=None, dest_name='tier_a_batch.json'):
+    """limit: run only the first N cases (a smoke path for tests; never reports a pass)."""
     import jax
     if jax.default_backend() != 'cpu':
         raise RuntimeError('CPU Tier A requires the CPU backend')
@@ -28,9 +29,12 @@ def main(chunk=48):
         for kind, ident, theta, w, cues, keypath in items:
             name = f'{setting}_{kind}_{ident}'; thetas[name] = theta
             cases.append({'name': name, 'theta_key': name, 'w': int(w), 'cues': [int(x) for x in cues], 'key_path': list(keypath(arm)), 'warm': warm, 'n': n})
+    if limit:
+        cases = cases[:limit]; dest_name = 'tier_a_batch_limit.json'
     t0 = time.monotonic(); out, gsecs, t_in, partial = run_cases(cases, thetas, chunk=chunk, guard=True)
+    elapsed = time.monotonic() - t0
     if partial:
-        raise RuntimeError('unexpected partial run'); elapsed = time.monotonic() - t0
+        raise RuntimeError('unexpected partial run')
     rows = []
     for c in cases:
         eq, detail = compare_case(load_ref(c['name']), out[c['name']])
@@ -42,9 +46,9 @@ def main(chunk=48):
     cand = {n: hashlib.sha256((src/n).read_bytes()).hexdigest() for n in ('pt_cf_gpu.py', 'pt_cf_gpu_batch.py', 'batch_harness.py', 'guarded_sampler.py', 'swap_guard.py')}
     res = {'backend': jax.default_backend(), 'entry': 'pt_cf_gpu_batch via batch_harness (guards applied)', 'chunk': chunk, 'n': len(rows), 'equal': sum(r['equal'] for r in rows), 'rows': rows,
            'group_seconds': gsecs, 'host_inputs_seconds': t_in, 'elapsed_seconds': elapsed, 'candidate': cand, 'jax': jax.__version__, 'oracle_max_diff': oracle_diff, 'keys_read': keys_read}
-    res['valid'] = bool(len(rows) == 116 and len({r['name'] for r in rows}) == 116)
+    res['valid'] = bool(not limit and len(rows) == 116 and len({r['name'] for r in rows}) == 116)
     res['pass'] = bool(res['valid'] and res['equal'] == 116)
-    (ROOT/'gpu_port'/'results'/'tier_a_batch.json').write_text(json.dumps(res, indent=1), encoding='utf-8')
+    (ROOT/'gpu_port'/'results'/dest_name).write_text(json.dumps(res, indent=1), encoding='utf-8')
     print('TIER_A_BATCH', res['equal'], '/', res['n'], 'pass', res['pass'], 'elapsed', round(elapsed, 1), 'groups', {k: round(v, 1) for k, v in gsecs.items()}, flush=True)
     for r in rows:
         if not r['equal']:
