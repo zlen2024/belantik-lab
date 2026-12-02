@@ -290,3 +290,40 @@ Potongan skor: ketepatan −0.10 (14/22); Tier C −0.05 (21); Lean −0.05 (35,
 Gate keras: Tier A 116/116 (A3; A4 dengan harness semasa, disahkan critic) ✔; Tier B jujur, SHA-terikat, 116/116 + 5 × 144/144 ✔; Tier C Cabang 1 lulus (A3 dan A4) ✔; Lean 8/8 exit 0 tanpa `sorryAx` ✔; tiada blocker atau major ✔. **Markah 9.40 < 9.5.**
 
 Kesimpulan pusingan: **PERLU PEMBAIKAN (minor sahaja)**. Pembaikan yang disyorkan untuk mencapai ≥ 9.5, semuanya tanpa GPU: baiki `tier_a_batch.py:33` dan jalankan semula `tier_a_batch.json` dengan harness semasa (+0.10); laporkan nisbah kelajuan sebagai julat penuh 2.8–4.8× dan betulkan ayat batching (+0.05); tambah semakan hash dalam `bench_a4_cpu.py` (+0.05).
+
+## Pusingan 10 (Opus 5.5): 2026-12-02, commit yang disemak 863eeaa (baharu: 2d65b5f, 863eeaa), pendekatan A4
+
+Penyemak: **Opus 5.5**. Saya menyemak kod dan artifak. Tiada Modal, GPU, cloud atau hardware dijalankan; hanya CPU dan kunci `pw4_*`.
+
+**Semakan sendiri (fakta terukur):**
+- Ujian unit (6 modul, termasuk `test_batch_harness` yang baharu): **14/14 OK** (170 s). Ujian `test_tier_a_batch_smoke_path` menulis semula `results/tier_a_batch_limit.json`; critic menyimpan dan memulihkan fail itu, jadi pokok kerja kekal bersih.
+- `tier_a_batch.py:33-37`: `elapsed` kini dikira sebelum semakan `partial`, jadi regresi `NameError` sudah dibaiki. Mod `limit` tidak pernah lulus (`valid` palsu).
+- `tier_a_batch.json` (12:02:36, selepas `batch_harness.py` 11:28 dan `tier_a_batch.py` 11:52): **116/116**, `valid`, `pass`, elapsed 401 s. Hash output 116/116 = `cpu_ref_index.json`, dan semua lima hash calon sama dengan fail semasa. Ini sepadan dengan pengesahan bebas critic pada pusingan 9.
+- `cpu_bench_a4_run1.json` bait-sama dengan `cpu_bench_a4.json` pada d802c96 (SHA-256 `6edea38a…`). Sesi 2 (`cpu_bench_a4.json`): setiap ulangan `all_144_equal=true` (semakan cap jari terhadap rujukan, `bench_a4_cpu.py:28-35`); sampler 53.9 (cold), 27.95 dan 27.19 s; ladder tanpa cache 177.5 s.
+- `README.md:31`: julat ≈ 2.8–6.5× betul dari segi aritmetik (16.5/5.9 = 2.8; 27.9/4.3 = 6.5). Ayat batching kini menyatakan "tidak konsisten", dan sesi 1 dan 2 disebut berasingan.
+
+Skor **9.50/10** (+0.10): ketepatan 2.90/3, Tier C 1.95/2, Lean 1.40/1.5, ujian 1.45/1.5, kelajuan 0.95/1, rekod 0.85/1.
+
+Status isu pusingan 9:
+
+| # | Status disahkan |
+|---|---|
+| 32 (regresi `tier_a_batch.py`) | **Dibaiki:** kod, ujian asap dan artifak 116/116 dengan harness semasa |
+| 33 (nisbah hanya pasangan terbaik) | **Dibaiki:** julat penuh 2.8–6.5× dan ayat batching dibetulkan |
+| 34 (tiada semakan hash dalam penanda aras CPU) | **Dibaiki** untuk sesi 2 (`all_144_equal=true`); sesi 1 tanpa semakan dan didedahkan |
+| 35 (gabungan `hdiff`; padding/amaran Lean) | Kekal minor |
+
+Isu pusingan 10 (minor):
+
+| # | Keparahan | Fail:baris | Isu | Bukti | Status |
+|---|---|---|---|---|---|
+| 36 | minor | `README.md:31` | Angka sesi 1 (A4 CPU 16.5–20.4 s, 3 ulangan) dipetik dengan rujukan `results/cpu_bench_a4.json`, tetapi fail itu kini sesi 2 (27.2–27.9 s); angka sesi 1 berada dalam `cpu_bench_a4_run1.json` | Artifak | terbuka |
+| 37 | minor | `tests/test_batch_harness.py:25-27` | Ujian unit menulis semula artifak yang dijejak (`results/tier_a_batch_limit.json`), jadi setiap larian ujian mengubah pokok kerja | Kod | terbuka |
+
+Isu minor yang kekal: 14/22 (kesamaan peringkat keputusan; satu GPU dan versi; chunk 48), 21 (Tier C bagi 2 update), 29 (siling USD 5 dan invois tidak boleh disahkan daripada repo), 30 (nama entri dalam gate), 19 (MLflow, didedahkan), 35 (Lean), dan mesin CPU/GPU berbeza serta tidak terkawal.
+
+Potongan skor: ketepatan −0.10 (14/22); Tier C −0.05 (21); Lean −0.05 (35, `hdiff`) dan −0.05 (35, padding/amaran); ujian −0.05 (37); kelajuan −0.05 (mesin berbeza, beban laptop berubah antara sesi); rekod −0.05 (36), −0.05 (29) dan −0.05 (19).
+
+Gate keras: Tier A 116/116 (A3 dan A4, artifak semasa) ✔; Tier B jujur dan SHA-terikat (116/116 + 5 × 144/144) ✔; Tier C Cabang 1 lulus (A3 dan A4) ✔; Lean 8/8 exit 0 tanpa `sorryAx` ✔; tiada blocker atau major ✔. **Markah 9.50 ≥ 9.5.**
+
+Kesimpulan pusingan: kriteria pengguna (skor ≥ 9.5, semua gate keras lulus, tiada blocker atau major) **dipenuhi**. Mengikut templat log ini, kesimpulan formal ialah **PERLU PEMBAIKAN (minor sahaja)**, kerana isu minor 36 dan 37 serta had skop masih terbuka. Ini bukan "LULUS: tiada isu terbuka". Isu 36 dan 37 boleh dibaiki dalam dokumen dan ujian tanpa GPU.

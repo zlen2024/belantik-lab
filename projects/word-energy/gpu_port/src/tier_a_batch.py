@@ -29,8 +29,10 @@ def main(chunk=48, limit=None, dest_name='tier_a_batch.json'):
         for kind, ident, theta, w, cues, keypath in items:
             name = f'{setting}_{kind}_{ident}'; thetas[name] = theta
             cases.append({'name': name, 'theta_key': name, 'w': int(w), 'cues': [int(x) for x in cues], 'key_path': list(keypath(arm)), 'warm': warm, 'n': n})
+    dest_dir = ROOT/'gpu_port'/'results'
     if limit:
-        cases = cases[:limit]; dest_name = 'tier_a_batch_limit.json'
+        import tempfile
+        cases = cases[:limit]; dest_dir = Path(tempfile.gettempdir()); dest_name = 'tier_a_batch_limit.json'    # smoke runs never touch tracked artifacts
     t0 = time.monotonic(); out, gsecs, t_in, partial = run_cases(cases, thetas, chunk=chunk, guard=True)
     elapsed = time.monotonic() - t0
     if partial:
@@ -48,7 +50,7 @@ def main(chunk=48, limit=None, dest_name='tier_a_batch.json'):
            'group_seconds': gsecs, 'host_inputs_seconds': t_in, 'elapsed_seconds': elapsed, 'candidate': cand, 'jax': jax.__version__, 'oracle_max_diff': oracle_diff, 'keys_read': keys_read}
     res['valid'] = bool(not limit and len(rows) == 116 and len({r['name'] for r in rows}) == 116)
     res['pass'] = bool(res['valid'] and res['equal'] == 116)
-    (ROOT/'gpu_port'/'results'/dest_name).write_text(json.dumps(res, indent=1), encoding='utf-8')
+    (dest_dir/dest_name).write_text(json.dumps(res, indent=1), encoding='utf-8')
     print('TIER_A_BATCH', res['equal'], '/', res['n'], 'pass', res['pass'], 'elapsed', round(elapsed, 1), 'groups', {k: round(v, 1) for k, v in gsecs.items()}, flush=True)
     for r in rows:
         if not r['equal']:

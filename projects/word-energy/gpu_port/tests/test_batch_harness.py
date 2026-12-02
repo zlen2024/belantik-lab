@@ -23,7 +23,8 @@ class Harness(unittest.TestCase):
     def test_tier_a_batch_smoke_path(self):
         from gpu_port.src import tier_a_batch
         self.assertEqual(tier_a_batch.main(limit=4), 1)        # limit mode never passes (valid=False), but must run to the end without NameError
-        res = json.loads((ROOT / 'gpu_port' / 'results' / 'tier_a_batch_limit.json').read_text(encoding='utf-8'))
+        import tempfile
+        res = json.loads((Path(tempfile.gettempdir()) / 'tier_a_batch_limit.json').read_text(encoding='utf-8'))
         self.assertEqual(res['n'], 4); self.assertEqual(res['equal'], 4); self.assertFalse(res['valid'])
 
 
