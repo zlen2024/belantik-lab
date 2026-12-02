@@ -64,7 +64,8 @@ def rule_A_from_counts(cnt, r, pad=4096):
     """Full rule A (adds the binomial branch on the compacted subset). Returns numpy arrays cls, p."""
     cls, p, need, k, _ = _core(cnt, r); cls = np.asarray(cls); p = np.array(p); need = np.asarray(need); idx = np.flatnonzero(need)
     if len(idx):
-        m = ((len(idx) + pad - 1)//pad)*pad; ii = np.concatenate([idx, np.full(m - len(idx), idx[0])]); out = np.asarray(_binom(jnp.asarray(np.asarray(k)[ii]), jnp.asarray(np.asarray(r)[ii])))
+        m = max(pad, 1 << (len(idx) - 1).bit_length())   # power-of-two bucket: few distinct shapes, so few recompiles
+        ii = np.concatenate([idx, np.full(m - len(idx), idx[0])]); out = np.asarray(_binom(jnp.asarray(np.asarray(k)[ii]), jnp.asarray(np.asarray(r)[ii])))
         p[idx] = out[:len(idx)]
     return cls, p
 
