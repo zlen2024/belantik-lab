@@ -1,0 +1,36 @@
+{
+ "backend": "cpu",
+ "jax": "0.12.0.1",
+ "n": 144,
+ "ladder_uncached_seconds": 141.44854799995665,
+ "runs": [
+  {
+   "candidate_seconds": 36.41159980004886,
+   "groups": {
+    "k2_w50_n100": 20.860253899998497,
+    "k1_w50_n100": 15.551345900050364
+   },
+   "ladder_cached_seconds": 9.587641599937342
+  },
+  {
+   "candidate_seconds": 20.440866700024344,
+   "groups": {
+    "k2_w50_n100": 11.777227100043092,
+    "k1_w50_n100": 8.663639599981252
+   },
+   "ladder_cached_seconds": 7.754991099995095
+  },
+  {
+   "candidate_seconds": 16.536666400032118,
+   "groups": {
+    "k2_w50_n100": 8.992577700002585,
+    "k1_w50_n100": 7.544088700029533
+   },
+   "ladder_cached_seconds": 6.334879699978046
+  }
+ ],
+ "cpu_reference_sampler_total_s": 81.46789140015608,
+ "cpu_a3_total_s": 30.40297430031933,
+ "end_to_end_official_s_estimate": 222.91643940011272,
+ "end_to_end_a4_cpu_hot_s": 25.5337019500148
+}

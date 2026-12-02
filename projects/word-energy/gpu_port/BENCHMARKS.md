@@ -68,3 +68,17 @@ Kos GPU (konservatif berasaskan masa fungsi; nominal dalam kurungan): ujian asap
 Tafsiran: 81.5 → 20.45 s (≈ 4×) ialah kesan algoritma A3; A4 di GPU memberi ≈ 2.8–4.8× lagi berbanding A3/A4 di CPU laptop (julat penuh: GPU 4.3–5.9 s lawan CPU 16.5–20.45 s; kesan GPU + batching); batching sahaja di CPU memberi paling banyak ≈ 1.24× (16.5 s lawan 20.45 s) dan tidak konsisten merentas ulangan (20.4 s pada ulangan kedua). Mesin berbeza (laptop 12 teras lawan T4 dengan 2 vCPU), tidak diukur pada mesin yang sama, dan CPU laptop dikongsi.
 
 Kos GPU konservatif (masa fungsi): + 0.047 untuk run lima ulangan, jadi jumlah ≈ **0.62** (≈ 0.67 dengan permulaan kontena), nominal ≈ 0.42.
+
+
+## Pusingan 9: sesi ukuran CPU kedua (dengan semakan cap jari)
+
+`bench_a4_cpu.py` kini menyemak cap jari output semua 144 posterior pada setiap ulangan terhadap rujukan CPU yang disimpan (semua sama). Larian semula pada laptop yang lebih sibuk memberi (`results/cpu_bench_a4.json`; sesi pertama disimpan sebagai `cpu_bench_a4_run1.json`):
+
+| Sesi | Sampler A4 CPU (s, 3 ulangan) | Ladder dicache (s) | Ladder tanpa cache (s) | Hujung-ke-hujung rasmi (s) | Hujung-ke-hujung A4 CPU hot (s) |
+|---|---|---|---|---|---|
+| 1 | 36.4, 20.4, 16.5 | 9.6, 7.8, 6.3 | 141.5 | ≈ 223 | ≈ 25.5 |
+| 2 (cap jari disemak) | 53.9, 27.9, 27.2 | 13.9, 10.7, 10.0 | 177.6 | ≈ 259 | ≈ 37.9 |
+
+Kedua-dua sesi memberi hasil yang sama pada julat kasar: A4 di CPU laptop ≈ 16.5–27.9 s (hot) berbanding A4 di GPU ≈ 4.3–5.9 s, jadi GPU + batching memberi **≈ 2.8–6.5×** (bergantung pada pasangan yang dipilih); sesi CPU tidak dikawal (laptop dikongsi) dan tiada ulangan GPU pada mesin yang sama.
+
+Tier A A4 dengan harness yang dibaiki (`tier_a_batch.py`): 116/116, `results/tier_a_batch.json` (401 s kerana beban laptop).
