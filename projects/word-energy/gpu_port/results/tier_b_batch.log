@@ -1,5 +1,5 @@
 ✓ Initialized. View run at 
-https://modal.com/apps/zlen2024/main/ap-d1KsHaPoqdvzJgrkfVoz73
+https://modal.com/apps/zlen2024/main/ap-Eh3ol78JvmlBbSqnfasSRT
 ✓ Created objects.
 ├── ✓ Uploaded 
 │   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\gpu_port\
@@ -15,10 +15,10 @@ https://modal.com/apps/zlen2024/main/ap-d1KsHaPoqdvzJgrkfVoz73
 ├── ✓ Created Function gpu_job.
 ├── ✓ Created Function gpu_batch_posteriors.
 └── ✓ Created Function gpu_job_batch.
-2026/12/02 10:55:39 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+2026/12/02 11:36:12 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
 ESTIMATE batch cases=260 budget_s=500.0 nominal<=0.097 upper<=0.166 USD
-RESULT {"error": null, "sha_match": true, "devices": ["gpu:Tesla T4"], "phases": {"identity": {"n": 116, "equal": 116, "candidate_s": 59.76, "host_inputs_s": 55.34, "groups": {"k1_w50_n100": 15.1, "k2_w50_n100": 13.2, "k1_w200_n1000": 15.83, "k2_w200_n1000": 15.63}}, "bench_cold": {"n": 144, "equal": 144, "candidate_s": 6.01, "host_inputs_s": 7.7, "groups": {"k2_w50_n100": 2.27, "k1_w50_n100": 3.74}}, "bench_hot": {"n": 144, "equal": 144, "candidate_s": 5.94, "host_inputs_s": 7.59, "groups": {"k2_w50_n100": 2.26, "k1_w50_n100": 3.68}}}, "elapsed_s": 150.0, "cost_nominal_usd": 0.0291, "cost_upper_usd": 0.0423}
+RESULT {"error": null, "sha_match": true, "devices": ["gpu:Tesla T4"], "phases": {"identity": {"n": 116, "equal": 116, "candidate_s": 53.68, "host_inputs_s": 59.1, "groups": {"k1_w50_n100": 12.84, "k2_w50_n100": 12.75, "k1_w200_n1000": 13.85, "k2_w200_n1000": 14.25}}, "bench_1": {"n": 144, "equal": 144, "candidate_s": 4.33, "host_inputs_s": 6.11, "groups": {"k2_w50_n100": 1.7, "k1_w50_n100": 2.63}}, "bench_2": {"n": 144, "equal": 144, "candidate_s": 4.34, "host_inputs_s": 6.21, "groups": {"k2_w50_n100": 1.7, "k1_w50_n100": 2.63}}, "bench_3": {"n": 144, "equal": 144, "candidate_s": 4.33, "host_inputs_s": 6.08, "groups": {"k2_w50_n100": 1.7, "k1_w50_n100": 2.63}}, "bench_4": {"n": 144, "equal": 144, "candidate_s": 4.31, "host_inputs_s": 6.09, "groups": {"k2_w50_n100": 1.69, "k1_w50_n100": 2.63}}, "bench_5": {"n": 144, "equal": 144, "candidate_s": 4.32, "host_inputs_s": 6.09, "groups": {"k2_w50_n100": 1.7, "k1_w50_n100": 2.63}}}, "elapsed_s": 168.1, "cost_nominal_usd": 0.0326, "cost_upper_usd": 0.0474}
 Stopping app - local entrypoint completed.
 ✓ App completed. View run at 
-https://modal.com/apps/zlen2024/main/ap-d1KsHaPoqdvzJgrkfVoz73
+https://modal.com/apps/zlen2024/main/ap-Eh3ol78JvmlBbSqnfasSRT
 EXIT 0

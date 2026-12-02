@@ -49,3 +49,22 @@ Sumber: `results/tier_b_batch.json` (dengan cache ladder; larian tanpa cache dis
 Hujung-ke-hujung (sampler + ladder): A4 GPU ≈ 5.9 + 7.6 = 13.5 s; saluran rasmi di laptop ≈ 81.5 + ~121 (ladder tanpa cache, 144 × 0.84 s) ≈ 200 s. Mesin berbeza (T4 2 teras lawan laptop), jadi angka ini ialah gambaran, bukan perbandingan terkawal. Tier C A4: dua panggilan GPU 38.9 s dan 47.0 s.
 
 Kos GPU (konservatif berasaskan masa fungsi; nominal dalam kurungan): ujian asap 0.009; Tier B A2 0.158 (0.109); Tier B A3 0.082 (0.057); Tier C A3 run1 0.085, run semula 0.077; Tier B A4 pertama 0.096, kedua 0.042 (0.029); Tier C A4 0.024. **Jumlah ≈ 0.57 konservatif (≈ 0.62 dengan permulaan kontena), ≈ 0.39 nominal**, di bawah siling USD 5.
+
+
+## Pusingan 8: ulangan GPU, A4 di CPU dan kos ladder terukur (2 Disember 2026)
+
+**A4 GPU T4, lima ulangan langkah P48 dalam satu job** (`results/tier_b_batch.json`; digest pokok kod sepadan; senarai hash per fail disimpan; 116/116 identiti dan 5 × 144/144 bitwise): sampler 4.33, 4.34, 4.33, 4.31, 4.32 s; ladder dengan cache 6.11, 6.21, 6.08, 6.09, 6.09 s. Dua job sebelum ini memberi 4.51 s (`tier_b_batch_nocache.json`, 98 s ladder tanpa cache) dan 5.94 s (`tier_b_batch_run2.json`); julat sampler antara job ≈ 4.3–5.9 s (kontena berbeza, tiada pengulangan mesin yang sama), dalam job sangat sempit.
+
+**A4 di CPU laptop** (`results/cpu_bench_a4.json`, tiga ulangan, 144 posterior sama, chunk 48, guard dan cache ladder): sampler 36.4 s (cold), 20.4 s, 16.5 s; ladder (cache) 9.6, 7.8, 6.3 s. Ladder **tanpa cache** (saluran rasmi) 141.5 s untuk 144 posterior. Anggaran hujung-ke-hujung saluran rasmi di laptop = 81.5 (sampler, `cpu_bench.json`) + 141.5 = 223 s.
+
+| Lengan (144 posterior M3, hot) | Sampler (s) | Sampler + ladder (s) |
+|---|---|---|
+| Rasmi (laptop CPU, bersiri, ladder tanpa cache) | 81.5 | ≈ 223 |
+| A3 (laptop CPU) | 20.45 | — |
+| A4 (laptop CPU, ladder dicache) | 16.5–20.4 | ≈ 25.5 (hot, purata dua ulangan terakhir) |
+| A3 GPU T4, tanpa batch | 21.46 | — |
+| **A4 GPU T4 (batch, ladder dicache)** | **4.3–5.9** | **≈ 10.4** (4.3 + 6.1) |
+
+Tafsiran: 81.5 → 20.45 s (≈ 4×) ialah kesan algoritma A3; A4 di GPU memberi ≈ 3.8–4.7× lagi berbanding A3/A4 di CPU (kesan GPU + batching); batching sahaja di CPU tidak memberi kelebihan. Mesin berbeza (laptop 12 teras lawan T4 dengan 2 vCPU), tidak diukur pada mesin yang sama, dan CPU laptop dikongsi.
+
+Kos GPU konservatif (masa fungsi): + 0.047 untuk run lima ulangan, jadi jumlah ≈ **0.62** (≈ 0.67 dengan permulaan kontena), nominal ≈ 0.42.
