@@ -1,0 +1,154 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-TCvwoYFTIT9eEEhw9JFcui
+Building image im-4U0dvVxxLXwCBo6yXRHOTQ
+
+=> Step 0: FROM base
+
+=> Step 1: RUN python -m pip install 'jax[cuda12]==0.12.0.1' numpy==2.5.4 scipy==1.18.1
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Collecting jax==0.12.0.1 (from jax[cuda12]==0.12.0.1)
+  Downloading jax-0.12.0.1-py3-none-any.whl.metadata (13 kB)
+Collecting numpy==2.5.4
+  Downloading numpy-2.5.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting scipy==1.18.1
+  Downloading scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Collecting jaxlib<=0.12.0.1,>=0.11.2 (from jax==0.12.0.1->jax[cuda12]==0.12.0.1)
+  Downloading jaxlib-0.12.0.1-cp313-cp313-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting ml_dtypes>=0.5.0 (from jax==0.12.0.1->jax[cuda12]==0.12.0.1)
+  Downloading ml_dtypes-0.7.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+Collecting opt_einsum (from jax==0.12.0.1->jax[cuda12]==0.12.0.1)
+  Downloading opt_einsum-3.4.0-py3-none-any.whl.metadata (6.3 kB)
+Collecting jax-cuda12-plugin<=0.12.0.1,>=0.12.0.1 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading jax_cuda12_plugin-0.12.0.1-cp313-cp313-manylinux_2_27_x86_64.whl.metadata (2.0 kB)
+Collecting jax-cuda12-pjrt==0.12.0.1 (from jax-cuda12-plugin<=0.12.0.1,>=0.12.0.1->jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading jax_cuda12_pjrt-0.12.0.1-py3-none-manylinux_2_27_x86_64.whl.metadata (582 bytes)
+Collecting nvidia-cublas-cu12>=12.1.3.1 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cublas_cu12-12.9.3.13-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cuda-cupti-cu12>=12.1.105 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cuda_cupti_cu12-12.9.79-py3-none-manylinux_2_25_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cuda-nvcc-cu12>=12.6.85 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cuda_nvcc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-runtime-cu12>=12.1.105 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cuda_runtime_cu12-12.9.79-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cudnn-cu12<10.0,>=9.10.2.21 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cudnn_cu12-9.28.1.4-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-cufft-cu12>=11.0.2.54 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cufft_cu12-11.4.1.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cusolver-cu12>=11.4.5.107 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cusolver_cu12-11.7.5.82-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-cusparse-cu12>=12.1.0.106 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cusparse_cu12-12.5.10.65-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-nccl-cu12>=2.18.1 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_nccl_cu12-2.32.7-py3-none-manylinux_2_27_x86_64.whl.metadata (2.1 kB)
+Collecting nvidia-nvjitlink-cu12>=12.1.105 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_nvjitlink_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-nvrtc-cu12>=12.1.55 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-nvshmem-cu12>=3.2.5 (from jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_nvshmem_cu12-3.8.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.2 kB)
+Collecting nvidia-cuda-cccl-cu12 (from nvidia-nvshmem-cu12>=3.2.5->jax-cuda12-plugin[with-cuda]<=0.12.0.1,>=0.12.0.1; extra == "cuda12"->jax[cuda12]==0.12.0.1)
+  Downloading nvidia_cuda_cccl_cu12-12.9.27-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Downloading jax-0.12.0.1-py3-none-any.whl (3.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 1.2 GB/s  0:00:00
+Downloading numpy-2.5.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.7/16.7 MB 887.2 MB/s  0:00:00
+Downloading scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 1.0 GB/s  0:00:00
+Downloading jax_cuda12_plugin-0.12.0.1-cp313-cp313-manylinux_2_27_x86_64.whl (8.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.9/8.9 MB 305.6 MB/s  0:00:00
+Downloading jax_cuda12_pjrt-0.12.0.1-py3-none-manylinux_2_27_x86_64.whl (191.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 191.8/191.8 MB 299.9 MB/s  0:00:00
+Downloading jaxlib-0.12.0.1-cp313-cp313-manylinux_2_27_x86_64.whl (86.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 86.8/86.8 MB 327.5 MB/s  0:00:00
+Downloading nvidia_cudnn_cu12-9.28.1.4-py3-none-manylinux_2_27_x86_64.whl (716.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 716.6/716.6 MB 1.1 GB/s  0:00:00
+Downloading ml_dtypes-0.7.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (463 kB)
+Downloading nvidia_cublas_cu12-12.9.3.13-py3-none-manylinux_2_27_x86_64.whl (581.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 581.2/581.2 MB 808.0 MB/s  0:00:00
+Downloading nvidia_cuda_cupti_cu12-12.9.79-py3-none-manylinux_2_25_x86_64.whl (10.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.8/10.8 MB 892.0 MB/s  0:00:00
+Downloading nvidia_cuda_nvcc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (40.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.5/40.5 MB 943.3 MB/s  0:00:00
+Downloading nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (89.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.6/89.6 MB 942.8 MB/s  0:00:00
+Downloading nvidia_cuda_runtime_cu12-12.9.79-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 393.7 MB/s  0:00:00
+Downloading nvidia_cufft_cu12-11.4.1.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (200.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 200.9/200.9 MB 937.1 MB/s  0:00:00
+Downloading nvidia_cusolver_cu12-11.7.5.82-py3-none-manylinux_2_27_x86_64.whl (338.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 338.1/338.1 MB 975.9 MB/s  0:00:00
+Downloading nvidia_cusparse_cu12-12.5.10.65-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (366.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 366.5/366.5 MB 975.9 MB/s  0:00:00
+Downloading nvidia_nccl_cu12-2.32.7-py3-none-manylinux_2_27_x86_64.whl (336.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 336.6/336.6 MB 960.7 MB/s  0:00:00
+Downloading nvidia_nvjitlink_cu12-12.9.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (39.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 39.7/39.7 MB 950.9 MB/s  0:00:00
+Downloading nvidia_nvshmem_cu12-3.8.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (280.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 280.8/280.8 MB 963.0 MB/s  0:00:00
+Downloading nvidia_cuda_cccl_cu12-12.9.27-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 310.9 MB/s  0:00:00
+Downloading opt_einsum-3.4.0-py3-none-any.whl (71 kB)
+Installing collected packages: jax-cuda12-pjrt, opt_einsum, nvidia-nvjitlink-cu12, nvidia-nccl-cu12, nvidia-cuda-runtime-cu12, nvidia-cuda-nvrtc-cu12, nvidia-cuda-nvcc-cu12, nvidia-cuda-cupti-cu12, nvidia-cuda-cccl-cu12, numpy, jax-cuda12-plugin, scipy, nvidia-nvshmem-cu12, nvidia-cusparse-cu12, nvidia-cufft-cu12, nvidia-cublas-cu12, ml_dtypes, nvidia-cusolver-cu12, nvidia-cudnn-cu12, jaxlib, jax
+
+Successfully installed jax-0.12.0.1 jax-cuda12-pjrt-0.12.0.1 jax-cuda12-plugin-0.12.0.1 jaxlib-0.12.0.1 ml_dtypes-0.7.0 numpy-2.5.4 nvidia-cublas-cu12-12.9.3.13 nvidia-cuda-cccl-cu12-12.9.27 nvidia-cuda-cupti-cu12-12.9.79 nvidia-cuda-nvcc-cu12-12.9.86 nvidia-cuda-nvrtc-cu12-12.9.86 nvidia-cuda-runtime-cu12-12.9.79 nvidia-cudnn-cu12-9.28.1.4 nvidia-cufft-cu12-11.4.1.4 nvidia-cusolver-cu12-11.7.5.82 nvidia-cusparse-cu12-12.5.10.65 nvidia-nccl-cu12-2.32.7 nvidia-nvjitlink-cu12-12.9.86 nvidia-nvshmem-cu12-3.8.0 opt_einsum-3.4.0 scipy-1.18.1
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 1.85s
+
+Built image im-4U0dvVxxLXwCBo6yXRHOTQ in 38.09s
+
+
+Building image im-MkkTucpjPiNopvR7X1JdoN
+
+=> Step 0: FROM base
+
+=> Step 1: ENV PYTHONPATH=/root
+Saving image...
+Image saved, took 1.43s
+
+Built image im-MkkTucpjPiNopvR7X1JdoN in 2.30s
+
+
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\m
+│   odal_g4_null.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts\g
+│   4_vec_jax.py
+└── ✓ Created Function run_cells.
+ESTIMATE smoke: 24 cells x 416666 tests, budget 300s -> nominal<=0.058 upper<=0.110 USD
+SMOKE {"info": {"backend": "gpu", "devices": ["gpu:Tesla T4"], "nvidia_smi": "Tesla T4, 620.70.06", "jax": "0.12.0.1", "kernel_sha256": "f771fd5a8d72eb36ca765d7e020d2289a1476078ee66c9f0b64bd308068ab41b", "jaxlib": "0.12.0.1", "x64": false}, "cells": 24, "partial": false, "tests": 9999984, "elapsed_s": 12.9, "us_per_test_incl_compile": 1.29, "spent_upper_usd": 0.0036}
+ESTIMATE main: n_cell=20000000, projected 373s -> upper total 0.109 USD (guard 1.4)
+MAIN {"cells": 24, "partial": false, "elapsed_s": 274.2, "spent_upper_usd": 0.0809}
+ROW 0.0 0.003 tested 19247049 cls [19247049, 0, 752935, 16] {'0.001': 0, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.0 0.01 tested 20000000 cls [20000000, 0, 0, 0] {'0.001': 0, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.0 0.1 tested 20000000 cls [20000000, 0, 0, 0] {'0.001': 0, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.0 0.5 tested 20000000 cls [20000000, 0, 0, 0] {'0.001': 0, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.2 0.003 tested 18512962 cls [18512962, 0, 1450449, 36589] {'0.001': 34, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.2 0.01 tested 19993760 cls [19993760, 0, 2, 6238] {'0.001': 5, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.2 0.1 tested 19999931 cls [19999931, 0, 0, 69] {'0.001': 3, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.2 0.5 tested 19999978 cls [19999978, 0, 0, 22] {'0.001': 2, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.4 0.003 tested 16572295 cls [16572295, 0, 2569666, 858039] {'0.001': 1372, '0.0001': 21, '1e-05': 3, '1e-06': 0, '1e-07': 0} 
+ROW 0.4 0.01 tested 19466756 cls [19466756, 0, 133, 533111] {'0.001': 595, '0.0001': 27, '1e-05': 1, '1e-06': 0, '1e-07': 0} 
+ROW 0.4 0.1 tested 19830950 cls [19830950, 0, 0, 169050] {'0.001': 521, '0.0001': 18, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.4 0.5 tested 19877190 cls [19877190, 0, 0, 122810] {'0.001': 257, '0.0001': 3, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.55 0.003 tested 12551546 cls [12551546, 0, 3781466, 3666988] {'0.001': 3489, '0.0001': 146, '1e-05': 21, '1e-06': 0, '1e-07': 0} 
+ROW 0.55 0.01 tested 15767363 cls [15767363, 0, 2618, 4230019] {'0.001': 2900, '0.0001': 320, '1e-05': 29, '1e-06': 2, '1e-07': 1} 
+ROW 0.55 0.1 tested 15578304 cls [15578304, 0, 0, 4421696] {'0.001': 5747, '0.0001': 482, '1e-05': 64, '1e-06': 6, '1e-07': 0} 
+ROW 0.55 0.5 tested 15535577 cls [15535577, 0, 0, 4464423] {'0.001': 5232, '0.0001': 359, '1e-05': 30, '1e-06': 3, '1e-07': 2} 
+ROW 0.7 0.003 tested 6115076 cls [6115076, 0, 5496943, 8387981] {'0.001': 934, '0.0001': 56, '1e-05': 11, '1e-06': 0, '1e-07': 0} 
+ROW 0.7 0.01 tested 6982601 cls [6982601, 0, 46127, 12971272] {'0.001': 861, '0.0001': 160, '1e-05': 32, '1e-06': 4, '1e-07': 1} 
+ROW 0.7 0.1 tested 2837340 cls [2837340, 0, 0, 17162660] {'0.001': 13709, '0.0001': 1894, '1e-05': 320, '1e-06': 76, '1e-07': 15} 
+ROW 0.7 0.5 tested 2444827 cls [2444827, 0, 0, 17555173] {'0.001': 12507, '0.0001': 2187, '1e-05': 423, '1e-06': 88, '1e-07': 16} 
+ROW 0.85 0.003 tested 1133296 cls [1133296, 0, 8311201, 10555503] {'0.001': 5, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.85 0.01 tested 1485285 cls [1485285, 0, 668764, 17845951] {'0.001': 1, '0.0001': 0, '1e-05': 0, '1e-06': 0, '1e-07': 0} 
+ROW 0.85 0.1 tested 3723 cls [3723, 0, 0, 19996277] {'0.001': 834, '0.0001': 424, '1e-05': 220, '1e-06': 93, '1e-07': 51} 
+ROW 0.85 0.5 tested 2539 cls [2539, 0, 0, 19997461] {'0.001': 135, '0.0001': 56, '1e-05': 27, '1e-06': 10, '1e-07': 2} 
+RULE_A_PASS True
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/zlen2024/main/ap-TCvwoYFTIT9eEEhw9JFcui
+EXIT 0

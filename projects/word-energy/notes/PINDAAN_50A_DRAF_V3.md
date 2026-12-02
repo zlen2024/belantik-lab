@@ -7,7 +7,13 @@ Status: **draf untuk kritik; tidak beku; tiada kod G4-0 diubah; G4-0 belum dijal
 Skrip `scripts/pilot_g4_0a.py`, hasil `.pilot_g4_0a.json`. 16 sel (ρ ∈ {0, .2, .4, .55} × r ∈ {.003, .01, .1, .5}) × 4×10⁵ ujian (percubaan pertama 10⁶/sel dihentikan kerana ~2.5 ms/ujian membuat ia > 1 jam; tiada keputusan dilihat daripadanya) Markov dua keadaan (32 rantai × 100), tiga peraturan pada data yang sama: R2 (draf v2), A (τ_max = 4 tetap) dan B (rujukan t₃₁).
 **Peraturan pemilihan ditulis sebelum keputusan penuh dilihat** (tetapi selepas ujian asap 4,000/sel yang menunjukkan B tidak terkalibrasi pada r = .01): pilih A jika untuk setiap sel dengan ≥ 2×10⁵ ujian teruji, kiraan penolakan pada α ∈ {1e-3, 1e-4, 1e-5} ≤ 1.5·α·n_teruji + 3·√(α·n_teruji); jika tidak, pilih B jika ia memenuhi syarat yang sama; jika tidak, L2 menjadi deskriptif sahaja (pilihan C).
 
-[KEPUTUSAN PILOT DIISI SELEPAS RUN]
+**Keputusan pilot (dijalankan di Modal T4, `scripts/modal_g4_null.py`, kernel `scripts/g4_vec_jax.py` SHA-256 `f771fd5a…ab41b`, `.g4_null_pilot.json`; pilot, bukan bukti G4-0; kos USD 0.081 konservatif / 0.056 nominal):**
+- Skrip percubaan CPU 10⁶/sel dihentikan (2.5 ms/ujian) dan 4×10⁵/sel tidak lagi diperlukan: kernel JAX berasaskan bilangan (bacaan sejuk binari, jadi semua statistik `chain_stats` ialah fungsi bilangan setiap rantai dan separuh) memproses **0.57 µs/ujian** di T4 (smoke 10⁷ ujian dalam 12.9 s termasuk kompilasi). Pilot sebenar: 24 sel × 2×10⁷ = 4.8×10⁸ ujian dalam 274 s.
+- Kernel disahkan terhadap kernel NumPy pada jejak yang sama (`tests/test_g4_vec_jax.py`), dan kernel NumPy terhadap kod rujukan per jejak (`tests/test_g4_vec.py`), 5/5 lulus. Nota rekod: medan `x64: false` dalam `info` dibaca **sebelum** `import g4_vec_jax` yang menghidupkan float64; run berikut merekod selepas import.
+- **Peraturan pemilihan (ditulis dahulu) ⇒ A dipilih.** Pada strata nyata (ρ ≤ .55; 16 sel), tiada sel melanggar had 1.5·α·n + 3√(α·n) pada α ∈ {1e-3, 1e-4, 1e-5}. Rejection pada α = 1e-5: ρ = 0: 0; ρ = .2: 0; ρ = .4: ≤ 3; ρ = .55: 21–64 daripada 1.3–1.6×10⁷ teruji (nominal 125–160), jadi **konservatif** (0.15–0.4× nominal). Pada 1e-6: ρ = .55: 0–6 (nominal 12–16); pada 1e-7: 0–2 (nominal 1.3–1.6), kiraan terlalu kecil untuk kesimpulan.
+- **Kuasa rendah dijangka:** pada ρ = 0, 0 penolakan walaupun pada 1e-3 daripada 2×10⁷ ujian (varians digandakan 4×). Kuasa mesti dikira dalam G4-0 (80 sel) dan dilaporkan sebagai had tuntutan G4-1.
+- **Kesan pemilihan pada ρ tinggi (Terra: τ̂ ≤ 4 memilih penganggar kecil):** strata tekanan ρ = .7 dan .85 menunjukkan penolakan palsu 8–55× nominal setiap ujian dihasilkan (cth. ρ = .85, r = .1: 220 pada 1e-5 daripada 2×10⁷; hanya 3,723 teruji, 99.98% out-of-domain). Peraturan A **tidak sah di luar domain**; perlindungan ialah penjaga domain **peringkat langkah** (§2.5: pecahan unresolved + out-of-domain ≤ 5%, jika tidak langkah inconclusive); pada ρ ≥ .7 pecahan itu 85–99.98%, jadi langkah sebegitu tidak dikira. Pada ρ = .55 pecahan out-of-domain 22–29%, jadi langkah juga inconclusive; domain berkesan ialah ρ ≲ .4.
+- Kadar unresolved pada ρ = 0, r = .003 ialah 3.9% (minoriti < 5 bacaan); sel dengan r < .005 menghampiri bajet 5%.
 
 ## 1. Seni bina (tidak berubah daripada v2)
 
@@ -39,11 +45,12 @@ Direkod sama ada gate hibrid dilanggar dalam T = 300, dan η\* seragam dan setem
 
 ## 4. Null R3 (menggantikan §2 Pindaan 50)
 
-- **Strata nyata**: ρ ∈ {0, .2, .4, .55}; **7 bin r** pada oracle: (0, .001), [.001, .01), [.01, .1), [.1, .9], (.9, .99], (.99, .999], (.999, 1); r diambil seragam dalam bin daripada gabungan oracle P48 (14,400, baca sahaja) dan set tekanan; **10⁸ ujian hanya untuk strata nyata**, peruntukan sama saiz (28 strata × 3.571×10⁶).
-- **Strata tekanan** ρ ∈ {.7, .85}: 2×10⁷ ujian berasingan; deskriptif; kelas degenerat mesti sifar penolakan.
-- **m** = 144 × T_max, **T_max = 300 → m = 43,200**. Lulus jika penolakan pada α\* = 2.0e-7 ≤ **14** daripada 10⁸ (CP95 atas ≈ 2.2e-7; × 43,200 ≈ 0.0095 ≤ 0.01). Untuk T = 500 (m = 72,000) kriteria mesti diulang oleh Pindaan 51. Tuntutan FWER hanya untuk campuran yang dijana dan posterior dalam domain; out-of-domain ialah inconclusive.
-- **Pengawal per stratum** ialah penggera kasar, bukan sijil (Bonferroni 28 atas 10⁸ tidak boleh dicapai): ≤ 3 penolakan setiap stratum.
-- Union bound sah tanpa kebebasan (`union_bound`, Lean), tetapi memerlukan kadar marginal ≤ u bersyarat pada θ_t adaptif; ini andaian yang dinyatakan, bukan dibuktikan.
+Kernel GPU (§0: 0.57 µs/ujian) membolehkan pensijilan **per stratum** yang tidak dapat dicapai di laptop.
+- **Strata nyata:** ρ ∈ {0, .2, .4, .55} × 7 bin r: (0, .001), [.001, .01), [.01, .1), [.1, .9], (.9, .99], (.99, .999], (.999, 1); dalam bin, r diambil **log-seragam** (seragam dalam bin tengah) supaya had berlaku untuk mana-mana r dalam bin, bukan nilai tetap. 28 strata × **5×10⁷ ujian = 1.4×10⁹** (≈ 15 min, ≈ USD 0.25 pada T4).
+- **Kriteria (per stratum, bukan pooled):** m = 144 × T_max = 43,200 (T_max = 300) ⇒ had marginal yang diperlukan u ≤ 0.01/43,200 = 2.31e-7. Dengan α\* = 2.0e-7 dan keyakinan serentak Bonferroni 28 (CP satu hujung pada 1 − 0.05/28), **lulus jika setiap stratum mempunyai ≤ 1 penolakan** (had atas ≈ 1.8e-7 ≤ 2.31e-7; dengan 2 penolakan ≈ 2.3e-7 sempadan, ditolak). Maka FWER ≤ 0.01 untuk **sebarang** campuran strata nyata yang berada dalam domain, dan bukan hanya campuran yang dijana.
+- **Strata tekanan** ρ ∈ {.7, .85} × 7 bin: 2×10⁷ setiap sel (dilaporkan; dijangka gagal kalibrasi; hanya melabelkan sempadan domain); kelas degenerat mesti sifar penolakan.
+- **Null peringkat langkah (baharu):** 2×10⁶ langkah simulasi, setiap satu 48 posterior (r daripada kolam P48 dan set tekanan; ρ langkah ∈ {0, .2, .4, .55, .7, .85} seragam, bersama untuk satu langkah); rekod pecahan langkah yang lulus penjaga domain (§2.5), dan kadar penolakan palsu **bersyarat pada langkah yang lulus penjaga**; mesti ≤ 14 daripada 2×10⁶ × 48 = 9.6×10⁷ ujian dalam langkah-langkah lulus (CP95 ≈ 2.2e-7).
+- Union bound sah tanpa kebebasan (`union_bound`, Lean) tetapi memerlukan had marginal ≤ u bersyarat pada θ_t adaptif: andaian dinyatakan, tidak dibuktikan.
 
 ## 5. L3: kawalan
 
@@ -64,9 +71,12 @@ Seperti v2 §7, dengan tambahan: hash artifak kawalan (`.p41/.p43_results.json`)
 
 `g4_0_invalid` → `g4_0_rule_fail` (null agregat, strata tekanan degenerat) → `g4_0_controls_fail` → `g4_0_envelope_fail` → `g4_0_pass`.
 
-## 9. Kos dan masa
+## 9. Kos dan masa (Modal; kelulusan pengguna "Ya, Modal", 3 Disember 2026 untuk pilot; G4-0 sebenar memerlukan kelulusan dan anggaran sendiri)
 
-USD 0. Anggaran: null 10⁸ + tekanan 2×10⁷ pada 11 pekerja ≈ 1.2–3 j (0.41–0.93 ms/ujian warm); trajektori: exact + 20 IID + 7 lengan bias = 28 setiap seed × 3 seed × 300 langkah ≈ 1–2 j (3 proses); kawalan dan kuasa ≈ 20 min. **Jumlah ≈ 3–5.5 j**; stage 0 mengukur masa warm sebelum run; resume boleh.
+- **Null per stratum (1.4×10⁹ + tekanan 2.8×10⁸ + langkah 9.6×10⁷) pada Modal T4:** ≈ 1.8×10⁹ ujian × 0.57 µs ≈ 17 min GPU ≈ **USD 0.2–0.3 nominal, ≤ 0.4 konservatif**.
+- **Kuasa (80 sel × 20,000)** dan kanari: minit, ≈ USD 0.02.
+- **Trajektori** (exact + 20 IID + 7 lengan bias = 28 setiap seed × 3 seed × 300 langkah, classical): Modal CPU selari 84 kontena × ~2–3 min ≈ **USD 0.3–0.6 nominal** (CPU 2 teras, 4 GiB), masa dinding ≈ 5 min.
+- **Jumlah ≈ USD 0.6–1.2**, masa dinding ≈ 30–45 min termasuk persediaan; laptop hanya mengatur dan mengumpul. Pengawal berhenti sendiri pada USD 1.5. Hanya kunci `pw4_*`; tiada extro-sim.
 
 ## 10. Had
 

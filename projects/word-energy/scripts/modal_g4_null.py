@@ -37,6 +37,7 @@ def run_cells(payload):
     if digest != payload['kernel_sha256']:
         return {'error': 'kernel SHA-256 differs from the local file', 'info': info}
     from scripts import g4_vec_jax as J
+    info['x64_after_kernel_import'] = bool(jax.config.read('jax_enable_x64'))
     out = []; partial = False
     for i, (rho, r) in enumerate(payload['cells']):
         if time.monotonic() - t_start > payload['budget_s']:
