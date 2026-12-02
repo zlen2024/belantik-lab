@@ -27,3 +27,25 @@ Kos GPU (Modal; nominal = kadar tersiar GPU T4 + 2 teras + 8 GiB = USD 0.000194/
 Had: masa CPU ialah laptop yang dikongsi (angka rujukan dieksport semasa beban berbeza daripada A3); masa GPU ialah satu kontena T4 tanpa pengulangan; kelajuan sampler tidak termasuk pembinaan ladder (`R.classical`), yang sama untuk semua lengan. **Hot-lawan-hot, GPU T4 ialah 0.95× (lebih perlahan) berbanding A3 di CPU laptop** pada 142 kes P48 yang sama: 20.45 s lawan 21.46 s (ukuran Opus pusingan 6); median per posterior M3 0.087 s CPU lawan 0.128 s GPU, R 0.612 lawan 0.844 s. Jumlah CPU A3 30.4 s dalam jadual di atas termasuk compile cold ~10 s (5.20 + 4.75 s), maka nisbah 1.4× lawan A3 CPU tidak sah sebagai dakwaan GPU. Tape RNG NumPy (swap/CF) kekal di host untuk mengekalkan identiti bitwise, jadi GPU tidak mempercepatkan beban ini.
 
 Tier C smoke (dijalankan semula, 288 posterior GPU dalam dua panggilan): masa fungsi 136.2 s dan 137.5 s (termasuk compile cold dalam kontena baharu), kos konservatif berasaskan masa fungsi 0.077; jumlah GPU kumulatif ≈ 0.45–0.46 konservatif berasaskan masa dinding (siling 0.50).
+
+
+## A4 batch pada GPU T4 (2 Disember 2026)
+
+Sumber: `results/tier_b_batch.json` (dengan cache ladder; larian tanpa cache disimpan sebagai `tier_b_batch_nocache.json`). `candidate_s` = masa `pt_cf_gpu_batch` (persediaan per posterior, tape, scan, finalisasi); `ladder_s` = pembinaan ladder di host (kos berasingan, sama untuk semua lengan).
+
+| Fasa | Kes | candidate_s | ladder_s | Catatan |
+|---|---|---|---|---|
+| Identiti (116 kes, 58 θ berbeza) | 116 | 59.8 | 55.3 | termasuk 4 kompilasi batch (k = 1, 2; M3, R) |
+| Langkah P48, cold | 144 | 6.01 | 7.7 | 3 θ sahaja, jadi cache ladder berkesan |
+| **Langkah P48, hot** | 144 | **5.94** | **7.6** | 98.0 s ladder tanpa cache (`tier_b_batch_nocache.json`) |
+
+| Lengan (satu langkah 144 posterior, M3) | Sampler (s) | Nisbah sampler lawan rujukan |
+|---|---|---|
+| Rujukan CPU `pt_cf_cached` (laptop, bersiri) | 81.5 | 1x |
+| A3 CPU (laptop, hot) | 20.45 | 4.0x |
+| A3 GPU T4 (tanpa batch, hot) | 21.46 | 3.8x |
+| **A4 GPU T4 (batch, hot)** | **5.94** | **13.7x** |
+
+Hujung-ke-hujung (sampler + ladder): A4 GPU ≈ 5.9 + 7.6 = 13.5 s; saluran rasmi di laptop ≈ 81.5 + ~121 (ladder tanpa cache, 144 × 0.84 s) ≈ 200 s. Mesin berbeza (T4 2 teras lawan laptop), jadi angka ini ialah gambaran, bukan perbandingan terkawal. Tier C A4: dua panggilan GPU 38.9 s dan 47.0 s.
+
+Kos GPU (konservatif berasaskan masa fungsi; nominal dalam kurungan): ujian asap 0.009; Tier B A2 0.158 (0.109); Tier B A3 0.082 (0.057); Tier C A3 run1 0.085, run semula 0.077; Tier B A4 pertama 0.096, kedua 0.042 (0.029); Tier C A4 0.024. **Jumlah ≈ 0.57 konservatif (≈ 0.62 dengan permulaan kontena), ≈ 0.39 nominal**, di bawah siling USD 5.

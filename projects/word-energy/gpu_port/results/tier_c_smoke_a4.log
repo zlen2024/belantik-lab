@@ -1,0 +1,25 @@
+✓ Initialized. View run at 
+https://modal.com/apps/zlen2024/main/ap-8Fe0pUhY85tdgfv797PiLZ
+✓ Created objects.
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\gpu_port\
+│   src\modal_tier_b.py
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\gpu_port\
+│   src
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\word_ener
+│   gy
+├── ✓ Uploaded 
+│   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts
+├── ✓ Created Function gpu_job.
+├── ✓ Created Function gpu_batch_posteriors.
+└── ✓ Created Function gpu_job_batch.
+2026/12/02 10:59:45 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+STEP 0 {"t": 0, "n_posteriors": 144, "n_equal": 144, "theta_equal_after_update": {"17": true, "29": true, "43": true}, "theta_finite": {"cpu": {"17": true, "29": true, "43": true}, "gpu": {"17": true, "29": true, "43": true}}}
+STEP 1 {"t": 1, "n_posteriors": 144, "n_equal": 144, "theta_equal_after_update": {"17": true, "29": true, "43": true}, "theta_finite": {"cpu": {"17": true, "29": true, "43": true}, "gpu": {"17": true, "29": true, "43": true}}}
+TIER_C {"pass": true, "n_total": 288, "gpu_cost_upper_usd": 0.024231148075841757}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/zlen2024/main/ap-8Fe0pUhY85tdgfv797PiLZ
+EXIT 0
