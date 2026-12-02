@@ -1,6 +1,6 @@
 """Export the CPU reference (fast_pt.pt_cf_cached) for the 116 P47 cases, one file per case, for offline GPU comparison.
 
-Writes gpu_port/results/cpu_ref/<setting>_<set>_<id>.npz (arrays: cold_h, logical_spins, swap_acc, cf_acc; local only, git-ignored)
+Writes gpu_port/results/cpu_ref/<setting>_<set>_<id>.npz (arrays: cold_h, logical_spins, swap_acc, cf_acc; small, tracked in git)
 and gpu_port/results/cpu_ref_index.json (fingerprints, oracle, keys, seconds; committed). CPU backend only; pw4_* keys only.
   .venv/Scripts/python gpu_port/src/export_cpu_ref.py
 """

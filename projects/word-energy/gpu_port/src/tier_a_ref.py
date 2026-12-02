@@ -29,7 +29,9 @@ def candidate_hashes():
 
 def load_ref(name, ref_dir=REF_DIR):
     z = np.load(ref_dir/f'{name}.npz'); cf = float(z['cf_acc'][0])
-    return z['cold_h'], z['logical_spins'], [float(v) for v in z['swap_acc']], (None if np.isnan(cf) else cf)
+    if np.isnan(cf):
+        raise ValueError(f'reference CF rate for {name} is not finite (all 116 cases use CF); refusing to treat it as None')
+    return z['cold_h'], z['logical_spins'], [float(v) for v in z['swap_acc']], cf
 
 
 def compare_case(ref, cand):

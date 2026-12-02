@@ -2,7 +2,7 @@ import copy
 import unittest
 from unittest.mock import patch
 
-from gpu_port.src.swap_guard import assert_swap_residual_shared
+from gpu_port.src.swap_guard import assert_cf_flip_residual_invariant, assert_swap_residual_shared
 from gpu_port.src.guarded_sampler import guarded_pt_cf
 from scripts import run_r5_thrml, run_z1gpt
 
@@ -41,6 +41,28 @@ class SwapGuard(unittest.TestCase):
                   {'logical': (logical1, [], []), 'gadget': (gadget, [], [])}]
         with self.assertRaisesRegex(ValueError, 'swap residual differs'):
             assert_swap_residual_shared(ladder, 1)
+
+
+    def test_cf_flip_residual_guard(self):
+        params, windows = run_r5_thrml.toy()
+        center, cues = windows[0]
+        for k in (1, 2):
+            with self.subTest(k=k):
+                ladder = run_z1gpt.gadget_ladder(params, center, cues[:k])
+                self.assertTrue(assert_cf_flip_residual_invariant(ladder, k))
+                nl = 1 + 6 * k
+                bad_bias = copy.deepcopy(ladder)
+                bad_bias[0]['gadget'][0][nl] += 0.01            # auxiliary bias would change under the flip
+                with self.assertRaisesRegex(ValueError, 'CF residual not invariant'):
+                    assert_cf_flip_residual_invariant(bad_bias, k)
+                bad_leaf = copy.deepcopy(ladder)
+                bad_leaf[0]['gadget'][0][1] += 0.01             # gadget bias on a leaf differs from the logical bias
+                with self.assertRaisesRegex(ValueError, 'CF residual not invariant'):
+                    assert_cf_flip_residual_invariant(bad_leaf, k)
+                with patch('gpu_port.src.guarded_sampler.pt_cf_gpu') as sampler:
+                    with self.assertRaises(ValueError):
+                        guarded_pt_cf(bad_leaf, k, None, None, 0, 1)
+                    sampler.assert_not_called()
 
 
 if __name__ == '__main__':

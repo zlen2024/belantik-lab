@@ -25,6 +25,16 @@ image = (modal.Image.debian_slim(python_version='3.13').pip_install(*PINS).env({
 app = modal.App('word-energy-gpu-port', image=image)
 
 
+CODE_FILES = ('gpu_port/src/pt_cf_gpu.py', 'gpu_port/src/guarded_sampler.py', 'gpu_port/src/swap_guard.py', 'gpu_port/src/fingerprint.py', 'scripts/fast_pt.py',
+              'scripts/run_p47.py', 'scripts/run_p43.py', 'scripts/run_r5_thrml.py', 'scripts/run_r5b_pt.py', 'scripts/run_z1g.py', 'scripts/run_z1gpt.py')
+
+
+def code_sha256(base):
+    """SHA-256 of every code file the job imports, relative to `base` (the repo root locally, /root in the container)."""
+    import hashlib
+    return {f: hashlib.sha256((Path(base)/f).read_bytes()).hexdigest() for f in CODE_FILES}
+
+
 @app.function(gpu=GPU, cpu=CPU, memory=MEM_MB, timeout=1700, retries=0)
 def gpu_job(payload):
     """payload: {'thetas': {key: theta}, 'cases': [...], 'budget_s': float, 'max_mismatch_arrays': int}. Runs the guarded candidate on the GPU."""
@@ -35,7 +45,7 @@ def gpu_job(payload):
     import jax
     backend = jax.default_backend()
     smi = subprocess.run(['nvidia-smi', '--query-gpu=name,driver_version,memory.total', '--format=csv,noheader'], capture_output=True, text=True).stdout.strip()
-    info = {'backend': backend, 'devices': [f'{d.platform}:{d.device_kind}' for d in jax.devices()], 'nvidia_smi': smi, 'jax': jax.__version__,
+    info = {'code_sha256': code_sha256('/root'), 'backend': backend, 'devices': [f'{d.platform}:{d.device_kind}' for d in jax.devices()], 'nvidia_smi': smi, 'jax': jax.__version__,
             'versions': {p: (md.version(p) if p in {d.metadata['Name'] for d in md.distributions()} else None) for p in
                          ('jaxlib', 'jax-cuda12-plugin', 'jax-cuda12-pjrt', 'nvidia-cuda-runtime-cu12', 'nvidia-cudnn-cu12', 'thrml', 'numpy', 'scipy')}}
     if backend not in ('gpu', 'cuda'):
@@ -52,8 +62,10 @@ def gpu_job(payload):
         theta = payload['thetas'][c['theta_key']]
         out, secs = run_p47.run(guarded_pt_cf, theta, c['w'], c['cues'], tuple(c['key_path']), c['warm'], c['n'])
         h = output_hashes(out); sig = (len(c['cues']), c['warm'] + c['n']); cold = sig not in seen; seen.add(sig)
-        equal = (h == c['ref_hashes']) if c.get('ref_hashes') else None
-        rows.append({'name': c['name'], 'equal': equal, 'seconds': secs, 'cold': cold, 'k': len(c['cues']), 'segments': c['warm'] + c['n'], 'hashes': h})
+        import numpy as np
+        finite = bool(np.isfinite(np.asarray(out[0])).all() and np.isfinite(np.asarray(out[1])).all() and all(np.isfinite(v) for v in out[2]) and (out[3] is None or np.isfinite(out[3])))
+        equal = ((h == c['ref_hashes']) and finite) if c.get('ref_hashes') else None
+        rows.append({'name': c['name'], 'equal': equal, 'finite': finite, 'seconds': secs, 'cold': cold, 'k': len(c['cues']), 'segments': c['warm'] + c['n'], 'hashes': h})
         if payload.get('return_x'):
             rows[-1]['x'] = out[0]
         if equal is False and len(arrays) < payload.get('max_mismatch_arrays', 0):
@@ -95,6 +107,8 @@ def main(subset: str = 'smoke', budget_s: float = 150., max_mismatch_arrays: int
     t0 = time.monotonic(); res = gpu_job.remote({'thetas': thetas, 'cases': cases, 'budget_s': budget_s, 'max_mismatch_arrays': max_mismatch_arrays}); wall = time.monotonic() - t0
     elapsed = res.get('elapsed_s', wall); res.update({'subset': subset, 'budget_s': budget_s, 'wall_local_s': wall, 'rate_nominal_usd_s': RATE_NOMINAL, 'rate_upper_usd_s': RATE_UPPER,
                                                        'cost_nominal_usd': elapsed*RATE_NOMINAL, 'cost_upper_usd': elapsed*RATE_UPPER})
+    local_sha = code_sha256(ROOT); remote_sha = (res.get('info') or {}).get('code_sha256')
+    res['code_sha256_local'] = local_sha; res['code_sha256_match'] = bool(remote_sha == local_sha)
     arrays = res.pop('mismatch_arrays', {})
     if arrays:
         import numpy as np
@@ -104,7 +118,7 @@ def main(subset: str = 'smoke', budget_s: float = 150., max_mismatch_arrays: int
                                 cf_acc=np.asarray([np.nan if a['cf_acc'] is None else a['cf_acc']]))
     (ROOT/'gpu_port'/'results'/f'tier_b_{subset}.json').write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
     rows = res.get('rows', [])
-    print('RESULT', json.dumps({'error': res.get('error'), 'info': res.get('info'), 'n': len(rows), 'equal': sum(bool(r['equal']) for r in rows), 'partial': res.get('partial'),
+    print('RESULT', json.dumps({'error': res.get('error'), 'code_sha256_match': res['code_sha256_match'], 'info': {k: v for k, v in (res.get('info') or {}).items() if k != 'code_sha256'}, 'n': len(rows), 'equal': sum(bool(r['equal']) for r in rows), 'partial': res.get('partial'),
                                 'elapsed_s': round(elapsed, 1), 'cost_nominal_usd': round(res['cost_nominal_usd'], 4), 'cost_upper_usd': round(res['cost_upper_usd'], 4)}, default=str), flush=True)
     for r in rows:
         print('CASE', r['name'], 'equal', r['equal'], 'cold' if r['cold'] else 'hot', round(r['seconds'], 2), flush=True)
@@ -136,7 +150,8 @@ def tier_c(steps: int = 2, budget_s: float = 300.):
     for s in P.SEEDS:
         th, _ = load_theta(f'IB2_{s}_start'); _, _, st = P40.restored_state(host, s, d['train_center'], d['train_cues']); start[s] = (host.P(th), st)
     arms = {a: {s: start[s][0] for s in P.SEEDS} for a in ('cpu', 'gpu')}; states = {a: {s: start[s][1] for s in P.SEEDS} for a in ('cpu', 'gpu')}
-    thetas_all, rec, gpu_cost, infos = {}, [], 0., []
+    thetas_all, rec, gpu_cost, infos, records, local_sha = {}, [], 0., [], [], code_sha256(ROOT)
+    import hashlib
     for t in range(steps):
         per_arm = {}
         for arm in ('cpu', 'gpu'):
@@ -153,21 +168,29 @@ def tier_c(steps: int = 2, budget_s: float = 300.):
                     out, _ = run_p47.run(fast_pt.pt_cf_cached, thetas_all[c['theta_key']], c['w'], c['cues'], tuple(c['key_path']), c['warm'], c['n']); outs[c['name']] = (output_hashes(out), out[0])
             else:
                 use = {k: v for k, v in thetas_all.items() if k.startswith('gpu_') and k.endswith(f'_{t}')}
-                res = gpu_job.remote({'thetas': use, 'cases': cases, 'budget_s': budget_s, 'return_x': True}); infos.append(res.get('info'))
+                res = gpu_job.remote({'thetas': use, 'cases': cases, 'budget_s': budget_s, 'return_x': True}); infos.append({'t': t, 'elapsed_s': res.get('elapsed_s'), 'info': res.get('info')})
                 if res.get('error') or res.get('partial') or len(res['rows']) != len(cases):
                     raise SystemExit(f'GPU call failed or partial: {res.get("error")} partial={res.get("partial")}')
+                if (res.get('info') or {}).get('code_sha256') != local_sha or not all(r['finite'] for r in res['rows']):
+                    raise SystemExit('GPU job code SHA differs from the local code or a GPU output is non-finite')
                 gpu_cost += res['elapsed_s']*RATE_UPPER; outs = {r['name']: (r['hashes'], r['x']) for r in res['rows']}
             per_arm[arm] = (cases, outs)
             for s in P.SEEDS:
                 idx, ws, us = P.batch_rows(d, ntr, s, t); cs = [c for c in cases if c['seed'] == s]
-                rh = np.array([_stats_from_x(thetas_all[c['theta_key']], c['w'], c['cues'], outs[c['name']][1])['mean'] for c in cs])
+                sts_ = [_stats_from_x(thetas_all[c['theta_key']], c['w'], c['cues'], outs[c['name']][1]) for c in cs]; rh = np.array([q['mean'] for q in sts_])
+                if not np.isfinite(rh).all() or not all(np.isfinite(q['z']) for q in sts_):
+                    raise SystemExit(f'non-finite posterior statistic in arm {arm}, seed {s}, step {t}')
+                records += [{'arm': arm, 't': t, 'seed': s, 'name': c['name'], 'hashes': outs[c['name']][0], 'mean': q['mean'], 'se': q['se'], 'z': q['z'], 'converged': q['converged']} for c, q in zip(cs, sts_)]
                 u, states[arm][s] = opt.update(host.grad(arms[arm][s], ws, us, rh, Q.coef(P.B)), states[arm][s], arms[arm][s]); arms[arm][s] = host.optax.apply_updates(arms[arm][s], u)
         cc, co = per_arm['cpu']; gc, go = per_arm['gpu']
         eq = [co[a['name']][0] == go[b['name']][0] for a, b in zip(cc, gc)]
-        theta_eq = {s: all(np.asarray(arms['cpu'][s][k]).tobytes() == np.asarray(arms['gpu'][s][k]).tobytes() for k in arms['cpu'][s]) for s in P.SEEDS}
-        rec.append({'t': t, 'n_posteriors': len(cc), 'n_equal': int(sum(eq)), 'theta_equal_after_update': theta_eq}); print('STEP', t, json.dumps(rec[-1]), flush=True)
+        def tsha(P_): return hashlib.sha256(b''.join(np.asarray(P_[k]).tobytes() for k in sorted(P_))).hexdigest()
+        def fin(P_): return all(bool(np.isfinite(np.asarray(v)).all()) for v in P_.values())
+        theta_sha = {a: {s: tsha(arms[a][s]) for s in P.SEEDS} for a in ('cpu', 'gpu')}; theta_finite = {a: {s: fin(arms[a][s]) for s in P.SEEDS} for a in ('cpu', 'gpu')}
+        theta_eq = {s: bool(theta_sha['cpu'][s] == theta_sha['gpu'][s] and theta_finite['cpu'][s] and theta_finite['gpu'][s]) for s in P.SEEDS}
+        rec.append({'t': t, 'n_posteriors': len(cc), 'n_equal': int(sum(eq)), 'theta_equal_after_update': theta_eq, 'theta_sha256': theta_sha, 'theta_finite': theta_finite}); print('STEP', t, json.dumps({k: v for k, v in rec[-1].items() if k not in ('theta_sha256',)}), flush=True)
     ok = all(r['n_equal'] == r['n_posteriors'] for r in rec) and all(all(r['theta_equal_after_update'].values()) for r in rec) and len(rec) == steps
-    res = {'steps': rec, 'pass': bool(ok), 'n_total': sum(r['n_posteriors'] for r in rec), 'gpu_cost_upper_usd': gpu_cost, 'gpu_info': infos[:1], 'sampler': 'M3 warm50 n100 key(51)',
+    res = {'steps': rec, 'pass': bool(ok), 'n_total': sum(r['n_posteriors'] for r in rec), 'gpu_cost_upper_usd': gpu_cost, 'gpu_calls': infos, 'code_sha256_local': local_sha, 'records': records, 'sampler': 'M3 warm50 n100 key(51)',
            'optimizer': 'optax clip5+adam.01 on host (laptop) for both arms'}
     (ROOT/'gpu_port'/'results'/'tier_c_smoke.json').write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
     print('TIER_C', json.dumps({k: res[k] for k in ('pass', 'n_total', 'gpu_cost_upper_usd')}), flush=True)

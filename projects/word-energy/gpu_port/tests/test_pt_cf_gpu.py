@@ -24,9 +24,8 @@ def compare(k, seed, cf=True, w=0, alias=False):
         return result, swap.random(), None if cfr is None else cfr.random()
     expected, es, ec = go(fast_pt.pt_cf_cached)
     observed, os, oc = go(pt_cf_gpu)
-    return (np.array_equal(expected[0], observed[0]) and
-            np.array_equal(expected[1], observed[1]) and
-            expected[2:] == observed[2:] and es == os and ec == oc)
+    from gpu_port.src.tier_a import identical          # byte-level comparison (dtype, shape, signed zero), as in the Tier A gate
+    return bool(identical(expected, observed) and es == os and ec == oc)
 
 
 class SyntheticParity(unittest.TestCase):
