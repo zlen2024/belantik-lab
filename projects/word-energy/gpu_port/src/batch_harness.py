@@ -50,15 +50,19 @@ def inputs_for(theta, w, cues, key_path):
     return {'lad': lad, 'key': key, 'rng': rng, 'cf_rng': cfr}
 
 
-def run_cases(cases, thetas, chunk=48, guard=True):
-    """cases: dicts with name, theta_key, w, cues, key_path, warm, n. Returns ({name: output}, {group: seconds}, host_prep_seconds)."""
+def run_cases(cases, thetas, chunk=48, guard=True, should_stop=None):
+    """cases: dicts with name, theta_key, w, cues, key_path, warm, n. Returns ({name: output}, {group: seconds}, host_prep_seconds, partial).
+    ``should_stop`` (callable) is checked before each (k, warm, n) group; if it returns True the remaining groups are skipped and partial=True."""
     from gpu_port.src.pt_cf_gpu_batch import pt_cf_gpu_batch
     from gpu_port.src.swap_guard import assert_cf_flip_residual_invariant, assert_swap_residual_shared
     groups = {}
     for c in cases:
         groups.setdefault((len(c['cues']), c['warm'], c['n']), []).append(c)
-    out, group_seconds, t_inputs = {}, {}, 0.
+    out, group_seconds, t_inputs, partial = {}, {}, 0., False
     for (k, warm, n), cs in groups.items():
+        if should_stop is not None and should_stop():
+            partial = True
+            break
         t0 = time.monotonic()
         with cached_classical():
             items = [inputs_for(thetas[c['theta_key']], c['w'], c['cues'], tuple(c['key_path'])) for c in cs]
@@ -72,4 +76,4 @@ def run_cases(cases, thetas, chunk=48, guard=True):
         group_seconds[f'k{k}_w{warm}_n{n}'] = time.monotonic() - t1
         for c, r in zip(cs, res):
             out[c['name']] = r
-    return out, group_seconds, t_inputs
+    return out, group_seconds, t_inputs, partial

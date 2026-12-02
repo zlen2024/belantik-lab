@@ -190,3 +190,55 @@ Potongan skor: ketepatan −0.10 (isu 14); Tier C −0.05 (21); Lean −0.20 (17
 Gate keras: Tier A 116/116 (100%) ✔; Tier B jujur, 260/260 dengan had SHA didedahkan ✔; Tier C Cabang 1 lulus dengan rekod lengkap ✔; Lean exit 0, tiada `sorryAx` ✔; tiada blocker atau major ✔. **Markah 8.85 < 9.5**, jadi sasaran pengguna belum dicapai.
 
 Kesimpulan pusingan: **PERLU PEMBAIKAN (minor sahaja)**. Semua gate keras lulus, tetapi isu minor masih terbuka, jadi belum "LULUS: tiada isu terbuka". Mencapai 9.5 secara realistik memerlukan speedup GPU sebenar (contohnya ujian `vmap`) atau bukti Lean bagi premis invarians. Kedua-duanya di luar baki bajet atau skop pembaikan rekod.
+
+## Pusingan 8 (Opus 5.5): 2026-12-02, commit yang disemak 94c8e57 (kerja baharu 45d8733, ca67d43, 494b8af, 94c8e57), pendekatan A3 + A4 (batch `vmap`)
+
+Penyemak: **Opus 5.5**. Saya menyemak kod dan artifak. Tiada Modal, GPU, cloud atau hardware dijalankan; hanya CPU dan kunci `pw4_*`. Kenaikan siling GPU kepada USD 5 dilaporkan oleh penyelaras; saya tidak dapat mengesahkannya daripada repo.
+
+**Semakan sendiri (fakta terukur):**
+- Ujian unit (5 modul, termasuk `test_pt_cf_gpu_batch` dan `test_ladder_cache`): **12/12 OK** (41.2 s).
+- **Tier A A4** (`tier_a_batch.json`): 116/116, `valid`, `pass`. Hash calon dalam artifak sama dengan fail semasa (`pt_cf_gpu` `bf15bc93…`, `pt_cf_gpu_batch` `d837e53f…`, `batch_harness` `9f4365ed…`, `guarded_sampler` `4bfe2ee7…`, `swap_guard` `849d4cdc…`). Hash output 116/116 = `cpu_ref_index.json`. Larian tanpa cache juga 116/116.
+- **Tier B A4** (`tier_b_batch.json`): fasa identiti 116/116, P48 cold 144/144 dan hot 144/144. Saya membandingkan semula setiap hash dengan `cpu_ref_index.json` dan `cpu_bench.json` (bukan medan `equal` sahaja): semuanya sama dan semuanya finite. Tesla T4, jax 0.12.0.1, CUDA 12.9.79. `code_sha256_match=true` (digest pokok `500d1eed…`, 310 fail).
+- **Provenance dibina semula secara bebas:** saya mengira semula digest pokok daripada git. Digest `500d1eed…` (Tier B A4 dan kedua-dua panggilan Tier C A4) **sama tepat** dengan pokok pada `ca67d43`/`494b8af` (`modal_tier_b.py` versi itu, tanpa `_update_docs_a4.py`, ditambah dua skrip tidak dijejak dalam `scripts/`). Satu-satunya perbezaan berbanding HEAD ialah baris fail-closed `94c8e57` dan skrip dokumen. Kod sampler yang dijalankan di GPU = HEAD. Digest larian tanpa cache (`d219edb6…`) tidak dapat dihasilkan daripada mana-mana commit; ia hanya bukti masa.
+- **Tier C A4** (`tier_c_smoke_a4.json`): 288/288 posterior sama, 576 rekod, hash θ sama dan finite, 2 panggilan GPU dengan digest pokok sepadan. Digest hash output (t, seed, pi) = `9e00ed57…`, **sama dengan pengiraan semula CPU bebas saya** (pusingan 6) dan dengan Tier C A3.
+- Padding benar-benar diuji di GPU: kumpulan identiti 40 (k=1) dan 18 (k=2) bagi setiap tetapan, dipad kepada 48. Langkah P48 (96 dan 48) tidak dipad. Padding mengulang argumen item terakhir tanpa mengambil RNG lagi, dan hasilnya dibuang; di bawah `vmap` tiada reduksi merentas lorong.
+- `_BATCH_CACHE` berkunci `(id(scan), chunk)`. Objek `scan` hidup selamanya dalam `_SCAN_CACHE`, jadi `id` tidak diguna semula; panjang tape berbeza ditangani oleh retrace `jit`. Struktur campuran (k, CF on/off, rung) ditolak (`pt_cf_gpu_batch.py:98-99`).
+- `cached_classical`: kunci memo ialah bait, shape dan dtype setiap parameter, jadi tiada kebocoran antara θ; memo dicipta semula bagi setiap kumpulan; fungsi asal dipulihkan dalam `finally`. Ujian membuktikan ladder bitwise sama, termasuk selepas guna semula.
+- Kos: jumlah konservatif 0.573 berasaskan masa fungsi (0.009 + 0.158 + 0.082 + 0.085 + 0.077 + 0.096 + 0.042 + 0.024), nominal ≈ 0.39. Ini sepadan dengan artifak.
+- Lean: `MetropolisKernel.lean` exit 0 (aksiom standard; ada amaran nama deprecated). Critic menambah **`ScanInvariantMH.lean`** (exit 0, tiada `sorryAx`). Ia menghubungkan secara rasmi: ambang kod `exp(min 0 δ) = min 1 (exp δ)`; jika δ logical = beza log-weight penuh (lema residual), kernel kod ialah kernel Metropolis bagi `π = exp ∘ lw`; maka Gibbs yang π-invarian diikuti **sebarang senarai** gerakan CF/swap involutif mengekalkan π (`scan_step_invariant`). Kesemua enam fail Lean exit 0.
+
+Skor **9.20/10** (+0.35): ketepatan 2.90/3, Tier C 1.95/2, Lean 1.35/1.5, ujian 1.35/1.5, kelajuan 0.80/1, rekod 0.85/1. **Belum mencapai 9.5.** Semua gate keras lulus dan tiada isu blocker atau major.
+
+Status isu pusingan 7:
+
+| # | Status disahkan |
+|---|---|
+| 14 (jurang GPU, generalisasi) | Kekal minor (had skop); kini juga meliputi batching (isu 22) |
+| 15 (Tier B A3 tanpa SHA) | Sebahagian besar diatasi: A4 Tier B kini SHA-terikat; A3 di GPU SHA-terikat melalui Tier C run semula. `tier_b_full.json` kekal tanpa SHA (didedahkan) |
+| 16 (`CODE_FILES` tidak lengkap; `main()` tidak fail-closed) | **Dibaiki:** digest pokok bagi semua `.py` yang dimuat naik (`modal_tier_b.py:28-42`; tiada fail bukan `.py` dalam direktori itu), dan `SystemExit` di `:136`, `:138`, `:300` |
+| 17 (premis Lean) | **Sebahagian besar dibaiki:** `MetropolisKernel.lean` (Sonnet) dan `ScanInvariantMH.lean` (critic). Hanya premis Gibbs (kernel pustaka) yang tinggal |
+| 18 (kos lama) | Dibaiki dalam `BENCHMARKS.md:51` dan `README.md:32` |
+| 19 (MLflow) | Kekal didedahkan |
+| 20 (tiada speedup GPU) | **Dibaiki oleh A4:** sampler 5.94 s lawan A3 CPU hot 20.45 s (3.4×) dan rujukan 81.5 s (13.7×), hot-lawan-hot, ladder dipisahkan. Had yang tinggal dalam isu 24-26 |
+| 21 (Tier C 2 update) | Kekal (gate beku membenarkannya) |
+
+Isu pusingan 8 (semua minor):
+
+| # | Keparahan | Fail:baris | Isu | Bukti | Status |
+|---|---|---|---|---|---|
+| 22 | minor | `src/pt_cf_gpu_batch.py:106-109` | Batching boleh mengubah aritmetik dalam lorong (GEMV lawan GEMM berbatch). Bitwise hanya disahkan untuk chunk 48, T4 dan jax 0.12.0.1; ujian padding chunk 4 hanya di CPU | `tier_b_batch.json`, ujian | terbuka (had skop) |
+| 23 | minor | `README.md:29` lawan `README.md:37` | Baris Tier C sekali lagi menyatakan gate beku "sebelum keputusan B/C dilihat", bercanggah dengan Pendedahan (1) | Teks | terbuka |
+| 24 | minor | `README.md:31`, `APPROACHES.md:52` | Tiada penanda aras A4 di **CPU** bagi langkah 144 posterior hot, jadi sumbangan GPU berbanding batching tidak dapat dipisahkan (`tier_a_batch.json` hanya mempunyai masa kumpulan yang termasuk compile) | Artifak | terbuka |
+| 25 | minor | `BENCHMARKS.md:40`, `README.md:31` | Satu larian setiap konfigurasi; masa sampler A4 hot berbeza 4.51 s (tanpa cache) lawan 5.94 s (dengan cache) untuk kod sampler yang sama (≈ 30%) tetapi dilaporkan sebagai satu nilai. Fasa "cold" bukan cold kerana struktur sudah dikompil dalam fasa identiti | `tier_b_batch*.json` | terbuka |
+| 26 | minor | `BENCHMARKS.md:49`, `README.md:31` | Angka hujung-ke-hujung "≈ 200 s" bergantung pada masa ladder laptop "144 × 0.84 s" yang tiada artifak, dan membandingkan ladder bercache dengan ladder tanpa cache walaupun cache sah untuk mana-mana lengan | Tiada sumber dalam `results/` | terbuka |
+| 27 | minor | `src/modal_tier_b.py:116`, `:120`, `:285-287` | Senarai hash per fail dibuang daripada artifak, dan digest pokok merangkumi fail tidak dijejak. Akibatnya, mengesahkan semula daripada commit memerlukan pokok kerja (critic berjaya membina semula, tetapi `d219edb6…` tidak dapat dihasilkan) | Pembinaan semula critic | terbuka |
+| 28 | minor | `src/modal_tier_b.py:175`, `tests/test_pt_cf_gpu_batch.py:41` | `gpu_batch_posteriors` mengabaikan `budget_s` dan menetapkan `partial: False` secara tegar; ujian struktur campuran menggunakan `assertRaises(Exception)` yang luas | Kod | terbuka |
+| 29 | minor | `README.md:32` | Kos konservatif 0.57 melepasi siling asal 0.50. Kenaikan kepada USD 5 dan masanya berbanding larian A4 tanpa cache (10:48) tidak dapat disahkan daripada repo. Invois Modal tidak disemak | Masa fail, BENCHMARKS | terbuka (didedahkan) |
+| 30 | minor | `src/batch_harness.py`, `CRITIC.md` §1 | Gate beku menamakan `guarded_pt_cf`; Tier C A4 menggunakan `batch_harness.run_cases` (guard yang sama, kriteria bitwise yang sama). Sisihan kecil daripada pradaftar | Kod | terbuka (rekod) |
+| 31 | minor | `theory/KernelComposition.lean`, `theory/MetropolisKernel.lean:67-73` | Premis Gibbs (THRML) tidak dibuktikan; lema padding tiada padanan kod; amaran nama deprecated | Lean | terbuka |
+
+Potongan skor: ketepatan −0.10 (22, 14); Tier C −0.05 (21); Lean −0.10 (31, Gibbs) dan −0.05 (31, padding/amaran); ujian −0.05 (15), −0.05 (27), −0.05 (28); kelajuan −0.10 (24), −0.05 (25), −0.05 (26); rekod −0.05 (23), −0.05 (29), −0.05 (19).
+
+Gate keras: Tier A 116/116 (A3 dan A4) ✔; Tier B jujur, 260/260 SHA-terikat (A4) ✔; Tier C Cabang 1 lulus (A3 dan A4, rekod lengkap, disahkan secara bebas) ✔; Lean 6/6 exit 0 tanpa `sorryAx` ✔; tiada blocker atau major ✔. **Markah 9.20 < 9.5.**
+
+Kesimpulan pusingan: **PERLU PEMBAIKAN (minor sahaja)**. Jalan ke ≥ 9.5 (anggaran +0.35): betulkan isu 23, 26 dan 28; simpan senarai hash per fail; ukur A4 di CPU bagi langkah 144 posterior hot; dan ulang fasa P48 di GPU ≥ 3 kali untuk julat masa (kos kecil).

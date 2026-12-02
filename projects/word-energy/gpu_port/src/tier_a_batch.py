@@ -28,7 +28,9 @@ def main(chunk=48):
         for kind, ident, theta, w, cues, keypath in items:
             name = f'{setting}_{kind}_{ident}'; thetas[name] = theta
             cases.append({'name': name, 'theta_key': name, 'w': int(w), 'cues': [int(x) for x in cues], 'key_path': list(keypath(arm)), 'warm': warm, 'n': n})
-    t0 = time.monotonic(); out, gsecs, t_in = run_cases(cases, thetas, chunk=chunk, guard=True); elapsed = time.monotonic() - t0
+    t0 = time.monotonic(); out, gsecs, t_in, partial = run_cases(cases, thetas, chunk=chunk, guard=True)
+    if partial:
+        raise RuntimeError('unexpected partial run'); elapsed = time.monotonic() - t0
     rows = []
     for c in cases:
         eq, detail = compare_case(load_ref(c['name']), out[c['name']])

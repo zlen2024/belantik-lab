@@ -112,12 +112,10 @@ def main(subset: str = 'smoke', budget_s: float = 150., max_mismatch_arrays: int
     upper = budget_s*RATE_UPPER + 90*RATE_UPPER                      # budget + container start / compile margin (billed while the function runs)
     print(f'ESTIMATE subset={subset} cases={len(cases)} budget_s={budget_s} nominal<={budget_s*RATE_NOMINAL:.3f} upper<={upper:.3f} USD', flush=True)
     t0 = time.monotonic(); res = gpu_job.remote({'thetas': thetas, 'cases': cases, 'budget_s': budget_s, 'max_mismatch_arrays': max_mismatch_arrays}); wall = time.monotonic() - t0
-    if res.get('info') and res['info'].get('code_sha256'):
-        res['info']['code_sha256'] = {k: v for k, v in res['info']['code_sha256'].items() if k != 'files'}
     elapsed = res.get('elapsed_s', wall); res.update({'subset': subset, 'budget_s': budget_s, 'wall_local_s': wall, 'rate_nominal_usd_s': RATE_NOMINAL, 'rate_upper_usd_s': RATE_UPPER,
                                                        'cost_nominal_usd': elapsed*RATE_NOMINAL, 'cost_upper_usd': elapsed*RATE_UPPER})
     local_sha = code_sha256(ROOT); remote_sha = (res.get('info') or {}).get('code_sha256')
-    res['code_sha256_local'] = {k: v for k, v in local_sha.items() if k != 'files'}; res['code_sha256_remote'] = None if not remote_sha else {k: v for k, v in remote_sha.items() if k != 'files'}
+    res['code_sha256_local'] = local_sha; res['code_sha256_remote'] = remote_sha
     res['code_sha256_match'] = bool(remote_sha is not None and remote_sha.get('tree_digest') == local_sha['tree_digest'])
     arrays = res.pop('mismatch_arrays', {})
     if arrays:
@@ -166,13 +164,15 @@ def gpu_batch_posteriors(payload):
     import numpy as np
     from fingerprint import output_hashes
     from batch_harness import run_cases
-    out, gsecs, t_inputs = run_cases(payload['cases'], payload['thetas'], chunk=payload.get('chunk', 48), guard=True)
+    out, gsecs, t_inputs, partial = run_cases(payload['cases'], payload['thetas'], chunk=payload.get('chunk', 48), guard=True, should_stop=lambda: time.monotonic() - t_start > payload.get('budget_s', 1e9))
     rows = []
     for c in payload['cases']:
+        if c['name'] not in out:
+            continue
         o = out[c['name']]
         finite = bool(np.isfinite(np.asarray(o[0])).all() and np.isfinite(np.asarray(o[1])).all() and all(np.isfinite(v) for v in o[2]) and (o[3] is None or np.isfinite(o[3])))
         rows.append({'name': c['name'], 'hashes': output_hashes(o), 'finite': finite, 'x': o[0], 'equal': None})
-    return {'info': info, 'rows': rows, 'partial': False, 'elapsed_s': time.monotonic() - t_start, 'group_seconds': gsecs, 'host_inputs_seconds': t_inputs}
+    return {'info': info, 'rows': rows, 'partial': bool(partial), 'elapsed_s': time.monotonic() - t_start, 'group_seconds': gsecs, 'host_inputs_seconds': t_inputs}
 
 @app.local_entrypoint()
 def tier_c(steps: int = 2, budget_s: float = 300., impl: str = 'a3'):
@@ -232,7 +232,7 @@ def tier_c(steps: int = 2, budget_s: float = 300., impl: str = 'a3'):
         theta_eq = {s: bool(theta_sha['cpu'][s] == theta_sha['gpu'][s] and theta_finite['cpu'][s] and theta_finite['gpu'][s]) for s in P.SEEDS}
         rec.append({'t': t, 'n_posteriors': len(cc), 'n_equal': int(sum(eq)), 'theta_equal_after_update': theta_eq, 'theta_sha256': theta_sha, 'theta_finite': theta_finite}); print('STEP', t, json.dumps({k: v for k, v in rec[-1].items() if k not in ('theta_sha256',)}), flush=True)
     ok = all(r['n_equal'] == r['n_posteriors'] for r in rec) and all(all(r['theta_equal_after_update'].values()) for r in rec) and len(rec) == steps
-    res = {'steps': rec, 'pass': bool(ok), 'n_total': sum(r['n_posteriors'] for r in rec), 'gpu_cost_upper_usd': gpu_cost, 'gpu_calls': infos, 'code_sha256_local': {k: v for k, v in local_sha.items() if k != 'files'}, 'records': records, 'sampler': 'M3 warm50 n100 key(51)',
+    res = {'steps': rec, 'pass': bool(ok), 'n_total': sum(r['n_posteriors'] for r in rec), 'gpu_cost_upper_usd': gpu_cost, 'gpu_calls': infos, 'code_sha256_local': local_sha, 'records': records, 'sampler': 'M3 warm50 n100 key(51)',
            'optimizer': 'optax clip5+adam.01 on host (laptop) for both arms'}
     res['impl'] = impl
     (ROOT/'gpu_port'/'results'/('tier_c_smoke.json' if impl == 'a3' else f'tier_c_smoke_{impl}.json')).write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
@@ -263,7 +263,9 @@ def gpu_job_batch(payload):
     def phase(name, cases):
         if time.monotonic() - t_start > payload['budget_s']:
             return {'skipped': 'budget'}
-        t0 = time.monotonic(); out, gsecs, t_inputs = run_cases(cases, payload['thetas'], chunk=chunk, guard=True); wall = time.monotonic() - t0
+        t0 = time.monotonic(); out, gsecs, t_inputs, partial = run_cases(cases, payload['thetas'], chunk=chunk, guard=True, should_stop=lambda: time.monotonic() - t_start > payload['budget_s']); wall = time.monotonic() - t0
+        if partial:
+            return {'skipped': 'budget (partial group set)'}
         rows = []
         for c in cases:
             o = out[c['name']]; h = output_hashes(o)
@@ -271,20 +273,20 @@ def gpu_job_batch(payload):
             rows.append({'name': c['name'], 'equal': bool(h == c['ref_hashes'] and finite), 'finite': finite, 'hashes': h})
         return {'rows': rows, 'group_seconds': gsecs, 'host_inputs_seconds': t_inputs, 'wall_seconds': wall, 'candidate_seconds': sum(gsecs.values()), 'n': len(cases)}
     ident = [c for c in payload['cases'] if not c['name'].startswith('B_')]; bench = [c for c in payload['cases'] if c['name'].startswith('B_')]
-    phases['identity'] = phase('identity', ident); phases['bench_cold'] = phase('bench_cold', bench); phases['bench_hot'] = phase('bench_hot', bench)
+    phases['identity'] = phase('identity', ident)
+    for rep in range(int(payload.get('repeats', 2))):
+        phases[f'bench_{rep + 1}'] = phase(f'bench_{rep + 1}', bench)
     return {'info': info, 'phases': phases, 'elapsed_s': time.monotonic() - t_start, 'chunk': chunk}
 
 
 @app.local_entrypoint()
-def batch(budget_s: float = 600., chunk: int = 48):
+def batch(budget_s: float = 600., chunk: int = 48, repeats: int = 5):
     thetas, cases = _cases('full')
     upper = (budget_s + 90)*RATE_UPPER
     print(f'ESTIMATE batch cases={len(cases)} budget_s={budget_s} nominal<={budget_s*RATE_NOMINAL:.3f} upper<={upper:.3f} USD', flush=True)
-    t0 = time.monotonic(); res = gpu_job_batch.remote({'thetas': thetas, 'cases': cases, 'budget_s': budget_s, 'chunk': chunk}); wall = time.monotonic() - t0
+    t0 = time.monotonic(); res = gpu_job_batch.remote({'thetas': thetas, 'cases': cases, 'budget_s': budget_s, 'chunk': chunk, 'repeats': repeats}); wall = time.monotonic() - t0
     local_sha = code_sha256(ROOT); remote = (res.get('info') or {}).get('code_sha256') or {}
-    res['code_sha256_local'] = {k: v for k, v in local_sha.items() if k != 'files'}; res['code_sha256_match'] = bool(remote.get('tree_digest') == local_sha['tree_digest'])
-    if res.get('info') and res['info'].get('code_sha256'):
-        res['info']['code_sha256'] = {k: v for k, v in res['info']['code_sha256'].items() if k != 'files'}
+    res['code_sha256_local'] = local_sha; res['code_sha256_match'] = bool(remote.get('tree_digest') == local_sha['tree_digest'])
     elapsed = res.get('elapsed_s', wall); res.update({'wall_local_s': wall, 'cost_nominal_usd': elapsed*RATE_NOMINAL, 'cost_upper_usd': elapsed*RATE_UPPER, 'cost_upper_wall_usd': wall*RATE_UPPER})
     (ROOT/'gpu_port'/'results'/'tier_b_batch.json').write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
     summ = {}

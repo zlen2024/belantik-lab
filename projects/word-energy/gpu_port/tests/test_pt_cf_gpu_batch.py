@@ -38,7 +38,7 @@ class BatchParity(unittest.TestCase):
 
     def test_mixed_structures_rejected(self):
         a = make(1, 31, 0); b = make(2, 32, 0)
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(ValueError, 'do not share one compiled structure'):
             pt_cf_gpu_batch([a, b], 1, 1, 2)
 
 
