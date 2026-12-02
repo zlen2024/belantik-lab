@@ -139,3 +139,54 @@ Isu pusingan 6:
 | 13 | minor | `APPROACHES.md:45` | Dakwaan bahawa `vmap` merentas posterior memecahkan identiti bitwise tidak dibuktikan (tape setiap posterior boleh dibatch); ini laluan paling jelas untuk speedup GPU sebenar. | Tiada ujian. | terbuka (hipotesis) |
 
 Kesimpulan pusingan: **PERLU PEMBAIKAN**. Gate Tier A dan B lulus (bitwise pada fixture). Tier C Cabang 1 lulus mengikut kiraan, tetapi rekodnya tidak lengkap. Empat isu major masih terbuka. Verdict ada dalam `CRITIC.md` §6.
+
+## Pusingan 7 (Opus 5.5): 2026-12-02, commit yang disemak 1886a8d (pembaikan di 0cfc1a6 dan 1886a8d), pendekatan A3 (calon `bf15bc93…cb23c`, tidak berubah)
+
+Penyemak: **Opus 5.5**. Saya menyemak pembaikan terhadap pusingan 6 berdasarkan kod dan artifak. Tiada Modal, GPU, cloud atau hardware dijalankan; hanya CPU dan kunci `pw4_*`.
+
+**Semakan sendiri (fakta terukur):**
+- Ujian unit `JAX_PLATFORMS=cpu python -m unittest gpu_port.tests.test_pt_cf_gpu gpu_port.tests.test_swap_guard gpu_port.tests.test_tier_a_guard`: **9/9 OK** (20.9 s).
+- `tier_a_guarded.json` (mtime 10:06:48, selepas `swap_guard.py` 10:00:16): 116/116, `valid`, `pass`, `error=None`, entry `guarded_pt_cf`. Hash calon dalam artifak sama dengan fail semasa: `pt_cf_gpu` `bf15bc93…`, `guarded_sampler` `4bfe2ee7…`, `swap_guard` `849d4cdc…`. Hash output 116/116 = rujukan = `cpu_ref_index.json`. Fixture swap: 54 ladder, maks 9.99e-15.
+- `tier_c_smoke.json` (run semula): `pass=true`, 288 posterior, **576 rekod** (144 × 2 lengan × 2 langkah), 288 posterior unik, dan semua 288 sama pada hash, `mean` dan `se` antara CPU dan GPU. Semua statistik finite dan semua `converged=true`. Hash θ SHA-256 sama antara lengan dan finite (t=0: 17 `f91101a9…`, 29 `de4c0f06…`, 43 `636e02f0…`; t=1: `e8f1c9a7…`, `5fe609e6…`, `8ec60623…`). Dua `gpu_calls` (t=0 136.2 s, t=1 137.5 s): backend `gpu`, Tesla T4, driver 620.70.06, jax 0.12.0.1, CUDA 12.9.79, dan `code_sha256` remote = `code_sha256_local` = fail semasa.
+- **Pengesahan bebas:** hash θ di atas sama dengan hash yang saya kira sendiri di CPU pada pusingan 6. Digest gabungan hash output per posterior, dalam susunan (t, seed, pi), ialah `9e00ed57…` bagi lengan CPU, lengan GPU **dan** pengiraan semula bebas saya. Ini mengesahkan secara bebas bahawa lengan GPU sama dengan sampler rasmi bagi 288 posterior ini.
+- Guard CF (`swap_guard.py:55-82`): syaratnya ialah bias residual sifar pada spin yang diflip dan gandingan residual sifar pada pasangan yang hanya satu hujungnya diflip. Syarat ini perlu dan cukup bagi invarians residual polinomial darjah ≤ 2 di bawah flip. Ia tidak terlalu ketat, kerana menerima semua 116 ladder Tier A dan 288 posterior Tier C, dan tidak terlalu longgar, kerana bias aux dan bias leaf yang diubah ditolak dalam ujian. Kecukupannya dibuktikan dalam Lean baharu `CFResidual.lean`.
+- Lean: empat fail exit 0, aksiom `[propext, Classical.choice, Quot.sound]` sahaja, tiada `sorryAx` (`KernelComposition`, `SwapAndPadding`, `DecisionAgreement`, `CFResidual`).
+
+Skor **8.85/10** (+1.55): ketepatan 2.90/3, Tier C 1.95/2, Lean 1.25/1.5, ujian 1.30/1.5, kelajuan 0.60/1, rekod 0.85/1. **Belum mencapai 9.5.** Semua gate keras lulus dan tiada isu blocker atau major terbuka.
+
+Status isu pusingan 6 (disahkan dengan bukti):
+
+| # | Keparahan asal | Status disahkan |
+|---|---|---|
+| 1 | major | **Dibaiki di 1886a8d:** tajuk `README.md:1` dan baris "Identical bermaksud" (`README.md:26`) kini menyatakan kesamaan output pada fixture, bukan aritmetik. Had yang tinggal (jurang GPU tidak diukur) menjadi isu minor 14 |
+| 2 | major | **Dibaiki untuk Tier C** (SHA remote = lokal, fail-closed `modal_tier_b.py:174-175`). `tier_b_full.json` masih tanpa SHA dan didedahkan di `README.md:28`. Diturunkan kepada minor 15 kerana A3 GPU kini disahkan SHA pada 288 posterior dan tandatangan masa 0.149 lawan 0.545 s membezakan A3 daripada A2 |
+| 3 | major | **Dibaiki di 1886a8d:** 576 rekod, hash θ, finite, `gpu_calls` lengkap, dan θ setara hanya jika SHA sama **dan** finite (`modal_tier_b.py:188-190`) |
+| 4 | major | **Dibaiki:** `README.md:31`, `BENCHMARKS.md:27`, `APPROACHES.md:43` kini membandingkan hot-lawan-hot (GPU 0.95×) |
+| 5 | minor | Dibaiki melalui pendedahan dalam `README.md` (Pendedahan 1); bahagian 1 `CRITIC.md` bait-sama dengan f6ed832 |
+| 6 | minor | Dibaiki: `assert_cf_flip_residual_invariant` dipanggil dalam `guarded_pt_cf`, dengan ujian `test_cf_flip_residual_guard` |
+| 7 | minor | Dibaiki: `tier_a_ref.py:32-33` menolak CF NaN; `gpu_job` merekod `finite` dan `equal` memerlukan finite |
+| 8 | minor | Dibaiki: `tests/test_pt_cf_gpu.py:27-28` menggunakan `tier_a.identical` |
+| 9 | minor | Sebahagian: lema padding didedahkan tanpa padanan kod; premis komposisi masih belum diformalkan (isu 17) |
+| 10 | minor | Sebahagian: kos kini konservatif ≈ 0.45–0.46 dalam README, tetapi `BENCHMARKS.md:25` masih menyatakan 0.23/0.33 (isu 18) |
+| 11 | minor | Dibaiki: `export_cpu_ref.py:3` |
+| 12 | minor | Didedahkan sebagai sisihan sedar atas arahan pengguna (`README.md`, Pendedahan 2); critic tidak dapat mengesahkan arahan itu (isu 19) |
+| 13 | minor | Dibaiki: `APPROACHES.md:45` menandakannya sebagai hipotesis belum diuji |
+
+Isu pusingan 7 (semua minor):
+
+| # | Keparahan | Fail:baris | Isu | Bukti | Status |
+|---|---|---|---|---|---|
+| 14 | minor | `README.md:26` | Jurang delta GPU lawan NumPy tidak pernah diukur. Kes aliased, CF None dan tape lain hanya diuji di CPU. Generalisasi ke GPU/JAX lain atau run panjang tidak dibuktikan (sudah didedahkan) | Kebarangkalian per perbandingan ≤ `|δ₁-δ₂|` (`DecisionAgreement.lean`) | terbuka (had skop) |
+| 15 | minor | `results/tier_b_full.json`, `README.md:28` | Tier B 260 tidak mempunyai SHA kod atau medan `finite` kerana dijalankan sebelum pembaikan; mengulanginya memerlukan ≈ USD 0.08 dan melebihi baki siling | Garis masa + tandatangan masa; Tier C kini disahkan SHA | terbuka (didedahkan) |
+| 16 | minor | `src/modal_tier_b.py:28-29`, `:110-111` | `CODE_FILES` tidak meliputi semua kod dalam laluan pelaksanaan: `word_energy/ising/exact_training.py` (menghidupkan `jax_enable_x64`), `word_energy/ising_selector_b.py` (`R.classical` dalam `B.ladder`), `modal_tier_b.py` sendiri, `run_p38/p40/p41/p42/p44/p46` dan `g23_common`. `main()` (Tier B) hanya merekod `code_sha256_match` tanpa gagal tertutup | Senarai import `run_p47.py:8`, `run_p43.py:11`, `run_r5_thrml.py:19-20` | terbuka |
+| 17 | minor | `theory/KernelComposition.lean:11-14` | Premis invarians swap MH dan CF masih tidak diformalkan. `CFResidual.lean` membuktikan kecukupan syarat guard sahaja | Kod Lean | terbuka bagi tuntutan lebih kuat |
+| 18 | minor | `BENCHMARKS.md:25` | Jumlah kos lama "0.23 / 0.33" bercanggah dengan `README.md:32` (≈ 0.45–0.46 konservatif); invois Modal tidak disemak; baki siling hanya ≈ USD 0.04 | `tier_c_smoke.json` `gpu_cost_upper_usd` 0.077 | terbuka |
+| 19 | minor | `README.md` (Pendedahan 2) | Tiada rekod MLflow; arahan pengguna yang disebut tidak dapat disahkan daripada repo | `grep mlflow gpu_port/src` kosong | terbuka (didedahkan) |
+| 20 | minor | `README.md:31`, `BENCHMARKS.md:27` | GPU tidak memberi speedup (0.95× hot-lawan-hot lawan A3 CPU). Ini keputusan hipotesis yang dilaporkan dengan jujur, bukan kecacatan; ukuran ialah satu kontena tanpa pengulangan atau selang ketidakpastian | Pusingan 6 | terbuka (hipotesis H2 tidak disokong) |
+| 21 | minor | `results/tier_c_smoke.json` | Tier C kekal sama-secara-binaan bagi 2 update; identiti trajektori yang lebih panjang hanya bersandar pada hujah peringkat keputusan | Gate beku membenarkan bacaan ini | terbuka (had skop) |
+
+Potongan skor: ketepatan −0.10 (isu 14); Tier C −0.05 (21); Lean −0.20 (17) dan −0.05 (lema padding, 9); ujian −0.10 (15), −0.05 (16, liputan SHA), −0.05 (16, `main()` tidak fail-closed); kelajuan −0.30 (20) dan −0.10 (ukuran tanpa ulangan); rekod −0.05 (18, kos lama), −0.05 (18, invois/margin), −0.05 (19).
+
+Gate keras: Tier A 116/116 (100%) ✔; Tier B jujur, 260/260 dengan had SHA didedahkan ✔; Tier C Cabang 1 lulus dengan rekod lengkap ✔; Lean exit 0, tiada `sorryAx` ✔; tiada blocker atau major ✔. **Markah 8.85 < 9.5**, jadi sasaran pengguna belum dicapai.
+
+Kesimpulan pusingan: **PERLU PEMBAIKAN (minor sahaja)**. Semua gate keras lulus, tetapi isu minor masih terbuka, jadi belum "LULUS: tiada isu terbuka". Mencapai 9.5 secara realistik memerlukan speedup GPU sebenar (contohnya ujian `vmap`) atau bukti Lean bagi premis invarians. Kedua-duanya di luar baki bajet atau skop pembaikan rekod.
