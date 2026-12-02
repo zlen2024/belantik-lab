@@ -132,6 +132,10 @@ def main(subset: str = 'smoke', budget_s: float = 150., max_mismatch_arrays: int
                                 'elapsed_s': round(elapsed, 1), 'cost_nominal_usd': round(res['cost_nominal_usd'], 4), 'cost_upper_usd': round(res['cost_upper_usd'], 4)}, default=str), flush=True)
     for r in rows:
         print('CASE', r['name'], 'equal', r['equal'], 'cold' if r['cold'] else 'hot', round(r['seconds'], 2), flush=True)
+    if not res['code_sha256_match']:
+        raise SystemExit('FAIL-CLOSED: code SHA of the GPU job differs from the local code tree')
+    if res.get('error') or not all(r['equal'] for r in rows) or res.get('partial'):
+        raise SystemExit('FAIL-CLOSED: error, partial run or a non-identical/non-finite case')
 
 
 def _stats_from_x(theta, w, cues, x):
@@ -291,3 +295,6 @@ def batch(budget_s: float = 600., chunk: int = 48):
             summ[name] = ph
     print('RESULT', json.dumps({'error': res.get('error'), 'sha_match': res['code_sha256_match'], 'devices': (res.get('info') or {}).get('devices'), 'phases': summ, 'elapsed_s': round(elapsed, 1),
                                 'cost_nominal_usd': round(res['cost_nominal_usd'], 4), 'cost_upper_usd': round(res['cost_upper_usd'], 4)}), flush=True)
+    ok_b = all(ph.get('rows') and all(r['equal'] for r in ph['rows']) for ph in (res.get('phases') or {}).values()) and bool((res.get('phases') or {}))
+    if not res['code_sha256_match'] or res.get('error') or not ok_b:
+        raise SystemExit('FAIL-CLOSED: code SHA mismatch, error, skipped phase or a non-identical case')
