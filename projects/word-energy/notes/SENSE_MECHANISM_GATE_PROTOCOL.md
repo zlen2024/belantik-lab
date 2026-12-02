@@ -3928,3 +3928,50 @@ Status: **beku**.
 ### Pindaan 48c (1 Disember 2026): sambungan P48 secara lokal (keputusan pengguna "dalam masa sama,,train local sekarang")
 
 P48 disambung dari langkah 27 (`.p48_state/step.pkl`) hingga langkah 100 **secara lokal** (laptop, 10 proses selari, Modal USD 0), dengan kunci, minibatch, sampler (`fast_pt.pt_cf_cached`, M3), audit, Adam optax dan finalisasi yang sama seperti `modal_p48.py`. Langkah 0–26 berjalan di Modal (`remote_simulator`); langkah 27–99 di laptop (`cpu_gpu_simulator`). Verdict beku tetap dikira oleh `run_p48.decide` dan dijangka `p48_invalid` (posterior seed 43, t 13, se = 0); semua ukuran lain direkod secara deskriptif, termasuk kesetiaan pada t = 25, 50, 75, 100. Job extro-sim P49 berjalan berasingan dan tidak mengubah keadaan P48.
+
+## Pindaan 50 — G4-0 (2 Disember 2026): kalibrasi lokal sebelum latihan hibrid G4 (peraturan z\* yang dibaiki, margin kesetiaan; USD 0; keputusan pengguna "Draf Pindaan G4"; "Pradaftar G4-0")
+
+Asas: P48 `p48_invalid` ialah kegagalan pengukuran (critic Opus `notes/P48_CRITIC.md`: penganggar SE sd-antara-rantai memberi z ≈ t₃₁ dan se = 0 pada kebarangkalian ekstrem; penganggar gagal `rows_ok` atau gate 4.96 dalam 400/400 simulasi sampler exact); dan port GPU `gpu_port/` (Opus pusingan 10: 9.50/10, `gpu_equivalent` pada skop fixture; A4 bitwise 260/260 di Tesla T4). G4 ialah "latihan dan penilaian beku" (`TERRA_TRAINING_APPROACH_REVIEW.md` §4).
+
+**Skop pindaan ini:** hanya peringkat **G4-0** (lokal, Modal USD 0, GPU USD 0). **G4-1** (latihan hibrid di GPU/Modal) **tidak dibenarkan** oleh pindaan ini; ia memerlukan Pindaan 51 yang menetapkan T, pilihan sampler dan kos, dan kelulusan pengguna.
+
+### 1. Peraturan skor z\* (menggantikan z sd-antara-rantai untuk gate G4)
+
+Untuk satu posterior dengan bacaan sejuk x (C = 32 rantai × n sampel; N = C·n), oracle exact r, dan `stats_fc(x)` (min m, ESS, R-hat):
+- τ̂ = N / ESS, dengan lantai 1; n_eff = N / τ̂; λ = n_eff · min(r, 1 − r).
+- Jika λ ≥ 20: z\* = (m − r) / √(r(1 − r) / n_eff); p = 2(1 − Φ(|z\*|)).
+- Jika λ < 20: ujian binomial exact dua hujung (`scipy.stats.binomtest`) dengan n = round(n_eff), k = round(m · n_eff), kebarangkalian r, kaedah `minlike`.
+- Syarat se > 0 **dibuang**. Rantai degenerat (semua bacaan sama) dinilai oleh ujian ini sahaja; diagnostik campuran ialah `mix_ok` = degenerat, atau (R-hat ≤ 1.05 dan ESS ≥ 400).
+- **Penolakan:** p < **α\* = 1.0e-7** (union bound: FWER ≤ m · α\*; m ≤ 72,000 → ≤ 0.0072 jika kadar sebenar = α\*).
+
+### 2. Pengesahan null (wajib sebelum peraturan dipakai)
+
+- Model: 10^8 ujian simulasi; setiap satu 32 rantai × 100 bacaan Markov dua keadaan pegun dengan marginal r dan autokorelasi lag-1 ρ ∈ {0, .3, .6, .8} (τ = (1+ρ)/(1−ρ) ∈ {1, 1.9, 4, 9}); anggaran melalui `stats_fc` yang sama dan peraturan §1.
+- r: separuh daripada oracle 14,400 posterior P48 (`.p48_rows.json.gz`, dibaca sahaja), separuh daripada set tekanan {1e-4, 3e-4, 1e-3, .003, .01, .1, .5, .9, .99, .999, .9997}; ρ seragam.
+- **Lulus** jika bilangan penolakan pada α\* = 1.0e-7 ≤ **20** daripada 10^8 (jangkaan 10; had atas FWER ≤ 72,000 · 2e-7 = 0.0144, iaitu "≈ 0.015"). Dilaporkan juga pada α ∈ {1e-2, 1e-3, 1e-4, 1e-5, 1e-6}.
+- **Kuasa (deskriptif):** untuk r ∈ {.01, .1, .5, .9, .99}, anjakan mutlak {.005, .01, .02, .05} dan ρ ∈ {0, .6}: 20,000 ujian setiap sel; kadar penolakan pada α\*.
+
+### 3. Margin kesetiaan daripada trajektori exact dan IID
+
+Setiap seed ∈ {17, 29, 43}: mula daripada θ_s `IB2_{seed}_start`, Adam dipulihkan (U0 = 500), B = 16, minibatch `SeedSequence([40, seed, t])`, **T = 300**, checkpoint t ∈ {100, 200, 300}.
+- Lengan exact dan K = 10 replikat IID (`iid_post`, M = 1,000, `SeedSequence([40, 9, seed, k, t])`, seperti P40/P48), classical.
+- d_iid(t) = ‖θ_t^iid,k − θ_t^exact‖₂; **δ_s(t) = 3 × median_k d_iid(t)**.
+- L_dev(t) = `host.loss` atas FIT-dev (10,000 window; "held-out cue CE (model loss)" seperti P38); **ε_s(t) = 3 × median_k |L_dev(θ_t^iid,k) − L_dev(θ_t^exact)|**.
+- Nilai δ dan ε dilaporkan dan **dikomit sebelum G4-1**; G4-1 menggunakannya tanpa ubah.
+
+### 4. Fixture dan ujian
+
+F1: hanya `pw4_center` dan `pw4_cues` dibaca; pw2 hash sama P38; θ_s sha256 sama manifest P38; R1 (beza Adam dipulihkan ≤ 1e-8). F2: ujian unit z\* (degenerat, k = 0, k = n, λ sempadan 20, NaN/Inf ditolak, p monoton). F3: jadual `decide_g4_0` fail-closed (null E, kuasa, kelengkapan margin, finite). Lean: tiada tuntutan baharu yang boleh diformalkan selain union bound (m · α\*); direkod.
+
+### 5. Verdict
+
+1. `g4_0_invalid`: fixture gagal, nilai bukan finite, margin tidak lengkap (3 seed × 3 checkpoint × 2 jenis), atau bilangan simulasi tidak tepat 10^8.
+2. `g4_0_rule_fail`: penolakan null pada α\* > 20.
+3. `g4_0_pass`: selainnya.
+
+### 6. Rekod, kos, had
+
+- MLflow run `g4-0-calibration` (`execution_tier` classical, `device_class` cpu_gpu_simulator, `semcor_read=false`, `pw_eval_read=false`). Kos Modal dan GPU USD 0; laptop ~2–3 jam CPU (null 10^8 selari + trajektori).
+- Had: null menggunakan rantai Markov dua keadaan, bukan keluaran sampler sebenar; kalibrasi ekor hanya sehingga α\* = 1e-7; kuasa deskriptif; ε berasal daripada replikasi IID dan bukan margin non-inferiority populasi; dev sahaja (FIT-dev bukan penilaian bebas); locked test, holdout, PW-EVAL dan SemCor tidak disentuh.
+
+Status: **beku**.
