@@ -1,5 +1,5 @@
 ✓ Initialized. View run at 
-https://modal.com/apps/zlen2024/main/ap-w2t0yjoQ1mIc6qTn9ZWBic
+https://modal.com/apps/zlen2024/main/ap-w14odAhwAtPofNHoU1NF3f
 ✓ Created objects.
 ├── ✓ Uploaded 
 │   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\gpu_port\
@@ -13,82 +13,11 @@ https://modal.com/apps/zlen2024/main/ap-w2t0yjoQ1mIc6qTn9ZWBic
 ├── ✓ Uploaded 
 │   C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\scripts
 └── ✓ Created Function gpu_job.
-2026/12/02 09:20:09 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
-[modal-client] 2026-12-02T09:25:17+0800 Loop attempt for _run_app.<locals>.heartbeat failed
-Traceback (most recent call last):
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\_grpc_client.py", line 164, in direct
-    return await self.client._call_unary(self.wrapped_method, req, timeout=timeout, metadata=metadata)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\client.py", line 611, in _call_unary
-    return await self._call_safely(coro, grpclib_method.name)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\client.py", line 561, in _call_safely
-    return await request_task
-           ^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\grpclib\client.py", line 912, in __call__
-    await stream.send_message(message, end=True)
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\grpclib\client.py", line 242, in send_message
-    await self.send_request()
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\grpclib\client.py", line 174, in send_request
-    protocol = await self._channel.__connect__()
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\_utils\grpc_utils.py", line 137, in __connect__
-    return await super().__connect__()
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\grpclib\client.py", line 748, in __connect__
-    self._protocol = await self._create_connection()
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\_utils\grpc_utils.py", line 147, in _create_connection
-    protocol = await self._open_connection()
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\_utils\grpc_utils.py", line 169, in _open_connection
-    return await super()._create_connection()
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\grpclib\client.py", line 725, in _create_connection
-    _, protocol = await self._loop.create_connection(
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<8 lines>...
-    )
-    ^
-  File "C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 1123, in create_connection
-    infos = await self._ensure_resolved(
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        (host, port), family=family,
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        type=socket.SOCK_STREAM, proto=proto, flags=flags, loop=self)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 1519, in _ensure_resolved
-    return await loop.getaddrinfo(host, port, family=family, type=type,
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                                  proto=proto, flags=flags)
-                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 940, in getaddrinfo
-    return await self.run_in_executor(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        None, getaddr_func, host, port, family, type, proto, flags)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-  File "C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 983, in getaddrinfo
-    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
-               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-socket.gaierror: [Errno 11001] getaddrinfo failed
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\_utils\async_utils.py", line 590, in loop_coro
-    await asyncio.wait_for(async_f(), timeout=timeout)
-  File "C:\Users\MuhamadDanielHakimiB\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py", line 507, in wait_for
-    return await fut
-           ^^^^^^^^^
-  File "C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\modal\runner.py", line 69, in _heartbeat
-    await client._stub.AppHeartbeat(request, retry=Retry(attempt_timeout=HEARTBEAT_TIMEOUT))
-modal.exception.ConnectionError: [Errno 11001] getaddrinfo failed
-STEP 0 {"t": 0, "n_posteriors": 144, "n_equal": 144, "theta_equal_after_update": {"17": true, "29": true, "43": true}}
-STEP 1 {"t": 1, "n_posteriors": 144, "n_equal": 144, "theta_equal_after_update": {"17": true, "29": true, "43": true}}
-TIER_C {"pass": true, "n_total": 288, "gpu_cost_upper_usd": 0.08467700046199848}
+2026/12/02 10:07:42 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MuhamadDanielHakimiB\Desktop\master\projects\word-energy\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+STEP 0 {"t": 0, "n_posteriors": 144, "n_equal": 144, "theta_equal_after_update": {"17": true, "29": true, "43": true}, "theta_finite": {"cpu": {"17": true, "29": true, "43": true}, "gpu": {"17": true, "29": true, "43": true}}}
+STEP 1 {"t": 1, "n_posteriors": 144, "n_equal": 144, "theta_equal_after_update": {"17": true, "29": true, "43": true}, "theta_finite": {"cpu": {"17": true, "29": true, "43": true}, "gpu": {"17": true, "29": true, "43": true}}}
+TIER_C {"pass": true, "n_total": 288, "gpu_cost_upper_usd": 0.07713988879063644}
 Stopping app - local entrypoint completed.
 ✓ App completed. View run at 
-https://modal.com/apps/zlen2024/main/ap-w2t0yjoQ1mIc6qTn9ZWBic
+https://modal.com/apps/zlen2024/main/ap-w14odAhwAtPofNHoU1NF3f
 EXIT 0

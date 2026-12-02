@@ -20,8 +20,10 @@ Semua masa ialah masa sampler sahaja (`run_p47.run`: ladder dibina sebelum pemas
 | Rujukan CPU `pt_cf_cached` (laptop, bersiri) | 81.5 | 0.551 | 1× |
 | A3 CPU (laptop, bersiri) | 30.4 | 0.144 | 2.7× |
 | A2 GPU T4 | 79.1 | 0.549 | 1.03× |
-| **A3 GPU T4** | **21.8** | 0.152 | **3.7× lawan rujukan; 1.4× lawan A3 CPU** |
+| **A3 GPU T4** | **21.8** | 0.152 | **3.7× lawan rujukan (kelebihan A3, bukan GPU)** |
 
 Kos GPU (Modal; nominal = kadar tersiar GPU T4 + 2 teras + 8 GiB = USD 0.000194/s; konservatif = bahagian CPU/memori ×3 = 0.000282/s): ujian asap 0.006 / 0.009; Tier B A2 penuh 0.109 / 0.158; Tier B A3 penuh 0.057 / 0.082; Tier C smoke ≈ 0.058 / 0.085 (diukur 0.085 konservatif); **jumlah ≈ 0.23 / 0.33** daripada siling 0.50.
 
-Had: masa CPU ialah laptop yang dikongsi (angka rujukan dieksport semasa beban berbeza daripada A3); masa GPU ialah satu kontena T4 tanpa pengulangan; kelajuan sampler tidak termasuk pembinaan ladder (`R.classical`), yang sama untuk semua lengan. GPU hanya 1.4× lebih pantas daripada A3 pada CPU kerana tape RNG NumPy (swap/CF) kekal di host untuk mengekalkan identiti bitwise.
+Had: masa CPU ialah laptop yang dikongsi (angka rujukan dieksport semasa beban berbeza daripada A3); masa GPU ialah satu kontena T4 tanpa pengulangan; kelajuan sampler tidak termasuk pembinaan ladder (`R.classical`), yang sama untuk semua lengan. **Hot-lawan-hot, GPU T4 ialah 0.95× (lebih perlahan) berbanding A3 di CPU laptop** pada 142 kes P48 yang sama: 20.45 s lawan 21.46 s (ukuran Opus pusingan 6); median per posterior M3 0.087 s CPU lawan 0.128 s GPU, R 0.612 lawan 0.844 s. Jumlah CPU A3 30.4 s dalam jadual di atas termasuk compile cold ~10 s (5.20 + 4.75 s), maka nisbah 1.4× lawan A3 CPU tidak sah sebagai dakwaan GPU. Tape RNG NumPy (swap/CF) kekal di host untuk mengekalkan identiti bitwise, jadi GPU tidak mempercepatkan beban ini.
+
+Tier C smoke (dijalankan semula, 288 posterior GPU dalam dua panggilan): masa fungsi 136.2 s dan 137.5 s (termasuk compile cold dalam kontena baharu), kos konservatif berasaskan masa fungsi 0.077; jumlah GPU kumulatif ≈ 0.45–0.46 konservatif berasaskan masa dinding (siling 0.50).
