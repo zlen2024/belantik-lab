@@ -142,8 +142,36 @@ def _stats_from_x(theta, w, cues, x):
     return {'mean': float(st['mean']), 'se': float(st['se']), 'oracle': float(ex), 'z': float(z), 'rhat': float(st['rhat']), 'ess': float(st['ess']), 'converged': bool(G.converged(st, z))}
 
 
+
+@app.function(gpu=GPU, cpu=CPU, memory=MEM_MB, timeout=1700, retries=0)
+def gpu_batch_posteriors(payload):
+    """A4 (batched) sampler for a list of cases; returns rows like gpu_job (name, hashes, finite, x) so Tier C can use either candidate."""
+    t_start = time.monotonic()
+    import importlib.metadata as md
+    import subprocess
+    sys.path.insert(0, '/root'); sys.path.insert(0, '/root/gpu_port/src')
+    import jax
+    backend = jax.default_backend()
+    smi = subprocess.run(['nvidia-smi', '--query-gpu=name,driver_version,memory.total', '--format=csv,noheader'], capture_output=True, text=True).stdout.strip()
+    info = {'code_sha256': code_sha256('/root'), 'backend': backend, 'devices': [f'{d.platform}:{d.device_kind}' for d in jax.devices()], 'nvidia_smi': smi, 'jax': jax.__version__,
+            'versions': {p: (md.version(p) if p in {d.metadata['Name'] for d in md.distributions()} else None) for p in ('jaxlib', 'jax-cuda12-plugin', 'jax-cuda12-pjrt', 'nvidia-cuda-runtime-cu12', 'thrml', 'numpy')}}
+    if backend not in ('gpu', 'cuda'):
+        return {'error': f'backend is {backend!r}, not a GPU; refusing to label this run as GPU', 'info': info}
+    from scripts import run_r5_thrml as R
+    R._imports()
+    import numpy as np
+    from fingerprint import output_hashes
+    from batch_harness import run_cases
+    out, gsecs, t_inputs = run_cases(payload['cases'], payload['thetas'], chunk=payload.get('chunk', 48), guard=True)
+    rows = []
+    for c in payload['cases']:
+        o = out[c['name']]
+        finite = bool(np.isfinite(np.asarray(o[0])).all() and np.isfinite(np.asarray(o[1])).all() and all(np.isfinite(v) for v in o[2]) and (o[3] is None or np.isfinite(o[3])))
+        rows.append({'name': c['name'], 'hashes': output_hashes(o), 'finite': finite, 'x': o[0], 'equal': None})
+    return {'info': info, 'rows': rows, 'partial': False, 'elapsed_s': time.monotonic() - t_start, 'group_seconds': gsecs, 'host_inputs_seconds': t_inputs}
+
 @app.local_entrypoint()
-def tier_c(steps: int = 2, budget_s: float = 300.):
+def tier_c(steps: int = 2, budget_s: float = 300., impl: str = 'a3'):
     """Tier C, Branch 1 (frozen in CRITIC.md section 1): 2 steps x 3 seeds = 288 posteriors, M3, key(51); CPU official vs GPU arm.
     Host optimizer (optax, restored Adam) runs locally for BOTH arms; only the sampler differs. Pass iff every posterior output is bitwise equal and theta after 2 updates is bitwise equal."""
     import numpy as np
@@ -178,7 +206,7 @@ def tier_c(steps: int = 2, budget_s: float = 300.):
                     out, _ = run_p47.run(fast_pt.pt_cf_cached, thetas_all[c['theta_key']], c['w'], c['cues'], tuple(c['key_path']), c['warm'], c['n']); outs[c['name']] = (output_hashes(out), out[0])
             else:
                 use = {k: v for k, v in thetas_all.items() if k.startswith('gpu_') and k.endswith(f'_{t}')}
-                res = gpu_job.remote({'thetas': use, 'cases': cases, 'budget_s': budget_s, 'return_x': True}); infos.append({'t': t, 'elapsed_s': res.get('elapsed_s'), 'info': res.get('info')})
+                res = (gpu_job if impl == 'a3' else gpu_batch_posteriors).remote({'thetas': use, 'cases': cases, 'budget_s': budget_s, 'return_x': True}); infos.append({'t': t, 'elapsed_s': res.get('elapsed_s'), 'info': res.get('info')})
                 if res.get('error') or res.get('partial') or len(res['rows']) != len(cases):
                     raise SystemExit(f'GPU call failed or partial: {res.get("error")} partial={res.get("partial")}')
                 if ((res.get('info') or {}).get('code_sha256') or {}).get('tree_digest') != local_sha['tree_digest'] or not all(r['finite'] for r in res['rows']):
@@ -202,7 +230,8 @@ def tier_c(steps: int = 2, budget_s: float = 300.):
     ok = all(r['n_equal'] == r['n_posteriors'] for r in rec) and all(all(r['theta_equal_after_update'].values()) for r in rec) and len(rec) == steps
     res = {'steps': rec, 'pass': bool(ok), 'n_total': sum(r['n_posteriors'] for r in rec), 'gpu_cost_upper_usd': gpu_cost, 'gpu_calls': infos, 'code_sha256_local': {k: v for k, v in local_sha.items() if k != 'files'}, 'records': records, 'sampler': 'M3 warm50 n100 key(51)',
            'optimizer': 'optax clip5+adam.01 on host (laptop) for both arms'}
-    (ROOT/'gpu_port'/'results'/'tier_c_smoke.json').write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
+    res['impl'] = impl
+    (ROOT/'gpu_port'/'results'/('tier_c_smoke.json' if impl == 'a3' else f'tier_c_smoke_{impl}.json')).write_text(json.dumps(res, indent=1, default=str), encoding='utf-8')
     print('TIER_C', json.dumps({k: res[k] for k in ('pass', 'n_total', 'gpu_cost_upper_usd')}), flush=True)
 
 

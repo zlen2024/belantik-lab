@@ -1,4 +1,6 @@
 """Shared batch runner: builds per-posterior inputs exactly like run_p47.run, guards every ladder, groups by (k, warm, n) and runs A4."""
+import contextlib
+import hashlib
 import sys
 import time
 from pathlib import Path
@@ -8,6 +10,31 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+
+@contextlib.contextmanager
+def cached_classical():
+    """Memoise ``run_r5_thrml.classical(p)`` by the exact bytes of p (a pure function of the parameters).
+
+    ``classical`` rebuilds the jitted IB2 functions on every call, so ladders for many posteriors that share the same parameters repeat
+    the same computation. The cached return values are the same objects the first call returned (read-only use in ``ladder``/``mapping``);
+    equality with the uncached ladders is checked bit-for-bit by gpu_port/tests/test_ladder_cache.py. Not used by the reference pipeline.
+    """
+    from scripts import run_r5_thrml as R
+    original, memo = R.classical, {}
+
+    def cached(p, *args, **kwargs):
+        if args or kwargs:
+            return original(p, *args, **kwargs)
+        key = tuple((k, hashlib.sha256(np.ascontiguousarray(np.asarray(v)).tobytes()).hexdigest(), np.asarray(v).shape, str(np.asarray(v).dtype)) for k, v in sorted(p.items()))
+        if key not in memo:
+            memo[key] = original(p)
+        return memo[key]
+    R.classical = cached
+    try:
+        yield memo
+    finally:
+        R.classical = original
 
 
 def inputs_for(theta, w, cues, key_path):
@@ -33,7 +60,8 @@ def run_cases(cases, thetas, chunk=48, guard=True):
     out, group_seconds, t_inputs = {}, {}, 0.
     for (k, warm, n), cs in groups.items():
         t0 = time.monotonic()
-        items = [inputs_for(thetas[c['theta_key']], c['w'], c['cues'], tuple(c['key_path'])) for c in cs]
+        with cached_classical():
+            items = [inputs_for(thetas[c['theta_key']], c['w'], c['cues'], tuple(c['key_path'])) for c in cs]
         if guard:
             for it in items:
                 assert_swap_residual_shared(it['lad'], k)
