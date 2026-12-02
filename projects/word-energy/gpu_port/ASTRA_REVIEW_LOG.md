@@ -88,3 +88,54 @@ Skor **5.95/10**: ketepatan 2.40/3, Tier C 0.40/2, Lean 0.80/1.5, ujian 1.30/1.5
 | major | Bukti Lean komposisi adalah bersyarat dan tidak mengesahkan pelaksanaan. | Terbuka bagi tuntutan lebih kuat. |
 
 Kesimpulan: **PERLU PEMBAIKAN**; skor belum mencapai 9.5 dan bukan kelulusan latihan. Mengulang kritik tanpa bukti baharu untuk gate yang disekat tidak akan menyelesaikan blocker.
+
+## Pusingan 6 (Opus 5.5): 2026-12-02, commit yang disemak 96b1122, pendekatan A3 (calon SHA-256 `bf15bc93976d483a9445dd225328dd557b83a6e7c34fea9f05304f32a58cb23c`)
+
+Penyemak: **Opus 5.5** (critic akhir, effort HIGH), bukan Astra. Semua semakan dibuat terhadap kod dan artifak, bukan status. Tiada Modal, GPU, cloud atau hardware dijalankan; hanya CPU laptop dan kunci `pw4_*`.
+
+**Semakan sendiri (fakta terukur):**
+- SHA-256 `src/pt_cf_gpu.py` = `bf15bc93…cb23c`, sama dengan `tier_a_guarded.json`; `git diff d6ac151 HEAD -- gpu_port/src gpu_port/tests` kosong; `scripts/fast_pt.py` tidak berubah sejak `8db7352`.
+- `tier_a_guarded.json`: `entry=guarded_pt_cf`, n=116, 116 nama unik, `valid=true`, `pass=true`, 116/116 `candidate_hashes == reference_hashes`, `reference_hashes` = `cpu_ref_index.json` 116/116; fixture swap gadget penuh 54 ladder, maks `9.99e-15`.
+- Rujukan CPU: 116 `cpu_ref/*.npz` dikira semula → fingerprint sama dengan indeks 116/116; critic menjalankan semula `fast_pt.pt_cf_cached` pada 6 kes (M3 H0/H1/H3, S0/S1/S53, k=1 dan k=2): 6/6 fingerprint sama. Jadi `ref_hashes` yang dihantar ke GPU memang daripada sampler rasmi.
+- `tier_b_full.json`: 260 baris, 260 nama unik, 260 triple hash unik; 116/116 sama dengan `cpu_ref_index.json` (M3_*/R_*) dan 144/144 sama dengan `cpu_bench.json` (B_*; `cand_equal` semua true). Backend `gpu`, `gpu:Tesla T4`, driver 620.70.06, jax/jaxlib/plugin 0.12.0.1, CUDA runtime 12.9.79; `devices_after=['cuda:0']`. Tiada fallback CPU (job menolak backend bukan GPU, `modal_tier_b.py:41-42`).
+- `fingerprint.py` menangkap shape, dtype (`dtype.str`) dan bait mentah (signed zero dan NaN payload); kadar sebagai `!d` dengan bait penanda `None`.
+- Tier C (`modal_tier_b.py:121-173`): kunci `[51, seed, t, pi]` melalui `run_p47.run` (fold_in, `SeedSequence(path)`, CF `+[7]`), M3 50/100, minibatch `P40.minibatch` = `SeedSequence([40, seed, t])`, Adam dipulihkan `P40.restored_state` (500 update), kod optimizer host yang sama untuk kedua-dua lengan, dan lengan GPU memakai `x` daripada GPU (`return_x`, baris 156-159 dan 163). Ini sepadan dengan gate beku. Bahagian 1 `CRITIC.md` bait-sama dengan `f6ed832`.
+- Kes baharu di luar 116 (CPU sahaja, ladder pw4 sebenar, kunci 99): tape 1, 3, 40 dan 74 segmen; `cf_rng` berasingan, **aliased** dan **None**; k=1 dan k=2: **16/16** bitwise, termasuk keadaan RNG selepas run. Ujian unit: 5/5 (guard, perbandingan) dan 3/3 (parity sintetik, 24 s).
+- Aritmetik **tidak** bitwise: log-weight XLA-CPU lawan NumPy `R.log_weight` berbeza pada tahap ulp bagi 68.2% (k=1) dan 78.1% (k=2) daripada 10^6 penilaian setiap satu, maks `7.1e-15`. Output tetap sama kerana keputusan Metropolis/Bernoulli tidak sensitif kepada jurang ulp. Lean `DecisionAgreement.lean`: kebarangkalian keputusan berbeza bagi satu perbandingan ≤ `|δ₁-δ₂|`.
+- Kelajuan hot-lawan-hot pada 142 kes P48 yang sama: A3 CPU 20.45 s lawan A3 GPU 21.46 s (GPU 0.95×). Median per posterior: M3 0.087 s CPU lawan 0.128 s GPU; R 0.612 lawan 0.844 s.
+- Lengan CPU Tier C dikira semula oleh critic (CPU, 288 posterior): 288 posterior; semua output, min posterior dan θ finite selepas t=0 dan t=1 bagi seed 17/29/43 (SHA-256 θ selepas t=1: 17 `e8f1c9a7…`, 29 `5fe609e6…`, 43 `8ec60623…`; digest gabungan hash output `9e00ed57…`). Kerana `tier_c_smoke.json` menyatakan θ GPU bitwise sama dengan θ CPU, θ GPU juga finite; tetapi hash per posterior GPU tidak disimpan, jadi digest ini tidak boleh dibandingkan dengan artifak GPU.
+
+Skor **7.30/10**: ketepatan 2.60/3, Tier C 1.50/2, Lean 1.00/1.5, ujian 1.00/1.5, kelajuan 0.50/1, rekod 0.70/1. Skor tidak menggantikan gate. Sasaran 9.5 belum dicapai.
+
+Isu dari pusingan 1-5 (disahkan dengan bukti, bukan status):
+
+| Isu asal | Status disahkan |
+|---|---|
+| Tier B belum | Dibaiki di 1598196: 260/260 bitwise, disahkan hash demi hash (di atas) |
+| Tier C belum | Dijalankan di 96b1122: Cabang 1 lulus mengikut kiraan (288/288; θ 3/3 seed × 2 langkah); rekod tidak lengkap, lihat isu 3 |
+| Tiada masa cold/hot | Dibaiki: cold ≈ 9 s per struktur, hot direkod (`tier_b_full.json`, `cpu_bench.json`); tafsiran salah, lihat isu 4 |
+| FutureWarning int64→int32 | Dibaiki di a769e2a: `dtype=jnp.int32` pada `pt_cf_gpu.py:81,89,95,100` |
+| Rujukan CPU per kes tiada | Dibaiki di a769e2a: 116 npz + indeks; dikira semula 116/116 dan 6/6 dijalankan semula |
+| Wrapper guarded belum melalui 116 kes | Dibaiki: `tier_a_guarded.json` entry `guarded_pt_cf`, 116/116 dengan A3 |
+| Lean bersyarat sahaja | Kekal terbuka bagi tuntutan lebih kuat (isu 9); critic menambah `DecisionAgreement.lean` |
+| Pembatalan aux pada swap gadget penuh | Dibaiki pada tahap syarat: guard koefisien tepat, `swap_residual_cancel` dan fixture 54 ladder ≤ 1e-14; tidak membuktikan float JAX |
+
+Isu pusingan 6:
+
+| # | Keparahan | Fail:baris | Isu | Bukti | Status |
+|---|---|---|---|---|---|
+| 1 | major | `README.md:1`, `README.md:27`, `APPROACHES.md:43` | "P48-identical"/"bitwise" ialah kesamaan **keputusan** pada fixture, bukan kesamaan aritmetik. Bitwise pada 260 + 288 posterior tidak membuktikan identiti untuk run G4 yang lebih panjang, GPU lain atau versi JAX lain; jurang GPU lawan NumPy tidak pernah diukur. | 68–78% log-weight XLA-CPU ≠ NumPy (maks 7.1e-15); Lean `metropolis_decision_differs`. | terbuka |
+| 2 | major | `src/modal_tier_b.py:38-40`, `:61`, `:170-171` | Artifak GPU tidak merekod SHA-256 calon, harness atau `fast_pt.py`. A2 dan A3 memberi hash output yang sama, jadi `tier_b_full.json` dan `tier_c_smoke.json` tidak boleh membuktikan sendiri bahawa A3 yang dijalankan. | Bukti tidak langsung sahaja: commit d6ac151 (07:45:44) < mtime `tier_b_full.json` (07:52:46, elapsed 292 s); 0.149 lawan 0.545 s per posterior; src tidak berubah sejak d6ac151. | terbuka |
+| 3 | major | `src/modal_tier_b.py:166-171` | Rekod Tier C tidak memenuhi klausa gate "semua rekod lengkap dan finite" dan "min posterior bitwise sama": JSON hanya mengandungi kiraan; tiada hash per posterior, min, hash θ, semakan finite atau SHA calon; `gpu_info` hanya untuk panggilan pertama daripada dua; perbandingan θ melalui `tobytes` lulus jika kedua-dua lengan NaN (fail-open). | `tier_c_smoke.json` (971 bait). Semakan semula critic bagi lengan CPU di atas. | terbuka |
+| 4 | major | `README.md:30`, `BENCHMARKS.md:23`, `:27`, `APPROACHES.md:43` | "1.4× lawan A3 CPU" membandingkan GPU hot 21.8 s dengan jumlah CPU 30.4 s yang termasuk compile cold 9.95 s (5.20 + 4.75 s). Hot-lawan-hot, GPU **0.95×** (lebih perlahan). Speedup 3.7× lawan rujukan datang daripada algoritma A3, bukan GPU. | `cpu_bench.json` (`cpu_cand_seconds` bagi baris cold), `tier_b_full.json` (B_* tiada cold); median Tier A/B di atas. | terbuka |
+| 5 | minor | `CRITIC.md:3`, `:5` (bahagian 1 beku, tidak diubah) | Tajuk menyatakan beku "SEBELUM keputusan Tier B/C dilihat", tetapi `tier_b_smoke.json` (4/4 bitwise, 07:16:10) mendahului commit f6ed832 (07:23:29), yang menyebutnya dalam mesej commit. Smoke pendek Cabang 1 sudah ada dalam draf a769e2a dan kriteria bitwise adalah ketat, jadi kesannya kecil, tetapi pendedahan tidak tepat. | `git log`, mtime. | terbuka (rekod sahaja) |
+| 6 | minor | `src/swap_guard.py:39-63` | Guard hanya menyemak residual swap. CF memakai delta logical sambil menterbalikkan leaves + aux, dan ini memerlukan residual tidak berubah di bawah flip; syarat itu tidak dikawal fail-closed. | Critic: maks `|R(flip g) − R(g)|` ≤ 8.9e-15 pada ladder toy k=1/2, semua rung, 5000 state; benar hingga pembundaran. | terbuka |
+| 7 | minor | `src/tier_a_ref.py:159`, `src/modal_tier_b.py:55` | CF NaN dalam rujukan ditukar kepada `None` (laluan fail-open); kesamaan GPU hanya melalui hash tanpa semakan finite. | Kod. | terbuka |
+| 8 | minor | `tests/test_pt_cf_gpu.py:27-29` | `np.array_equal` mengabaikan dtype; lebih lemah daripada `tier_a.identical`. | Kod. | terbuka |
+| 9 | minor | `theory/KernelComposition.lean:11-14`, `theory/SwapAndPadding.lean:41-48` | Komposisi kekal bersyarat (premis invarians swap dan CF tidak diformalkan); lema padding tiada padanan dalam `pt_cf_gpu.py` (tiada spin pad sifar). | Kod. | terbuka bagi tuntutan lebih kuat |
+| 10 | minor | `src/modal_tier_b.py:97`, `:159`, `BENCHMARKS.md:25` | Kos dikira daripada `elapsed_s` dalam fungsi sahaja; masa dinding tambahan 12.5/17.5/32.2 s (smoke/A2/A3). Anggaran konservatif berasaskan masa dinding ≈ USD 0.36, masih < 0.50. Invois Modal tidak disemak. | `wall_local_s` lawan `elapsed_s`. | terbuka |
+| 11 | minor | `src/export_cpu_ref.py:3` | Docstring menyatakan npz "git-ignored", tetapi 116 npz dijejak git. | `git ls-files`. | terbuka |
+| 12 | minor | `README.md:7` | Tiada run MLflow untuk Tier A/B/C walaupun `AGENT.md` menjadikan MLflow sistem rekod. | `grep mlflow gpu_port/src` kosong. | terbuka |
+| 13 | minor | `APPROACHES.md:45` | Dakwaan bahawa `vmap` merentas posterior memecahkan identiti bitwise tidak dibuktikan (tape setiap posterior boleh dibatch); ini laluan paling jelas untuk speedup GPU sebenar. | Tiada ujian. | terbuka (hipotesis) |
+
+Kesimpulan pusingan: **PERLU PEMBAIKAN**. Gate Tier A dan B lulus (bitwise pada fixture). Tier C Cabang 1 lulus mengikut kiraan, tetapi rekodnya tidak lengkap. Empat isu major masih terbuka. Verdict ada dalam `CRITIC.md` §6.
