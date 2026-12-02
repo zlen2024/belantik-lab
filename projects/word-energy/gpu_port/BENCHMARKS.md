@@ -1,11 +1,27 @@
 # Ukuran masa
 
-| Tarikh | Pendekatan | Mesin / backend | Tetapan (M3, k, bil. posterior) | Kompil pertama (s) | s / posterior | s / langkah (144) | Speedup lawan pt_cf_cached | Commit |
-|---|---|---|---|---|---|---|---|---|
+Semua masa ialah masa sampler sahaja (`run_p47.run`: ladder dibina sebelum pemasa). CPU = laptop pengguna, satu proses; GPU = Modal Tesla T4 (2 teras, 8 GiB), jax/jaxlib 0.12.0.1, CUDA runtime 12.9.79. Compile pertama (cold) ~9 s bagi setiap struktur (k, panjang tape); angka "hot" tidak termasuk ia.
 
-| 2026-12-01 | A1 | Laptop / CPU | fixture sintetik; pertama | >120 s, dihentikan semasa compile | belum | belum | belum | tiada |
-| 2026-12-02 | A2 | Laptop / CPU | ujian parity RNG alias, satu fixture | 204.232 s jumlah ujian | tidak diasingkan | belum | belum | belum commit |
-| 2026-12-02 | A2 | Laptop / CPU | ujian parity A/B/A, k=1/k=2, CF off | 118.692 s jumlah ujian | tidak diasingkan | belum | belum | belum commit |
-| 2026-12-02 | A2 | Laptop / CPU | 116 kes Tier A, M3 dan R | tidak diasingkan | median M3: rujukan 6.43 s, calon 2.09 s; median R: 38.57 s vs 14.26 s | belum | nisbah median kira-kira 3.08× M3 dan 2.71× R, bukan GPU | belum commit |
+| Tarikh | Pendekatan | Backend | Tetapan | Kes | Cold (s) | Hot s / posterior | Speedup lawan `pt_cf_cached` |
+|---|---|---|---|---|---|---|---|
+| 2026-12-02 | rujukan `pt_cf_cached` | CPU laptop | M3, 58 kes | 58 | n/a | median 0.475 | 1× |
+| 2026-12-02 | rujukan `pt_cf_cached` | CPU laptop | R, 58 kes | 58 | n/a | median 3.567 | 1× |
+| 2026-12-02 | A3 (`guarded_pt_cf`) | CPU laptop | M3 | 58 | n/a | median 0.087 | 5.5× |
+| 2026-12-02 | A3 | CPU laptop | R | 58 | n/a | median 0.612 | 5.8× |
+| 2026-12-02 | A2 | GPU T4 | M3 | 58 | 8.8, 9.5 | purata 0.545 | 1.0× (0.55 s/posterior) |
+| 2026-12-02 | A2 | GPU T4 | R | 58 | 12.4, 12.5 | purata 4.28 (rujukan 4.11) | 0.96× |
+| 2026-12-02 | A3 | GPU T4 | M3 | 58 | 9.5, 8.6 | purata 0.149 (median 0.128) | ~3.7× |
+| 2026-12-02 | A3 | GPU T4 | R | 58 | 9.0, 8.8 | purata 1.012 (median 0.844) | ~4.1× |
 
-Tier A ialah perbandingan bersiri pada laptop yang dikongsi; masa cold/hot tidak diasingkan dan beban boleh berubah. Nisbah di atas ialah nisbah median, bukan perbandingan GPU atau benchmark satu langkah 144 posterior. P47 melaporkan `7.95 → .80 s/posterior` pada laptop untuk sampler asal/cached; itu bukan prestasi port ini.
+## Satu langkah P48 (144 posterior, M3, langkah 0, kunci (48, seed, 0, pi))
+
+| Lengan | Jumlah (s) | Hot s / posterior | Nisbah |
+|---|---|---|---|
+| Rujukan CPU `pt_cf_cached` (laptop, bersiri) | 81.5 | 0.551 | 1× |
+| A3 CPU (laptop, bersiri) | 30.4 | 0.144 | 2.7× |
+| A2 GPU T4 | 79.1 | 0.549 | 1.03× |
+| **A3 GPU T4** | **21.8** | 0.152 | **3.7× lawan rujukan; 1.4× lawan A3 CPU** |
+
+Kos GPU (Modal; nominal = kadar tersiar GPU T4 + 2 teras + 8 GiB = USD 0.000194/s; konservatif = bahagian CPU/memori ×3 = 0.000282/s): ujian asap 0.006 / 0.009; Tier B A2 penuh 0.109 / 0.158; Tier B A3 penuh 0.057 / 0.082; Tier C smoke ≈ 0.058 / 0.085 (diukur 0.085 konservatif); **jumlah ≈ 0.23 / 0.33** daripada siling 0.50.
+
+Had: masa CPU ialah laptop yang dikongsi (angka rujukan dieksport semasa beban berbeza daripada A3); masa GPU ialah satu kontena T4 tanpa pengulangan; kelajuan sampler tidak termasuk pembinaan ladder (`R.classical`), yang sama untuk semua lengan. GPU hanya 1.4× lebih pantas daripada A3 pada CPU kerana tape RNG NumPy (swap/CF) kekal di host untuk mengekalkan identiti bitwise.

@@ -23,7 +23,7 @@ Sebab diterima / ditolak:
 
 Tarikh: 2026-12-01; candidate hash `c685e54a66374e13f7575df279230d8d08e4ff565e58af96531cfcfeaeab428f` sebelum perubahan susulan. Idea: prajana NumPy CF/swap dalam urutan asal, kemudian jalankan Gibbs → CF → swap melalui `lax.scan`. RNG JAX displit mengikut urutan sampler rasmi. Tier A: belum lulus atau gagal; ujian parity sintetik dihentikan semasa kompilasi selepas ~2–3 min untuk mengelakkan gangguan pada mesin yang dikongsi. Ujian alias RNG sahaja lulus, tetapi penolakan alias itu sendiri menyempitkan antara muka. Tier B/C tidak dijalankan. Astra pusingan 1: **2.40/10**, enam isu dalam `ASTRA_REVIEW_LOG.md`; JIT semula setiap posterior dan nonfinite antara blocker/major. Belum diukur speedup.
 
-## A2: cache scan mengikut struktur [status: prototaip, belum diterima]
+## A2: cache scan mengikut struktur [status: digantikan oleh A3; 116/116 bitwise CPU dan 260/260 bitwise GPU tetapi tiada speedup GPU]
 
 Parameter/bias/tape ialah input dinamik, dengan cache kompilasi dan sokongan RNG alias menurut urutan kod. Astra semak SHA-256 `ea3d54963e45f086ce409b4a8d5dde1944f921afc0c977e1cc4444dfd5cab62e` dan memberi **3.35/10**; ujian input nonfinite lulus 1/1. Tiada bukti parity, kelajuan, Tier B atau Tier C. `ASTRA_REVIEW_LOG.md` merekod blocker.
 
@@ -34,3 +34,12 @@ Harness dikemas kini dengan diagnosis byte/indeks mismatch dan fingerprint outpu
 Keputusan akhir CPU 2026-12-02: `results/tier_a.json` lengkap, `valid=true`, `equal=116`, `pass=true`, proses exit 0; oracle maksimum `2.4424906541753444e-15`. Hash calon sama dengan versi A2 yang dinyatakan. Ini tidak merangkumi GPU, latihan atau semakan Astra susulan. Proses lama tidak menyimpan fingerprint bagi 116 kes, maka keputusan ini sahaja tidak menyediakan fingerprint CPU untuk dibandingkan secara offline dengan GPU.
 
 Susulan kritik pusingan 3: `src/swap_guard.py` membandingkan secara tepat koefisien residual tenaga gadget tolak logical merentas rung; `src/guarded_sampler.py` menolak ladder sebelum memanggil sampler jika syarat gagal. `python -m unittest gpu_port.tests.test_swap_guard gpu_port.tests.test_tier_a_guard -v` lulus 4 ujian, termasuk ladder toy k=1/k=2, perubahan coupling auxiliary dan wrapper yang tidak memanggil sampler apabila input invalid. Guard/wrapper ini tidak disertakan dalam 116 panggilan yang sudah selesai, tidak membuktikan pelaksanaan swap dan belum diintegrasikan ke latihan.
+
+
+## A3: tape kunci dijana pada peranti [status: calon semasa]
+
+Tarikh 2 Disember 2026; candidate SHA-256 `bf15bc93976d483a…` (`src/pt_cf_gpu.py`). Idea: profil menunjukkan ~44% masa sampler (kes R) ialah 12,000 panggilan `jax.random.split` dari host. A3 menjana keseluruhan tape kunci `(langkah, rung, rantai)` dengan satu `lax.scan` yang mengulang rantai pecahan rujukan (`key, kr = split(key); keys = split(kr, chains)`), jadi threefry deterministik memberi kunci sama. Perubahan lain: scatter kaunter dengan `dtype=int32` (menghapuskan FutureWarning). Aliran NumPy swap/CF tidak berubah.
+
+Kesan pada urutan kunci RNG: tiada (rantai pecahan sama, hanya dijalankan pada peranti). Tier A: 116/116 bitwise (CPU) terhadap rujukan yang disimpan, melalui `guarded_pt_cf`. Tier B: 260/260 bitwise pada Tesla T4. Masa: lihat `BENCHMARKS.md`. Sebab diterima: bitwise pada semua kes dan speedup GPU 3.7× berbanding sampler rasmi. Had: calon belum disemak semula oleh critic pada masa entri ini ditulis.
+
+Pendekatan ditolak atau tidak dicuba: gabungan beberapa posterior dalam satu `vmap` dan RNG peranti penuh akan memecahkan identiti NumPy/bitwise dan dikecualikan.

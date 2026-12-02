@@ -17,24 +17,23 @@ Sampler `pt_cf_gpu` yang:
 4. **Tier C (tidak kalah pada tahap model):** latihan dengan sampler GPU tidak lebih buruk daripada latihan dengan sampler CPU (P48), dengan margin non-inferiority yang dipradaftar.
 5. **Lean:** setiap tuntutan matematik pada kernel baru (swap dalam JAX, CF, komposisi) disemak dalam Lean 4. Had Lean dinyatakan secara jelas.
 
-## Keputusan semasa
+## Keputusan semasa (dikemas kini 2 Disember 2026, selepas A3)
 
 | Perkara | Nilai |
 |---|---|
-| Sampler rasmi untuk eksperimen | `fast_pt.pt_cf_cached` (P47/P48). **Belum diganti** |
-| Versi GPU terkini | A2 prototaip; cache scan dinamik, parity CPU 116 kes lulus; GPU belum divalidasi |
-| Status Tier A | **116/116 sepadan bitwise pada CPU**; valid, exit 0. Ujian sintetik RNG alias dan pertukaran struktur/CF off lulus |
-| Status Tier B | Belum dijalankan; Modal GPU memerlukan kelulusan |
-| Status Tier C (non-inferiority model) | Gate draf belum di-commit; belum dijalankan |
-| Status Lean | Komposisi kernel invariant disemak Lean, exit 0; bukti bergantung pada andaian setiap kernel invariant |
-| Verdict critic | Pusingan 5: **5.95/10**; blocker GPU/Tier C terbuka |
-| Speedup diukur | Median CPU per posterior tersedia dalam `BENCHMARKS.md`; speedup GPU dan per langkah belum diukur |
+| Sampler rasmi untuk eksperimen | `fast_pt.pt_cf_cached` (P47/P48). **Belum diganti**; penggantian memerlukan Pindaan baharu yang diluluskan pengguna |
+| Versi terkini | **A3** (calon `pt_cf_gpu.py` SHA-256 `bf15bc93976d483a…`): A2 + tape kunci dijana pada peranti dengan satu `lax.scan`; pintu masuk `guarded_pt_cf` (guard swap + sampler) |
+| Tier A (CPU, bitwise) | **116/116** bitwise terhadap rujukan CPU yang disimpan (`results/cpu_ref/`, `tier_a_guarded.json`); fixture swap gadget penuh pada 54 ladder berbeza: beza maks 1.0e-14 |
+| Tier B (GPU Modal T4) | **260/260 bitwise** (116 identiti + 144 posterior satu langkah P48), backend sebenar Tesla T4, jax/jaxlib 0.12.0.1, CUDA runtime 12.9.79 (`results/tier_b_full.json`) |
+| Tier C (model tidak kalah) | Gate dibekukan dan di-commit dalam `f6ed832` sebelum keputusan B/C dilihat. **Cabang 1 (smoke 288 posterior): lulus**, semua 288 bitwise sama dan θ selepas 2 update bitwise sama untuk 3 seed (`results/tier_c_smoke.json`). Ini sama-secara-binaan bersyarat, bukan ujian non-inferiority populasi |
+| Lean | `KernelComposition.lean` (bersyarat) dan `SwapAndPadding.lean`, exit 0, aksiom standard; tidak membuktikan kod JAX/GPU |
+| Kelajuan | Satu langkah 144 posterior M3: GPU T4 21.8 s lawan 81.5 s sampler rasmi CPU (3.7×) dan 30.4 s calon A3 di CPU laptop (1.4×). A2 tanpa tape peranti ialah 79.1 s di GPU (tiada speedup). Lihat `BENCHMARKS.md` |
+| Kos GPU kumulatif | ≈ USD 0.23 nominal / ≈ 0.33 konservatif (siling pengguna 0.50) |
+| Verdict critic | Lihat `CRITIC.md` §6 dan `ASTRA_REVIEW_LOG.md` (pusingan Opus 5.5) |
 
-Trend Astra: pusingan 1 = **2.40/10**, pusingan 2 = **3.35/10**, pusingan 3 = **5.45/10**, pusingan 4 = **5.75/10**, pusingan 5 = **5.95/10**. Lihat `ASTRA_REVIEW_LOG.md` untuk isu dan syarat berhenti; tiada gate kejayaan boleh disimpulkan daripada skor.
+Trend markah: Astra 2.40 → 3.35 → 5.45 → 5.75 → 5.95 (pusingan 1–5); pusingan Opus 5.5 direkod dalam `ASTRA_REVIEW_LOG.md`.
 
-Pada 2026-12-02 pengguna menukar sasaran skor minimum daripada 9.8 kepada **9.5/10**. Semua gate keras Tier A/B/C, Lean, dan syarat tiada blocker/major tetap diperlukan; skor sahaja tidak menjadikan port sedia untuk latihan. Pengguna mengarahkan tiada commit buat masa ini, jadi pradaftar Tier C belum boleh dipenuhi.
-
-Jika Tier B GPU tidak bitwise, gate statistik yang ditetapkan sebelum run ialah P46: H empat sasaran × 20 kunci setiap satu, `|z̄| ≤ .67`, setiap `|z| ≤ 3.84` dan semua converged; S 54 posterior, semua converged, `|z| ≤ 3.74` dan `|z̄| ≤ .41`. Semua angka dan seed perlu direkod; lulus pada target ini bukan bukti kesetaraan universal. Tiada job Modal sebelum kelulusan pengguna.
+Pengguna menukar sasaran skor minimum kepada **9.5/10** (2 Disember 2026) dan membenarkan Modal GPU (≤ USD 0.50, Modal sahaja) dan commit `gpu_port/` sahaja (tiada push). Gate keras Tier A/B/C dan Lean serta syarat tiada blocker/major tetap diperlukan; skor tidak menggantikan gate.
 
 ## Fail
 

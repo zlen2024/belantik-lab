@@ -1,0 +1,49 @@
+{
+ "steps": [
+  {
+   "t": 0,
+   "n_posteriors": 144,
+   "n_equal": 144,
+   "theta_equal_after_update": {
+    "17": true,
+    "29": true,
+    "43": true
+   }
+  },
+  {
+   "t": 1,
+   "n_posteriors": 144,
+   "n_equal": 144,
+   "theta_equal_after_update": {
+    "17": true,
+    "29": true,
+    "43": true
+   }
+  }
+ ],
+ "pass": true,
+ "n_total": 288,
+ "gpu_cost_upper_usd": 0.08467700046199848,
+ "gpu_info": [
+  {
+   "backend": "gpu",
+   "devices": [
+    "gpu:Tesla T4"
+   ],
+   "nvidia_smi": "Tesla T4, 620.70.06, 15360 MiB",
+   "jax": "0.12.0.1",
+   "versions": {
+    "jaxlib": "0.12.0.1",
+    "jax-cuda12-plugin": "0.12.0.1",
+    "jax-cuda12-pjrt": "0.12.0.1",
+    "nvidia-cuda-runtime-cu12": "12.9.79",
+    "nvidia-cudnn-cu12": "9.28.1.4",
+    "thrml": "0.1.4",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+   }
+  }
+ ],
+ "sampler": "M3 warm50 n100 key(51)",
+ "optimizer": "optax clip5+adam.01 on host (laptop) for both arms"
+}
