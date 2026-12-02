@@ -1,0 +1,15 @@
+# Prompt untuk Terra (GPT-6.1; boleh spawn Astra)
+
+Anda critic bebas (bukan rubber stamp) untuk `projects/word-energy/notes/PINDAAN_50A_DRAF_V3.md` (commit 90909b6), pengganti Pindaan 50 (G4-0, frozen 6812c81, diketahui cacat). Baca AGENT.md (bahagian "Critic checkpoint") dahulu. Anda boleh spawn Astra untuk semakan bebas kedua; Astra mesti memeriksa kod dan data sendiri.
+
+Bahan: notes/OPUS_PINDAAN_50A_CRITIC.md (kritik v2, 5.75), notes/TERRA_PINDAAN_50A_REVIEW.md (5.75; Astra 6.0), notes/ASTRA_G4_0_PREREG_CRITIC.md, notes/ASTRA_G4_0_RECHECK.md, notes/SENSE_MECHANISM_GATE_PROTOCOL.md (Pindaan 50), scripts/g4_vec.py, scripts/g4_vec_jax.py, scripts/modal_g4_null.py, scripts/run_g4_0.py, tests/test_g4_vec*.py, .g4_null_pilot.json, .g4_null_smoke.json. Satu critic Opus sedang mengkritik v3 serentak; jangan baca/ubah notes/OPUS_PINDAAN_50A_V3_CRITIC.md supaya penilaian anda bebas.
+
+Soalan wajib:
+1. Adakah rule A (tau_max=4 tetap; binomial tepat n=800 dengan k=floor(K/4+1/2); p degenerat min(1,2*p_dir); kelas unresolved/out-of-domain) sah secara statistik? Fokus: kesan pemilihan tau-hat<=4 (pilot: penolakan palsu 8-55x nominal pada rho .7/.85). Cukupkah penjaga domain peringkat langkah (unresolved+out-of-domain <=5%), atau ia mencipta selection effect baharu pada langkah adaptif?
+2. Kira sendiri: CP Bonferroni-28 untuk <=2 penolakan daripada 5e7 (dituntut 2.107e-7; x43,200 = 0.0091); kriteria null peringkat langkah (<=14 daripada 9.6e7). Semak konsistensi dalaman draf (baris lama "<=1 penolakan" dalam §4 mungkin masih ada).
+3. Adakah pensijilan per stratum (28 strata, r log-seragam dalam bin) menutup "mana-mana campuran dalam domain"? Apa yang tidak ditutup (null Markov dua keadaan, oracle, kalibrasi FIT-dev, jambatan ke rantai THRML sebenar)?
+4. L1 (envelope gradien tepat, K=20 IID, faktor 1.25, LOO), L3 (kawalan artifak, kanari N=3200 tanpa/dengan CF), 80 sel kuasa, manifest fail-closed, urutan verdict: boleh dicapai? boleh dimanipulasi? ada ruang tuning/peeking? Selamat daripada B1-B3 dan N1-N2 secara konkrit?
+5. Lean 4 (research-lean-formalize / research-lean-verify / research-math-audit; persekitaran terpin projek; fail sedia ada di theory/): formalkan tuntutan yang boleh (union bound/Bonferroni, p_dir, identiti k, monotonik CP). Laporkan pernyataan, andaian, arahan, build, semakan axiom. Jangan label derivasi sebagai bukti Lean lengkap; nyatakan jika disekat.
+6. Markah /10 dan keputusan: sedia dibekukan / boleh dibekukan selepas pembetulan (senaraikan, beri teks pengganti) / reka semula. Akhiri dengan SATU tindakan terhad. Bezakan [Ukur] / [Lean] / [Inferens].
+
+Had keras: jangan buka SemCor (termasuk 70 fail outer-reserved), holdout, PW-EVAL atau kunci eval_*; pw4_* sahaja jika perlu. Jangan jalankan Modal, GPU, extro-sim atau kerja berbayar. Jangan ubah protokol beku, kod atau draf; jangan commit atau push. Tulis keputusan anda ke `notes/TERRA_PINDAAN_50A_V3_REVIEW.md` (ganti tempat tulis; Bahasa Melayu dengan istilah teknikal Inggeris; rujukan fail:baris) dan fail Lean baharu `theory/P50aV3Terra.lean` jika berguna.
