@@ -72,10 +72,31 @@ def rule_A_from_counts(cnt, r, pad=4096):
 
 def null_cell(key, r_value, rho_value, n_tests, alphas, chunk=200_000):
     """Count rejections p < alpha for one (r, rho) stratum; also class counts. r_value may be an array of length n_tests (mixture) or a scalar."""
-    counts = np.zeros(len(alphas), dtype=np.int64); cls_n = np.zeros(4, dtype=np.int64); done = 0; i = 0
+    # Terra: preserve the identity of every mixture draw, including the last
+    # short chunk. Padding must not contribute to the returned counts.
+    if (isinstance(n_tests, (bool, np.bool_)) or not isinstance(n_tests, (int, np.integer))
+            or n_tests <= 0 or isinstance(chunk, (bool, np.bool_))
+            or not isinstance(chunk, (int, np.integer)) or chunk <= 0):
+        raise ValueError('n_tests and chunk must be positive integers')
+    raw_r = np.asarray(r_value, dtype=np.float64)
+    if raw_r.ndim not in (0, 1) or (raw_r.ndim == 1 and len(raw_r) != n_tests):
+        raise ValueError('r_value must be a scalar or a vector of length n_tests')
+    if not np.isfinite(raw_r).all() or np.any((raw_r <= 0) | (raw_r >= 1)):
+        raise ValueError('r_value must be finite and strictly between 0 and 1')
+    if not np.isscalar(rho_value) or not np.isfinite(rho_value) or not 0 <= rho_value < 1:
+        raise ValueError('rho_value must be a finite scalar in [0, 1)')
+    alpha_values = np.asarray(alphas, dtype=np.float64)
+    if alpha_values.ndim != 1 or not len(alpha_values) or not np.isfinite(alpha_values).all() or np.any((alpha_values <= 0) | (alpha_values >= 1)):
+        raise ValueError('alphas must be a nonempty finite vector in (0, 1)')
+    counts = np.zeros(len(alpha_values), dtype=np.int64); cls_n = np.zeros(4, dtype=np.int64); done = 0; i = 0
     while done < n_tests:
-        b = min(chunk, n_tests - done); k = jax.random.fold_in(key, i); r = jnp.full((chunk,), r_value) if np.isscalar(r_value) else jnp.asarray(np.resize(np.asarray(r_value), chunk))
+        b = min(chunk, n_tests - done); k = jax.random.fold_in(key, i)
+        if raw_r.ndim == 0:
+            r = jnp.full((chunk,), float(raw_r))
+        else:
+            current = raw_r[done:done + b]
+            r = jnp.asarray(np.pad(current, (0, chunk - b), mode='edge'))
         rho = jnp.full((chunk,), float(rho_value)); cnt = _sim(k, r, rho); cls, p = rule_A_from_counts(cnt, r)
         cls, p = cls[:b], p[:b]; cls_n += np.bincount(cls, minlength=4); tested = ~np.isnan(p)
-        counts += np.array([int(((p < a) & tested).sum()) for a in alphas]); done += b; i += 1
+        counts += np.array([int(((p < a) & tested).sum()) for a in alpha_values]); done += b; i += 1
     return counts, cls_n

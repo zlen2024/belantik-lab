@@ -1,5 +1,6 @@
 """JAX counts-based kernel must agree with the NumPy kernel (itself checked against the per-trace reference) on identical traces."""
 import sys, unittest
+from unittest.mock import patch
 from pathlib import Path
 import numpy as np
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
@@ -12,6 +13,38 @@ def to_counts(x):
 
 
 class Agree(unittest.TestCase):
+    def test_null_cell_consumes_each_r_once_and_ignores_padding(self):
+        import jax
+        seen = []
+
+        def fake_sim(key, r, rho):
+            seen.append(np.asarray(r).copy())
+            return r
+
+        def fake_rule(cnt, r):
+            values = np.asarray(r)
+            return np.zeros(len(values), dtype=np.int8), values
+
+        with patch.object(J, '_sim', side_effect=fake_sim), patch.object(J, 'rule_A_from_counts', side_effect=fake_rule):
+            counts, classes = J.null_cell(jax.random.key(1), [.1, .2, .3, .4, .5], .2, 5, [.25], chunk=2)
+        self.assertEqual([x.tolist() for x in seen], [[.1, .2], [.3, .4], [.5, .5]])
+        self.assertEqual(counts.tolist(), [2])
+        self.assertEqual(classes.tolist(), [5, 0, 0, 0])
+        # Alpha coercion must be used by the calculation as well as validation.
+        with patch.object(J, '_sim', side_effect=fake_sim), patch.object(J, 'rule_A_from_counts', side_effect=fake_rule):
+            counts, _ = J.null_cell(jax.random.key(1), [.1, .2], .2, 2, ['0.25'], chunk=2)
+        self.assertEqual(counts.tolist(), [2])
+
+    def test_null_cell_rejects_malformed_parameters(self):
+        import jax
+        for r, rho, n, alpha, chunk in [([.1, .2], .2, 3, [.1], 2),
+                ([.1, np.nan], .2, 2, [.1], 2), (.1, 1., 2, [.1], 2),
+                (.1, .2, 2, [np.nan], 2), (.1, .2, 0, [.1], 2),
+                (.1, .2, 2, [.1], 0)]:
+            with self.subTest(r=r, rho=rho, n=n, alpha=alpha, chunk=chunk):
+                with self.assertRaises(ValueError):
+                    J.null_cell(jax.random.key(1), r, rho, n, alpha, chunk)
+
     def test_stats_and_rule_on_identical_traces(self):
         rng = np.random.default_rng(21); b = 3000
         r = np.concatenate([rng.choice([1e-4, 3e-4, .003, .01, .02, .1, .5, .9, .999], b - 200), np.full(200, .002)]); rho = rng.choice([0., .2, .4, .55, .8], b)
