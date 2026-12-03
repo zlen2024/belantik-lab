@@ -148,6 +148,70 @@ def cost_projection(spent_50a_usd, step_seconds, smoke_seconds, steps_left, rate
     return {'projection_usd': proj, 'project_usd': project, 'paused': bool(proj > COST_CAP or project > PROJECT_CAP)}
 
 
+# ---------------------------------------------------------------- control (Pindaan 50b): canary arm
+CONTROL_TARGETS = (0, 1, 2, 3)               # C0, T1, T2, T3
+CONTROL_ARMS = (0, 1)                        # without CF, with CF
+CONTROL_KEYS = 20; CONTROL_N = len(CONTROL_TARGETS)*len(CONTROL_ARMS)*CONTROL_KEYS; ERR02 = .02
+COUNT_FIELDS = ('flag', 'reject', 'flag_no_reject', 'err02', 'tested_no_reject_err02')
+
+
+def control_ids():
+    return [make_id('control', 'canary', arm=a, rep=k, posterior=t) for t in CONTROL_TARGETS for a in CONTROL_ARMS for k in range(CONTROL_KEYS)]
+
+
+def control_row(x, oracle, posterior, arm, rep, trace_sha256):
+    """One canary reading. Raises (never flags) on bad input or on a label that disagrees with the rule_A class."""
+    if posterior not in CONTROL_TARGETS or arm not in CONTROL_ARMS or not (_is_int(rep) and 0 <= rep < CONTROL_KEYS):
+        raise ValueError('bad canary id')
+    q = read_posterior(x, oracle); x = np.asarray(x, dtype=np.float64)
+    if q['label'] == 'unresolved_by_design':
+        cls, mean = None, float(x.mean())
+        if x.shape != (V.C_CH, V.N_SMP) or not np.isin(x, (0., 1.)).all():
+            raise ValueError('trace must be a binary (32, 100) array')
+    else:
+        res = V.rule_A(x[None], np.array([oracle])); cls = int(res['cls'][0]); mean = float(x.mean())
+        if (q['label'] == 'unresolved' and cls != 2) or (q['label'] == 'ood' and cls != 3):
+            raise ValueError('label disagrees with the rule A class (non-finite p on a testable row)')
+        if q['label'] == 'tested' and not _finite(q['p']):
+            raise ValueError('tested row without a finite p')
+        if not _finite(q['tau']):
+            raise ValueError('non-finite tau')
+    return {'posterior': posterior, 'arm': arm, 'rep': int(rep), 'label': q['label'], 'reject': q['reject'], 'p': q['p'], 'tau': q['tau'],
+            'K': int(x.sum()), 'mean': mean, 'oracle': float(oracle), 'trace_sha256': trace_sha256, 'rule_cls': cls}
+
+
+def control_counts(rows):
+    ids = [make_id('control', 'canary', arm=q['arm'], rep=q['rep'], posterior=q['posterior']) for q in rows]
+    if len(ids) != CONTROL_N or set(ids) != set(control_ids()):
+        raise ValueError('canary needs exactly the 160 expected rows')
+    out = {str(t): {str(a): dict.fromkeys(COUNT_FIELDS, 0) for a in CONTROL_ARMS} for t in CONTROL_TARGETS}
+    for q in rows:
+        c = out[str(q['posterior'])][str(q['arm'])]; passed_read = q['label'] == 'tested' and not q['reject']; err = abs(q['mean'] - q['oracle']) >= ERR02
+        c['flag'] += int(not passed_read); c['reject'] += int(q['reject']); c['flag_no_reject'] += int(not passed_read and not q['reject'])
+        c['err02'] += int(err); c['tested_no_reject_err02'] += int(passed_read and err)
+    return out
+
+
+def control_passed(counts):
+    return bool(counts['1']['0']['flag'] >= 18 and counts['2']['0']['flag'] >= 18 and sum(counts[str(t)]['1']['flag'] for t in CONTROL_TARGETS) <= 4)
+
+
+def control_record_valid(ctl):
+    """Schema checks of Pindaan 50b for a record with status 'ok'."""
+    if ctl['status'] != 'ok' or not _is_int(ctl['n_rows']) or ctl['n_rows'] != CONTROL_N:
+        return False
+    if len(ctl['ids']) != CONTROL_N or set(tuple(i) for i in ctl['ids']) != set(control_ids()):
+        return False
+    counts = ctl['counts']
+    if set(counts) != {str(t) for t in CONTROL_TARGETS} or any(set(v) != {str(a) for a in CONTROL_ARMS} for v in counts.values()):
+        return False
+    for v in counts.values():
+        for c in v.values():
+            if set(c) != set(COUNT_FIELDS) or not all(_is_int(n) and 0 <= n <= CONTROL_KEYS for n in c.values()) or c['flag'] != c['reject'] + c['flag_no_reject']:
+                return False
+    return isinstance(ctl['passed'], bool) and ctl['passed'] == control_passed(counts)
+
+
 # ---------------------------------------------------------------- section 7: verdict
 
 def decide_g4_0(rec):
@@ -168,6 +232,8 @@ def decide_g4_0(rec):
             ids += r['ids']
         if not unique_ids(ids):
             return 'g4_0_invalid'
+        if 'control' in rec and not control_record_valid(rec['control']):
+            return 'g4_0_invalid'                                # Pindaan 50b: status 'ok' and a consistent record only
         # dp / parity failure stops the run: later stages are legitimately absent
         for name in ('dp', 'parity'):
             if man['status'] != 'ok':
@@ -199,9 +265,9 @@ def decide_g4_0(rec):
         if not _is_int(tr['n_classical']) or tr['n_classical'] != 207 or tr['fixtures_ok'] is not True:
             return 'g4_0_invalid'
         ctl = rec['control']
-        if not isinstance(ctl['passed'], bool) or rec['power']['status'] != 'ok' or not _is_int(rec['power']['n_cells']) or rec['power']['n_cells'] != 80:
+        if rec['power']['status'] != 'ok' or not _is_int(rec['power']['n_cells']) or rec['power']['n_cells'] != 80:
             return 'g4_0_invalid'
-        if ctl['status'] != 'ok' or not ctl['passed']:
+        if ctl['passed'] is False:
             return 'g4_0_controls_fail'
         stop = tr['stop_reason']
         if stop in ('hybrid_reject', 'step_inconclusive_stop'):

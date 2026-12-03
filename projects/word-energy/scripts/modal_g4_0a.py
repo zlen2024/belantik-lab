@@ -1,6 +1,7 @@
 """Pindaan 50a / G4-0 Modal CPU stages. NOT approved to run until the user approves each one with a cost estimate.
   .venv/Scripts/python -m modal run scripts/modal_g4_0a.py::smoke
   .venv/Scripts/python -m modal run scripts/modal_g4_0a.py::hybrid      # after smoke and the three local classical traj runs
+  .venv/Scripts/python -m modal run scripts/modal_g4_0a.py::control     # after traj (Pindaan 50b canary)
 Official sampler fast_pt.pt_cf_cached (M3: warm 50, 100 segments) plus the ladder cache; keys [501, 4, seed, t, posterior, attempt].
 """
 from pathlib import Path
@@ -60,6 +61,72 @@ def smoke_job(theta, wins, seed):
         cached = _sample(theta, wins, seed, 0, 0)
     t2 = time.perf_counter()
     return {'plain': plain, 'cached': cached, 'plain_s': t1 - t0, 'cached_s': t2 - t1, 'billed_s': time.perf_counter() - t0}
+
+
+def _canary(theta, w, S, target):
+    """40 canary readings of one target: arm 0 without CF, arm 1 with CF; keys [501, 6, target, arm, key]."""
+    import numpy as np
+    from scripts import run_r5_thrml as R, run_z1gpt as G, fast_pt as F
+    jax, _, _ = R._imports(); p = {k: np.asarray(v) for k, v in theta.items()}; out = []
+    for arm in (0, 1):
+        for k in range(20):
+            path = (501, 6, target, arm, k); key = jax.random.key(path[0])
+            for v in path[1:]:
+                key = jax.random.fold_in(key, v)
+            rng = np.random.default_rng(np.random.SeedSequence(list(path))); cfr = np.random.default_rng(np.random.SeedSequence(list(path) + [7])) if arm else None
+            x = F.pt_cf_cached(G.gadget_ladder(p, w, S), len(S), key, rng, WARM, N_SEG, cfr)[0]
+            f, PP, _, _ = R.classical(p); packed = np.packbits(x.astype(bool), axis=1).tobytes()
+            out.append({'posterior': target, 'arm': arm, 'rep': k, 'oracle': float(R.exact_posterior(f, PP, w, S)), 'trace': packed,
+                        'trace_sha256': hashlib.sha256(packed).hexdigest()})
+    return out
+
+
+@app.function(cpu=1.0, memory=2048, timeout=230, retries=0, max_containers=4)
+def control_job(theta, w, S, target):
+    from gpu_port.src.batch_harness import cached_classical
+    t0 = time.perf_counter()
+    with cached_classical():
+        rows = _canary(theta, w, S, target)
+    return {'rows': rows, 'seconds': time.perf_counter() - t0}
+
+
+def classify(e):
+    """Pindaan 50b job failures. FunctionTimeoutError is not a builtin TimeoutError; builtin OSError covers connection errors."""
+    if isinstance(e, modal.exception.FunctionTimeoutError):
+        return 'timeout'
+    if isinstance(e, (modal.exception.ConnectionError, modal.exception.InternalFailure, OSError)):
+        return 'infra'
+    return 'invalid'
+
+
+@app.local_entrypoint()
+def control():
+    import numpy as np
+    sys.path.insert(0, str(ROOT))
+    from scripts import run_g4_0a as L, g23_common as G23
+    man = L.require('dp', 'parity', 'smoke'); tr = L.load('traj')
+    if tr is None or tr['manifest_sha'] != man['manifest_sha']:
+        raise SystemExit('control needs the traj record')
+    if L.load('control') is not None:
+        raise SystemExit('control record exists: every stage runs once')
+    from scripts import run_p41 as P41, run_r5_thrml as R
+    th, diff, rows_t, dinfo = P41.reconstruct()
+    f1 = {'oracle_max_abs_diff': float(max(diff[5], diff[6])), 'keys_read': list(dinfo['keys_read'])}
+    f1['ok'] = bool(f1['oracle_max_abs_diff'] <= 1e-12 and sorted(f1['keys_read']) == ['pw4_center', 'pw4_cues'])
+    args, oracles = {}, {}
+    for target, t, w, S, _, _ in P41.targets(rows_t):
+        theta = {k: np.asarray(v) for k, v in th[t].items()}; f, PP, _, _ = R.classical(theta)
+        oracles[target] = float(R.exact_posterior(f, PP, w, S)); args[target] = (theta, int(w), [int(c) for c in S], target)
+    send = lambda targets: list(control_job.starmap([args[t] for t in targets], return_exceptions=True))
+    if f1['ok']:
+        S, outcome = L.control_loop(send, classify, man['manifest_sha'], tr['cost_upper_usd'], man['project_prior_usd'], G23.RATE_UPPER)
+    else:
+        S, outcome = {'done': {}, 'billed_s': 0., 'lost_s': 0., 'infra': 0, 'timeouts': {}, 'invalid': 'F1 failed'}, 'invalid'
+    if outcome == 'paused_cost':                              # no stage record: resumable only after an amendment
+        print('PAUSED_COST'); return
+    status, ids, extra = L.control_record(S, outcome, oracles, f1, unpack)
+    L.write_stage('control', status, ids, man['manifest_sha'], cost_upper_usd=G23.cost(S['billed_s'] + S['lost_s']), **extra)
+    print('CONTROL', status, 'passed', extra['passed'])
 
 
 def jobs_for(ctx, theta_np, seed, t):
@@ -195,7 +262,8 @@ def hybrid():
     if paused:                                                 # a status, not a verdict: no stage record, resumable after an amendment
         print('PAUSED_COST', paused); return
     if S['stop'] == 'smoke_mismatch':
-        L.write_stage('traj', 'fail', [], man['manifest_sha'], n_classical=207, fixtures_ok=False, stop_reason='smoke_mismatch', gates={}); return
+        L.write_stage('traj', 'fail', [], man['manifest_sha'], n_classical=207, fixtures_ok=False, stop_reason='smoke_mismatch', gates={},
+                      cost_upper_usd=sm['cost_upper_usd'] + G23.cost(S['billed_s'] + S['lost_s'])); return
     gates, detected = {}, {}
     if S['stop'] is None:
         for s in C.SEEDS:

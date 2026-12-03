@@ -11,6 +11,12 @@ def trace(K):
     return x.reshape(32, 100)
 
 
+def counts(old=20, cf=0):
+    def c(n):
+        return {'flag': n, 'reject': 0, 'flag_no_reject': n, 'err02': n, 'tested_no_reject_err02': 0}
+    return {str(t): {'0': c(old if t in (1, 2) else 0), '1': c(cf if t == 0 else 0)} for t in range(4)}
+
+
 def good_records():
     sha = 'abc'
 
@@ -20,7 +26,7 @@ def good_records():
     return {'manifest': r('manifest', mc='not_approved'), 'dp': r('dp', sups=sups, rho_dom=.4, u_eff=.01/86400),
             'parity': r('parity', n_mismatch=0, n_ood=0), 'smoke': r('smoke', n_equal=48, traj_t0_equal=True),
             'traj': r('traj', n_classical=207, fixtures_ok=True, stop_reason=None, gates={s: {'hybrid_ok': True, 'n_cal_fail': 1} for s in C.SEEDS}),
-            'control': r('control', passed=True), 'power': r('power', n_cells=80)}
+            'control': {**r('control'), 'ids': C.control_ids(), 'n_rows': 160, 'counts': counts(), 'passed': True}, 'power': r('power', n_cells=80)}
 
 
 class Read(unittest.TestCase):
@@ -142,11 +148,57 @@ class Verdict(unittest.TestCase):
         self.check(lambda r: r['dp']['sups'].update({.1: 1e-6}), 'g4_0_rule_fail')
         self.check(lambda r: r['dp']['sups'].pop(.1), 'g4_0_rule_fail')
         self.check(lambda r: (r['parity'].update(n_mismatch=1), r.pop('traj'), r.pop('smoke')), 'g4_0_rule_fail')
-        self.check(lambda r: (r['control'].update(passed=False), r['traj'].update(stop_reason='hybrid_reject')), 'g4_0_controls_fail')
+        self.check(lambda r: (r['control'].update(passed=False, counts=counts(old=17)), r['traj'].update(stop_reason='hybrid_reject')), 'g4_0_controls_fail')
         self.check(lambda r: r['traj'].update(stop_reason='step_inconclusive_stop', gates={}), 'g4_0_envelope_fail')
         self.check(lambda r: r['traj']['gates'][29].update(n_cal_fail=2), 'g4_0_envelope_fail')
         self.check(lambda r: r['traj']['gates'][29].update(hybrid_ok=False), 'g4_0_envelope_fail')
         self.check(lambda r: (r['traj'].update(status='paused_cost'), r.pop('control')), 'paused_cost')
+
+
+class Control(unittest.TestCase):
+    def check(self, mutate, want):
+        rec = copy.deepcopy(good_records()); mutate(rec['control'])
+        self.assertEqual(C.decide_g4_0(rec), want)
+
+    def test_every_invalid_branch(self):
+        muts = [lambda c: c.update(status='fail'), lambda c: c.update(status='invalid'), lambda c: c.update(status='paused_cost'),
+                lambda c: c.update(ids=c['ids'][:-1]), lambda c: c['ids'].__setitem__(0, C.make_id('control', 'canary', arm=0, rep=99, posterior=0)),
+                lambda c: c.update(n_rows=159), lambda c: c.update(n_rows=160.0), lambda c: c['counts'].pop('3'), lambda c: c['counts']['0'].pop('1'),
+                lambda c: c['counts']['0']['0'].update(err02=21), lambda c: c['counts']['0']['0'].update(err02=-1),
+                lambda c: c['counts']['0']['0'].update(err02=1.0), lambda c: c['counts']['0']['0'].update(reject=1),
+                lambda c: c.update(passed=False), lambda c: c.update(passed=1), lambda c: c.pop('counts')]
+        for i, m in enumerate(muts):
+            with self.subTest(i=i):
+                self.check(m, 'g4_0_invalid')
+
+    def test_pass_boundaries(self):
+        self.check(lambda c: c.update(counts=counts(old=18, cf=4)), 'g4_0_pass')
+        self.check(lambda c: c.update(counts=counts(old=17), passed=False), 'g4_0_controls_fail')
+        self.check(lambda c: c.update(counts=counts(cf=5), passed=False), 'g4_0_controls_fail')
+        self.check(lambda c: c.update(counts=counts(cf=5), passed=True), 'g4_0_invalid')
+
+    def test_rows(self):
+        good = np.zeros(3200); good[::2] = 1; good = good.reshape(32, 100)
+        rows = [C.control_row(good, .5, t, a, k, 'h') for t in range(4) for a in (0, 1) for k in range(20)]
+        n = C.control_counts(rows)
+        self.assertEqual(n['1']['0']['flag'], 0)
+        self.assertFalse(C.control_passed(n))
+        biased = C.control_row(good, .4, 1, 0, 0, 'h')
+        self.assertTrue(biased['reject'])
+        self.assertEqual(C.control_row(np.zeros((32, 100)), .01, 1, 0, 0, 'h')['label'], 'unresolved')
+        for bad in (rows[:-1], rows[:-1] + rows[:1]):
+            with self.assertRaises(ValueError):
+                C.control_counts(bad)
+        for args in ((good, np.nan, 1, 0, 0), (good, .5, 4, 0, 0), (good, .5, 1, 0, 20), (good*.5, .5, 1, 0, 0)):
+            with self.assertRaises(ValueError):
+                C.control_row(*args, 'h')
+
+    def test_nan_p_on_testable_row_is_not_a_flag(self):
+        from unittest import mock
+        good = np.zeros(3200); good[::2] = 1
+        broken = {'cls': np.array([0]), 'p': np.array([np.nan]), 'tau': np.array([1.])}
+        with mock.patch.object(C.V, 'rule_A', return_value=broken), self.assertRaises(ValueError):
+            C.control_row(good.reshape(32, 100), .5, 1, 0, 0, 'h')
 
 
 if __name__ == '__main__':
