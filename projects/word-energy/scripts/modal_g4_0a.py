@@ -197,7 +197,7 @@ def resend_over_cap(S, n_jobs):
     """Before a resend: spent plus the worst case of the next round against both frozen caps."""
     sys.path.insert(0, str(ROOT))
     from scripts import g23_common as G23, g4_0_core as C
-    spent = S.get('smoke_cost', 0.) + G23.cost(S['billed_s'] + S['lost_s']); worst = G23.cost(n_jobs*STEP_TIMEOUT_S)
+    spent = S.get('smoke_cost', 0.) + G23.cost(S['billed_s'] + S['lost_s']); worst = G23.cost(n_jobs*STEP_TIMEOUT_S) + C.CONTROL_RESERVE
     return spent + worst > C.COST_CAP or S.get('project_prior', 0.) + spent + worst > C.PROJECT_CAP
 
 
