@@ -56,6 +56,16 @@ class DPBound(unittest.TestCase):
         res = D.run_parity(rs)
         self.assertTrue(res['ok'], res)
 
+    def test_rule_is_not_mirror_symmetric_and_high_side_is_certified(self):
+        self.assertFalse(np.array_equal(D.reject_mask(.02), D.reject_mask(.98)[::-1]))
+        hi = D.mirror_grid(D.r_grid(200))          # coarser grids give a loose interval bound on both sides
+        self.assertGreaterEqual(hi.min(), .5)
+        self.assertLessEqual(hi.max(), 1 - D.R_LO)
+        Lm, Hm, mono, contig = D.interval_thresholds(hi)
+        self.assertEqual((mono, contig), (0, 0))
+        self.assertLess(D.certify_rho(hi, .4, Lm, Hm)['sup'], D.U_EFF)
+        self.assertTrue(D.run_parity(np.array([.98, 1 - .025, 1 - D.R_LO]))['ok'])
+
     def test_counts_cover_every_K(self):
         cnt = D.counts_for_K()
         np.testing.assert_array_equal(cnt.sum((1, 2)), np.arange(D.N + 1))

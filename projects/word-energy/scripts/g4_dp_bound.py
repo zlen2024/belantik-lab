@@ -30,6 +30,11 @@ def r_grid(n_log=N_LOG, r_lo=R_LO):
     return rs[(rs >= r_lo) & (rs <= .5)]
 
 
+def mirror_grid(rs):
+    """The r > .5 side. Rule A is NOT mirror-symmetric (k = (K+2)//4 breaks it for K = 2 mod 4), so it is certified separately."""
+    return np.unique(1. - rs)
+
+
 def total_pmf(r, rho):
     """pmf of K = ones in C independent stationary chains of length NS."""
     p11 = r + rho*(1. - r); p01 = r*(1. - rho)
@@ -108,9 +113,12 @@ def decide_rho_dom(per_rho, u_eff=U_EFF):
 
 
 def run_dp(n_log=N_LOG, rhos=RHO_GRID, progress=None):
-    rs = r_grid(n_log); Lm, Hm, mono_bad, contig_bad = interval_thresholds(rs); per = []
+    rs = r_grid(n_log); sides = [(g, *interval_thresholds(g)) for g in (rs, mirror_grid(rs))]; per = []
+    mono_bad = sum(s[3] for s in sides); contig_bad = sum(s[4] for s in sides)
     for rho in rhos:
-        per.append(certify_rho(rs, rho, Lm, Hm))
+        got = [certify_rho(g, rho, Lm, Hm) for g, Lm, Hm, _, _ in sides]
+        worst = max(got, key=lambda x: x['sup'])
+        per.append(dict(worst, sup_low_side=got[0]['sup'], sup_high_side=got[1]['sup'], pmf_sum_maxdev=max(x['pmf_sum_maxdev'] for x in got)))
         if progress:
             progress(per[-1])
     dom = decide_rho_dom(per) if mono_bad == 0 and contig_bad == 0 else None

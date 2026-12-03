@@ -23,9 +23,10 @@ def good_records():
     def r(name, **kw):
         return {'status': 'ok', 'ids': [C.make_id(name, 'hyb', seed=17, t=0)], 'manifest_sha': sha, 'n_runs': 1, **kw}
     sups = {round(.05*i, 2): 1e-8 for i in range(9)}
+    tids = C.classical_ids() + [C.make_id('traj', 'hyb', seed=s, t=t, posterior=i, attempt=0) for s in C.SEEDS for t in range(300) for i in range(48)]
     return {'manifest': r('manifest', mc='not_approved'), 'dp': r('dp', sups=sups, rho_dom=.4, u_eff=.01/86400),
             'parity': r('parity', n_mismatch=0, n_ood=0), 'smoke': r('smoke', n_equal=48, traj_t0_equal=True),
-            'traj': r('traj', n_classical=207, fixtures_ok=True, stop_reason=None, gates={s: {'hybrid_ok': True, 'n_cal_fail': 1} for s in C.SEEDS}),
+            'traj': {**r('traj'), 'ids': tids, **dict(n_classical=207, fixtures_ok=True, stop_reason=None, gates={s: {'hybrid_ok': True, 'n_cal_fail': 1} for s in C.SEEDS})},
             'control': {**r('control'), 'ids': C.control_ids(), 'n_rows': 160, 'counts': counts(), 'passed': True}, 'power': r('power', n_cells=80)}
 
 
@@ -153,6 +154,17 @@ class Verdict(unittest.TestCase):
         self.check(lambda r: r['traj']['gates'][29].update(n_cal_fail=2), 'g4_0_envelope_fail')
         self.check(lambda r: r['traj']['gates'][29].update(hybrid_ok=False), 'g4_0_envelope_fail')
         self.check(lambda r: (r['traj'].update(status='paused_cost'), r.pop('control')), 'paused_cost')
+
+
+class Coverage(unittest.TestCase):
+    def test_ids(self):
+        self.assertEqual(len(C.classical_ids()), 207)
+        rec = good_records(); rec['traj']['ids'] = []
+        self.assertEqual(C.decide_g4_0(rec), 'g4_0_invalid')
+        rec = good_records(); rec['traj']['ids'] = rec['traj']['ids'][:-1]
+        self.assertEqual(C.decide_g4_0(rec), 'g4_0_invalid')
+        rec = good_records(); rec['traj'].update(ids=C.classical_ids(), stop_reason='hybrid_reject', gates={})
+        self.assertEqual(C.decide_g4_0(rec), 'g4_0_envelope_fail')
 
 
 class Control(unittest.TestCase):

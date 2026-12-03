@@ -24,6 +24,7 @@ app = modal.App('word-energy-g4-0a', image=image)
 WARM, N_SEG, WIN_PER_JOB = 50, 100, 4
 SMOKE_LIMIT_USD = .10
 RETRIES, RETRY_WAIT_S = 6, 60
+STEP_TIMEOUT_S = 1800
 
 
 def _sample(theta, wins, seed, t, attempt):
@@ -43,7 +44,7 @@ def _sample(theta, wins, seed, t, attempt):
     return out
 
 
-@app.function(cpu=1.0, memory=2048, timeout=1800, retries=0, max_containers=12)
+@app.function(cpu=1.0, memory=2048, timeout=STEP_TIMEOUT_S, retries=0, max_containers=12)
 def step_job(theta, wins, seed, t, attempt):
     from gpu_port.src.batch_harness import cached_classical
     t0 = time.perf_counter()
@@ -52,7 +53,7 @@ def step_job(theta, wins, seed, t, attempt):
     return {'rows': rows, 'seconds': time.perf_counter() - t0}
 
 
-@app.function(cpu=1.0, memory=2048, timeout=900, retries=0, max_containers=4)
+@app.function(cpu=1.0, memory=2048, timeout=450, retries=0, max_containers=4)      # 4 x 450 s x RATE_UPPER = 0.095 <= 0.10
 def smoke_job(theta, wins, seed):
     """Uncached first, then cached, same keys, same container."""
     from gpu_port.src.batch_harness import cached_classical
@@ -151,6 +152,8 @@ def smoke():
     sys.path.insert(0, str(ROOT))
     from scripts import run_g4_0a as L, g4_0_core as C, g23_common as G23
     man = L.require('dp', 'parity')
+    if L.load('smoke') is not None:
+        raise SystemExit('smoke record exists: every stage runs once')
     ctx, st = L.seed_setup(17)
     assert st['fixtures_ok']
     theta = {k: np.asarray(v) for k, v in st['P0'].items()}; groups = jobs_for(ctx, theta, 17, 0)
@@ -161,12 +164,40 @@ def smoke():
     billed = sum(r['billed_s'] for r in res); cost = G23.cost(billed)
     step_s = sum(r['billed_s'] - r['plain_s'] for r in res)
     full = step_s*300*3*C.SAFETY*G23.RATE_UPPER
-    status = 'ok' if n_equal == C.N_POST and len(plain) == C.N_POST and cost <= SMOKE_LIMIT_USD else 'fail'
+    status = 'ok' if n_equal == C.N_POST and len(plain) == C.N_POST else 'fail'      # only equality decides validity (50a section 9)
     # Rule A results stay sealed: only hashes and timings are written or printed.
     L.write_stage('smoke', status, [C.make_id('smoke', 'hyb', seed=17, t=0, posterior=i, attempt=0) for i in range(len(plain))], man['manifest_sha'],
                   n_equal=n_equal, traj_t0_equal=None, hashes={q['post']: q['trace_sha256'] for q in cached}, billed_s=billed, cost_upper_usd=cost,
-                  step_seconds=step_s, jobs=[{k: r[k] for k in ('plain_s', 'cached_s', 'billed_s')} for r in res])
+                  step_seconds=step_s, over_cost_limit=bool(cost > SMOKE_LIMIT_USD), jobs=[{k: r[k] for k in ('plain_s', 'cached_s', 'billed_s')} for r in res])
     print('SMOKE equal', n_equal, '/ 48; cost upper', round(cost, 4), 'USD; projected hybrid upper', round(full, 3), 'USD (cap', C.COST_CAP, ')')
+
+
+def send_step(S, path, args):
+    """One (seed, t, attempt). Every job that does not return is charged STEP_TIMEOUT_S; infrastructure failures (including a
+    dead or timed-out container, 50a section 7) are resent with the same keys; any other error stops the run."""
+    for retry in range(RETRIES):
+        S['inflight'] = len(args); _save_state(path, S)
+        try:
+            res = list(step_job.starmap(args, return_exceptions=True))
+        except Exception as e:
+            res = [e]*len(args)
+        bad = [r for r in res if isinstance(r, BaseException)]
+        S['billed_s'] += sum(r['seconds'] for r in res if not isinstance(r, BaseException)); S['lost_s'] += STEP_TIMEOUT_S*len(bad); S['inflight'] = 0
+        _save_state(path, S)
+        if not bad:
+            return res
+        if any(classify(e) == 'invalid' for e in bad) or retry == RETRIES - 1:
+            raise SystemExit(f'hybrid stopped: {type(bad[0]).__name__}: {str(bad[0])[:300]} (state saved, lost seconds charged)')
+        time.sleep(RETRY_WAIT_S)
+        spent = L_cost(S)
+        if spent > 4.0:
+            raise SystemExit('hybrid stopped: cost cap reached during resends (state saved)')
+
+
+def L_cost(S):
+    sys.path.insert(0, str(ROOT))
+    from scripts import g23_common as G23
+    return S.get('smoke_cost', 0.) + G23.cost(S['billed_s'] + S['lost_s'])
 
 
 def _save_state(path, obj):
@@ -201,9 +232,13 @@ def hybrid():
     else:
         S = {'manifest_sha': man['manifest_sha'], 't': 0, 'stop': None, 'smoke_equal': None, 'billed_s': 0., 'lost_s': 0., 'step_s': [], 'rows': [],
              'seed': {s: {'P': {k: np.asarray(v) for k, v in sts[s]['P0'].items()}, 'opt': sts[s]['st0'], 'd': [], 'rel': [], 'L': []} for s in C.SEEDS}}
-    paused = None
+    paused = None; S['smoke_cost'] = sm['cost_upper_usd']
     # rows of an uncommitted step (pause/stop mid-step) are re-read with the same keys and must hash the same
-    prior = {(q['seed'], q['t'], q['attempt']): q['sha'] for q in S['rows'] if q['t'] >= S['t']}
+    prior = S.setdefault('prior', {})
+    prior.update({(q['seed'], q['t'], q['attempt']): q['sha'] for q in S['rows'] if q['t'] >= S['t']})
+    if S.get('inflight'):                                      # client died with jobs out: charge them in full
+        S['lost_s'] += STEP_TIMEOUT_S*S['inflight']; S['inflight'] = 0
+        _save_state(path, S)
     if S['stop'] is None:
         S['rows'] = [q for q in S['rows'] if q['t'] < S['t']]
     while S['t'] < C.T and S['stop'] is None and paused is None:
@@ -216,15 +251,8 @@ def hybrid():
             me = S['seed'][s]; P = host.P(me['P']); theta = {k: np.asarray(v) for k, v in me['P'].items()}; groups = jobs_for(ctx, theta, s, t)
             step_billed = 0.
             for attempt in (0, 1):
-                for retry in range(RETRIES):
-                    try:
-                        res = list(step_job.starmap([(theta, w, s, t, attempt) for w in groups])); break
-                    except (ConnectionError, TimeoutError, OSError, modal.exception.ConnectionError):
-                        S['lost_s'] += (S['step_s'][-1] if S['step_s'] else sm['step_seconds'])
-                        if retry == RETRIES - 1:
-                            raise
-                        time.sleep(RETRY_WAIT_S)               # same keys: infrastructure resume, not a retry of the draw
-                secs = sum(r['seconds'] for r in res); S['billed_s'] += secs; step_billed += secs
+                res = send_step(S, path, [(theta, w, s, t, attempt) for w in groups])
+                secs = sum(r['seconds'] for r in res); step_billed += secs
                 rows = sorted((q for r in res for q in r['rows']), key=lambda q: q['post'])
                 if t == 0 and s == 17 and attempt == 0:
                     S['smoke_equal'] = all(sm['hashes'][str(q['post'])] == q['trace_sha256'] for q in rows)
@@ -262,7 +290,7 @@ def hybrid():
     if paused:                                                 # a status, not a verdict: no stage record, resumable after an amendment
         print('PAUSED_COST', paused); return
     if S['stop'] == 'smoke_mismatch':
-        L.write_stage('traj', 'fail', [], man['manifest_sha'], n_classical=207, fixtures_ok=False, stop_reason='smoke_mismatch', gates={},
+        L.write_stage('traj', 'fail', C.classical_ids(), man['manifest_sha'], n_classical=207, fixtures_ok=False, stop_reason='smoke_mismatch', gates={},
                       cost_upper_usd=sm['cost_upper_usd'] + G23.cost(S['billed_s'] + S['lost_s'])); return
     gates, detected = {}, {}
     if S['stop'] is None:
@@ -273,8 +301,12 @@ def hybrid():
     for s in C.SEEDS:
         for a, (shape, eta) in enumerate(C.ARMS):
             detected[(shape, eta, s)] = bool(classical[s]['bias'][(a, 3200)])
-    ids = [C.make_id('traj', 'hyb', seed=q['seed'], t=q['t'], posterior=i, attempt=q['attempt']) for q in S['rows'] for i in range(C.N_POST)]
+    ids = C.classical_ids() + [C.make_id('traj', 'hyb', seed=q['seed'], t=q['t'], posterior=i, attempt=q['attempt']) for q in S['rows'] for i in range(C.N_POST)]
+    file_sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    provenance = {'hybrid_state_sha256': file_sha(path), 'classical_npz_sha256': {f'{s}/{a[0]}': file_sha(L.STATE/f'traj_{s}'/f'{a[0]}.npz') for s in C.SEEDS for a in L.arm_list(s)},
+                  'bias_arms': C.ARMS, 'hybrid_rows': [{'seed': q['seed'], 't': q['t'], 'attempt': q['attempt'], 'action': q['action'], 'sha': q['sha'],
+                                                       'reads': [[r['label'], r['p'], r['tau'], r['K'], r['r']] for r in q['reads']]} for q in S['rows']]}
     L.write_stage('traj', 'ok', ids, man['manifest_sha'], n_classical=207, fixtures_ok=all(v['fixtures_ok'] for v in sts.values()),
                   stop_reason=S['stop'], gates=gates, smoke_equal=S['smoke_equal'], eta_star=C.eta_star(detected),
                   bias_violations={f'{s}_{a}_{M}': v for s in C.SEEDS for (a, M), v in classical[s]['bias'].items()},
-                  billed_s=S['billed_s'], lost_s=S['lost_s'], cost_upper_usd=sm['cost_upper_usd'] + G23.cost(S['billed_s'] + S['lost_s']))
+                  billed_s=S['billed_s'], lost_s=S['lost_s'], l4a=L.l4a_report(S['rows']), **provenance, cost_upper_usd=sm['cost_upper_usd'] + G23.cost(S['billed_s'] + S['lost_s']))

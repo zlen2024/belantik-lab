@@ -214,6 +214,23 @@ def control_record_valid(ctl):
 
 # ---------------------------------------------------------------- section 7: verdict
 
+def classical_ids():
+    """The 207 classical trajectories (exact, 20 env, 20 cal, 28 bias per seed)."""
+    out = []
+    for s in SEEDS:
+        out.append(make_id('traj', 'exact', seed=s))
+        out += [make_id('traj', lane, seed=s, rep=k, M=M_IID) for lane, n in (('env', N_ENV), ('cal', N_CAL)) for k in range(n)]
+        out += [make_id('traj', 'bias', seed=s, arm=a, M=M) for a in range(len(ARMS)) for M in BIAS_M]
+    return out
+
+
+def traj_coverage_ok(ids, complete):
+    ids = {tuple(i) for i in ids}
+    if not set(classical_ids()) <= ids:
+        return False
+    return not complete or all(make_id('traj', 'hyb', seed=s, t=t, posterior=i, attempt=0) in ids for s in SEEDS for t in range(T) for i in range(N_POST))
+
+
 def decide_g4_0(rec):
     """rec: {stage_name: record}. Returns one of g4_0_invalid / g4_0_rule_fail / g4_0_controls_fail / g4_0_envelope_fail /
     g4_0_pass, or the status 'paused_cost' (not a verdict). Each record needs status, ids, manifest_sha and n_runs."""
@@ -270,6 +287,8 @@ def decide_g4_0(rec):
         if ctl['passed'] is False:
             return 'g4_0_controls_fail'
         stop = tr['stop_reason']
+        if not traj_coverage_ok(tr['ids'], stop is None):
+            return 'g4_0_invalid'
         if stop in ('hybrid_reject', 'step_inconclusive_stop'):
             return 'g4_0_envelope_fail'
         if stop is not None or set(tr['gates']) != set(SEEDS):

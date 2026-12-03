@@ -24,6 +24,9 @@ KERNEL_SHA = {'scripts/g4_vec_jax.py': '0c79231ce07ec6a214b0d250344028e4741f10e7
 HASHED = ('notes/SENSE_MECHANISM_GATE_PROTOCOL.md', 'scripts/g4_vec.py', 'scripts/g4_vec_jax.py', 'scripts/g4_dp_bound.py', 'scripts/g4_0_core.py',
           'scripts/run_g4_0a.py', 'scripts/modal_g4_0a.py', 'scripts/fast_pt.py', 'scripts/run_p43.py', 'scripts/run_p38.py', 'scripts/run_p40.py',
           'scripts/g23_common.py', 'gpu_port/src/batch_harness.py', '.p48_rows.json.gz',
+          'scripts/run_r5_thrml.py', 'scripts/run_z1gpt.py', 'scripts/run_z1g.py', 'scripts/run_r5b_pt.py', 'scripts/run_p42.py', 'scripts/run_g1.py',
+          'scripts/run_p38b.py', '.p38_classical.json',
+          *sorted(str(p.relative_to(ROOT)).replace('\\', '/') for p in (ROOT/'word_energy').rglob('*.py') if '__pycache__' not in p.parts),
           'scripts/run_p41.py', '.p40_results.json', '.p41_results.json', '.p43_results.json', '.p46_results.json')
 ARTIFACT_SHA = {'.p41_results.json': '5dd3b4729fc70cd7d5aaf89e32cbef35fdffc53c6d7c0837e65b46f0b1930a7f',
                 '.p43_results.json': '299d461a17cb1a24c5c9fd0536340c6603a07166df8881db4579efb0c423b830'}
@@ -39,6 +42,13 @@ def atomic(path, text):
     path.parent.mkdir(parents=True, exist_ok=True); tmp = path.with_name(path.name + '.tmp'); tmp.write_text(text, encoding='utf-8'); tmp.replace(path)
 
 
+def spec_sha():
+    """Hash of the frozen text from the 50a heading to the end of the 50b section and its implementation note."""
+    s = (ROOT/'notes'/'SENSE_MECHANISM_GATE_PROTOCOL.md').read_bytes().replace(b'\r\n', b'\n')
+    i = s.index(b'## Pindaan 50a:'); j = s.find(b'\n## Pindaan 51', i)
+    return hashlib.sha256(s[i:] if j < 0 else s[i:j]).hexdigest()
+
+
 def load(stage):
     f = STATE/f'{stage}.json'
     return json.loads(f.read_text(encoding='utf-8')) if f.exists() else None
@@ -49,8 +59,8 @@ def manifest():
     if m is None or m['status'] != 'ok':
         raise SystemExit('run a successful manifest stage first')
     changed = [p for p, h in m['hashes'].items() if sha(p) != h and p != 'notes/SENSE_MECHANISM_GATE_PROTOCOL.md']
-    if changed:
-        raise SystemExit(f'files changed since the manifest: {changed}')
+    if changed or m['spec_sha256'] != spec_sha():
+        raise SystemExit(f'files or frozen spec text changed since the manifest: {changed}')
     return m
 
 
@@ -99,7 +109,7 @@ def stage_manifest(args):
         ctx, st = seed_setup(s, ctx); per[s] = {k: st[k] for k in ('fixtures_ok', 'R1', 'theta_sha256')}
     ok = all(hashes[p] == h for p, h in {**KERNEL_SHA, **ARTIFACT_SHA}.items()) and all(v['fixtures_ok'] for v in per.values())
     git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    body = {'hashes': hashes, 'git_commit': git('rev-parse', 'HEAD'), 'git_dirty': git('status', '--porcelain', '--untracked-files=no'),
+    body = {'spec_sha256': spec_sha(), 'env_full': G23.env_report(ROOT), 'hashes': hashes, 'git_commit': git('rev-parse', 'HEAD'), 'git_dirty': git('status', '--porcelain', '--untracked-files=no'),
             'env': G23.env_report(ROOT)['versions'], 'rate_upper': G23.RATE_UPPER, 'project_prior_usd': args.project_prior_usd, 'seeds': C.SEEDS,
             'mc': 'not_approved', 'backend': 'local CPU (classical); Modal CPU thrml 0.1.4 (hybrid)', 'fixtures': per,
             'data_hashes': ctx['info']['hashes'], 'keys_read': ctx['info']['keys_read']}
@@ -118,7 +128,7 @@ def stage_dp(args):
 def stage_parity(args):
     from scripts import g4_dp_bound as D
     man = require('dp')
-    res = D.run_parity(D.r_grid(), progress=lambda i, n: print('PARITY', i, '/', n, flush=True) if i % 100 == 0 else None)
+    rs = D.r_grid(); res = D.run_parity(np.unique(np.concatenate([rs, D.mirror_grid(rs)])), progress=lambda i, n: print('PARITY', i, '/', n, flush=True) if i % 100 == 0 else None)
     write_stage('parity', 'ok' if res['ok'] else 'fail', [C.make_id('parity', 'mc')], man['manifest_sha'], **{k: v for k, v in res.items() if k != 'ok'})
 
 
@@ -223,12 +233,82 @@ def power_cell(i, r, shift, rho, n=POWER_N, batch=POWER_BATCH):
 
 def stage_power(args):
     man = require('dp', 'parity')
-    if load('traj') is None:
-        raise SystemExit('stage order: traj before power')
+    if load('traj') is None or load('control') is None:
+        raise SystemExit('stage order: traj, control, then power')
+    l4b = run_l4b(progress=lambda i, n: print('L4B', i, '/', n, flush=True))
     cells = []
     for i, c in enumerate(power_cells()):
         cells.append(power_cell(i, *c)); print('POWER', i + 1, '/ 80', flush=True)
-    write_stage('power', 'ok', [C.make_id('power', 'power', arm=i) for i in range(len(cells))], man['manifest_sha'], n_cells=len(cells), cells=cells)
+    write_stage('power', 'ok', [C.make_id('power', 'power', arm=i) for i in range(len(cells))] + [C.make_id('power', 'l4b', rep=i) for i in range(l4b['n_chunks'])],
+                man['manifest_sha'], n_cells=len(cells), cells=cells, l4b=l4b)
+
+
+# ---------------------------------------------------------------- L4a (warning only) and L4b (descriptive)
+
+L4A_P48_REFERENCE = {'n': 14_400, 'tau_median': 1.016, 'tau_q99': 1.82, 'tau_q999': 2.23, 'tau_max': 3.09, 'n_gt_3': 1}
+L4B_STEPS, L4B_CHUNK_STEPS = 2_000_000, 4096
+L4B_RHO = (0., .2, .4, .55, .7, .85)
+L4B_STRESS = (1e-4, 3e-4, 1e-3, .003, .01, .1, .5, .9, .99, .999, .9997)
+
+
+def l4a_report(rows):
+    """rows: hybrid rows with 'seed', 't', 'attempt', 'reads'. Attempt-0 reads only; posterior index is fixed."""
+    marked, steps, warn_steps = {}, {}, []
+    for q in rows:
+        if q['attempt'] != 0:
+            continue
+        band = 0
+        for i, r in enumerate(q['reads']):
+            in_band = r['tau'] is not None and 3. < r['tau'] <= 4.
+            band += int(in_band); key = (q['seed'], i); steps[key] = steps.get(key, 0) + 1
+            if in_band or r['label'] == 'ood':
+                marked.setdefault(key, []).append(r['r'])
+        if band >= 2:
+            warn_steps.append([q['seed'], q['t']])
+    persistent = [{'seed': s, 'posterior': i, 'fraction': len(v)/steps[(s, i)], 'r': v} for (s, i), v in sorted(marked.items()) if len(v) >= .2*steps[(s, i)]]
+    return {'reference_p48': L4A_P48_REFERENCE, 'steps_with_ge2_tau_in_3_4': warn_steps, 'persistent': persistent, 'warning': bool(warn_steps or persistent)}
+
+
+def l4b_chunk(idx, n_steps, pool):
+    """n_steps simulated steps of 48 posteriors (46 from the P48 oracle pool inside the domain, 2 from the stress set), one rho per step."""
+    import jax
+    import jax.numpy as jnp
+    from scripts import g4_vec_jax as J
+    rng = np.random.default_rng(np.random.SeedSequence([501, 8, idx])); n = L4B_CHUNK_STEPS
+    r = np.concatenate([rng.choice(pool, (n, 46)), rng.choice(np.array(L4B_STRESS), (n, 2))], axis=1)
+    rho = np.repeat(rng.choice(np.array(L4B_RHO), n)[:, None], C.N_POST, axis=1)
+    key = jax.random.fold_in(jax.random.fold_in(jax.random.key(501), 8), idx)
+    cnt = J._sim(key, jnp.asarray(r.ravel()), jnp.asarray(rho.ravel()))
+    _, p = J.rule_A_from_counts(cnt, jnp.asarray(r.ravel()), pad=1 << 15)
+    K = np.asarray(cnt).sum((1, 2)).reshape(n, C.N_POST); p = p.reshape(n, C.N_POST)
+    design = np.minimum(r, 1. - r) < C.R_LO
+    tested = np.isfinite(p) & ~design; reject = tested & (np.where(np.isfinite(p), p, 1.) < C.ALPHA)
+    deg_far = ((K == 0) | (K == V.N)) & (V.N*np.minimum(r, 1. - r) > 7.) & ~design
+    guard = (((~tested).sum(1) < C.INCONCLUSIVE_AT) & ~deg_far.any(1))[:n_steps]      # step guard of section 4, before any rejection
+    tested, reject = tested[:n_steps], reject[:n_steps]
+    return {'steps': int(n_steps), 'tests': int(tested.sum()), 'rejections': int(reject.sum()), 'steps_passing_guard': int(guard.sum()),
+            'tests_in_passing_steps': int(tested[guard].sum()), 'rejections_in_passing_steps': int(reject[guard].sum())}
+
+
+def run_l4b(total=L4B_STEPS, progress=None):
+    import gzip
+    pool = np.array([q['oracle'] for q in json.load(gzip.open(ROOT/'.p48_rows.json.gz', 'rt'))], dtype=np.float64)
+    pool = pool[np.minimum(pool, 1. - pool) >= C.R_LO]; n_chunks = -(-total//L4B_CHUNK_STEPS); out = STATE/'l4b'; out.mkdir(parents=True, exist_ok=True)
+    man_sha = (load('manifest') or {}).get('manifest_sha'); sums = {}
+    for i in range(n_chunks):
+        f = out/f'{i:05d}.json'
+        if f.exists():
+            part = json.loads(f.read_text())
+            if part.pop('manifest_sha') != man_sha:
+                raise SystemExit(f'stale chunk {f}')
+        else:
+            part = l4b_chunk(i, min(L4B_CHUNK_STEPS, total - i*L4B_CHUNK_STEPS), pool); atomic(f, json.dumps(dict(part, manifest_sha=man_sha)))
+        for k, v in part.items():
+            sums[k] = sums.get(k, 0) + v
+        if progress and (i % 20 == 0 or i == n_chunks - 1):
+            progress(i + 1, n_chunks)
+    return {**sums, 'n_chunks': n_chunks, 'rate_unconditional': sums['rejections']/max(sums['tests'], 1),
+            'rate_in_passing_steps': sums['rejections_in_passing_steps']/max(sums['tests_in_passing_steps'], 1), 'definition': 'guard = untested < 3 and no far degenerate; no CP claim'}
 
 
 # ---------------------------------------------------------------- control (Pindaan 50b)
@@ -345,7 +425,14 @@ def stage_final(args):
     import mlflow
     from word_energy.tracking import RunContract, log_contract, tracking_uri
     from scripts import run_p38 as Q
-    man = manifest(); rec = {}
+    man = load('manifest')
+    if man is None:
+        raise SystemExit('no manifest')
+    if (STATE/'final.json').exists():
+        raise SystemExit('final.json exists: every stage runs once')
+    if man['status'] == 'ok':
+        manifest()                                                  # files and spec unchanged
+    rec = {}
     for name in C.STAGES[:-1]:
         r = load(name)
         if r is not None:
@@ -354,31 +441,34 @@ def stage_final(args):
         rec['dp']['sups'] = {float(k): v for k, v in rec['dp']['sups'].items()}
     if 'traj' in rec:
         rec['traj']['gates'] = {int(k): v for k, v in rec['traj']['gates'].items()}
-    if 'traj' not in rec and (STATE/'hybrid_state.pkl').exists():
-        raise SystemExit('hybrid run is paused or unfinished: no verdict')
-    if 'control' not in rec and (STATE/'control_paused.json').exists():
-        raise SystemExit('control is paused for cost: no verdict')
-    if 'smoke' in rec and 'traj' in rec:                    # the t = 0 binding is only known after traj
+    paused = ('traj' not in rec and (STATE/'hybrid_state.pkl').exists()) or ('control' not in rec and (STATE/'control_paused.json').exists())
+    if paused and not args.abandon_paused:
+        raise SystemExit('a run is paused or unfinished: no verdict (use --abandon-paused only if it will never be resumed)')
+    if 'smoke' in rec and 'traj' in rec:                            # the t = 0 binding is only known after traj
         rec['smoke']['traj_t0_equal'] = rec['traj'].get('smoke_equal')
-    verdict = C.decide_g4_0(rec)
-    write_stage('final', 'ok', [C.make_id('final', 'exact')], man['manifest_sha'], verdict=verdict)
+    verdict = 'g4_0_invalid' if paused else C.decide_g4_0(rec)
     mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(Q.EXPERIMENT)
-    with mlflow.start_run(run_name='g4-0a-calibration') as run:
+    with mlflow.start_run(run_name='g4-0a-calibration') as run:      # logged before the record, so a logging failure can be repeated
         mlflow.set_tags({'stage': 'pindaan50a-g4-0', 'execution_tier': 'thrml_simulator', 'device_class': 'remote_simulator', 'verdict': verdict,
                          'semcor_read': 'false', 'pw_eval_read': 'false', 'host_move': 'cluster-flip', 'execution_tier_classical': 'classical'})
-        log_contract(mlflow, RunContract('thrml_simulator', 'remote_simulator', 'G4-0 (Pindaan 50a): hybrid PT+CF IB2 T=300 against exact and IID envelopes, DP-certified rule A',
+        log_contract(mlflow, RunContract('thrml_simulator', 'remote_simulator', 'G4-0 (Pindaan 50a/50b): hybrid PT+CF IB2 T=300 against exact and IID envelopes, DP-certified rule A',
                                          'loss = mean_j A_{S\\j} - A_S', '{-1,+1} spins; r(h=+1)', 'beta = 1; kappa ladder', 'gadget PT+CF M3; classical exact/IID arms',
                                          501, 'WikiText-2 FIT pw2 (pw4_* only)', '190k train / 10k dev', 'gadget k=2 43 spins, k=1 22 spins',
                                          'two-state Markov null is a stress model; FIT-dev only; simulator, no chip', chain_count=V.C_CH, burn_in=50, sample_count=V.N_SMP),
                      {'verdict': verdict})
         for f in sorted(STATE.glob('*.json')):
             mlflow.log_artifact(str(f), 'stages')
-        print('RUN', run.info.run_id, 'VERDICT', verdict)
+        for f in [STATE/'hybrid_state.pkl', *sorted(STATE.glob('traj_*/*.npz'))]:
+            if f.exists():
+                mlflow.log_artifact(str(f), 'state/' + f.parent.name)
+        run_id = run.info.run_id
+    write_stage('final', 'ok', [C.make_id('final', 'exact')], man['manifest_sha'], verdict=verdict, mlflow_run=run_id, abandoned=bool(paused))
+    print('RUN', run_id, 'VERDICT', verdict)
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('stage', choices=('manifest', 'dp', 'parity', 'traj', 'power', 'final'))
-    ap.add_argument('--seed', type=int); ap.add_argument('--project-prior-usd', type=float)
+    ap.add_argument('--seed', type=int); ap.add_argument('--project-prior-usd', type=float); ap.add_argument('--abandon-paused', action='store_true')
     args = ap.parse_args()
     {'manifest': stage_manifest, 'dp': stage_dp, 'parity': stage_parity, 'traj': stage_traj, 'power': stage_power, 'final': stage_final}[args.stage](args)
 

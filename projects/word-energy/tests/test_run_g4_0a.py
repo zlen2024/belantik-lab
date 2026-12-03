@@ -33,6 +33,49 @@ class Driver(unittest.TestCase):
         for path, want in L.KERNEL_SHA.items():
             self.assertEqual(L.sha(path), want, path)
 
+    def test_manifest_hashes_oracle_code_and_spec(self):
+        for p in ('scripts/run_r5_thrml.py', 'scripts/run_z1gpt.py', '.p38_classical.json', 'scripts/run_p38b.py'):
+            self.assertIn(p, L.HASHED)
+        self.assertTrue(any(p.startswith('word_energy/') for p in L.HASHED))
+        self.assertTrue(all((L.ROOT/p).exists() for p in L.HASHED))
+        self.assertEqual(len(L.spec_sha()), 64)
+
+    def test_l4a(self):
+        read = {'label': 'tested', 'tau': 1., 'r': .3}
+        rows = [{'seed': 17, 't': t, 'attempt': 0, 'reads': [dict(read, tau=3.5), dict(read, tau=3.2 if t == 0 else 1.)] + [read]*46} for t in range(10)]
+        rep = L.l4a_report(rows)
+        self.assertEqual(rep['steps_with_ge2_tau_in_3_4'], [[17, 0]])
+        self.assertEqual([p['posterior'] for p in rep['persistent']], [0])
+        self.assertTrue(rep['warning'])
+        self.assertFalse(L.l4a_report([{'seed': 17, 't': 0, 'attempt': 0, 'reads': [read]*48}])['warning'])
+
+    def test_l4b_small(self):
+        pool = np.array([.1, .5, .9])
+        a = L.l4b_chunk(0, 50, pool)
+        self.assertEqual(a, L.l4b_chunk(0, 50, pool))
+        self.assertEqual(a['steps'], 50)
+        self.assertLessEqual(a['tests'], 50*48)
+        self.assertGreater(a['tests'], 50*20)        # rho .7/.85 steps are largely out of domain
+
+    def test_send_step_charges_lost_jobs_and_resends(self):
+        import modal
+        from scripts import modal_g4_0a as M
+        ok = {'rows': [], 'seconds': 10.}
+        class Fake:
+            def __init__(self, *rounds):
+                self.rounds = list(rounds)
+            def starmap(self, args, **kw):
+                return self.rounds.pop(0)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(M.time, 'sleep', lambda s: None):
+            path = Path(tmp)/'s.pkl'
+            S = {'billed_s': 0., 'lost_s': 0.}
+            with mock.patch.object(M, 'step_job', Fake([ok, modal.exception.FunctionTimeoutError('x')], [ok, ok])):
+                self.assertEqual(len(M.send_step(S, path, [1, 2])), 2)
+            self.assertEqual((S['billed_s'], S['lost_s'], S['inflight']), (30., 1800., 0))
+            with mock.patch.object(M, 'step_job', Fake([ok, ValueError('bug')])), self.assertRaises(SystemExit):
+                M.send_step(S, path, [1, 2])
+            self.assertEqual(S['lost_s'], 3600.)
+
     def test_trace_roundtrip(self):
         from scripts import modal_g4_0a as M
         x = np.random.default_rng(0).random((32, 100)) < .3

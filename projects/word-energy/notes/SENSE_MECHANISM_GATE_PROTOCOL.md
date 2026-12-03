@@ -4159,3 +4159,12 @@ Status: **BEKU** (4 Disember 2026; arahan pengguna: "Komit dan bekukan"). Menjel
 - Takrif §8 (ralat ≥ 0.02) untuk verdict: ia mengukur sama ada sampler rosak, bukan sama ada gate menangkapnya.
 - Menuntut penolakan statistik ≥ 18/20: hampir pasti gagal kerana OOD.
 - Had tambahan ≤ 2/20 setiap sasaran untuk lengan CF (N1 kritik) dan menjalankan `control` sebelum `traj` (N3): tidak diterapkan; keputusan pengguna.
+
+### Nota pelaksanaan 50a.1 (4 Disember 2026; sebelum sebarang run; belum disahkan pengguna)
+
+Ditulis semasa pembaikan kod di bawah arahan pengguna "loop sampai siap; tak tahu buat apa tanya Opus", selepas semakan kod Opus pusingan 1 (`notes/OPUS_G4_0_CODE_REVIEW_1.md`). Tiada peraturan verdict dilonggarkan.
+
+- **Premis simetri §3 salah.** k = (K+2)//4 tidak simetri bagi K ≡ 2 (mod 4). Stage `dp` mengira had selang pada grid [r_lo, .5] **dan** grid cermin [.5, 1 − r_lo], sup ialah maksimum kedua-duanya; `parity` dijalankan pada kedua-dua grid. Ini lebih ketat daripada §3.
+- **L4b (deskriptif).** §4 tidak menyatakan ρ dan set tekanan; kod mengambil takrif draf v3 §4: setiap langkah 46 r daripada oracle P48 dalam domain + 2 daripada set tekanan Pindaan 50 §2, satu ρ ∈ {0, .2, .4, .55, .7, .85} setiap langkah; 2×10⁶ langkah, kunci `[501, 8, chunk]`; dijalankan dalam stage `power`. "Langkah lulus penjaga" = tidak teruji < 3 dan tiada degenerat λ > 7. L4a dikira dalam rekod `traj`.
+- **Smoke:** hanya kesamaan menentukan status; kos melebihi USD 0.10 direkod (`timeout=450` mengehadkan had masa fungsi kepada ≈ USD 0.095).
+- **Provenance:** `manifest` juga menghash kod oracle/sampler yang dihantar, `word_energy/**`, fail rujukan dan teks beku 50a–50b.
