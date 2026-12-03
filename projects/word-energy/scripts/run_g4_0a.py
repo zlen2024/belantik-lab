@@ -42,11 +42,12 @@ def atomic(path, text):
     path.parent.mkdir(parents=True, exist_ok=True); tmp = path.with_name(path.name + '.tmp'); tmp.write_text(text, encoding='utf-8'); tmp.replace(path)
 
 
-def spec_sha():
-    """Hash of the frozen text from the 50a heading to the end of the 50b section and its implementation note."""
-    s = (ROOT/'notes'/'SENSE_MECHANISM_GATE_PROTOCOL.md').read_bytes().replace(b'\r\n', b'\n')
-    i = s.index(b'## Pindaan 50a:'); j = s.find(b'\n## Pindaan 51', i)
-    return hashlib.sha256(s[i:] if j < 0 else s[i:j]).hexdigest()
+def spec_sha(data=None):
+    """Hash of the frozen text from the 50a heading to the end of the 50b section (its note is a ### subsection). Later
+    amendments start with a new '## ' heading and do not change the hash."""
+    s = (ROOT/'notes'/'SENSE_MECHANISM_GATE_PROTOCOL.md').read_bytes() if data is None else data
+    s = s.replace(b'\r\n', b'\n'); i = s.index(b'## Pindaan 50a:'); j = s.find(b'\n## ', s.index(b'## Pindaan 50b:', i) + 3)
+    return hashlib.sha256((s[i:] if j < 0 else s[i:j]).rstrip()).hexdigest()
 
 
 def load(stage):
@@ -279,7 +280,8 @@ def l4b_chunk(idx, n_steps, pool):
     rho = np.repeat(rng.choice(np.array(L4B_RHO), n)[:, None], C.N_POST, axis=1)
     key = jax.random.fold_in(jax.random.fold_in(jax.random.key(501), 8), idx)
     cnt = J._sim(key, jnp.asarray(r.ravel()), jnp.asarray(rho.ravel()))
-    _, p = J.rule_A_from_counts(cnt, jnp.asarray(r.ravel()), pad=1 << 15)
+    flat = jnp.asarray(r.ravel()); step = 1 << 13                  # slices keep the binomial matrix near 50 MB
+    p = np.concatenate([J.rule_A_from_counts(cnt[a:a + step], flat[a:a + step], pad=step)[1] for a in range(0, n*C.N_POST, step)])
     K = np.asarray(cnt).sum((1, 2)).reshape(n, C.N_POST); p = p.reshape(n, C.N_POST)
     design = np.minimum(r, 1. - r) < C.R_LO
     tested = np.isfinite(p) & ~design; reject = tested & (np.where(np.isfinite(p), p, 1.) < C.ALPHA)
@@ -458,9 +460,8 @@ def stage_final(args):
                      {'verdict': verdict})
         for f in sorted(STATE.glob('*.json')):
             mlflow.log_artifact(str(f), 'stages')
-        for f in [STATE/'hybrid_state.pkl', *sorted(STATE.glob('traj_*/*.npz'))]:
-            if f.exists():
-                mlflow.log_artifact(str(f), 'state/' + f.parent.name)
+        if (STATE/'hybrid_state.pkl').exists():                      # trajectory npz files are bound by the hashes in traj.json
+            mlflow.log_artifact(str(STATE/'hybrid_state.pkl'), 'state')
         run_id = run.info.run_id
     write_stage('final', 'ok', [C.make_id('final', 'exact')], man['manifest_sha'], verdict=verdict, mlflow_run=run_id, abandoned=bool(paused))
     print('RUN', run_id, 'VERDICT', verdict)

@@ -281,14 +281,14 @@ def decide_g4_0(rec):
         tr = rec['traj']
         if not _is_int(tr['n_classical']) or tr['n_classical'] != 207 or tr['fixtures_ok'] is not True:
             return 'g4_0_invalid'
+        if not traj_coverage_ok(tr['ids'], tr['stop_reason'] is None):          # invalid precedes every other verdict
+            return 'g4_0_invalid'
         ctl = rec['control']
         if rec['power']['status'] != 'ok' or not _is_int(rec['power']['n_cells']) or rec['power']['n_cells'] != 80:
             return 'g4_0_invalid'
         if ctl['passed'] is False:
             return 'g4_0_controls_fail'
         stop = tr['stop_reason']
-        if not traj_coverage_ok(tr['ids'], stop is None):
-            return 'g4_0_invalid'
         if stop in ('hybrid_reject', 'step_inconclusive_stop'):
             return 'g4_0_envelope_fail'
         if stop is not None or set(tr['gates']) != set(SEEDS):

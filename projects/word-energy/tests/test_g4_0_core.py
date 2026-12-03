@@ -167,6 +167,12 @@ class Coverage(unittest.TestCase):
         self.assertEqual(C.decide_g4_0(rec), 'g4_0_envelope_fail')
 
 
+class Order(unittest.TestCase):
+    def test_missing_ids_beats_failed_control(self):
+        rec = good_records(); rec['traj']['ids'] = []; rec['control'].update(passed=False, counts=counts(old=0))
+        self.assertEqual(C.decide_g4_0(rec), 'g4_0_invalid')
+
+
 class Control(unittest.TestCase):
     def check(self, mutate, want):
         rec = copy.deepcopy(good_records()); mutate(rec['control'])

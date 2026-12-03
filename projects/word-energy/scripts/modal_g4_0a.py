@@ -189,15 +189,16 @@ def send_step(S, path, args):
         if any(classify(e) == 'invalid' for e in bad) or retry == RETRIES - 1:
             raise SystemExit(f'hybrid stopped: {type(bad[0]).__name__}: {str(bad[0])[:300]} (state saved, lost seconds charged)')
         time.sleep(RETRY_WAIT_S)
-        spent = L_cost(S)
-        if spent > 4.0:
+        if resend_over_cap(S, len(args)):
             raise SystemExit('hybrid stopped: cost cap reached during resends (state saved)')
 
 
-def L_cost(S):
+def resend_over_cap(S, n_jobs):
+    """Before a resend: spent plus the worst case of the next round against both frozen caps."""
     sys.path.insert(0, str(ROOT))
-    from scripts import g23_common as G23
-    return S.get('smoke_cost', 0.) + G23.cost(S['billed_s'] + S['lost_s'])
+    from scripts import g23_common as G23, g4_0_core as C
+    spent = S.get('smoke_cost', 0.) + G23.cost(S['billed_s'] + S['lost_s']); worst = G23.cost(n_jobs*STEP_TIMEOUT_S)
+    return spent + worst > C.COST_CAP or S.get('project_prior', 0.) + spent + worst > C.PROJECT_CAP
 
 
 def _save_state(path, obj):
@@ -232,7 +233,7 @@ def hybrid():
     else:
         S = {'manifest_sha': man['manifest_sha'], 't': 0, 'stop': None, 'smoke_equal': None, 'billed_s': 0., 'lost_s': 0., 'step_s': [], 'rows': [],
              'seed': {s: {'P': {k: np.asarray(v) for k, v in sts[s]['P0'].items()}, 'opt': sts[s]['st0'], 'd': [], 'rel': [], 'L': []} for s in C.SEEDS}}
-    paused = None; S['smoke_cost'] = sm['cost_upper_usd']
+    paused = None; S['smoke_cost'] = sm['cost_upper_usd']; S['project_prior'] = man['project_prior_usd']
     # rows of an uncommitted step (pause/stop mid-step) are re-read with the same keys and must hash the same
     prior = S.setdefault('prior', {})
     prior.update({(q['seed'], q['t'], q['attempt']): q['sha'] for q in S['rows'] if q['t'] >= S['t']})

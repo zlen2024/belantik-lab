@@ -40,6 +40,19 @@ class Driver(unittest.TestCase):
         self.assertTrue(all((L.ROOT/p).exists() for p in L.HASHED))
         self.assertEqual(len(L.spec_sha()), 64)
 
+    def test_later_amendment_keeps_spec_hash(self):
+        text = (L.ROOT/'notes'/'SENSE_MECHANISM_GATE_PROTOCOL.md').read_bytes()
+        self.assertEqual(L.spec_sha(text), L.spec_sha(text + b'\n## Pindaan 50c: had kos\n\nteks\n'))
+        self.assertNotEqual(L.spec_sha(text), L.spec_sha(text.replace(b'r_lo', b'r_xx')))
+        self.assertNotEqual(L.spec_sha(text), L.spec_sha(text.replace(b'Hantar semula hibrid', b'X')))
+
+    def test_resend_cap(self):
+        from scripts import modal_g4_0a as M
+        base = {'billed_s': 0., 'lost_s': 0.}
+        self.assertFalse(M.resend_over_cap(base, 4))
+        self.assertTrue(M.resend_over_cap(dict(base, smoke_cost=3.7), 4))
+        self.assertTrue(M.resend_over_cap(dict(base, project_prior=9.3), 4))
+
     def test_l4a(self):
         read = {'label': 'tested', 'tau': 1., 'r': .3}
         rows = [{'seed': 17, 't': t, 'attempt': 0, 'reads': [dict(read, tau=3.5), dict(read, tau=3.2 if t == 0 else 1.)] + [read]*46} for t in range(10)]
@@ -51,8 +64,8 @@ class Driver(unittest.TestCase):
 
     def test_l4b_small(self):
         pool = np.array([.1, .5, .9])
-        a = L.l4b_chunk(0, 50, pool)
-        self.assertEqual(a, L.l4b_chunk(0, 50, pool))
+        a = L.l4b_chunk(900_000, 50, pool)       # a chunk index the real stage never uses
+        self.assertEqual(a, L.l4b_chunk(900_000, 50, pool))
         self.assertEqual(a['steps'], 50)
         self.assertLessEqual(a['tests'], 50*48)
         self.assertGreater(a['tests'], 50*20)        # rho .7/.85 steps are largely out of domain
