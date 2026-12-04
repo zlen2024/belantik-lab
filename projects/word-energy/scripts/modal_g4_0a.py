@@ -186,7 +186,9 @@ def send_step(S, path, args):
         _save_state(path, S)
         if not bad:
             return res
-        if any(classify(e) == 'invalid' for e in bad) or retry == RETRIES - 1:
+        if any(classify(e) == 'invalid' for e in bad):
+            S['code_error'] = repr(next(e for e in bad if classify(e) == 'invalid'))[:300]; _save_state(path, S)
+        if S.get('code_error') or retry == RETRIES - 1:
             raise SystemExit(f'hybrid stopped: {type(bad[0]).__name__}: {str(bad[0])[:300]} (state saved, lost seconds charged)')
         time.sleep(RETRY_WAIT_S)
         if resend_over_cap(S, len(args)):
@@ -230,6 +232,8 @@ def hybrid():
             S = pickle.load(fh)
         if S['manifest_sha'] != man['manifest_sha']:
             raise SystemExit('stale hybrid state')
+        if S.get('code_error'):                                # 50a.1: never resumed
+            raise SystemExit('hybrid stopped on a code error: close with final --abandon-paused (g4_0_invalid)')
     else:
         S = {'manifest_sha': man['manifest_sha'], 't': 0, 'stop': None, 'smoke_equal': None, 'billed_s': 0., 'lost_s': 0., 'step_s': [], 'rows': [],
              'seed': {s: {'P': {k: np.asarray(v) for k, v in sts[s]['P0'].items()}, 'opt': sts[s]['st0'], 'd': [], 'rel': [], 'L': []} for s in C.SEEDS}}
@@ -260,9 +264,11 @@ def hybrid():
                     if not S['smoke_equal']:
                         S['stop'] = 'smoke_mismatch'
                 if prior.get((s, t, attempt), [q['trace_sha256'] for q in rows]) != [q['trace_sha256'] for q in rows]:
+                    S['code_error'] = 'resumed hashes differ'; _save_state(path, S)
                     raise SystemExit('resumed step does not reproduce the recorded hashes')
                 reads = reads_of(rows); _, ws, us = ctx['P40'].batch_rows(ctx['d'], len(ctx['d']['train_center']), s, t)
                 if np.abs(host.r_exact(P, ws, us) - np.array([q['oracle'] for q in rows])).max() > 1e-10:
+                    S['code_error'] = 'remote oracle differs'; _save_state(path, S)
                     raise SystemExit('remote oracle differs from host oracle')
                 action = C.step_decision(reads, attempt)
                 S['rows'].append({'seed': s, 't': t, 'attempt': attempt, 'action': action, 'reads': reads,

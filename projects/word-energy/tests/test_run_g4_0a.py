@@ -88,6 +88,7 @@ class Driver(unittest.TestCase):
             with mock.patch.object(M, 'step_job', Fake([ok, ValueError('bug')])), self.assertRaises(SystemExit):
                 M.send_step(S, path, [1, 2])
             self.assertEqual(S['lost_s'], 3600.)
+            self.assertIn('ValueError', S['code_error'])
 
     def test_trace_roundtrip(self):
         from scripts import modal_g4_0a as M

@@ -4160,7 +4160,7 @@ Status: **BEKU** (4 Disember 2026; arahan pengguna: "Komit dan bekukan"). Menjel
 - Menuntut penolakan statistik ≥ 18/20: hampir pasti gagal kerana OOD.
 - Had tambahan ≤ 2/20 setiap sasaran untuk lengan CF (N1 kritik) dan menjalankan `control` sebelum `traj` (N3): tidak diterapkan; keputusan pengguna.
 
-### Nota pelaksanaan 50a.1 (4 Disember 2026; sebelum sebarang run; belum disahkan pengguna)
+### Nota pelaksanaan 50a.1 (4 Disember 2026; sebelum sebarang run; disahkan pengguna 4 Disember 2026)
 
 Ditulis semasa pembaikan kod di bawah arahan pengguna "loop sampai siap; tak tahu buat apa tanya Opus", selepas semakan kod Opus pusingan 1 (`notes/OPUS_G4_0_CODE_REVIEW_1.md`). Tiada peraturan verdict dilonggarkan.
 
@@ -4168,5 +4168,6 @@ Ditulis semasa pembaikan kod di bawah arahan pengguna "loop sampai siap; tak tah
 - **L4b (deskriptif).** §4 tidak menyatakan ρ dan set tekanan; kod mengambil takrif draf v3 §4: setiap langkah 46 r daripada oracle P48 dalam domain + 2 daripada set tekanan Pindaan 50 §2, satu ρ ∈ {0, .2, .4, .55, .7, .85} setiap langkah; 2×10⁶ langkah, kunci `[501, 8, chunk]`; dijalankan dalam stage `power`. "Langkah lulus penjaga" = tidak teruji < 3 dan tiada degenerat λ > 7. L4a dikira dalam rekod `traj`.
 - **Smoke:** hanya kesamaan menentukan status; kos melebihi USD 0.10 direkod (`timeout=450` mengehadkan had masa fungsi kepada ≈ USD 0.095).
 - **Hantar semula hibrid:** job yang tidak kembali (termasuk tamat masa atau bekas mati) dilayan sebagai gangguan infrastruktur (50a §7): dicaj 1,800 s setiap job, dihantar semula dengan kunci yang sama, paling banyak 5 kali; sebelum setiap hantar semula, kos terkumpul + kes terburuk pusingan itu disemak terhadap USD 4.0 dan 9.50. Ralat kod menghentikan run. (Berbeza daripada `control`, yang mengikut pilihan pengguna: satu hantar semula selepas tamat masa.)
+- **Ralat kod dalam hibrid:** run tidak disambung. Ia ditutup dengan `final --abandon-paused`, iaitu `g4_0_invalid`. Gangguan infrastruktur dan laptop mati masih boleh disambung.
 - **Hash teks beku:** dari tajuk 50a hingga hujung bahagian 50b (termasuk nota ini); pindaan kemudian di bawah tajuk `## ` baharu tidak mengubah hash.
 - **Provenance:** `manifest` juga menghash kod oracle/sampler yang dihantar, `word_energy/**`, fail rujukan dan teks beku 50a–50b.
