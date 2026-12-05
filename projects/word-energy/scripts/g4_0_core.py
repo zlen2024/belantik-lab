@@ -2,6 +2,7 @@
 Replaces run_g4_0.decide_g4_0 (which must not be used). Every function fails closed on missing, non-finite or ill-typed input.
 """
 import math
+import statistics
 
 import numpy as np
 
@@ -155,7 +156,7 @@ def cost_projection(spent_usd, step_seconds, steps_left, rate_upper, project_pri
         raise ValueError('bad cost input')
     if len(step_seconds) < MIN_STEPS:
         return {'n': len(step_seconds), 'mean_s': None, 'projection_usd': None, 'project_usd': None, 'paused': False}
-    mean = float(np.mean(step_seconds))
+    mean = statistics.fmean(step_seconds)
     proj = spent_usd + mean*steps_left*SAFETY*rate_upper + CONTROL_RESERVE
     project = project_prior_usd + proj
     return {'n': len(step_seconds), 'mean_s': mean, 'projection_usd': proj, 'project_usd': project,

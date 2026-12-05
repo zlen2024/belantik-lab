@@ -153,6 +153,51 @@ def kind(e):
     return {'Infra': 'infra', 'Slow': 'timeout'}.get(type(e).__name__, 'invalid')
 
 
+class PauseIsFinal(unittest.TestCase):
+    """50c 3.3 and 3.5: the marker blocks hybrid, and final can only record g4_0_invalid."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup); self.state = Path(self.tmp.name)
+        p = mock.patch.object(L, 'STATE', self.state); p.start(); self.addCleanup(p.stop)
+        (self.state/'hybrid_paused.json').write_text('{"rule": "hard_cap"}')
+
+    def test_hybrid_refuses(self):
+        from scripts import modal_g4_0a as M
+        with mock.patch.object(L, 'require', lambda *a: {'manifest_sha': 'sha'}), self.assertRaisesRegex(SystemExit, 'paused for cost'):
+            M.hybrid.info.raw_f()
+
+    def test_final_records_invalid_only_with_the_flag(self):
+        import sys
+        import types
+        import word_energy.tracking as W
+        (self.state/'manifest.json').write_text(json.dumps({'status': 'fail', 'manifest_sha': 'sha', 'ids': []}))
+        with mock.patch.dict(sys.modules, {'mlflow': mock.MagicMock()}) as mods, mock.patch.object(W, 'log_contract', lambda *a: None):
+            mods['mlflow'].start_run.return_value.__enter__.return_value.info.run_id = 'run'
+            with self.assertRaises(SystemExit):
+                L.stage_final(types.SimpleNamespace(abandon_paused=False))
+            self.assertFalse((self.state/'final.json').exists())
+            L.stage_final(types.SimpleNamespace(abandon_paused=True))
+        self.assertEqual(json.loads((self.state/'final.json').read_text())['verdict'], 'g4_0_invalid')
+
+
+class HardCapPlaces(unittest.TestCase):
+    def test_attempt_1_and_resume_are_checked(self):
+        from scripts import modal_g4_0a as M
+        ok = {'rows': [], 'seconds': 10.}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'s.pkl'
+            S = state(smoke_cost=3.786)
+            with mock.patch.object(M, 'step_job', Fake([{'rows': [], 'seconds': 200.}])):
+                M.send_step(S, path, [1])                                   # attempt 0 fits (one job: W for 1 job)
+                with mock.patch.object(M, 'step_job', Fake()) as f, self.assertRaises(M.Paused):
+                    M.send_step(S, path, [1, 2, 3, 4])                      # attempt 1 is checked again
+                self.assertEqual(f.calls, 0)
+            resumed = state(smoke_cost=3.7, lost_s=4*300.*2)                # inflight charges already folded into lost_s
+            with mock.patch.object(M, 'step_job', Fake()) as f, self.assertRaises(M.Paused):
+                M.send_step(resumed, path, [1, 2, 3, 4])
+            self.assertEqual(f.calls, 0)
+
+
 class ControlLoop(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
@@ -197,6 +242,19 @@ class ControlLoop(unittest.TestCase):
             return [{'rows': [], 'seconds': 50.} for _ in targets]
         S, out = L.control_loop(send, kind, 'sha', 1., 5., 5.262e-5)
         self.assertEqual((out, S['infra']), ('complete', 1))
+
+    def test_stream_errors_raised_are_infrastructure(self):
+        import grpclib.exceptions
+        from scripts import modal_g4_0a as M
+        for err in (grpclib.exceptions.StreamTerminatedError('x'), AttributeError('x')):
+            (L.STATE/'control_state.pkl').unlink(missing_ok=True); script = [err]
+
+            def send(targets):
+                if script:
+                    raise script.pop(0)
+                return [{'rows': [], 'seconds': 50.} for _ in targets]
+            S, out = L.control_loop(send, M.classify, 'sha', 1., 5., 5.262e-5)
+            self.assertEqual((out, S['infra']), ('complete', 1), err)
 
     def test_other_error_invalid_without_resend(self):
         S, out = self.run_loop({0: KeyError('x')})
