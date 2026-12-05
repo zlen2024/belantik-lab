@@ -4171,3 +4171,63 @@ Ditulis semasa pembaikan kod di bawah arahan pengguna "loop sampai siap; tak tah
 - **Ralat kod dalam hibrid:** run tidak disambung. Ia ditutup dengan `final --abandon-paused`, iaitu `g4_0_invalid`. Gangguan infrastruktur dan laptop mati masih boleh disambung.
 - **Hash teks beku:** dari tajuk 50a hingga hujung bahagian 50b (termasuk nota ini); pindaan kemudian di bawah tajuk `## ` baharu tidak mengubah hash.
 - **Provenance:** `manifest` juga menghash kod oracle/sampler yang dihantar, `word_energy/**`, fail rujukan dan teks beku 50a–50b.
+
+## Pindaan 50c: pradaftar semula G4-0 (run 2) selepas probe masa (dibekukan 5 Disember 2026)
+
+Dibekukan atas arahan pengguna ("Ya, bekukan") selepas dua kritik draf (`notes/OPUS_PINDAAN_50C_RERUN_CRITIC.md` 6/10; `notes/OPUS_PINDAAN_50C_V2_CRITIC.md` 8/10, blocker C1–C3 dimasukkan). Pembekuan ini bukan kelulusan untuk menjalankan mana-mana stage.
+
+Jika teks 50a, 50b atau nota 50a.1 bercanggah dengan 50c tentang lengan hibrid, kos, gangguan atau `spec_sha`, 50c terpakai; selain §3.4(c), peraturan `control` 50b tidak berubah.
+
+### 0. Probe masa buta (sudah dijalankan sebelum pembekuan)
+
+- Skrip `scripts/modal_probe_g4_time.py` (SHA-256 `303a35e775cebb3d3a2cc1c4728a04cc28bd4f029d8c6dafcda7331f42c6c95d`): seed 17, θ permulaan, window t = 0, kunci `[501, 4, 17, 0, posterior, a]`, a = 2…7 (G4-0 hanya menggunakan a ∈ {0, 1}); fungsi jauh memulangkan `seconds` sahaja. Imej, `cpu=1.0`, `memory=2048`, susun atur 4 × 4 window dan sampler M3 dengan cache sama seperti `step_job`.
+- Peraturan pilihan H, ditetapkan sebelum probe: m = median pusingan 2–6; m ≤ 65 s → H = 4.0; 65 < m ≤ 82 s → H = 4.3; selainnya atau ada kegagalan → tiada pembekuan.
+- [Ukur] `.p50c_probe.json` (SHA-256 `dc26781ee2dc78c0f4d4f3edf77916e9a8853efa186a21e6c09a301648ef4e23`), MLflow `b697c62f945b490c8d9d2e1cea2da0bf`: pusingan 79.4, 44.7, 42.5, 42.8, 42.9, 42.7 s; **m = 42.8 s**; tiada kegagalan; kos had atas USD 0.0155. **H = 4.0.**
+- Had probe: satu sesi, satu seed, satu t.
+
+### 1. Run 1 (sudah ditutup)
+
+[Ukur] `manifest` `93a1b2b4…` (commit `6525bea`), `dp`, `parity`, `smoke` (48/48), 207 trajektori klasik; hibrid satu (seed 17, t = 0), 82 s; `paused_cost` (unjuran 4.91; projek 9.98); kos had atas USD 0.0123. Hasil yang dilihat: satu `('update', 0)` bagi seed 17, t = 0; tiada p, τ̂, K, label, gate atau nilai klasik. Ditutup dengan `final --abandon-paused`: **`g4_0_invalid`**, MLflow `0810f72494194238a2bcc6291ead713b`; diarkib baca sahaja di `.g4_0a_run1/` (221 fail, `.g4_0a_run1_SHA256SUMS.txt`). Sandaran luar peranti belum dibuat.
+
+`project_prior_usd` run 2 = **5.10** (5.07 + 0.0123 + 0.0155, dibundar ke atas), ditambah 0.095 bagi setiap cubaan smoke yang tidak menulis rekod; disemak pengguna dengan papan pemuka Modal sebelum `manifest`.
+
+### 2. Apa yang tidak berubah
+
+Rule A, sijil DP, gate D/G/Lm, lengan bias, kanari 50b, tertib verdict, sampler M3, T = 300, tiga seed, kunci RNG G4-0 yang sama. Semua stage dijalankan semula; tiada hasil run 1 diguna semula. Perbandingan hash smoke run 2 dengan run 1 (hash sahaja) dilaporkan, bukan gate.
+
+### 3. Pengawal kos dan gangguan
+
+S = `smoke_cost` + `RATE_UPPER` × (`billed_s` + `lost_s`). `STEP_TIMEOUT_S` = 300 s. W = 4 × 300 × `RATE_UPPER` = USD 0.0631. R = 0.15. P = `project_prior_usd`. Had: H = 4.0 (G4-0 run 2, dari `manifest`) dan 9.50 (projek).
+
+1. **Had keras sebelum setiap penghantaran pusingan** (attempt 0, attempt 1, hantar semula, pusingan pertama selepas resume): jika S + W + R > H atau P + S + W + R > 9.50, tulis penanda jeda dan berhenti.
+2. **Unjuran sebelum setiap (seed, t), hanya apabila `step_s` mempunyai ≥ 20 entri.** `step_s` mempunyai satu entri bagi setiap (seed, t) yang selesai: jumlah saat dalam fungsi bagi pusingan yang berjaya (attempt 0 + attempt 1), termasuk entri berganda dan sejuk selepas resume. Saat pusingan gagal masuk `lost_s`, bukan `step_s`. Unjuran = S + **purata aritmetik** `step_s` (`statistics.fmean`) × bilangan (seed, t) berbaki termasuk yang semasa × 1.10 × `RATE_UPPER` + R, terhadap H dan 9.50. Sebelum 20 entri hanya had keras berkuat kuasa; unjuran smoke 50a §9 tidak dipakai.
+3. **Jeda (1 atau 2) adalah muktamad bagi hibrid:** `final --abandon-paused` → `g4_0_invalid`. Tiada kenaikan had di tengah run. Peraturan jeda `control` 50b kekal.
+4. **Gangguan:**
+   - (a) **Dinaikkan oleh iterator.** Sebarang `Exception` yang dinaikkan oleh `list(step_job.starmap(..., return_exceptions=True))` itu sendiri (bukan objek dalam senarai hasil) ialah gangguan infrastruktur. Tiada output pusingan itu digunakan; keempat-empat job dicaj 300 s; pusingan dihantar semula dengan kunci sama selepas semakan 1. Ralat klien deterministik dalam laluan ini berulang hingga had keras, kemudian `g4_0_invalid`.
+   - (b) **Dalam senarai hasil.** `FunctionTimeoutError`, `InternalFailure`, `RemoteError`, `modal.exception.ConnectionError` dan `OSError` ialah gangguan infrastruktur. Job yang gagal dicaj 300 s; job yang berjaya dicaj saat sebenarnya; keempat-empat job dihantar semula dengan kunci sama selepas semakan 1. Objek lain (exception kod jauh, `ExecutionError`, `DeserializationError`) ialah ralat kod → `code_error` → `g4_0_invalid`.
+   - (c) **`control` (50b).** Peraturan (a) juga terpakai: exception yang dinaikkan oleh iterator ialah gangguan infrastruktur 50b (keempat-empat dihantar semula, paling banyak 2 kali). Pengelasan senarai hasil `control` tidak berubah.
+   - (d) Selepas 5 hantar semula berturut-turut: state disimpan, proses keluar, boleh disambung.
+   - (e) `KeyboardInterrupt`, `CancelledError`, laptop mati: `inflight` dicaj semasa resume. Hash langkah yang dibaca semula mesti sama.
+5. **Penanda jeda** `.g4_0a/hybrid_paused.json` (atomik): S, W, R, H, n entri, purata, p90, unjuran, peraturan pencetus, `(seed, t, attempt)` seterusnya. Tiada medan hasil. `hybrid` enggan berjalan jika ia wujud; `final` menganggapnya jeda.
+
+### 4. Risiko
+
+- Unjuran pada n = 20 berhenti jika purata > ≈ 74 s (73.7–74.6 s) [Lean `P50cV2Critic.mean_switch_r15`]; probe memberi 42.8 s [Ukur].
+- Pada 42.8 s, had keras membenarkan run siap dengan sehingga 27 pusingan gagal; pada 64 s, 11 [Lean `P50cV2Critic.probe_tolerance`].
+- Masa job `control` 50b (timeout 230 s) tidak diubah.
+
+### 5. Perubahan kod (ditulis selepas pembekuan)
+
+- `modal_g4_0a.py`: `STEP_TIMEOUT_S = 300`; had keras sebelum setiap penghantaran; pengelasan §3.4; penanda jeda.
+- `g4_0_core.py`: `CONTROL_RESERVE = .15`; `COST_CAP = 4.0`; `cost_projection` (purata × 1.10, n ≥ 20).
+- `run_g4_0a.py`: 50c ialah satu bahagian `## Pindaan 50c:` dan semua subseksyennya bertajuk `###`. `spec_sha` = SHA-256 teks dari `## Pindaan 50a:` hingga `\n## ` pertama selepas `## Pindaan 50c:` (atau hujung fail); ia gagal jika `## Pindaan 50c:` tiada atau teks itu tidak mengandungi `### 7. Had` (ujian negatif: subseksyen `## ` dalam 50c → gagal). `final` mengambil penanda jeda hibrid. Selepas `manifest`, teks 50a–50c tidak disunting; nota baharu hanya di bawah tajuk `## ` baharu selepas 50c.
+- Ujian negatif: had keras sebelum attempt 0, attempt 1, hantar semula dan resume; jeda muktamad; `StreamTerminatedError`, `AttributeError('x')` dan `ValueError` yang dinaikkan oleh iterator → infra (hibrid dan `control`); `RemoteError` dan `FunctionTimeoutError` dipulangkan → infra (hibrid); `ValueError` atau `AttributeError` dipulangkan → `code_error`; pertukaran mod tepat pada entri ke-20; W = 0.0631.
+- Skrip probe dikomit. Kod dikomit sebelum `manifest`. Satu semakan kod Opus yang menguji pengelasan §3.4 dan `spec_sha` sebelum `manifest`.
+
+### 6. Tertib dan masa
+
+kod + semakan → `manifest` → `dp` (≈ 15 min) → `parity` (≈ 36 min) → `smoke` → klasik (≈ 53 min) → hibrid (jangkaan ≈ USD 2.0 pada 42.8 s; ≈ 4–6 jam masa dinding [Inferens]) → `control` → `power` → `final`. Setiap stage perlu kelulusan pengguna. Laptop mesti berjaga, berkuasa AC dan pada rangkaian stabil semasa hibrid.
+
+### 7. Had
+
+Run 2 direka selepas melihat masa dan satu `update` daripada run 1; laporan mesti menyebut run 1 dan `g4_0_invalid`nya. Had lain: 50a §10.
