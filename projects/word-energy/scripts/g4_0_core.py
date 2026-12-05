@@ -12,7 +12,8 @@ CHECKS = tuple(range(25, T + 1, 25)); D_FROM = 10; FACTOR = 1.25; LM_FLOOR = 1e-
 ETA_UNIFORM = (.05, .1, .2, .4); ETA_LOCAL = (.5, 1., 2.); LOCAL_R = .05
 ARMS = tuple((shape, sign*eta) for shape, etas in (('uniform', ETA_UNIFORM), ('local', ETA_LOCAL)) for eta in etas for sign in (1, -1))
 BIAS_M = (3200, 1000)
-COST_CAP, PROJECT_CAP, CONTROL_RESERVE, SAFETY = 4.0, 9.50, .05, 1.25
+COST_CAP, PROJECT_CAP, CONTROL_RESERVE, SAFETY = 4.0, 9.50, .15, 1.10          # Pindaan 50c section 3
+MIN_STEPS = 20
 STAGES = ('manifest', 'dp', 'parity', 'smoke', 'traj', 'control', 'power', 'mc', 'final')
 LANES = ('exact', 'env', 'cal', 'bias', 'hyb', 'canary', 'mc', 'l4b', 'power')
 ID_FIELDS = ('stage', 'lane', 'seed', 'arm', 'M', 'rep', 't', 'posterior', 'attempt')
@@ -136,16 +137,29 @@ def eta_star(detected):
 
 # ---------------------------------------------------------------- section 7: cost guard
 
-def cost_projection(spent_50a_usd, step_seconds, smoke_seconds, steps_left, rate_upper, project_prior_usd):
-    """Projection before a (seed, t) step. step_seconds: billed seconds of finished (seed, t) steps (retries included)."""
-    secs = float(np.percentile(step_seconds, 90)) if len(step_seconds) else smoke_seconds
-    vals = (spent_50a_usd, secs, rate_upper, project_prior_usd)
-    if secs is None or not _finite(*vals) or min(vals) < 0 or secs <= 0 or rate_upper <= 0 or not _is_int(steps_left) or steps_left < 0:
+def hard_cap(spent_usd, round_worst_usd, project_prior_usd):
+    """50c 3.1, before every send: True = stop. spent + one worst round + control reserve against both caps."""
+    vals = (spent_usd, round_worst_usd, project_prior_usd)
+    if not _finite(*vals) or min(vals) < 0 or round_worst_usd <= 0:
         raise ValueError('bad cost input')
-    proj = spent_50a_usd + secs*steps_left*SAFETY*rate_upper + CONTROL_RESERVE
-    # the project figure adds the 50a total to the prior spend recorded in the manifest
+    need = spent_usd + round_worst_usd + CONTROL_RESERVE
+    return bool(need > COST_CAP or project_prior_usd + need > PROJECT_CAP)
+
+
+def cost_projection(spent_usd, step_seconds, steps_left, rate_upper, project_prior_usd):
+    """50c 3.2, before a (seed, t): extrapolate the arithmetic mean only once MIN_STEPS entries exist; before that never pauses."""
+    vals = (spent_usd, rate_upper, project_prior_usd)
+    if not _finite(*vals) or min(vals) < 0 or rate_upper <= 0 or not _is_int(steps_left) or steps_left < 0:
+        raise ValueError('bad cost input')
+    if not all(_finite(x) and x > 0 for x in step_seconds):
+        raise ValueError('bad cost input')
+    if len(step_seconds) < MIN_STEPS:
+        return {'n': len(step_seconds), 'mean_s': None, 'projection_usd': None, 'project_usd': None, 'paused': False}
+    mean = float(np.mean(step_seconds))
+    proj = spent_usd + mean*steps_left*SAFETY*rate_upper + CONTROL_RESERVE
     project = project_prior_usd + proj
-    return {'projection_usd': proj, 'project_usd': project, 'paused': bool(proj > COST_CAP or project > PROJECT_CAP)}
+    return {'n': len(step_seconds), 'mean_s': mean, 'projection_usd': proj, 'project_usd': project,
+            'paused': bool(proj > COST_CAP or project > PROJECT_CAP)}
 
 
 # ---------------------------------------------------------------- control (Pindaan 50b): canary arm

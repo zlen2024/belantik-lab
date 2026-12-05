@@ -24,7 +24,7 @@ app = modal.App('word-energy-g4-0a', image=image)
 WARM, N_SEG, WIN_PER_JOB = 50, 100, 4
 SMOKE_LIMIT_USD = .10
 RETRIES, RETRY_WAIT_S = 6, 60
-STEP_TIMEOUT_S = 1800
+STEP_TIMEOUT_S = 300
 
 
 def _sample(theta, wins, seed, t, attempt):
@@ -100,6 +100,12 @@ def classify(e):
     return 'invalid'
 
 
+def classify_hybrid(e):
+    """50c 3.4(b): an exception object in the hybrid result list. 'infra' is resent with the same keys; anything else is a code error."""
+    kinds = (modal.exception.FunctionTimeoutError, modal.exception.InternalFailure, modal.exception.RemoteError, modal.exception.ConnectionError, OSError)
+    return 'infra' if isinstance(e, kinds) else 'code'
+
+
 @app.local_entrypoint()
 def control():
     import numpy as np
@@ -172,35 +178,67 @@ def smoke():
     print('SMOKE equal', n_equal, '/ 48; cost upper', round(cost, 4), 'USD; projected hybrid upper', round(full, 3), 'USD (cap', C.COST_CAP, ')')
 
 
+class Paused(Exception):
+    """A cost rule of 50c section 3 says stop. Final for the hybrid arm."""
+
+
+def spent_usd(S):
+    sys.path.insert(0, str(ROOT))
+    from scripts import g23_common as G23
+    return S['smoke_cost'] + G23.cost(S['billed_s'] + S['lost_s'])
+
+
+def round_worst(n_jobs):
+    sys.path.insert(0, str(ROOT))
+    from scripts import g23_common as G23
+    return G23.cost(n_jobs*STEP_TIMEOUT_S)
+
+
+def write_paused(S, rule, nxt, proj=None):
+    """The hybrid pause marker: costs and timings only, no outcome field."""
+    import json
+    import numpy as np
+    sys.path.insert(0, str(ROOT))
+    from scripts import run_g4_0a as L, g4_0_core as C
+    s = S['step_s']
+    L.atomic(L.STATE/'hybrid_paused.json', json.dumps({
+        'rule': rule, 'spent_usd': spent_usd(S), 'round_worst_usd': round_worst(WIN_PER_JOB), 'reserve_usd': C.CONTROL_RESERVE, 'cap_usd': C.COST_CAP,
+        'project_cap_usd': C.PROJECT_CAP, 'project_prior_usd': S['project_prior'], 'n_steps': len(s), 'mean_s': float(np.mean(s)) if s else None,
+        'p90_s': float(np.percentile(s, 90)) if s else None, 'projection': proj, 'billed_s': S['billed_s'], 'lost_s': S['lost_s'],
+        'next': dict(zip(('seed', 't', 'attempt'), nxt))}))
+
+
 def send_step(S, path, args):
-    """One (seed, t, attempt). Every job that does not return is charged STEP_TIMEOUT_S; infrastructure failures (including a
-    dead or timed-out container, 50a section 7) are resent with the same keys; any other error stops the run."""
-    for retry in range(RETRIES):
+    """One (seed, t, attempt), at most 1 + 5 sends with the same keys. The hard cap is checked before every send. Anything raised by
+    the iterator is infrastructure (no output of that round is used); exception objects follow classify_hybrid."""
+    sys.path.insert(0, str(ROOT))
+    from scripts import g4_0_core as C
+    for send in range(RETRIES):
+        if C.hard_cap(spent_usd(S), round_worst(len(args)), S['project_prior']):
+            _save_state(path, S)
+            raise Paused('hard_cap')
         S['inflight'] = len(args); _save_state(path, S)
         try:
             res = list(step_job.starmap(args, return_exceptions=True))
         except Exception as e:
-            res = [e]*len(args)
-        bad = [r for r in res if isinstance(r, BaseException)]
-        S['billed_s'] += sum(r['seconds'] for r in res if not isinstance(r, BaseException)); S['lost_s'] += STEP_TIMEOUT_S*len(bad); S['inflight'] = 0
-        _save_state(path, S)
-        if not bad:
-            return res
-        if any(classify(e) == 'invalid' for e in bad):
-            S['code_error'] = repr(next(e for e in bad if classify(e) == 'invalid'))[:300]; _save_state(path, S)
-        if S.get('code_error') or retry == RETRIES - 1:
-            raise SystemExit(f'hybrid stopped: {type(bad[0]).__name__}: {str(bad[0])[:300]} (state saved, lost seconds charged)')
-        time.sleep(RETRY_WAIT_S)
-        if resend_over_cap(S, len(args)):
-            raise SystemExit('hybrid stopped: cost cap reached during resends (state saved)')
-
-
-def resend_over_cap(S, n_jobs):
-    """Before a resend: spent plus the worst case of the next round against both frozen caps."""
-    sys.path.insert(0, str(ROOT))
-    from scripts import g23_common as G23, g4_0_core as C
-    spent = S.get('smoke_cost', 0.) + G23.cost(S['billed_s'] + S['lost_s']); worst = G23.cost(n_jobs*STEP_TIMEOUT_S) + C.CONTROL_RESERVE
-    return spent + worst > C.COST_CAP or S.get('project_prior', 0.) + spent + worst > C.PROJECT_CAP
+            S['lost_s'] += STEP_TIMEOUT_S*len(args); S['inflight'] = 0; _save_state(path, S)
+            last = e
+        else:
+            bad = [r for r in res if isinstance(r, BaseException)]
+            S['billed_s'] += sum(r['seconds'] for r in res if not isinstance(r, BaseException)); S['lost_s'] += STEP_TIMEOUT_S*len(bad); S['inflight'] = 0
+            code = [e for e in bad if classify_hybrid(e) == 'code']
+            if code:
+                S['code_error'] = repr(code[0])[:300]
+            _save_state(path, S)
+            if code:
+                raise SystemExit(f'hybrid stopped on a code error: {S["code_error"]} (state saved, lost seconds charged)')
+            if not bad:
+                return res
+            last = bad[0]
+        print('INFRA', type(last).__name__, str(last)[:200], '| send', send + 1, 'of', RETRIES, flush=True)
+        if send < RETRIES - 1:
+            time.sleep(RETRY_WAIT_S)
+    raise SystemExit(f'hybrid stopped: {RETRIES - 1} resends failed in a row (state saved; the run can be resumed)')
 
 
 def _save_state(path, obj):
@@ -220,6 +258,8 @@ def hybrid():
     man = L.require('dp', 'parity', 'smoke'); sm = L.load('smoke')
     if L.load('traj') is not None:
         raise SystemExit('traj record exists: every stage runs once')
+    if (L.STATE/'hybrid_paused.json').exists():              # 50c 3.3
+        raise SystemExit('hybrid is paused for cost: close with final --abandon-paused (g4_0_invalid)')
     classical = {s: L.classical_summary(s, man['manifest_sha']) for s in C.SEEDS}          # all 207 must exist first
     ctx, sts = None, {}
     for s in C.SEEDS:
@@ -250,13 +290,16 @@ def hybrid():
         t = S['t']; pend = {}
         for si, s in enumerate(C.SEEDS):                       # a step is committed only after all three seeds finished it
             spent = sm['cost_upper_usd'] + G23.cost(S['billed_s'] + S['lost_s'])
-            proj = C.cost_projection(spent, S['step_s'], sm['step_seconds'], (C.T - t)*3 - si, G23.RATE_UPPER, man['project_prior_usd'])
+            proj = C.cost_projection(spent, S['step_s'], (C.T - t)*3 - si, G23.RATE_UPPER, man['project_prior_usd'])
             if proj['paused']:
-                paused = proj; break
+                paused = proj; write_paused(S, 'projection', (s, t, 0), proj); break
             me = S['seed'][s]; P = host.P(me['P']); theta = {k: np.asarray(v) for k, v in me['P'].items()}; groups = jobs_for(ctx, theta, s, t)
             step_billed = 0.
             for attempt in (0, 1):
-                res = send_step(S, path, [(theta, w, s, t, attempt) for w in groups])
+                try:
+                    res = send_step(S, path, [(theta, w, s, t, attempt) for w in groups])
+                except Paused as e:
+                    paused = {'rule': str(e), 'spent_usd': spent_usd(S)}; write_paused(S, str(e), (s, t, attempt)); break
                 secs = sum(r['seconds'] for r in res); step_billed += secs
                 rows = sorted((q for r in res for q in r['rows']), key=lambda q: q['post'])
                 if t == 0 and s == 17 and attempt == 0:
@@ -275,6 +318,8 @@ def hybrid():
                                   'trace': [q['trace'] for q in rows], 'sha': [q['trace_sha256'] for q in rows]})
                 if action != 'retry' or S['stop']:
                     break
+            if paused:
+                break
             S['step_s'].append(step_billed)
             if S['stop'] is None and action != 'update':
                 S['stop'] = action
@@ -294,7 +339,7 @@ def hybrid():
         if t % 10 == 0:
             print('STEP', t, 'billed upper USD', round(sm['cost_upper_usd'] + G23.cost(S['billed_s'] + S['lost_s']), 3), flush=True)
     _save_state(path, S)
-    if paused:                                                 # a status, not a verdict: no stage record, resumable after an amendment
+    if paused:                                                 # 50c 3.3: final for the hybrid; no stage record, close with final --abandon-paused
         print('PAUSED_COST', paused); return
     if S['stop'] == 'smoke_mismatch':
         L.write_stage('traj', 'fail', C.classical_ids(), man['manifest_sha'], n_classical=207, fixtures_ok=False, stop_reason='smoke_mismatch', gates={},

@@ -112,15 +112,30 @@ class Gates(unittest.TestCase):
         with self.assertRaises(ValueError):
             C.eta_star(det)
 
-    def test_cost(self):
-        ok = C.cost_projection(0., [], 40., 900, 5.262e-5, 5.07)
-        self.assertAlmostEqual(ok['projection_usd'], 40*900*1.25*5.262e-5 + .05)
-        self.assertFalse(ok['paused'])
-        self.assertTrue(C.cost_projection(2., [60.]*10, 40., 800, 5.262e-5, 5.07)['paused'])
-        self.assertTrue(C.cost_projection(0., [], 40., 900, 5.262e-5, 8.)['paused'])
-        for bad in ((np.nan, [], 40., 1), (-1., [], 40., 1), (0., [], None, 1), (0., [], 40., 1.5)):
+    def test_cost_projection(self):
+        r = 5.262e-5
+        early = C.cost_projection(3.9, [500.]*19, 900, r, 9.)          # fewer than 20 entries: never extrapolates
+        self.assertEqual((early['paused'], early['projection_usd']), (False, None))
+        steps = [40.]*18 + [80., 80.]
+        at20 = C.cost_projection(.1, steps, 880, r, 5.10)
+        self.assertAlmostEqual(at20['mean_s'], 44.)                    # arithmetic mean, not the minimum
+        self.assertAlmostEqual(at20['projection_usd'], .1 + 44*880*1.10*r + .15)
+        self.assertFalse(at20['paused'])
+        self.assertFalse(C.cost_projection(.07, [73.]*20, 880, r, 5.10)['paused'])
+        self.assertTrue(C.cost_projection(.07, [76.]*20, 880, r, 5.10)['paused'])
+        self.assertTrue(C.cost_projection(.07, [40.]*20, 880, r, 8.)['paused'])
+        for bad in ((np.nan, [], 1), (-1., [], 1), (0., [], 1.5), (0., [np.nan], 1), (0., [0.], 1)):
             with self.assertRaises((ValueError, TypeError)):
-                C.cost_projection(*bad, 5e-5, 5.)
+                C.cost_projection(*bad, r, 5.)
+
+    def test_hard_cap(self):
+        w = 4*300*5.262e-5
+        self.assertAlmostEqual(w, .0631, places=4)
+        self.assertFalse(C.hard_cap(4.0 - w - .15 - 1e-9, w, 5.10))
+        self.assertTrue(C.hard_cap(4.0 - w - .15 + 1e-6, w, 5.10))
+        self.assertTrue(C.hard_cap(.1, w, 9.30))
+        with self.assertRaises(ValueError):
+            C.hard_cap(np.nan, w, 5.)
 
 
 class Verdict(unittest.TestCase):

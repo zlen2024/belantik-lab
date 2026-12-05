@@ -1,5 +1,6 @@
 """Cheap checks of the stage driver: arm table, power grid, RNG determinism, trace packing. No MLflow, Modal or full trajectories."""
 from pathlib import Path
+import json
 from unittest import mock
 import tempfile
 import unittest
@@ -41,17 +42,36 @@ class Driver(unittest.TestCase):
         self.assertEqual(len(L.spec_sha()), 64)
 
     def test_later_amendment_keeps_spec_hash(self):
-        text = (L.ROOT/'notes'/'SENSE_MECHANISM_GATE_PROTOCOL.md').read_bytes()
-        self.assertEqual(L.spec_sha(text), L.spec_sha(text + b'\n## Pindaan 50c: had kos\n\nteks\n'))
-        self.assertNotEqual(L.spec_sha(text), L.spec_sha(text.replace(b'r_lo', b'r_xx')))
-        self.assertNotEqual(L.spec_sha(text), L.spec_sha(text.replace(b'Hantar semula hibrid', b'X')))
+        text = (L.ROOT/'notes'/'SENSE_MECHANISM_GATE_PROTOCOL.md').read_bytes().replace(b'\r\n', b'\n').rstrip()
+        self.assertEqual(L.spec_sha(text), L.spec_sha(text + b'\n\n## Pindaan 50d: kemudian\n\nteks\n'))
+        for a, b in ((b'r_lo', b'r_xx'), (b'Hantar semula hibrid', b'X'), (b'R = 0.15', b'R = 0.05'), (b'H = 4.0 (G4-0 run 2', b'H = 4.3 (G4-0 run 2')):
+            self.assertIn(a, text)
+            self.assertNotEqual(L.spec_sha(text), L.spec_sha(text.replace(a, b)))
+        c = text.index(b'## Pindaan 50c:')
+        with self.assertRaises(ValueError):                          # a '## ' heading inside 50c would cut the hashed span
+            L.spec_sha(text[:c] + text[c:].replace(b'\n### 3. Pengawal', b'\n## 3. Pengawal'))
+        with self.assertRaises(ValueError):                          # 50c missing
+            L.spec_sha(text[:c])
 
-    def test_resend_cap(self):
+    def test_hard_cap_before_every_send(self):
         from scripts import modal_g4_0a as M
-        base = {'billed_s': 0., 'lost_s': 0.}
-        self.assertFalse(M.resend_over_cap(base, 4))
-        self.assertTrue(M.resend_over_cap(dict(base, smoke_cost=3.7), 4))
-        self.assertTrue(M.resend_over_cap(dict(base, project_prior=9.3), 4))
+        import modal
+        ok = {'rows': [], 'seconds': 10.}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(M.time, 'sleep', lambda s: None):
+            path = Path(tmp)/'s.pkl'
+            for kw, sends in (({'smoke_cost': 3.9}, 0), ({'project_prior': 9.4}, 0), ({'smoke_cost': 3.78}, 1)):
+                fake = Fake([modal.exception.FunctionTimeoutError('x'), ok, ok, ok], [ok]*4)       # a resend must be checked again
+                with mock.patch.object(M, 'step_job', fake), self.assertRaises(M.Paused):
+                    M.send_step(state(**kw), path, [1, 2, 3, 4])
+                self.assertEqual(fake.calls, sends, kw)
+
+    def test_pause_marker_has_no_outcomes(self):
+        from scripts import modal_g4_0a as M
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(L, 'STATE', Path(tmp)):
+            M.write_paused(state(step_s=[40., 80.], rows=[{'action': 'update'}]), 'hard_cap', (17, 3, 1))
+            rec = json.loads((Path(tmp)/'hybrid_paused.json').read_text())
+        self.assertEqual((rec['rule'], rec['n_steps'], rec['mean_s'], rec['next']), ('hard_cap', 2, 60., {'seed': 17, 't': 3, 'attempt': 1}))
+        self.assertNotIn('update', json.dumps(rec))
 
     def test_l4a(self):
         read = {'label': 'tested', 'tau': 1., 'r': .3}
@@ -70,31 +90,55 @@ class Driver(unittest.TestCase):
         self.assertLessEqual(a['tests'], 50*48)
         self.assertGreater(a['tests'], 50*20)        # rho .7/.85 steps are largely out of domain
 
-    def test_send_step_charges_lost_jobs_and_resends(self):
+    def test_send_step_classes(self):
+        import grpclib.exceptions
         import modal
         from scripts import modal_g4_0a as M
         ok = {'rows': [], 'seconds': 10.}
-        class Fake:
-            def __init__(self, *rounds):
-                self.rounds = list(rounds)
-            def starmap(self, args, **kw):
-                return self.rounds.pop(0)
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(M.time, 'sleep', lambda s: None):
             path = Path(tmp)/'s.pkl'
-            S = {'billed_s': 0., 'lost_s': 0.}
-            with mock.patch.object(M, 'step_job', Fake([ok, modal.exception.FunctionTimeoutError('x')], [ok, ok])):
-                self.assertEqual(len(M.send_step(S, path, [1, 2])), 2)
-            self.assertEqual((S['billed_s'], S['lost_s'], S['inflight']), (30., 1800., 0))
-            with mock.patch.object(M, 'step_job', Fake([ok, ValueError('bug')])), self.assertRaises(SystemExit):
+            for first in (grpclib.exceptions.StreamTerminatedError('x'), AttributeError('x'), ValueError('x')):      # raised by the iterator
+                S = state()
+                with mock.patch.object(M, 'step_job', Fake(first, [ok, ok])):
+                    self.assertEqual(len(M.send_step(S, path, [1, 2])), 2)
+                self.assertEqual((S['billed_s'], S['lost_s'], S['inflight'], S.get('code_error')), (20., 600., 0, None))
+            for back in (modal.exception.RemoteError('x'), modal.exception.FunctionTimeoutError('x'), modal.exception.InternalFailure('x'), OSError()):
+                S = state()
+                with mock.patch.object(M, 'step_job', Fake([ok, back], [ok, ok])):
+                    M.send_step(S, path, [1, 2])
+                self.assertEqual((S['billed_s'], S['lost_s']), (30., 300.), back)
+            for back in (ValueError('bug'), AttributeError('bug'), modal.exception.ExecutionError('x')):             # returned: code error
+                S = state()
+                with mock.patch.object(M, 'step_job', Fake([ok, back])), self.assertRaises(SystemExit):
+                    M.send_step(S, path, [1, 2])
+                self.assertIn(type(back).__name__, S['code_error'])
+            S = state(); fake = Fake(*[OSError()]*6)
+            with mock.patch.object(M, 'step_job', fake), self.assertRaises(SystemExit):
                 M.send_step(S, path, [1, 2])
-            self.assertEqual(S['lost_s'], 3600.)
-            self.assertIn('ValueError', S['code_error'])
+            self.assertEqual((fake.calls, S.get('code_error'), S['lost_s']), (6, None, 3600.))
 
     def test_trace_roundtrip(self):
         from scripts import modal_g4_0a as M
         x = np.random.default_rng(0).random((32, 100)) < .3
         got = M.unpack([{'trace': np.packbits(x, axis=1).tobytes()}])[0]
         np.testing.assert_array_equal(got, x.astype(float))
+
+
+def state(**kw):
+    return dict({'billed_s': 0., 'lost_s': 0., 'smoke_cost': .008, 'project_prior': 5.10, 'step_s': []}, **kw)
+
+
+class Fake:
+    """step_job stand-in: each round is a list of results, or an exception the iterator itself raises."""
+
+    def __init__(self, *rounds):
+        self.rounds, self.calls = list(rounds), 0
+
+    def starmap(self, args, **kw):
+        self.calls += 1; r = self.rounds.pop(0)
+        if isinstance(r, BaseException):
+            raise r
+        return r
 
 
 class Infra(Exception):
@@ -144,6 +188,15 @@ class ControlLoop(unittest.TestCase):
 
     def tearDown_state(self):
         (L.STATE/'control_state.pkl').unlink(); self.sent.clear()
+
+    def test_raised_by_iterator_is_infrastructure(self):             # 50c 3.4(c)
+        def send(targets, n=[0]):
+            n[0] += 1
+            if n[0] == 1:
+                raise ValueError('stream')
+            return [{'rows': [], 'seconds': 50.} for _ in targets]
+        S, out = L.control_loop(send, kind, 'sha', 1., 5., 5.262e-5)
+        self.assertEqual((out, S['infra']), ('complete', 1))
 
     def test_other_error_invalid_without_resend(self):
         S, out = self.run_loop({0: KeyError('x')})

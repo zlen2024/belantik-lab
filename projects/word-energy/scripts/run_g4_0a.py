@@ -43,11 +43,14 @@ def atomic(path, text):
 
 
 def spec_sha(data=None):
-    """Hash of the frozen text from the 50a heading to the end of the 50b section (its note is a ### subsection). Later
-    amendments start with a new '## ' heading and do not change the hash."""
+    """Hash of the frozen text from the 50a heading to the end of the 50c section (its subsections are ### only). Later
+    amendments start with a new '## ' heading and do not change the hash. Fails closed if 50c is missing or cut short."""
     s = (ROOT/'notes'/'SENSE_MECHANISM_GATE_PROTOCOL.md').read_bytes() if data is None else data
-    s = s.replace(b'\r\n', b'\n'); i = s.index(b'## Pindaan 50a:'); j = s.find(b'\n## ', s.index(b'## Pindaan 50b:', i) + 3)
-    return hashlib.sha256((s[i:] if j < 0 else s[i:j]).rstrip()).hexdigest()
+    s = s.replace(b'\r\n', b'\n'); i = s.index(b'## Pindaan 50a:'); c = s.index(b'\n## Pindaan 50c:', i) + 1; j = s.find(b'\n## ', c + 3)
+    j = len(s) if j < 0 else j
+    if b'\n### 7. Had' not in s[c:j]:
+        raise ValueError('frozen 50c text is incomplete (a "## " heading inside it?)')
+    return hashlib.sha256(s[i:j].rstrip()).hexdigest()
 
 
 def load(stage):
@@ -365,17 +368,18 @@ def control_loop(send, classify, man_sha, spent_before_usd, project_prior_usd, r
             return S, 'paused_cost'
         todo = [t for t in C.CONTROL_TARGETS if t not in S['done']]
         S['inflight'] = todo; atomic_pickle(path, S)
+        raised = False
         try:
             res = send(todo)
-        except Exception as e:
-            res = [e]*len(todo)
+        except Exception as e:                               # 50c 3.4(c): raised by the iterator = infrastructure
+            res, raised = [e]*len(todo), True
         S['inflight'] = []
         if len(res) != len(todo):
             S['invalid'] = 'wrong number of job results'; break
         kinds = []
         for t, r in zip(todo, res):
             if isinstance(r, BaseException):
-                kind = classify(r); kinds.append(kind); S['lost_s'] += CONTROL_TIMEOUT_S
+                kind = 'infra' if raised else classify(r); kinds.append(kind); S['lost_s'] += CONTROL_TIMEOUT_S
                 if kind == 'timeout':
                     S['timeouts'][t] = S['timeouts'].get(t, 0) + 1
                     if S['timeouts'][t] > CONTROL_TIMEOUT_RESENDS:
@@ -443,7 +447,8 @@ def stage_final(args):
         rec['dp']['sups'] = {float(k): v for k, v in rec['dp']['sups'].items()}
     if 'traj' in rec:
         rec['traj']['gates'] = {int(k): v for k, v in rec['traj']['gates'].items()}
-    paused = ('traj' not in rec and (STATE/'hybrid_state.pkl').exists()) or ('control' not in rec and (STATE/'control_paused.json').exists())
+    paused = ((STATE/'hybrid_paused.json').exists() or ('traj' not in rec and (STATE/'hybrid_state.pkl').exists())
+              or ('control' not in rec and (STATE/'control_paused.json').exists()))
     if paused and not args.abandon_paused:
         raise SystemExit('a run is paused or unfinished: no verdict (use --abandon-paused only if it will never be resumed)')
     if 'smoke' in rec and 'traj' in rec:                            # the t = 0 binding is only known after traj
@@ -452,8 +457,8 @@ def stage_final(args):
     mlflow.set_tracking_uri(tracking_uri()); mlflow.set_experiment(Q.EXPERIMENT)
     with mlflow.start_run(run_name='g4-0a-calibration') as run:      # logged before the record, so a logging failure can be repeated
         mlflow.set_tags({'stage': 'pindaan50a-g4-0', 'execution_tier': 'thrml_simulator', 'device_class': 'remote_simulator', 'verdict': verdict,
-                         'semcor_read': 'false', 'pw_eval_read': 'false', 'host_move': 'cluster-flip', 'execution_tier_classical': 'classical'})
-        log_contract(mlflow, RunContract('thrml_simulator', 'remote_simulator', 'G4-0 (Pindaan 50a/50b): hybrid PT+CF IB2 T=300 against exact and IID envelopes, DP-certified rule A',
+                         'semcor_read': 'false', 'pw_eval_read': 'false', 'host_move': 'cluster-flip', 'rerun_of_mlflow': '0810f72494194238a2bcc6291ead713b', 'execution_tier_classical': 'classical'})
+        log_contract(mlflow, RunContract('thrml_simulator', 'remote_simulator', 'G4-0 run 2 (Pindaan 50a/50b/50c): hybrid PT+CF IB2 T=300 against exact and IID envelopes, DP-certified rule A',
                                          'loss = mean_j A_{S\\j} - A_S', '{-1,+1} spins; r(h=+1)', 'beta = 1; kappa ladder', 'gadget PT+CF M3; classical exact/IID arms',
                                          501, 'WikiText-2 FIT pw2 (pw4_* only)', '190k train / 10k dev', 'gadget k=2 43 spins, k=1 22 spins',
                                          'two-state Markov null is a stress model; FIT-dev only; simulator, no chip', chain_count=V.C_CH, burn_in=50, sample_count=V.N_SMP),
