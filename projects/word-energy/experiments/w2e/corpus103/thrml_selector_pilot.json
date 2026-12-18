@@ -1,0 +1,93 @@
+{
+  "verdict": "short_pilot_completed",
+  "updates": 4,
+  "positive_pairs": 4,
+  "scored_pairs": 24,
+  "seed": 1802,
+  "rate": 0.02,
+  "checkpoint_sha256": "1a2572a94c0c46dcfbf5b4ec260298e0ffe0d467f4d87457ee3b7c65110fefb5",
+  "train_sha256": "295ca5d31b739e9c780ef356deef21c478ed50faf8817c17cf8051ee0c3cfee3",
+  "chains": 32,
+  "warmup": 128,
+  "samples": 1024,
+  "records": [
+    {
+      "update": 1,
+      "center": 100190,
+      "targets": [
+        2628,
+        2501,
+        4300,
+        4459,
+        39,
+        1088
+      ],
+      "exact_train_loss": 1.6222732949643817,
+      "hybrid_train_loss": 1.6222732949643817,
+      "gradient_relative_error": 0.08172205547418188,
+      "trajectory_relative_error": 0.0817220554741817,
+      "max_pair_rmse": 0.009230238950894407,
+      "max_pair_abs": 0.03706063927251546,
+      "max_pair_rhat": 1.0026705635274562
+    },
+    {
+      "update": 2,
+      "center": 23387,
+      "targets": [
+        2,
+        5822,
+        3203,
+        1,
+        2309,
+        10501
+      ],
+      "exact_train_loss": 2.653103461272495,
+      "hybrid_train_loss": 2.653103461272495,
+      "gradient_relative_error": 0.10297212053081235,
+      "trajectory_relative_error": 0.09240029338887182,
+      "max_pair_rmse": 0.008746765861317545,
+      "max_pair_abs": 0.028496933460930463,
+      "max_pair_rhat": 1.0023591776650596
+    },
+    {
+      "update": 3,
+      "center": 19085,
+      "targets": [
+        4856,
+        41,
+        215,
+        1347,
+        1727,
+        20423
+      ],
+      "exact_train_loss": 2.5418910345054053,
+      "hybrid_train_loss": 2.5418910345054053,
+      "gradient_relative_error": 0.0773200742910398,
+      "trajectory_relative_error": 0.08554647401935404,
+      "max_pair_rmse": 0.008557058802818839,
+      "max_pair_abs": 0.03183108897155897,
+      "max_pair_rhat": 1.0023049803225863
+    },
+    {
+      "update": 4,
+      "center": 5813,
+      "targets": [
+        62,
+        16,
+        627,
+        16,
+        1115,
+        45126
+      ],
+      "exact_train_loss": 1.1969425210486633,
+      "hybrid_train_loss": 1.1969425210486633,
+      "gradient_relative_error": 0.07114104385048949,
+      "trajectory_relative_error": 0.08356663023647624,
+      "max_pair_rmse": 0.008749785986325264,
+      "max_pair_abs": 0.03460278560711347,
+      "max_pair_rhat": 1.0023331967772284
+    }
+  ],
+  "seconds": 48.218007599934936,
+  "limitations": "four single-example updates, no semantic evaluation; exact host logits; gradient gate only"
+}

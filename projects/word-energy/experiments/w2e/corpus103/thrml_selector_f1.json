@@ -1,0 +1,81 @@
+{
+  "verdict": "fixture_pass",
+  "seed": 1801,
+  "chains": 32,
+  "warmup": 128,
+  "samples": 1024,
+  "nodes": 298,
+  "edges": 380,
+  "max_degree": 6,
+  "checkpoint_sha256": "1a2572a94c0c46dcfbf5b4ec260298e0ffe0d467f4d87457ee3b7c65110fefb5",
+  "train_sha256": "295ca5d31b739e9c780ef356deef21c478ed50faf8817c17cf8051ee0c3cfee3",
+  "pairs": [
+    {
+      "pair": [
+        0,
+        42
+      ],
+      "kind": "positive",
+      "rmse": 0.008369221050107185,
+      "max_error": 0.026136370654220004,
+      "max_chain_se": 0.011915236303805097,
+      "max_standardized_error": 3.518768080714474,
+      "joined": {
+        "max_split_rhat": 1.0024494421196173,
+        "constant_features": 0,
+        "stuck_disagreeing_features": 0
+      },
+      "separated": {
+        "max_split_rhat": 1.000621858704605,
+        "constant_features": 0,
+        "stuck_disagreeing_features": 0
+      },
+      "passed": true
+    },
+    {
+      "pair": [
+        0,
+        1653
+      ],
+      "kind": "positive",
+      "rmse": 0.00847861553858087,
+      "max_error": 0.02287439932526458,
+      "max_chain_se": 0.011963709287777078,
+      "max_standardized_error": 3.304113041764083,
+      "joined": {
+        "max_split_rhat": 1.0025455026187196,
+        "constant_features": 0,
+        "stuck_disagreeing_features": 0
+      },
+      "separated": {
+        "max_split_rhat": 1.0006144336066867,
+        "constant_features": 0,
+        "stuck_disagreeing_features": 0
+      },
+      "passed": true
+    },
+    {
+      "pair": [
+        0,
+        73
+      ],
+      "kind": "noise",
+      "rmse": 0.00860318221430971,
+      "max_error": 0.031067162467467983,
+      "max_chain_se": 0.012055571048897935,
+      "max_standardized_error": 3.4443309082619917,
+      "joined": {
+        "max_split_rhat": 1.0019775099122832,
+        "constant_features": 0,
+        "stuck_disagreeing_features": 0
+      },
+      "separated": {
+        "max_split_rhat": 1.0004641853389318,
+        "constant_features": 0,
+        "stuck_disagreeing_features": 0
+      },
+      "passed": true
+    }
+  ],
+  "seconds": 13.890047600027174
+}
