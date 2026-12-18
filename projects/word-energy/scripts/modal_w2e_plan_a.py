@@ -7,6 +7,7 @@ import modal
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/"experiments/w2e/corpus103/w2e_scale_train.npz"
 image=(modal.Image.from_id("im-XBsJotZ03hrX4GP5jLMTWO")
+       .env({"OPENBLAS_NUM_THREADS":"4","OMP_NUM_THREADS":"4","MKL_NUM_THREADS":"4"})
        .add_local_file(ROOT/"word_energy/__init__.py","/root/word_energy/__init__.py")
        .add_local_dir(ROOT/"word_energy/w2e","/root/word_energy/w2e",ignore=["**/__pycache__/**"])
        .add_local_file(SOURCE,"/input/train.npz"))
@@ -31,7 +32,7 @@ def run_arm(arm:str,seed:int):
     root=BASE/f"seed{seed}"
     return plan_a.train(root/"manifest",root/arm,arm,seed,volume.commit)
 
-@app.function(image=image.env({"OPENBLAS_NUM_THREADS":"4","OMP_NUM_THREADS":"4","MKL_NUM_THREADS":"4"}),
+@app.function(image=image,
               cpu=4,memory=8192,timeout=1800,retries=0,volumes={"/results":volume})
 def rank_arm(arm:str,seed:int,anchors:list[int]):
     import numpy as np

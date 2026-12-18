@@ -1,5 +1,6 @@
 """Score already-frozen Plan A top-10 results locally; gold IDs never leave this evaluator."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -49,7 +50,10 @@ def evaluate(seed):
         if (rankings["arm"]!=arm or rankings["seed"]!=seed or rankings["anchors"]!=anchors
             or info["pairs"]!=plan_a.PAIRS_PER_PASS*plan_a.PASSES):
             raise ValueError("Ranking or training identity mismatch")
-        if info["history"] and any(row["manifest_sha256"]!=m["sha256"] for row,m in zip(info["history"],manifest["passes"])):
+        remote_manifest_hash=hashlib.sha256(json.dumps(manifest,indent=2).encode("utf-8")).hexdigest()
+        if (len(info["history"])!=plan_a.PASSES or info["manifest_sha256"]!=remote_manifest_hash or
+            any(row["manifest_sha256"]!=m["sha256"] or row["pairs"]!=plan_a.PAIRS_PER_PASS
+                for row,m in zip(info["history"],manifest["passes"]))):
             raise ValueError("Pair manifest mismatch")
         result[arm]={}
         checks={x["name"]:x for x in info["checkpoints"]}
@@ -72,6 +76,10 @@ def evaluate(seed):
                 final[arm]=mrr
             print(arm,name,result[arm][name]["MRR10"],result[arm][name]["hit_count"],flush=True)
         raw[arm]=info
+    if raw["A0"]["initial_fields_sha256"]!=raw["A1"]["initial_fields_sha256"]:
+        raise ValueError("Tied/untied initialization mismatch")
+    if raw["A1"]["parameter_count"]!=raw["A2"]["parameter_count"]:
+        raise ValueError("Matched capacity control mismatch")
     result["comparisons"]={"A1_vs_A0":ci(final["A1"]-final["A0"],clusters),
                           "A2_vs_A0":ci(final["A2"]-final["A0"],clusters),
                           "A1_vs_A2":ci(final["A1"]-final["A2"],clusters)}

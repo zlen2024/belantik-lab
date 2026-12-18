@@ -1,0 +1,76 @@
+{
+  "arm": "A2",
+  "spins": 256,
+  "untied": false,
+  "seed": 17,
+  "pairs": 65536000,
+  "parameter_count": 82500001,
+  "initial_fields_sha256": "5e4c12ddf367526b4451e8b99053fc56715bc72bbbdfe969faa1de79dccd4835",
+  "train_sha256": "295ca5d31b739e9c780ef356deef21c478ed50faf8817c17cf8051ee0c3cfee3",
+  "manifest_sha256": "77e5edf19b74e959bece348294f09c67488ad7320a5c52b26e1c78030a9f05ea",
+  "history": [
+    {
+      "pass": 1,
+      "pairs": 13107200,
+      "loss": 2.523014145977795,
+      "rate": 0.07999999821186066,
+      "seconds": 60.457271769,
+      "manifest_sha256": "ad7855044ef8103de1e154900cf6f74c980399e5e4edb1daf2e010581be708f1"
+    },
+    {
+      "pass": 2,
+      "pairs": 13107200,
+      "loss": 2.442131535336375,
+      "rate": 0.06499999761581421,
+      "seconds": 50.809324507,
+      "manifest_sha256": "aaeed11f697deed81c406cb72ec539ae2165acea16eb15c4f54f2d3540a52a7f"
+    },
+    {
+      "pass": 3,
+      "pairs": 13107200,
+      "loss": 2.399187862947583,
+      "rate": 0.05000000074505806,
+      "seconds": 51.09184499699998,
+      "manifest_sha256": "1dded9f3c461e7a79a00de8c5cb82c05cd39ed984b86d7906c19033debaa1c76"
+    },
+    {
+      "pass": 4,
+      "pairs": 13107200,
+      "loss": 2.365521409548819,
+      "rate": 0.03500000014901161,
+      "seconds": 52.061270895999996,
+      "manifest_sha256": "25d869bf9041d025f7649f1089823ad35797a006b281c7a9a0fd2b354c99992a"
+    },
+    {
+      "pass": 5,
+      "pairs": 13107200,
+      "loss": 2.3384819450974463,
+      "rate": 0.019999999552965164,
+      "seconds": 50.35167276500002,
+      "manifest_sha256": "e779af80f8da1a8220dc500b7a0b94e2034b120bf0961f46243a6c5acd2060af"
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "engineering",
+      "file": "engineering.npz",
+      "pairs": 4194304,
+      "sha256": "dea3a3365ead6d6f429c06a1eec867044df62ab25cfeabda69ec10c12819ce83"
+    },
+    {
+      "name": "pass1",
+      "file": "pass1.npz",
+      "pairs": 13107200,
+      "sha256": "d36752f0b38dbf4bfd1f0393ac97f939f36051323360decd3fe71bd54fe05e89"
+    },
+    {
+      "name": "final",
+      "file": "final.npz",
+      "pairs": 65536000,
+      "sha256": "48dc42aee9daef89c917563d8931060167ae8ec3c49c054342fadb679b7bf098"
+    }
+  ],
+  "seconds": 289.465018618,
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1"
+}

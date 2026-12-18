@@ -5,3 +5,6 @@ projects/word-energy/experiments/w2e/corpus103/j0_128_s17_295ca5d31b73/fields.np
 projects/word-energy/experiments/w2e/corpus103/word2vec300_standard/word2vec300.npz filter=lfs diff=lfs merge=lfs -text
 projects/word-energy/models/word2energy-v1/model.safetensors filter=lfs diff=lfs merge=lfs -text
 projects/word-energy/experiments/w2e/corpus103/thrml_rb_s1803_u2048/hybrid.npz filter=lfs diff=lfs merge=lfs -text
+projects/word-energy/experiments/w2e/plan_a_v1/seed17/A0/final.npz filter=lfs diff=lfs merge=lfs -text
+projects/word-energy/experiments/w2e/plan_a_v1/seed17/A1/final.npz filter=lfs diff=lfs merge=lfs -text
+projects/word-energy/experiments/w2e/plan_a_v1/seed17/A2/final.npz filter=lfs diff=lfs merge=lfs -text
