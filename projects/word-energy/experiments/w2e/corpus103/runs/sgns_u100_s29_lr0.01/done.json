@@ -1,0 +1,165 @@
+{
+ "arm": "sgns_u100",
+ "seed": 29,
+ "lr": 0.01,
+ "train_seconds_this_session": 680.5109374919999,
+ "final_train_loss": 2.712409493490074,
+ "readouts": {
+  "cosine_U": {
+   "MRR10": 0.016666666666666666,
+   "Hit10": 0.016666666666666666,
+   "Recall10": 0.00028735632183908046
+  },
+  "raw_G": {
+   "MRR10": 0.0,
+   "Hit10": 0.0,
+   "Recall10": 0.0
+  }
+ },
+ "top10_first5": {
+  "cosine_U": {
+   "bomb": [
+    "deuteron",
+    "resolving",
+    "shinde",
+    "quaternions",
+    "bellicose",
+    "bastinado",
+    "impact",
+    "bedell",
+    "molded",
+    "unsuspecting"
+   ],
+   "shelter": [
+    "amoebae",
+    "numeration",
+    "grenades",
+    "liepert",
+    "metaphysics",
+    "bridled",
+    "hospitalization",
+    "ygarden",
+    "puranic",
+    "exhausting"
+   ],
+   "beats": [
+    "keel",
+    "citric",
+    "motilal",
+    "abductive",
+    "mechanistic",
+    "maximum",
+    "compilation",
+    "rushing",
+    "hermes",
+    "synthesiser"
+   ],
+   "bart": [
+    "elaborating",
+    "webpage",
+    "wabokieshiek",
+    "rogues",
+    "prudente",
+    "paine",
+    "implicates",
+    "siddhu",
+    "billie",
+    "homer"
+   ],
+   "load": [
+    "tonnes",
+    "seidler",
+    "sweatshop",
+    "flammability",
+    "commemorations",
+    "recordholder",
+    "watchband",
+    "combatives",
+    "calyx",
+    "regionalised"
+   ]
+  },
+  "raw_G": {
+   "bomb": [
+    "dragonball",
+    "primed",
+    "yavuz",
+    "haussler",
+    "sticky",
+    "sbu",
+    "droughts",
+    "pneumatic",
+    "sathe",
+    "clacking"
+   ],
+   "shelter": [
+    "cholon",
+    "cooperatively",
+    "disboard",
+    "philanthropic",
+    "hispar",
+    "captors",
+    "caroling",
+    "kicky",
+    "precesses",
+    "krtel"
+   ],
+   "beats": [
+    "bubbly",
+    "jinshi",
+    "youngi",
+    "sampling",
+    "harmonizing",
+    "accrete",
+    "irizar",
+    "dilg",
+    "hrung",
+    "hypothalamic"
+   ],
+   "bart": [
+    "suggestive",
+    "goshute",
+    "kamadhenu",
+    "consid",
+    "inviting",
+    "rapeseed",
+    "koger",
+    "milhouse",
+    "congratulatory",
+    "mardie"
+   ],
+   "load": [
+    "fiendishly",
+    "agrigento",
+    "equip",
+    "mitte",
+    "ethnomusicology",
+    "nechung",
+    "outscoring",
+    "eifelian",
+    "markaz",
+    "dayel"
+   ]
+  }
+ },
+ "ce": {
+  "T_grid": [
+   0.75,
+   1.0,
+   2.0
+  ],
+  "fit_mean": [
+   10.365254304524763,
+   8.795745378992292,
+   7.560080410661359
+  ],
+  "T_star": 2.0,
+  "report_ce_T_star": 7.574142325950967,
+  "report_ce_T1": 8.953733457994735,
+  "unigram_report": 7.56450476185381,
+  "n_fit": 2000,
+  "n_report": 4000
+ },
+ "eval_seconds": 261.9147035999922,
+ "peak_rss_gib": 2.4522247314453125
+}

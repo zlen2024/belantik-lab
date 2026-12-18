@@ -1,0 +1,17 @@
+{
+  "gensim": "4.4.0",
+  "vector_size": 300,
+  "sg": 1,
+  "hs": 0,
+  "negative": 5,
+  "ns_exponent": 0.75,
+  "window": 5,
+  "shrink_windows": true,
+  "min_count": 5,
+  "sample": 0.001,
+  "alpha": 0.025,
+  "min_alpha": 0.0001,
+  "epochs": 5,
+  "seed": 17,
+  "workers": 6
+}

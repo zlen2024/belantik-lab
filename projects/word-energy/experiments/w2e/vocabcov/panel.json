@@ -1,0 +1,978 @@
+{
+ "panel": [
+  {
+   "anchor": "bomb",
+   "tertile": 0,
+   "gold": [
+    "bombard",
+    "dud",
+    "fail",
+    "flunk",
+    "turkey"
+   ],
+   "n_synsets": 5,
+   "fit_count": 32
+  },
+  {
+   "anchor": "shelter",
+   "tertile": 0,
+   "gold": [
+    "protection"
+   ],
+   "n_synsets": 7,
+   "fit_count": 20
+  },
+  {
+   "anchor": "beats",
+   "tertile": 0,
+   "gold": [
+    "beatniks"
+   ],
+   "n_synsets": 1,
+   "fit_count": 28
+  },
+  {
+   "anchor": "bart",
+   "tertile": 0,
+   "gold": [
+    "baronet"
+   ],
+   "n_synsets": 1,
+   "fit_count": 26
+  },
+  {
+   "anchor": "load",
+   "tertile": 0,
+   "gold": [
+    "adulterate",
+    "burden",
+    "cargo",
+    "charge",
+    "consignment",
+    "debase",
+    "dilute",
+    "encumbrance",
+    "freight",
+    "incumbrance",
+    "lade",
+    "laden",
+    "lading",
+    "loading",
+    "lode",
+    "onus",
+    "payload",
+    "shipment",
+    "stretch",
+    "warhead"
+   ],
+   "n_synsets": 14,
+   "fit_count": 26
+  },
+  {
+   "anchor": "reasoning",
+   "tertile": 0,
+   "gold": [
+    "intelligent",
+    "thinking"
+   ],
+   "n_synsets": 2,
+   "fit_count": 21
+  },
+  {
+   "anchor": "venom",
+   "tertile": 0,
+   "gold": [
+    "malice",
+    "maliciousness",
+    "spite",
+    "spitefulness"
+   ],
+   "n_synsets": 2,
+   "fit_count": 20
+  },
+  {
+   "anchor": "unnamed",
+   "tertile": 0,
+   "gold": [
+    "nameless",
+    "unidentified",
+    "unknown"
+   ],
+   "n_synsets": 1,
+   "fit_count": 32
+  },
+  {
+   "anchor": "shut",
+   "tertile": 0,
+   "gold": [
+    "close",
+    "closed",
+    "exclude",
+    "unopen"
+   ],
+   "n_synsets": 5,
+   "fit_count": 24
+  },
+  {
+   "anchor": "agree",
+   "tertile": 0,
+   "gold": [
+    "accord",
+    "check",
+    "concord",
+    "concur",
+    "consort",
+    "correspond",
+    "fit",
+    "gibe",
+    "harmonise",
+    "harmonize",
+    "hold",
+    "jibe",
+    "match",
+    "tally"
+   ],
+   "n_synsets": 7,
+   "fit_count": 31
+  },
+  {
+   "anchor": "wound",
+   "tertile": 0,
+   "gold": [
+    "bruise",
+    "hurt",
+    "injure",
+    "injury",
+    "lesion",
+    "offend",
+    "spite",
+    "wounding"
+   ],
+   "n_synsets": 7,
+   "fit_count": 22
+  },
+  {
+   "anchor": "touch",
+   "tertile": 0,
+   "gold": [
+    "adjoin",
+    "advert",
+    "affect",
+    "allude",
+    "concern",
+    "contact",
+    "disturb",
+    "equal",
+    "feeling",
+    "ghost",
+    "hint",
+    "impact",
+    "jot",
+    "match",
+    "meet",
+    "mite",
+    "partake",
+    "pertain",
+    "pinch",
+    "reach",
+    "refer",
+    "relate",
+    "rival",
+    "signature",
+    "soupcon",
+    "speck",
+    "spot",
+    "stir",
+    "tinct",
+    "tinge",
+    "tint",
+    "touching",
+    "trace"
+   ],
+   "n_synsets": 27,
+   "fit_count": 28
+  },
+  {
+   "anchor": "qualifying",
+   "tertile": 0,
+   "gold": [
+    "limiting",
+    "modification",
+    "pass",
+    "passing"
+   ],
+   "n_synsets": 2,
+   "fit_count": 26
+  },
+  {
+   "anchor": "amun",
+   "tertile": 0,
+   "gold": [
+    "amen",
+    "amon"
+   ],
+   "n_synsets": 1,
+   "fit_count": 22
+  },
+  {
+   "anchor": "equally",
+   "tertile": 0,
+   "gold": [
+    "as",
+    "evenly"
+   ],
+   "n_synsets": 2,
+   "fit_count": 20
+  },
+  {
+   "anchor": "fundamental",
+   "tertile": 0,
+   "gold": [
+    "cardinal",
+    "central",
+    "key",
+    "primal",
+    "profound",
+    "rudimentary",
+    "underlying"
+   ],
+   "n_synsets": 5,
+   "fit_count": 32
+  },
+  {
+   "anchor": "restore",
+   "tertile": 0,
+   "gold": [
+    "bushel",
+    "doctor",
+    "fix",
+    "mend",
+    "reconstruct",
+    "reestablish",
+    "regenerate",
+    "reinstate",
+    "rejuvenate",
+    "repair",
+    "restitute"
+   ],
+   "n_synsets": 5,
+   "fit_count": 24
+  },
+  {
+   "anchor": "completing",
+   "tertile": 0,
+   "gold": [
+    "complemental",
+    "complementary"
+   ],
+   "n_synsets": 1,
+   "fit_count": 36
+  },
+  {
+   "anchor": "advocate",
+   "tertile": 0,
+   "gold": [
+    "advocator",
+    "counsel",
+    "counsellor",
+    "counselor",
+    "exponent",
+    "pleader",
+    "preach",
+    "proponent",
+    "recommend",
+    "urge"
+   ],
+   "n_synsets": 4,
+   "fit_count": 21
+  },
+  {
+   "anchor": "gap",
+   "tertile": 0,
+   "gold": [
+    "breach",
+    "break",
+    "col",
+    "crack",
+    "disruption",
+    "interruption",
+    "opening",
+    "spread"
+   ],
+   "n_synsets": 7,
+   "fit_count": 35
+  },
+  {
+   "anchor": "split",
+   "tertile": 1,
+   "gold": [
+    "break",
+    "burst",
+    "cleave",
+    "disconnected",
+    "dissever",
+    "disunited",
+    "divide",
+    "fragmented",
+    "part",
+    "rent",
+    "rip",
+    "rive",
+    "schism",
+    "separate",
+    "snag",
+    "tear"
+   ],
+   "n_synsets": 18,
+   "fit_count": 52
+  },
+  {
+   "anchor": "formally",
+   "tertile": 1,
+   "gold": [
+    "officially"
+   ],
+   "n_synsets": 2,
+   "fit_count": 49
+  },
+  {
+   "anchor": "justice",
+   "tertile": 1,
+   "gold": [
+    "doj",
+    "judge",
+    "jurist",
+    "justness"
+   ],
+   "n_synsets": 4,
+   "fit_count": 82
+  },
+  {
+   "anchor": "mean",
+   "tertile": 1,
+   "gold": [
+    "average",
+    "base",
+    "bastardly",
+    "beggarly",
+    "entail",
+    "hateful",
+    "imply",
+    "intend",
+    "meanspirited",
+    "mingy",
+    "miserly",
+    "signify",
+    "think",
+    "tight"
+   ],
+   "n_synsets": 16,
+   "fit_count": 66
+  },
+  {
+   "anchor": "survive",
+   "tertile": 1,
+   "gold": [
+    "endure",
+    "exist",
+    "go",
+    "last",
+    "live",
+    "outlast",
+    "outlive",
+    "subsist"
+   ],
+   "n_synsets": 4,
+   "fit_count": 40
+  },
+  {
+   "anchor": "teaching",
+   "tertile": 1,
+   "gold": [
+    "commandment",
+    "didactics",
+    "education",
+    "instruction",
+    "pedagogy",
+    "precept"
+   ],
+   "n_synsets": 3,
+   "fit_count": 68
+  },
+  {
+   "anchor": "column",
+   "tertile": 1,
+   "gold": [
+    "editorial",
+    "pillar",
+    "tower"
+   ],
+   "n_synsets": 9,
+   "fit_count": 50
+  },
+  {
+   "anchor": "closest",
+   "tertile": 1,
+   "gold": [
+    "nearest",
+    "nighest"
+   ],
+   "n_synsets": 1,
+   "fit_count": 40
+  },
+  {
+   "anchor": "voyage",
+   "tertile": 1,
+   "gold": [
+    "navigate",
+    "sail"
+   ],
+   "n_synsets": 3,
+   "fit_count": 40
+  },
+  {
+   "anchor": "bone",
+   "tertile": 1,
+   "gold": [
+    "cram",
+    "debone",
+    "drum",
+    "ivory",
+    "os",
+    "pearl",
+    "swot"
+   ],
+   "n_synsets": 6,
+   "fit_count": 47
+  },
+  {
+   "anchor": "tie",
+   "tertile": 1,
+   "gold": [
+    "affiliation",
+    "association",
+    "attach",
+    "bind",
+    "bond",
+    "connect",
+    "crosstie",
+    "draw",
+    "link",
+    "linkup",
+    "marry",
+    "necktie",
+    "sleeper",
+    "splice",
+    "standoff",
+    "wed"
+   ],
+   "n_synsets": 18,
+   "fit_count": 56
+  },
+  {
+   "anchor": "retained",
+   "tertile": 1,
+   "gold": [
+    "maintained"
+   ],
+   "n_synsets": 1,
+   "fit_count": 46
+  },
+  {
+   "anchor": "driving",
+   "tertile": 1,
+   "gold": [
+    "drive",
+    "impulsive"
+   ],
+   "n_synsets": 4,
+   "fit_count": 48
+  },
+  {
+   "anchor": "programming",
+   "tertile": 1,
+   "gold": [
+    "programing",
+    "scheduling"
+   ],
+   "n_synsets": 2,
+   "fit_count": 42
+  },
+  {
+   "anchor": "count",
+   "tertile": 1,
+   "gold": [
+    "bet",
+    "calculate",
+    "consider",
+    "counting",
+    "depend",
+    "enumerate",
+    "enumeration",
+    "look",
+    "matter",
+    "number",
+    "numerate",
+    "numeration",
+    "reckon",
+    "reckoning",
+    "tally",
+    "weigh"
+   ],
+   "n_synsets": 12,
+   "fit_count": 53
+  },
+  {
+   "anchor": "wearing",
+   "tertile": 1,
+   "gold": [
+    "eroding",
+    "erosion",
+    "exhausting",
+    "tiring",
+    "wear",
+    "wearying"
+   ],
+   "n_synsets": 3,
+   "fit_count": 57
+  },
+  {
+   "anchor": "au",
+   "tertile": 1,
+   "gold": [
+    "gold"
+   ],
+   "n_synsets": 2,
+   "fit_count": 62
+  },
+  {
+   "anchor": "price",
+   "tertile": 1,
+   "gold": [
+    "cost",
+    "damage",
+    "terms",
+    "toll"
+   ],
+   "n_synsets": 9,
+   "fit_count": 46
+  },
+  {
+   "anchor": "nevertheless",
+   "tertile": 1,
+   "gold": [
+    "however",
+    "nonetheless",
+    "notwithstanding",
+    "still",
+    "withal",
+    "yet"
+   ],
+   "n_synsets": 1,
+   "fit_count": 57
+  },
+  {
+   "anchor": "box",
+   "tertile": 1,
+   "gold": [
+    "boxful",
+    "boxwood",
+    "corner",
+    "loge",
+    "package"
+   ],
+   "n_synsets": 13,
+   "fit_count": 82
+  },
+  {
+   "anchor": "saw",
+   "tertile": 2,
+   "gold": [
+    "adage",
+    "byword",
+    "proverb"
+   ],
+   "n_synsets": 4,
+   "fit_count": 217
+  },
+  {
+   "anchor": "break",
+   "tertile": 2,
+   "gold": [
+    "bankrupt",
+    "better",
+    "breach",
+    "breakage",
+    "breaking",
+    "breakout",
+    "bump",
+    "burst",
+    "bust",
+    "check",
+    "collapse",
+    "crack",
+    "damp",
+    "dampen",
+    "demote",
+    "develop",
+    "die",
+    "disclose",
+    "discontinue",
+    "discover",
+    "disruption",
+    "divulge",
+    "erupt",
+    "expose",
+    "fail",
+    "fault",
+    "faulting",
+    "founder",
+    "fracture",
+    "gaolbreak",
+    "gap",
+    "give",
+    "go",
+    "infract",
+    "intermission",
+    "intermit",
+    "interrupt",
+    "interruption",
+    "jailbreak",
+    "offend",
+    "part",
+    "pause",
+    "prisonbreak",
+    "recess",
+    "recrudesce",
+    "relegate",
+    "respite",
+    "reveal",
+    "rift",
+    "ruin",
+    "rupture",
+    "separate",
+    "severance",
+    "shift",
+    "smash",
+    "soften",
+    "split",
+    "stop",
+    "suspension",
+    "transgress",
+    "unwrap",
+    "violate",
+    "weaken",
+    "wear"
+   ],
+   "n_synsets": 75,
+   "fit_count": 102
+  },
+  {
+   "anchor": "declared",
+   "tertile": 2,
+   "gold": [
+    "stated"
+   ],
+   "n_synsets": 2,
+   "fit_count": 115
+  },
+  {
+   "anchor": "water",
+   "tertile": 2,
+   "gold": [
+    "irrigate",
+    "pee",
+    "piddle",
+    "piss",
+    "urine",
+    "weewee"
+   ],
+   "n_synsets": 10,
+   "fit_count": 519
+  },
+  {
+   "anchor": "bridge",
+   "tertile": 2,
+   "gold": [
+    "bridgework",
+    "nosepiece",
+    "span"
+   ],
+   "n_synsets": 12,
+   "fit_count": 129
+  },
+  {
+   "anchor": "musical",
+   "tertile": 2,
+   "gold": [
+    "melodic",
+    "melodious"
+   ],
+   "n_synsets": 5,
+   "fit_count": 149
+  },
+  {
+   "anchor": "goal",
+   "tertile": 2,
+   "gold": [
+    "destination",
+    "end",
+    "finish"
+   ],
+   "n_synsets": 4,
+   "fit_count": 270
+  },
+  {
+   "anchor": "passing",
+   "tertile": 2,
+   "gold": [
+    "casual",
+    "cursory",
+    "departure",
+    "ephemeral",
+    "exceedingly",
+    "exit",
+    "expiration",
+    "extremely",
+    "fugacious",
+    "going",
+    "loss",
+    "overtaking",
+    "pass",
+    "passage",
+    "perfunctory",
+    "qualifying",
+    "release",
+    "super",
+    "transient",
+    "transitory"
+   ],
+   "n_synsets": 12,
+   "fit_count": 91
+  },
+  {
+   "anchor": "union",
+   "tertile": 2,
+   "gold": [
+    "brotherhood",
+    "conglutination",
+    "conjugation",
+    "coupling",
+    "federal",
+    "join",
+    "jointure",
+    "marriage",
+    "mating",
+    "matrimony",
+    "north",
+    "pairing",
+    "sum",
+    "unification",
+    "uniting",
+    "wedlock"
+   ],
+   "n_synsets": 13,
+   "fit_count": 259
+  },
+  {
+   "anchor": "wind",
+   "tertile": 2,
+   "gold": [
+    "curve",
+    "fart",
+    "farting",
+    "flatus",
+    "hint",
+    "hoist",
+    "jazz",
+    "lead",
+    "lift",
+    "malarkey",
+    "malarky",
+    "meander",
+    "nose",
+    "nothingness",
+    "roll",
+    "scent",
+    "steer",
+    "thread",
+    "tip",
+    "twine",
+    "twist",
+    "wander",
+    "weave",
+    "winding",
+    "wrap",
+    "wreathe"
+   ],
+   "n_synsets": 15,
+   "fit_count": 99
+  },
+  {
+   "anchor": "process",
+   "tertile": 2,
+   "gold": [
+    "action",
+    "appendage",
+    "litigate",
+    "march",
+    "operation",
+    "outgrowth",
+    "procedure",
+    "serve",
+    "sue",
+    "summons",
+    "treat",
+    "work"
+   ],
+   "n_synsets": 13,
+   "fit_count": 200
+  },
+  {
+   "anchor": "like",
+   "tertile": 2,
+   "gold": [
+    "alike",
+    "care",
+    "comparable",
+    "corresponding",
+    "ilk",
+    "same",
+    "similar",
+    "wish"
+   ],
+   "n_synsets": 11,
+   "fit_count": 795
+  },
+  {
+   "anchor": "plot",
+   "tertile": 2,
+   "gold": [
+    "diagram",
+    "game",
+    "patch",
+    "plat"
+   ],
+   "n_synsets": 8,
+   "fit_count": 114
+  },
+  {
+   "anchor": "forest",
+   "tertile": 2,
+   "gold": [
+    "afforest",
+    "timber",
+    "timberland",
+    "wood",
+    "woodland",
+    "woods"
+   ],
+   "n_synsets": 3,
+   "fit_count": 220
+  },
+  {
+   "anchor": "great",
+   "tertile": 2,
+   "gold": [
+    "big",
+    "bully",
+    "capital",
+    "corking",
+    "cracking",
+    "dandy",
+    "enceinte",
+    "expectant",
+    "gravid",
+    "groovy",
+    "heavy",
+    "keen",
+    "large",
+    "majuscule",
+    "neat",
+    "nifty",
+    "outstanding",
+    "peachy",
+    "smashing",
+    "swell"
+   ],
+   "n_synsets": 7,
+   "fit_count": 443
+  },
+  {
+   "anchor": "xenon",
+   "tertile": 2,
+   "gold": [
+    "xe"
+   ],
+   "n_synsets": 1,
+   "fit_count": 204
+  },
+  {
+   "anchor": "x",
+   "tertile": 2,
+   "gold": [
+    "adam",
+    "cristal",
+    "decade",
+    "ecstasy",
+    "ex",
+    "go",
+    "ten",
+    "tenner",
+    "xtc"
+   ],
+   "n_synsets": 4,
+   "fit_count": 110
+  },
+  {
+   "anchor": "information",
+   "tertile": 2,
+   "gold": [
+    "data",
+    "entropy",
+    "info"
+   ],
+   "n_synsets": 5,
+   "fit_count": 142
+  },
+  {
+   "anchor": "pennsylvania",
+   "tertile": 2,
+   "gold": [
+    "pa",
+    "penn"
+   ],
+   "n_synsets": 3,
+   "fit_count": 115
+  },
+  {
+   "anchor": "enemy",
+   "tertile": 2,
+   "gold": [
+    "foe",
+    "foeman",
+    "opposition"
+   ],
+   "n_synsets": 4,
+   "fit_count": 94
+  }
+ ],
+ "stats": {
+  "pool_size": 3260,
+  "tertile_sizes": [
+   1086,
+   1087,
+   1087
+  ],
+  "panel_size": 60,
+  "salt": "w2e-vocabcov-2026|",
+  "anchor_min_count": 20,
+  "demo_excluded": [
+   "bank",
+   "rock",
+   "spring",
+   "music"
+  ]
+ },
+ "wn_sha256": "658b1ba191f5f98c2e9bae3e25c186013158f30ef779f191d2a44e5d25046dc8"
+}

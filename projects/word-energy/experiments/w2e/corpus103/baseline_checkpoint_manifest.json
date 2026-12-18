@@ -1,0 +1,35 @@
+{
+  "format": "w2e-baseline-checkpoints-v1",
+  "date": "2026-12-18",
+  "seed": 17,
+  "selector_mrr10": 0.12115079365079365,
+  "j0_mrr10": 0.120760582,
+  "word2vec_mrr10": 0.1815674603,
+  "files": [
+    {
+      "path": "runs/selector_128_s17_295ca5d31b73/fields.npz",
+      "bytes": 165003262,
+      "sha256": "1a2572a94c0c46dcfbf5b4ec260298e0ffe0d467f4d87457ee3b7c65110fefb5"
+    },
+    {
+      "path": "j0_128_s17_295ca5d31b73/fields.npz",
+      "bytes": 76803270,
+      "sha256": "6f6c0cc787915a74ea47a7dde9909c86c271b234b96f9abe04afb404f40f7c4f"
+    },
+    {
+      "path": "word2vec300_standard/word2vec300.npz",
+      "bytes": 210246414,
+      "sha256": "fcbd3a6d8dee4930cf3dbf77b3661f336d31c80f78fa7affda44a146326a5b3d"
+    },
+    {
+      "path": "vocab150k.json",
+      "bytes": 1726064,
+      "sha256": "fdd9b9c385aee947949b445175631c6ee063b10abaf11d755a249f4ec60ca8d9"
+    },
+    {
+      "path": "w2e_scale_train.npz",
+      "bytes": 128780857,
+      "sha256": "295ca5d31b739e9c780ef356deef21c478ed50faf8817c17cf8051ee0c3cfee3"
+    }
+  ]
+}

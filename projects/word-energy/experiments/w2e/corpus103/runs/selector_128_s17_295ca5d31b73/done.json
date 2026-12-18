@@ -1,0 +1,43 @@
+{
+  "arm": "selector_128_signed",
+  "seed": 17,
+  "data_sha256": "295ca5d31b739e9c780ef356deef21c478ed50faf8817c17cf8051ee0c3cfee3",
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1",
+  "history": [
+    {
+      "epoch": 1,
+      "pairs": 13930496,
+      "loss": 2.4952199835526314,
+      "seconds": 38.440387359
+    },
+    {
+      "epoch": 2,
+      "pairs": 13932544,
+      "loss": 2.4204484120057326,
+      "seconds": 38.20507786400001
+    },
+    {
+      "epoch": 3,
+      "pairs": 13928448,
+      "loss": 2.3871411947691517,
+      "seconds": 38.67484077
+    },
+    {
+      "epoch": 4,
+      "pairs": 13928448,
+      "loss": 2.3628586616398324,
+      "seconds": 38.493078148999984
+    },
+    {
+      "epoch": 5,
+      "pairs": 13924352,
+      "loss": 2.344261190754155,
+      "seconds": 38.037440011
+    }
+  ],
+  "checks": {
+    "zero_coupling_error": 1.1102230246251565e-15,
+    "nonzero_enumeration_error": 6.439293542825908e-15
+  }
+}

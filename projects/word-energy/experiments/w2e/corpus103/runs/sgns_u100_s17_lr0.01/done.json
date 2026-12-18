@@ -1,0 +1,165 @@
+{
+ "arm": "sgns_u100",
+ "seed": 17,
+ "lr": 0.01,
+ "train_seconds_this_session": 547.400289659,
+ "final_train_loss": 2.714429779763315,
+ "readouts": {
+  "cosine_U": {
+   "MRR10": 0.008333333333333333,
+   "Hit10": 0.016666666666666666,
+   "Recall10": 0.0020833333333333333
+  },
+  "raw_G": {
+   "MRR10": 0.0,
+   "Hit10": 0.0,
+   "Recall10": 0.0
+  }
+ },
+ "top10_first5": {
+  "cosine_U": {
+   "bomb": [
+    "infraction",
+    "barrage",
+    "vans",
+    "compuserve",
+    "armour",
+    "ripping",
+    "evidenced",
+    "saboteur",
+    "rightists",
+    "cornfields"
+   ],
+   "shelter": [
+    "birnbeck",
+    "grong",
+    "montcalm",
+    "bury",
+    "converge",
+    "fields",
+    "iguodala",
+    "enlarge",
+    "hives",
+    "bearded"
+   ],
+   "beats": [
+    "melodic",
+    "micrograms",
+    "playboy",
+    "webkit",
+    "tempo",
+    "malata",
+    "plethora",
+    "dorada",
+    "claps",
+    "sanguine"
+   ],
+   "bart": [
+    "benzema",
+    "cotesworth",
+    "chomedey",
+    "participant",
+    "vain",
+    "firstpost",
+    "walter",
+    "pallbearers",
+    "bunched",
+    "resume"
+   ],
+   "load": [
+    "areolate",
+    "hannover",
+    "balcony",
+    "dibella",
+    "pentagon",
+    "blanketing",
+    "flux",
+    "rolex",
+    "lyre",
+    "turrets"
+   ]
+  },
+  "raw_G": {
+   "bomb": [
+    "sniffing",
+    "abacab",
+    "voi",
+    "winched",
+    "desbarats",
+    "recombinational",
+    "angular",
+    "pneumatic",
+    "neutrons",
+    "crocuta"
+   ],
+   "shelter": [
+    "cholon",
+    "taluks",
+    "unsent",
+    "unsold",
+    "mcdormand",
+    "georgist",
+    "sloppily",
+    "hopelessly",
+    "oana",
+    "curran"
+   ],
+   "beats": [
+    "defecation",
+    "bubbly",
+    "haywald",
+    "bungle",
+    "vu",
+    "deuterostome",
+    "chicanes",
+    "slashdot",
+    "zenithal",
+    "kurupt"
+   ],
+   "bart": [
+    "bellefleur",
+    "invested",
+    "fsn",
+    "maxtone",
+    "fitzrovia",
+    "gourmont",
+    "pinson",
+    "gac",
+    "humidified",
+    "deorbiting"
+   ],
+   "load": [
+    "conocophillips",
+    "fronde",
+    "heureuse",
+    "pira",
+    "haddrel",
+    "quikscat",
+    "ucc",
+    "cautus",
+    "makarova",
+    "zenithal"
+   ]
+  }
+ },
+ "ce": {
+  "T_grid": [
+   0.75,
+   1.0,
+   2.0
+  ],
+  "fit_mean": [
+   10.40795293302813,
+   8.813771081300617,
+   7.559588304196504
+  ],
+  "T_star": 2.0,
+  "report_ce_T_star": 7.58082119094836,
+  "report_ce_T1": 8.990689097725662,
+  "unigram_report": 7.56450476185381,
+  "n_fit": 2000,
+  "n_report": 4000
+ },
+ "eval_seconds": 222.5974224000238,
+ "peak_rss_gib": 2.450977325439453
+}

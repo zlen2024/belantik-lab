@@ -1,0 +1,1460 @@
+{
+ "stats": {
+  "swords_sha256": "bc3570786455a05f11fcb4fc7f54e117642d5fb5e98f19355028c5c7ee00c954",
+  "anchors_with_gold": 261,
+  "in_vocab_anchors": 139,
+  "eligible_anchors": 111,
+  "tertile_sizes_eligible": [
+   37,
+   37,
+   37
+  ],
+  "panel_size": 60,
+  "gold_orig_total": 1095,
+  "gold_in_vocab_total": 284,
+  "gold_coverage_orig": 0.2593607305936073,
+  "panel_gold_coverage_orig": 0.2896825396825397,
+  "demo_excluded": [
+   "bank",
+   "rock",
+   "spring",
+   "music"
+  ],
+  "salt": "w2e-r0-2026|",
+  "clusters": 39
+ },
+ "panel": [
+  {
+   "anchor": "say",
+   "tertile": 0,
+   "gold_orig": [
+    "add",
+    "affirm",
+    "allege",
+    "announce",
+    "answer",
+    "assert",
+    "claim",
+    "comment",
+    "communicate",
+    "convey",
+    "declare",
+    "disclose",
+    "divulge",
+    "express",
+    "imply",
+    "insist",
+    "make known",
+    "mention",
+    "note",
+    "opine",
+    "proclaim",
+    "pronounce",
+    "put forth",
+    "put into words",
+    "remark",
+    "remark that",
+    "report",
+    "respond",
+    "reveal",
+    "speak",
+    "state",
+    "state that",
+    "suggest",
+    "tell",
+    "utter",
+    "verbalize",
+    "voice",
+    "write"
+   ],
+   "gold_in_vocab": [
+    "claim",
+    "report",
+    "state",
+    "voice",
+    "write"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 12,
+   "polysemous": true
+  },
+  {
+   "anchor": "certain",
+   "tertile": 0,
+   "gold_orig": [
+    "assured",
+    "confident",
+    "convinced",
+    "definite",
+    "guaranteed",
+    "positive",
+    "sure",
+    "undoubtable",
+    "undoubtful",
+    "undoubting"
+   ],
+   "gold_in_vocab": [
+    "positive"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "fight",
+   "tertile": 0,
+   "gold_orig": [
+    "battle",
+    "scuffle",
+    "spar",
+    "struggle",
+    "take on",
+    "wrangle",
+    "wrestle"
+   ],
+   "gold_in_vocab": [
+    "battle"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "master",
+   "tertile": 0,
+   "gold_orig": [
+    "genius",
+    "great",
+    "main",
+    "major",
+    "professional"
+   ],
+   "gold_in_vocab": [
+    "great",
+    "main",
+    "major",
+    "professional"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "want",
+   "tertile": 0,
+   "gold_orig": [
+    "desire",
+    "feel a need",
+    "have an urge for",
+    "long",
+    "need",
+    "wish",
+    "yearn"
+   ],
+   "gold_in_vocab": [
+    "long",
+    "need"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "here",
+   "tertile": 0,
+   "gold_orig": [
+    "in this place",
+    "on this spot",
+    "on-thespot",
+    "there",
+    "to this place"
+   ],
+   "gold_in_vocab": [
+    "there"
+   ],
+   "pos": [
+    "ADV"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "call",
+   "tertile": 0,
+   "gold_orig": [
+    "contact",
+    "describe as",
+    "dial",
+    "get",
+    "name",
+    "order",
+    "phone",
+    "rally",
+    "ring",
+    "ring up",
+    "send",
+    "set",
+    "sic",
+    "summon",
+    "telephone"
+   ],
+   "gold_in_vocab": [
+    "get",
+    "name",
+    "order",
+    "ring",
+    "set"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "health",
+   "tertile": 0,
+   "gold_orig": [
+    "fitness",
+    "healthfulness",
+    "healthiness",
+    "medical",
+    "personal"
+   ],
+   "gold_in_vocab": [
+    "medical",
+    "personal"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "cathedral",
+   "tertile": 0,
+   "gold_orig": [
+    "basilica",
+    "chapel",
+    "church",
+    "holy place",
+    "house of god",
+    "house of prayer",
+    "house of worship",
+    "large church",
+    "place of worship",
+    "sanctuary",
+    "temple"
+   ],
+   "gold_in_vocab": [
+    "chapel",
+    "church",
+    "temple"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "girl",
+   "tertile": 0,
+   "gold_orig": [
+    "adolescent",
+    "damsel",
+    "female",
+    "gal",
+    "lady",
+    "lassie",
+    "schoolgirl",
+    "woman",
+    "young female person",
+    "young lady",
+    "young woman"
+   ],
+   "gold_in_vocab": [
+    "female",
+    "lady",
+    "woman"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "break",
+   "tertile": 0,
+   "gold_orig": [
+    "cracked",
+    "damage",
+    "fracture",
+    "fractured",
+    "shatter",
+    "smash",
+    "snapped"
+   ],
+   "gold_in_vocab": [
+    "damage"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "need",
+   "tertile": 0,
+   "gold_orig": [
+    "be in need of",
+    "desire",
+    "feel the necessity for",
+    "have",
+    "have use for",
+    "necessitate",
+    "ought",
+    "require",
+    "want",
+    "wish"
+   ],
+   "gold_in_vocab": [
+    "have",
+    "want"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "committee",
+   "tertile": 0,
+   "gold_orig": [
+    "board",
+    "commission",
+    "council",
+    "group",
+    "panel",
+    "representatives"
+   ],
+   "gold_in_vocab": [
+    "board",
+    "commission",
+    "council",
+    "group"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "write",
+   "tertile": 0,
+   "gold_orig": [
+    "be a writer",
+    "contribute",
+    "produce content",
+    "report"
+   ],
+   "gold_in_vocab": [
+    "report"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "current",
+   "tertile": 0,
+   "gold_orig": [
+    "ongoing",
+    "present",
+    "present-day",
+    "recent"
+   ],
+   "gold_in_vocab": [
+    "present",
+    "recent"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "begin",
+   "tertile": 0,
+   "gold_orig": [
+    "commence",
+    "start"
+   ],
+   "gold_in_vocab": [
+    "start"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "know",
+   "tertile": 0,
+   "gold_orig": [
+    "be acquaint with",
+    "be acquainted",
+    "be acquainted with",
+    "be aware of",
+    "be familiar with",
+    "be sure",
+    "can say",
+    "can tell",
+    "comprehend",
+    "feel certain",
+    "have",
+    "have certainty",
+    "have familiarity",
+    "have knowledge of",
+    "hear",
+    "identify",
+    "know for sure",
+    "learn",
+    "recognize",
+    "understand"
+   ],
+   "gold_in_vocab": [
+    "have"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 6,
+   "polysemous": true
+  },
+  {
+   "anchor": "reach",
+   "tertile": 0,
+   "gold_orig": [
+    "approach",
+    "catch up to",
+    "get in touch",
+    "get to",
+    "make contact with",
+    "meet"
+   ],
+   "gold_in_vocab": [
+    "approach",
+    "meet"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "stand",
+   "tertile": 0,
+   "gold_orig": [
+    "arise",
+    "booth",
+    "get up",
+    "jump up",
+    "kiosk",
+    "rise",
+    "stall",
+    "table"
+   ],
+   "gold_in_vocab": [
+    "rise"
+   ],
+   "pos": [
+    "NOUN",
+    "VERB"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "flow",
+   "tertile": 0,
+   "gold_orig": [
+    "movement",
+    "stream",
+    "transfer",
+    "transmission",
+    "transportation"
+   ],
+   "gold_in_vocab": [
+    "movement",
+    "transfer"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "big",
+   "tertile": 1,
+   "gold_orig": [
+    "a whale of a",
+    "big-time",
+    "colossal",
+    "considerable",
+    "enormous",
+    "extensive",
+    "gigantic",
+    "great",
+    "hefty",
+    "huge",
+    "humongous",
+    "immense",
+    "important",
+    "important big",
+    "influential",
+    "large",
+    "large, great ample,",
+    "major",
+    "massive",
+    "most massive",
+    "powerful",
+    "prominent",
+    "significant",
+    "sizable",
+    "substantial",
+    "tremendous",
+    "vast",
+    "voluminous",
+    "whopping"
+   ],
+   "gold_in_vocab": [
+    "extensive",
+    "great",
+    "important",
+    "large",
+    "major",
+    "powerful",
+    "prominent",
+    "significant"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "street",
+   "tertile": 1,
+   "gold_orig": [
+    "avenue",
+    "block",
+    "boulevard",
+    "parkway",
+    "road",
+    "route"
+   ],
+   "gold_in_vocab": [
+    "avenue",
+    "road",
+    "route"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "total",
+   "tertile": 1,
+   "gold_orig": [
+    "amount",
+    "balance",
+    "cost",
+    "figure",
+    "gross",
+    "price",
+    "sum",
+    "sum total"
+   ],
+   "gold_in_vocab": [
+    "amount",
+    "cost",
+    "figure"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "person",
+   "tertile": 1,
+   "gold_orig": [
+    "character",
+    "fellow",
+    "guy",
+    "human",
+    "human being",
+    "individual",
+    "man",
+    "mortal",
+    "somebody",
+    "specimen"
+   ],
+   "gold_in_vocab": [
+    "character",
+    "human",
+    "individual",
+    "man"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "front",
+   "tertile": 1,
+   "gold_orig": [
+    "ahead"
+   ],
+   "gold_in_vocab": [
+    "ahead"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "go",
+   "tertile": 1,
+   "gold_orig": [
+    "abide",
+    "act",
+    "carry on",
+    "drive",
+    "head",
+    "proceed",
+    "push on",
+    "slip away",
+    "take off"
+   ],
+   "gold_in_vocab": [
+    "act",
+    "drive",
+    "head"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "close",
+   "tertile": 1,
+   "gold_orig": [
+    "fasten",
+    "put a lid on",
+    "seal",
+    "secure",
+    "shut",
+    "slam"
+   ],
+   "gold_in_vocab": [
+    "slam"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "order",
+   "tertile": 1,
+   "gold_orig": [
+    "demand",
+    "request"
+   ],
+   "gold_in_vocab": [
+    "request"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "award",
+   "tertile": 1,
+   "gold_orig": [
+    "allocate",
+    "bestow",
+    "endow",
+    "gifted",
+    "give",
+    "hand out",
+    "present"
+   ],
+   "gold_in_vocab": [
+    "give",
+    "present"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "enough",
+   "tertile": 1,
+   "gold_orig": [
+    "all you need",
+    "enough already",
+    "it",
+    "plenty"
+   ],
+   "gold_in_vocab": [
+    "it"
+   ],
+   "pos": [
+    "ADV"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "get",
+   "tertile": 1,
+   "gold_orig": [
+    "acquire",
+    "attain",
+    "be",
+    "be given",
+    "become",
+    "come into possession of",
+    "gain",
+    "gather",
+    "get hands on",
+    "have",
+    "obtain",
+    "procure",
+    "receive",
+    "recieve",
+    "secure"
+   ],
+   "gold_in_vocab": [
+    "be",
+    "become",
+    "have"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 5,
+   "polysemous": true
+  },
+  {
+   "anchor": "give",
+   "tertile": 1,
+   "gold_orig": [
+    "award",
+    "bequeath",
+    "bestow",
+    "bestow upon",
+    "contribute, supply, transfer",
+    "deliver",
+    "dish out",
+    "endow",
+    "entrust",
+    "extend",
+    "gift",
+    "grant",
+    "hand",
+    "hand over",
+    "issue",
+    "offer",
+    "present",
+    "provide",
+    "shell out"
+   ],
+   "gold_in_vocab": [
+    "award",
+    "hand",
+    "issue",
+    "offer",
+    "present",
+    "provide"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "damage",
+   "tertile": 1,
+   "gold_orig": [
+    "destruction",
+    "devastation",
+    "disturbance",
+    "harm",
+    "impact",
+    "loss",
+    "ruin",
+    "ruining",
+    "wrecking"
+   ],
+   "gold_in_vocab": [
+    "impact",
+    "loss"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "business",
+   "tertile": 1,
+   "gold_orig": [
+    "affair",
+    "biz",
+    "craft",
+    "endeavor",
+    "enterprise",
+    "field",
+    "free enterprise",
+    "industry",
+    "institution",
+    "job",
+    "matter",
+    "operation",
+    "pursuit",
+    "subject",
+    "trade",
+    "venture"
+   ],
+   "gold_in_vocab": [
+    "field",
+    "industry",
+    "job",
+    "matter",
+    "operation",
+    "subject",
+    "trade"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "list",
+   "tertile": 1,
+   "gold_orig": [
+    "archive",
+    "catalog",
+    "catalogue",
+    "checklist",
+    "index",
+    "listing",
+    "menu",
+    "record"
+   ],
+   "gold_in_vocab": [
+    "record"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "deal",
+   "tertile": 1,
+   "gold_orig": [
+    "agreement",
+    "arrangement",
+    "contract",
+    "do business",
+    "interact",
+    "negotiate",
+    "work out deal"
+   ],
+   "gold_in_vocab": [
+    "agreement",
+    "contract"
+   ],
+   "pos": [
+    "NOUN",
+    "VERB"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "help",
+   "tertile": 1,
+   "gold_orig": [
+    "aid",
+    "assist",
+    "rescue",
+    "support"
+   ],
+   "gold_in_vocab": [
+    "aid",
+    "support"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "interest",
+   "tertile": 1,
+   "gold_orig": [
+    "attention",
+    "attraction",
+    "awareness",
+    "curiosity",
+    "enthusiasm",
+    "interestedness",
+    "notice"
+   ],
+   "gold_in_vocab": [
+    "attention"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "office",
+   "tertile": 1,
+   "gold_orig": [
+    "agency",
+    "bureau",
+    "department",
+    "facility",
+    "place of business",
+    "workplace"
+   ],
+   "gold_in_vocab": [
+    "department"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "forward",
+   "tertile": 1,
+   "gold_orig": [
+    "ahead",
+    "along",
+    "forth",
+    "onward"
+   ],
+   "gold_in_vocab": [
+    "ahead",
+    "along"
+   ],
+   "pos": [
+    "ADV"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "back",
+   "tertile": 2,
+   "gold_orig": [
+    "back end",
+    "backside",
+    "rear"
+   ],
+   "gold_in_vocab": [
+    "rear"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "run",
+   "tertile": 2,
+   "gold_orig": [
+    "bolt",
+    "dart",
+    "dash",
+    "hurry",
+    "maneuver",
+    "move rapidly",
+    "race",
+    "scamper",
+    "scramble",
+    "scurry",
+    "sprint"
+   ],
+   "gold_in_vocab": [
+    "race"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "even",
+   "tertile": 2,
+   "gold_orig": [
+    "actually",
+    "in spite of",
+    "really"
+   ],
+   "gold_in_vocab": [
+    "actually",
+    "really"
+   ],
+   "pos": [
+    "ADV"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "island",
+   "tertile": 2,
+   "gold_orig": [
+    "isle",
+    "territory"
+   ],
+   "gold_in_vocab": [
+    "territory"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "state",
+   "tertile": 2,
+   "gold_orig": [
+    "government",
+    "state level",
+    "statewide",
+    "us state"
+   ],
+   "gold_in_vocab": [
+    "government"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "take",
+   "tertile": 2,
+   "gold_orig": [
+    "bring",
+    "guide",
+    "lead",
+    "move"
+   ],
+   "gold_in_vocab": [
+    "bring",
+    "guide",
+    "lead",
+    "move"
+   ],
+   "pos": [
+    "VERB"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "day",
+   "tertile": 2,
+   "gold_orig": [
+    "date"
+   ],
+   "gold_in_vocab": [
+    "date"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "little",
+   "tertile": 2,
+   "gold_orig": [
+    "bit",
+    "bit of",
+    "dash",
+    "fragment",
+    "short",
+    "small amount",
+    "tad bit",
+    "trace",
+    "wee"
+   ],
+   "gold_in_vocab": [
+    "short"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "last",
+   "tertile": 2,
+   "gold_orig": [
+    "previous",
+    "the previous"
+   ],
+   "gold_in_vocab": [
+    "previous"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "very",
+   "tertile": 2,
+   "gold_orig": [
+    "absolutely",
+    "awfully",
+    "certainly",
+    "considerably",
+    "deeply",
+    "emphatically",
+    "especially",
+    "exceedingly",
+    "extensively",
+    "extra",
+    "extraordinarily",
+    "extremely",
+    "greatly",
+    "highly",
+    "incredibly",
+    "much, really",
+    "particularly",
+    "pretty",
+    "profoundly",
+    "quite",
+    "rather",
+    "really",
+    "remarkably",
+    "so",
+    "terribly",
+    "to a high degree",
+    "too",
+    "truly",
+    "wonderfully"
+   ],
+   "gold_in_vocab": [
+    "especially",
+    "highly",
+    "particularly",
+    "rather",
+    "really",
+    "so",
+    "too"
+   ],
+   "pos": [
+    "ADV"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "man",
+   "tertile": 2,
+   "gold_orig": [
+    "bud",
+    "buddy",
+    "friend",
+    "gentleman",
+    "guy",
+    "male",
+    "male human",
+    "mr.",
+    "pal",
+    "people",
+    "personnel",
+    "sir"
+   ],
+   "gold_in_vocab": [
+    "friend",
+    "male",
+    "people",
+    "sir"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  },
+  {
+   "anchor": "high",
+   "tertile": 2,
+   "gold_orig": [
+    "big",
+    "elevated",
+    "great",
+    "huge",
+    "leading",
+    "powerful",
+    "soaring",
+    "strong",
+    "superior"
+   ],
+   "gold_in_vocab": [
+    "big",
+    "great",
+    "leading",
+    "powerful",
+    "strong"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "church",
+   "tertile": 2,
+   "gold_orig": [
+    "cathedral",
+    "chapel",
+    "house of god",
+    "house of worship",
+    "lords house",
+    "parish",
+    "religious institution",
+    "sanctuary",
+    "temple"
+   ],
+   "gold_in_vocab": [
+    "cathedral",
+    "chapel",
+    "temple"
+   ],
+   "pos": [
+    "NOUN"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "long",
+   "tertile": 2,
+   "gold_orig": [
+    "distant",
+    "extensive",
+    "far",
+    "lengthy",
+    "longish"
+   ],
+   "gold_in_vocab": [
+    "extensive",
+    "far"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "next",
+   "tertile": 2,
+   "gold_orig": [
+    "coming",
+    "follow",
+    "following",
+    "forthcoming",
+    "subsequent",
+    "succeeding",
+    "upcoming"
+   ],
+   "gold_in_vocab": [
+    "coming",
+    "follow",
+    "following",
+    "subsequent"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 3,
+   "polysemous": true
+  },
+  {
+   "anchor": "much",
+   "tertile": 2,
+   "gold_orig": [
+    "so"
+   ],
+   "gold_in_vocab": [
+    "so"
+   ],
+   "pos": [
+    "ADV"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "first",
+   "tertile": 2,
+   "gold_orig": [
+    "initial",
+    "introductory",
+    "original"
+   ],
+   "gold_in_vocab": [
+    "initial",
+    "original"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "new",
+   "tertile": 2,
+   "gold_orig": [
+    "brand new",
+    "brand-new",
+    "cuttingedge",
+    "fresh",
+    "just develop",
+    "modernized",
+    "recent",
+    "untouched",
+    "untried",
+    "up-to-date"
+   ],
+   "gold_in_vocab": [
+    "recent"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "more",
+   "tertile": 2,
+   "gold_orig": [
+    "exceeding",
+    "greater",
+    "higher",
+    "larger"
+   ],
+   "gold_in_vocab": [
+    "greater",
+    "higher",
+    "larger"
+   ],
+   "pos": [
+    "ADJ"
+   ],
+   "contexts": 1,
+   "polysemous": false
+  },
+  {
+   "anchor": "then",
+   "tertile": 2,
+   "gold_orig": [
+    "afterwards",
+    "and",
+    "at that instant",
+    "at that moment",
+    "at that point",
+    "at that time",
+    "consequently",
+    "from there on",
+    "later",
+    "next",
+    "soon after",
+    "suddenly",
+    "thereupon"
+   ],
+   "gold_in_vocab": [
+    "and",
+    "later",
+    "next"
+   ],
+   "pos": [
+    "ADV"
+   ],
+   "contexts": 2,
+   "polysemous": true
+  }
+ ]
+}

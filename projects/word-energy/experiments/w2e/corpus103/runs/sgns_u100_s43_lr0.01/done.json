@@ -1,0 +1,165 @@
+{
+ "arm": "sgns_u100",
+ "seed": 43,
+ "lr": 0.01,
+ "train_seconds_this_session": 329.731187111,
+ "final_train_loss": 2.7130753185352723,
+ "readouts": {
+  "cosine_U": {
+   "MRR10": 0.0016666666666666668,
+   "Hit10": 0.016666666666666666,
+   "Recall10": 0.00028735632183908046
+  },
+  "raw_G": {
+   "MRR10": 0.0018518518518518517,
+   "Hit10": 0.016666666666666666,
+   "Recall10": 0.0018518518518518517
+  }
+ },
+ "top10_first5": {
+  "cosine_U": {
+   "bomb": [
+    "haberdashery",
+    "burhanpur",
+    "troodon",
+    "accelerates",
+    "demiurge",
+    "withstands",
+    "cscl",
+    "distortions",
+    "quotations",
+    "renesmee"
+   ],
+   "shelter": [
+    "mothball",
+    "gudbrandsdal",
+    "hmm",
+    "whereupon",
+    "lath",
+    "abbado",
+    "agronomist",
+    "audio",
+    "riggi",
+    "pulliam"
+   ],
+   "beats": [
+    "zinke",
+    "ruggieri",
+    "rolling",
+    "mc",
+    "piranhas",
+    "matsalu",
+    "earthly",
+    "ster",
+    "legsweep",
+    "mesko"
+   ],
+   "bart": [
+    "nuttall",
+    "fails",
+    "transpired",
+    "hetherington",
+    "blastia",
+    "reiner",
+    "suman",
+    "bha",
+    "wonderfully",
+    "rikku"
+   ],
+   "load": [
+    "yd",
+    "hairier",
+    "superstructure",
+    "octagonal",
+    "muzzle",
+    "wiggin",
+    "casemates",
+    "bruising",
+    "torpedo",
+    "masovia"
+   ]
+  },
+  "raw_G": {
+   "bomb": [
+    "sniffing",
+    "winched",
+    "sbu",
+    "trachytic",
+    "fatayer",
+    "clovio",
+    "inla",
+    "nasaf",
+    "politicising",
+    "gironde"
+   ],
+   "shelter": [
+    "corda",
+    "tlingit",
+    "hogarth",
+    "defrauded",
+    "hirasaki",
+    "nowra",
+    "cholon",
+    "wickede",
+    "welson",
+    "chanhassen"
+   ],
+   "beats": [
+    "defecation",
+    "bubbly",
+    "costanoans",
+    "interrogates",
+    "rosehill",
+    "hickories",
+    "bio",
+    "enterococcus",
+    "waikiki",
+    "haack"
+   ],
+   "bart": [
+    "kalman",
+    "antestor",
+    "spirito",
+    "ncpac",
+    "unimplemented",
+    "disgracefully",
+    "athelstan",
+    "issac",
+    "gents",
+    "fca"
+   ],
+   "load": [
+    "equip",
+    "eirene",
+    "ypf",
+    "rodenticide",
+    "vajrayogini",
+    "moltke",
+    "shenstone",
+    "donaueschingen",
+    "cancun",
+    "lengthened"
+   ]
+  }
+ },
+ "ce": {
+  "T_grid": [
+   0.75,
+   1.0,
+   2.0
+  ],
+  "fit_mean": [
+   10.335589511484311,
+   8.785321152789235,
+   7.55516027646273
+  ],
+  "T_star": 2.0,
+  "report_ce_T_star": 7.601065625871211,
+  "report_ce_T1": 9.001444188342436,
+  "unigram_report": 7.56450476185381,
+  "n_fit": 2000,
+  "n_report": 4000
+ },
+ "eval_seconds": 672.2625063000014,
+ "peak_rss_gib": 2.1937217712402344
+}

@@ -1,0 +1,11 @@
+{
+ "V": 150000,
+ "n_articles": 27859,
+ "n_dev_articles": 311,
+ "n_tokens_incl_sep": 82952164,
+ "in_vocab_frac": 0.9730607269027967,
+ "vocab_sha256": "8f530d0a84373cc6b6708a6d018a5e63925d53c45d2e4334aa3f744b356a7436",
+ "dev_rule": "sha256('w2e-103-dev|'+title) % 100 == 0",
+ "kept_titles_sha256": "8c9014579337ac96d499bede2c05bcd209b1afcb39e4b02733c233704c29cf4c",
+ "note": "vocab chosen from counts incl. dev articles (small leak of frequency only)"
+}
