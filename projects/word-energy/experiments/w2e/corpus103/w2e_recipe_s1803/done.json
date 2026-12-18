@@ -1,0 +1,24 @@
+{
+  "pairs": 4194304,
+  "pool_pairs": 13932544,
+  "seed": 1803,
+  "spread_seed": 1806,
+  "batch": 2048,
+  "rate": 0.02,
+  "arms": {
+    "prefix": {
+      "loss": 2.3420372611144558,
+      "seconds": 10.040718681000001,
+      "unique_centers": 94007,
+      "unique_positive_targets": 94585,
+      "prefix_first_sha256": "5a9a76a72a140c2ded9f9f36904fd9c1070051406ae208916a7284a5e771ed4a"
+    },
+    "spread": {
+      "loss": 2.3422625857638195,
+      "seconds": 8.393848634999998,
+      "unique_centers": 104676,
+      "unique_positive_targets": 104873,
+      "prefix_first_sha256": "faf73e7321859d8b19f9417dbc4a7780383ba63ca0a956854a1c09e57e3362e0"
+    }
+  }
+}

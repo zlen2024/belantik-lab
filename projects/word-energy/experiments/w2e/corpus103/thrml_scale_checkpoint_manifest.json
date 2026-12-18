@@ -1,0 +1,27 @@
+{
+  "format": "word2energy-thrml-scale-checkpoints-v1",
+  "source_checkpoint_sha256": "1a2572a94c0c46dcfbf5b4ec260298e0ffe0d467f4d87457ee3b7c65110fefb5",
+  "modal_volume": "word2energy-wt103-scale",
+  "files": [
+    {
+      "file": "thrml_rb_s1803_u2048/hybrid.npz",
+      "bytes": 165009978,
+      "sha256": "5624e29135064d947ec3d8520ea91cc1263ecccd8132fc1f955269e9930fee36"
+    },
+    {
+      "file": "thrml_rb_s1803_u2048/exact.npz",
+      "bytes": 165009978,
+      "sha256": "5d9159e4f345174d1f877e4e2f5c0825cab8816887e82aef428142bab37e9e3e"
+    },
+    {
+      "file": "thrml_rb_s1803_u65536/hybrid.npz",
+      "bytes": 165010062,
+      "sha256": "5bb1ce164e2c3e79daeab9ccded0bbed19d85daf07e87c8ddea6a5bb6cdc5834"
+    },
+    {
+      "file": "thrml_rb_s1803_u65536/exact.npz",
+      "bytes": 165010062,
+      "sha256": "ca111aa925b1d27d3a01e6a6951a257f8377bcc17f0138b9a07c9811bde762f5"
+    }
+  ]
+}

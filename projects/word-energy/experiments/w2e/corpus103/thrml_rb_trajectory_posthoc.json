@@ -1,0 +1,19 @@
+{
+  "calculation": "relative error = norm(hybrid-exact)/norm(exact-v1); RMSE = norm(hybrid-exact)/sqrt(number of word parameters); no bias scalar in field norms",
+  "thrml_rb_s1803_u2048": {
+    "relative_trajectory_error": 0.40011027455329895,
+    "field_rmse": 0.0010147983076330602,
+    "exact_change_norm": 16.28965950012207,
+    "hybrid_bias": -2.4836113452911377,
+    "exact_bias": -2.482682466506958,
+    "all_finite": true
+  },
+  "thrml_rb_s1803_u65536": {
+    "relative_trajectory_error": 0.45911651849746704,
+    "field_rmse": 0.005261884175601404,
+    "exact_change_norm": 73.60890197753906,
+    "hybrid_bias": -2.4817826747894287,
+    "exact_bias": -2.478968381881714,
+    "all_finite": true
+  }
+}
