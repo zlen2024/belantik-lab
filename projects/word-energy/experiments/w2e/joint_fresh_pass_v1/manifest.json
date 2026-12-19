@@ -1,0 +1,30 @@
+{
+  "seed": 1811,
+  "source_sha256": "295ca5d31b739e9c780ef356deef21c478ed50faf8817c17cf8051ee0c3cfee3",
+  "pairs_sha256": "451603dd12e434862239a1e723c12722d70381f480a4112eeafca34d67cf1fd9",
+  "pairs": 13107200,
+  "pool_pairs": 13934592,
+  "unique_centers": 136288,
+  "unique_contexts": 136430,
+  "center_median": 4.0,
+  "context_median": 4.0,
+  "self_positive": 44609,
+  "positive_negative_collisions": 61076,
+  "strata": [
+    {
+      "types": 49974,
+      "center_coverage": 0.7567935326369712,
+      "context_coverage": 0.7595149477728419
+    },
+    {
+      "types": 49974,
+      "center_coverage": 0.9704046103974067,
+      "context_coverage": 0.9705046624244608
+    },
+    {
+      "types": 49974,
+      "center_coverage": 0.9999799895945892,
+      "context_coverage": 1.0
+    }
+  ]
+}
