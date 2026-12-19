@@ -1,0 +1,18 @@
+{
+  "seed": 1808,
+  "source_sha256": "ad7855044ef8103de1e154900cf6f74c980399e5e4edb1daf2e010581be708f1",
+  "pairs_sha256": "8b35eb725ca569ec75814bee074f500e40e49ad1e239413ea5dd980cccd28c8b",
+  "eligible_events": 5856295,
+  "ppmi_edges": 1195016,
+  "selected": 1048576,
+  "unique_centers": 27352,
+  "unique_observed": 22671,
+  "unique_peers": 38156,
+  "peer_equals_observed": 0,
+  "observed_top_target_count": 17317,
+  "peer_top_target_count": 1073,
+  "observed_median_corpus_count": 5610.0,
+  "peer_median_corpus_count": 586.0,
+  "observed_negative_collisions": 6155,
+  "peer_negative_collisions": 968
+}
