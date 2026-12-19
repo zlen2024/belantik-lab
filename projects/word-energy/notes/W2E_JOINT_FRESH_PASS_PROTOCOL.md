@@ -1,0 +1,12 @@
+# Joint energy objective — fresh full-corpus pass
+
+Freeze after A0 gauge readout failed. Astra 6.3 prescribed a matched fresh-pass fallback. The previous 4× repeated 1.05M-subset continuation had limited center coverage (27,352) and deteriorated even under original signed objective. This trial tests the combined full-corpus fresh exposure recipe and the objective contrast.
+
+All arms start frozen A0 final SHA 417c33a0059cd751fb44489fab76f4d1e86333d7666c914ffe8c68818d1e0a64. Prepare one new full WT103 train-only pass using existing `scale_independent.batches`, fresh seed 1811, subsampling .001 and 4% directed candidate pair thinning. Generate five fresh negatives at unigram^.75, then sample exactly 13,107,200 events uniformly without replacement from full pool and use a single fixed shuffle. Preserve observed positive context, including false negatives and self if existing generator yields them; report counts. Source SHA 295ca5d31b739e9c780ef356deef21c478ed50faf8817c17cf8051ee0c3cfee3. No evaluation labels are allowed in training. Save manifest, hashes, exposure and frequency strata before optimizer.
+
+- F0 original tied signed partition score.
+- F1 tied joint log Bhattacharyya objective, same exact Ising architecture, optimizer and exposure.
+
+Both use fresh train-only intercept calibration on all 2048×6 first batch logits to mean sigmoid 1/6, SGD .02, batch 2048, no repeated pass. Use one L4 per arm, hard timeout 20 min per job, 26,214,400 positives combined. Exact training first, prior fixture covers joint score, gradients and token scatter; check finite parameters, bias, loss and manifest. Save final only, untouched A0 retained.
+
+Rank raw joint (primary) and visible BC (secondary) on fixed 60 development anchors, 150k candidates, exclude self, ties by ID. A0 raw joint .160278/16; Word2Vec .181567/20. Use existing paired 20k cluster draws seed1807 .025/.975. Report F1−F0 and both vs A0 and W2V. A development win requires primary MRR >.181567 and ≥20 hits; scientifically supported advantage requires positive lower CI and later independent evaluation. If neither improves at least .01 over A0 with no hit decline, stop recipe. If one improves the predeclared A0 margin but falls short of W2V, record promising signal and recommend a separately reviewed follow-up with fresh seeds (no additional training under this protocol). No blind final opened and no THRML claim from these exact runs.
