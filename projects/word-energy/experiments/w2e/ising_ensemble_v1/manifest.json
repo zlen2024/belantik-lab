@@ -1,0 +1,23 @@
+{
+  "student_sha256": "e73f5a7d3c19fac0ac25fcbbc3be9438c4e30026fa48837f9ce889e2bb211f08",
+  "common": 149459,
+  "missing": 541,
+  "shape": [
+    149459,
+    900
+  ],
+  "min_field": -0.16104170680046082,
+  "max_field": 0.16523760557174683,
+  "c": 0.25,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "graph_span": [
+    146,
+    146
+  ],
+  "max_degree": 0,
+  "graph_sha256": "35eb2a75a910b623b6be9f90b359d2ac83d641832470d862a0066ae85f7643f8"
+}

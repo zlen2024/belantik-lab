@@ -1,0 +1,29 @@
+{
+  "seed": 43,
+  "config": {
+    "vector_size": 300,
+    "sg": 1,
+    "hs": 0,
+    "negative": 5,
+    "ns_exponent": 0.75,
+    "window": 5,
+    "shrink_windows": true,
+    "min_count": 5,
+    "sample": 0.001,
+    "alpha": 0.025,
+    "min_alpha": 0.0001,
+    "epochs": 5,
+    "seed": 43,
+    "workers": 6
+  },
+  "gensim": "4.4.0",
+  "numpy": "2.5.4",
+  "seconds": 761.046317975,
+  "sha256": "def126f6d03b8ae0dc3fbfadbd8473a564d62eee585547e5ab47ae1bb32a7b36",
+  "corpus_sha256": "47846968d0b6633b3605933e42b646f6da544f441b8dcb7788eae04dc9a1175d",
+  "common": 149459,
+  "vocab": 158796,
+  "effective_words": 306872182,
+  "observed_words": 401623720,
+  "cpu_count": 24
+}
