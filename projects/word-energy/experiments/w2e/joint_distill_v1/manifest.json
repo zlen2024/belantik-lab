@@ -1,0 +1,21 @@
+{
+  "common": 149459,
+  "candidates": 96,
+  "teacher_stage_sha256": "f21bb5e73782e07eb4ec804552439fbaf78daf7ee3699623782025c526ced7a3",
+  "initial_checkpoint_sha256": "417c33a0059cd751fb44489fab76f4d1e86333d7666c914ffe8c68818d1e0a64",
+  "lists_sha256": "df743c66c83c74b48a4b2786a14f4ca4d4285da8db57c310f0a536e15c2c581c",
+  "mean_overlap": 0.6874192922473722,
+  "mean_random_fill": 32.68741929224737,
+  "max_candidate_exposure": 4102,
+  "median_candidate_exposure": 64.0,
+  "min_candidate_exposure": 14,
+  "parity_recall_A": 1.0,
+  "parity_recall_W": 1.0,
+  "T_A": 0.026890643209216598,
+  "T_W": 0.023619674643878822,
+  "entropy_A": 2.772588722239781,
+  "entropy_W": 2.7725887222397816,
+  "seconds": 111.305785928,
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1"
+}

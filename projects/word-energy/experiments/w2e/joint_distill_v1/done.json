@@ -1,0 +1,44 @@
+{
+  "checkpoint_sha256": "85f64f67eecdf25fcecbeb34a0df190b53e3634bd660fbce25a410be2f6da4b8",
+  "lists_sha256": "df743c66c83c74b48a4b2786a14f4ca4d4285da8db57c310f0a536e15c2c581c",
+  "queries": 597836,
+  "score_pairs": 57392256,
+  "T_student": 0.026890643209216598,
+  "initial_teacher_score_error": 0.0,
+  "unmatched_unchanged": 541,
+  "drift_mean": 0.02979983761906624,
+  "drift_max": 0.5664904713630676,
+  "history": [
+    {
+      "pass": 1,
+      "cross_entropy": 8.219479669434845,
+      "KL": 4.768995038053109,
+      "clip_fraction": 1.6065348697590215e-07,
+      "seconds": 5.607127359
+    },
+    {
+      "pass": 2,
+      "cross_entropy": 8.002111381324687,
+      "KL": 4.55162674994295,
+      "clip_fraction": 8.034329726803062e-08,
+      "seconds": 9.731970532999998
+    },
+    {
+      "pass": 3,
+      "cross_entropy": 7.8243197343340185,
+      "KL": 4.373835102952283,
+      "clip_fraction": 1.6069188784766794e-07,
+      "seconds": 13.811509362999999
+    },
+    {
+      "pass": 4,
+      "cross_entropy": 7.669740823243645,
+      "KL": 4.219256191861909,
+      "clip_fraction": 8.034358774612454e-08,
+      "seconds": 17.922242866
+    }
+  ],
+  "seconds": 19.048995729999998,
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1"
+}

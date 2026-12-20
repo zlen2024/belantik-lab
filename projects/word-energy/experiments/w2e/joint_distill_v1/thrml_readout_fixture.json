@@ -1,0 +1,40 @@
+{
+  "device": "cpu",
+  "jax": "0.12.0.1",
+  "tier": "THRML CPU simulator post hoc",
+  "chains": 8,
+  "warmup": 128,
+  "samples": 512,
+  "quadrature_nodes": 16,
+  "programs": [
+    {
+      "words": [
+        "bank"
+      ],
+      "exact_logz_minus_zero": 8.845340523289195,
+      "estimate": 8.8415865851309,
+      "chain_se": 0.02386810707007264
+    },
+    {
+      "words": [
+        "money"
+      ],
+      "exact_logz_minus_zero": 8.960837144097127,
+      "estimate": 8.933366187101743,
+      "chain_se": 0.014917662096890652
+    },
+    {
+      "words": [
+        "bank",
+        "money"
+      ],
+      "exact_logz_minus_zero": 6.194467772247961,
+      "estimate": 6.1917785707612385,
+      "chain_se": 0.015060913860399065
+    }
+  ],
+  "exact_joint": -2.7086210614452,
+  "estimated_joint": -2.695697815355084,
+  "chain_se": 0.02061278536968562,
+  "scope": "single example pair, not full vocabulary or hardware validation; chain SE excludes quadrature error"
+}
