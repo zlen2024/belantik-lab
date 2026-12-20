@@ -1,0 +1,221 @@
+{
+  "arm": "exact",
+  "initial_sha256": "5ee264060976549d6b848ebc544b113752ef3763fc9a701fc8703eded168ebe1",
+  "candidate_sha256": "3226b8174459f8571ec6ec87896135078035aea3d06e492548210dd629c15815",
+  "selection_mode": "macro",
+  "nfit": 35356,
+  "nval": 18906,
+  "val_legacy": 8216,
+  "val_novel": 10690,
+  "history": [
+    {
+      "step": 0,
+      "fit_loss": 9.082146831140864,
+      "proxy": {
+        "legacy": 0.39760321378707886,
+        "novel": 0.0,
+        "pooled": 0.17278684675693512,
+        "selection": 0.19880160689353943
+      },
+      "retention": 0.9923828125
+    },
+    {
+      "step": 1,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 8.154793982835415,
+          "accepted": true
+        }
+      ],
+      "proxy": {
+        "legacy": 0.44098910689353943,
+        "novel": 6.585296796401963e-05,
+        "pooled": 0.19167831540107727,
+        "selection": 0.22052747993075172
+      },
+      "retention": 0.9494140625
+    },
+    {
+      "step": 2,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 7.279354341888687,
+          "accepted": true
+        }
+      ],
+      "proxy": {
+        "legacy": 0.47930771112442017,
+        "novel": 0.0016641797265037894,
+        "pooled": 0.20923425257205963,
+        "selection": 0.24048594542546198
+      },
+      "retention": 0.911328125
+    },
+    {
+      "step": 3,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 6.455778494613825,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 5.684590753649597,
+          "accepted": true
+        }
+      ],
+      "proxy": {
+        "legacy": 0.5368035435676575,
+        "novel": 0.018839294090867043,
+        "pooled": 0.2439315766096115,
+        "selection": 0.27782141882926226
+      },
+      "retention": 0.844921875
+    },
+    {
+      "step": 5,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 4.9670275474433545,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 4.304432830223604,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 3.6980546752121777,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 3.148559289356745,
+          "accepted": true
+        }
+      ],
+      "proxy": {
+        "legacy": 0.562215268611908,
+        "novel": 0.09428253769874573,
+        "pooled": 0.2976325452327728,
+        "selection": 0.32824890315532684
+      },
+      "retention": 0.7173828125
+    },
+    {
+      "step": 9,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 3.1069792199288577,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 3.089140971330836,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 3.076729167356037,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_loss": 3.0675381098226233,
+          "accepted": true
+        }
+      ],
+      "proxy": {
+        "legacy": 0.5599179863929749,
+        "novel": 0.09833087772130966,
+        "pooled": 0.2989232838153839,
+        "selection": 0.32912443205714226
+      },
+      "retention": 0.7119140625
+    }
+  ],
+  "artifacts": {
+    "selected": {
+      "step": 12,
+      "sha256": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+      "proxy": {
+        "legacy": 0.5599179863929749,
+        "novel": 0.09833087772130966,
+        "pooled": 0.2989232838153839,
+        "selection": 0.32912443205714226
+      },
+      "mean_drift": 0.0338691882789135,
+      "max_drift": 0.12000001966953278,
+      "max_field": 0.16523760557174683
+    },
+    "last": {
+      "step": 12,
+      "sha256": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+      "proxy": {
+        "legacy": 0.5599179863929749,
+        "novel": 0.09833087772130966,
+        "pooled": 0.2989232838153839,
+        "selection": 0.32912443205714226
+      },
+      "mean_drift": 0.0338691882789135,
+      "max_drift": 0.12000001966953278,
+      "max_field": 0.16523760557174683
+    }
+  },
+  "seconds": 26.998306588999995,
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1"
+}

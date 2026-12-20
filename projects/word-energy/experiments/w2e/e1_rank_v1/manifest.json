@@ -1,0 +1,43 @@
+{
+  "candidate_sha256": "3226b8174459f8571ec6ec87896135078035aea3d06e492548210dd629c15815",
+  "corpus_sha256": "47846968d0b6633b3605933e42b646f6da544f441b8dcb7788eae04dc9a1175d",
+  "stats": {
+    "fit": {
+      "unique_triples": 30545634,
+      "features": 3045172,
+      "nnz": 16870313,
+      "tokens": 64276184,
+      "valid_frame_events": 61770119,
+      "coord_events": 2086110
+    },
+    "val": {
+      "unique_triples": 9485280,
+      "features": 921283,
+      "nnz": 4761256,
+      "tokens": 16038870,
+      "valid_frame_events": 15412761,
+      "coord_events": 520057
+    }
+  },
+  "labels": {
+    "fit": {
+      "eligible": 35356,
+      "legacy": 14889,
+      "novel": 20467,
+      "mean_shared": 28.681977599275935,
+      "mean_strength": 0.10665827989578247,
+      "sha256": "8649fc98d7692daf46caf50c9bf979875f6d6c93613069a6520fa0d41add0640"
+    },
+    "val": {
+      "eligible": 18906,
+      "legacy": 8216,
+      "novel": 10690,
+      "mean_shared": 18.274886279487994,
+      "mean_strength": 0.1106136366724968,
+      "sha256": "33cb12e91c539384aadee0c7698c379c46c4a3a74bf1935c82cdac50aee13de9"
+    }
+  },
+  "overlap_queries": 14184,
+  "positive_agreement": 0.34905527354765936,
+  "seconds": 166.51016654900002
+}
