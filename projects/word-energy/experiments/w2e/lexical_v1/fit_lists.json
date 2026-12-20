@@ -1,0 +1,18 @@
+{
+  "sha256": "c3096ea9311bccc3b80f96aac538c56b5412879f71fd120afaf5c2e8e9dd77f3",
+  "stage_sha256": "9fd70d960e56e425d642af018b552531cd63e5c694b80ec27fe5175f33565217",
+  "initial_sha256": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+  "positive_rows": 5219,
+  "anchors": 1896,
+  "pca_fit_endpoints": 3979,
+  "negative_counts_by_anchor": {
+    "explicit": 1082,
+    "legacy": 15168,
+    "novel": 14296,
+    "random": 30126
+  },
+  "candidate_count": 33,
+  "excluded_fit_endpoint_count": 0,
+  "explained_variance64": 0.5158902530904348,
+  "seconds": 3.880707322
+}

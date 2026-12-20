@@ -1,0 +1,29 @@
+{
+  "exact": {
+    "step": 4,
+    "sha256": "dc03b8b85329558f6716d6f3fba33a0012ab8c0d34ae927f2445fa2f045d5b0d",
+    "validation": {
+      "MRR10": 0.17112962962962963,
+      "hit_count": 47,
+      "anchors": 150
+    }
+  },
+  "quad": {
+    "step": 4,
+    "sha256": "eae2242fa54bec1dc5a19e6b003e379b77b6e35d412874f569cc1284c877834c",
+    "validation": {
+      "MRR10": 0.17112962962962963,
+      "hit_count": 47,
+      "anchors": 150
+    }
+  },
+  "shuffled": {
+    "step": 12,
+    "sha256": "4c1117e8d8dc439c7825365e15ea29db28e018062d79856a01afbb8a77fa4e24",
+    "validation": {
+      "MRR10": 0.1664867724867725,
+      "hit_count": 47,
+      "anchors": 150
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "sha256": "dc03b8b85329558f6716d6f3fba33a0012ab8c0d34ae927f2445fa2f045d5b0d",
+  "keys": [
+    "ids",
+    "fields"
+  ],
+  "shape": [
+    149459,
+    900
+  ],
+  "max_drift": 0.13705386221408844,
+  "max_field": 0.17138619720935822,
+  "graph_degree": 0,
+  "graph_span": [
+    146,
+    146
+  ],
+  "teacher_required": false,
+  "examples": {
+    "bank": [
+      "markazi",
+      "vysya",
+      "icici",
+      "lloyds",
+      "clearstream",
+      "toggenburger",
+      "idb",
+      "barclays",
+      "banks",
+      "sungard"
+    ],
+    "music": [
+      "technopop",
+      "musical",
+      "jazz",
+      "wonderwall",
+      "shchedryk",
+      "video",
+      "ffvi",
+      "moloko",
+      "acousmatic",
+      "chillwave"
+    ],
+    "spring": [
+      "summer",
+      "winter",
+      "autumn",
+      "fall",
+      "thaw",
+      "semesters",
+      "rasputitsa",
+      "chalybeate",
+      "snowmelt",
+      "wintertime"
+    ],
+    "rock": [
+      "punk",
+      "grunge",
+      "glam",
+      "prog",
+      "roll",
+      "thrash",
+      "screamo",
+      "bands",
+      "metalcore",
+      "protopunk"
+    ]
+  },
+  "thrml": {
+    "exact_score": -0.13173587191579372,
+    "sampled_score": -0.12891100623902507,
+    "chain_se": 0.004041542289327162,
+    "programs": [
+      {
+        "estimate": 0.3928278605126289,
+        "exact": 0.395128193045025,
+        "se": 0.00271567030739877
+      },
+      {
+        "estimate": 0.3937836057933011,
+        "exact": 0.3943889959458602,
+        "se": 0.005058409541012813
+      },
+      {
+        "estimate": 0.26439472691393995,
+        "exact": 0.26302272336999977,
+        "se": 0.0028449026346512515
+      }
+    ],
+    "scope": "post hoc one-pair THRML one-block spin-only model, exact host quadrature reference; no hardware",
+    "chains": 8,
+    "samples": 1024,
+    "quadrature_nodes": 8
+  }
+}

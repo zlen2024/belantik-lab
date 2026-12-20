@@ -1,0 +1,18 @@
+{
+  "interaction": 0.005069841269841269,
+  "L95": -0.0009109071739989851,
+  "U95": 0.01248187498913629,
+  "clusters": 96,
+  "draws": 20000,
+  "baseline": 0.15910846560846562,
+  "true": {
+    "0.35": 0.17105555555555557,
+    "0.7": 0.1785793650793651
+  },
+  "shuffle": {
+    "0.35": 0.1648925925925926,
+    "0.7": 0.16734656084656085
+  },
+  "advance": false,
+  "scope": "fixed step24, paired lexical validation anchors and shuffle seed bootstrap; historical panel closed"
+}
