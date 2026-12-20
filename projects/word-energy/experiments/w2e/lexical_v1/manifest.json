@@ -1,0 +1,31 @@
+{
+  "source_hashes": {
+    "CoInCo": "02180be2bf9e3b528682c659c5b410f3baa130dbc19a29be8755a0aae0d9cc5f",
+    "SWORDS": "bc3570786455a05f11fcb4fc7f54e117642d5fb5e98f19355028c5c7ee00c954"
+  },
+  "initial_sha256": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+  "stage_sha256": "9fd70d960e56e425d642af018b552531cd63e5c694b80ec27fe5175f33565217",
+  "vocab_rows": 149459,
+  "original_panel_exclusion_identities": 512,
+  "excluded_vocab_rows": 1509,
+  "reserved_validation_families": 413,
+  "source_documents": 20,
+  "validation_source_docs": [
+    "20000424_nyt-NEW.txt",
+    "NYTnewswire4.txt",
+    "enron-thread-159550.txt",
+    "wsj_0124.txt"
+  ],
+  "cross_fold_duplicate_context_hashes": 0,
+  "fit_anchors": 1896,
+  "fit_positives": 5219,
+  "fit_weak_pairs_both_directions": 39182,
+  "fit_explicit_negatives": 3350,
+  "val_anchors": 150,
+  "val_positives": 336,
+  "fit_allowed": 146571,
+  "endpoint_overlap": 0,
+  "excluded_endpoint_overlap": 0,
+  "license": "CC-BY-3.0-US, CoInCo / SWORDS development annotations; see attribution.txt",
+  "scope": "lexical and source-separated label splits; historical WordNet labels used only to exclude identities; no gold pairs exported"
+}
