@@ -59,9 +59,13 @@ def rank(arm,anchors):
     data={'arm':arm,'anchors':anchors,'results':results};(BASE/f'{arm}_rankings.json').write_text(json.dumps(data));volume.commit();return data
 
 @app.local_entrypoint()
-def main():
+def main(resume:bool=False):
     LOCAL.mkdir(parents=True,exist_ok=True)
-    prep=prepare.spawn();print('PREP_CALL',prep.object_id,flush=True);result=prep.get();(LOCAL/'fit_lists.json').write_text(json.dumps(result,indent=2));print('PREP_DONE',result,flush=True)
+    if not resume:
+        prep=prepare.spawn();print('PREP_CALL',prep.object_id,flush=True);result=prep.get();(LOCAL/'fit_lists.json').write_text(json.dumps(result,indent=2));print('PREP_DONE',result,flush=True)
+    else:
+        if not (LOCAL/'fit_lists.json').exists():raise RuntimeError('Missing completed prepare record')
+        print('REUSE_PREP',json.loads((LOCAL/'fit_lists.json').read_text()),flush=True)
     jobs={a:train.spawn(a) for a in ('exact','quad','shuffled')};print('TRAIN_CALLS',{a:j.object_id for a,j in jobs.items()},flush=True)
     done={}
     for a,j in jobs.items():
@@ -74,3 +78,4 @@ def main():
     for a,j in jobs.items():
         r=j.get();(LOCAL/f'{a}_rankings.json').write_text(json.dumps(r,indent=2))
     print('RANKINGS_READY',flush=True)
+

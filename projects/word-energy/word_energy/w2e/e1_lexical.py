@@ -81,8 +81,8 @@ def prepare(stage,initial,root,diverse,out,commit=lambda:None):
 def transform(h,x,basis,b):
     import jax.numpy as jnp
     delta=(x@b)@basis.T
-    radius=jnp.linalg.norm(delta,axis=-1,keepdims=True)
-    delta=delta*jnp.minimum(1.,RADIUS/jnp.maximum(radius,1e-20))
+    radius=jnp.sqrt(jnp.maximum(jnp.sum(delta*delta,axis=-1,keepdims=True),RADIUS**2))
+    delta=delta*(RADIUS/radius)
     return jnp.clip(h+delta,-.5,.5)
 
 
@@ -170,7 +170,10 @@ def fixture():
     assert np.linalg.norm(np.asarray(transform(h,x,u,b)-h),axis=1).max()<=RADIUS+1e-10
     rows=jnp.array([0,1]);c=jnp.array([list(range(1,34)),list(range(2,35))]);pos=jnp.array([0,0]);w=jnp.array([.5,.5])
     loss,vg=make_loss(D.stable);val,grad=vg(b,h,x,u,rows,c,pos,w)
+    zero_loss,zero_grad=vg(jnp.zeros_like(b),h,x,u,rows,c,pos,w)
+    assert np.isfinite(float(zero_loss)) and np.isfinite(np.asarray(zero_grad)).all()
     direction=jnp.asarray(rng.normal(size=(4,4)));eps=1e-5
     numeric=(loss(b+eps*direction,h,x,u,rows,c,pos,w)-loss(b-eps*direction,h,x,u,rows,c,pos,w))/(2*eps)
     np.testing.assert_allclose(numeric,(grad*direction).sum(),atol=1e-7)
     return {'map_identity':True,'radius_bound':True,'directional_gradient_error':float(abs(numeric-(grad*direction).sum()))}
+
