@@ -1,0 +1,12 @@
+{
+  "sha256": "3226b8174459f8571ec6ec87896135078035aea3d06e492548210dd629c15815",
+  "initial_sha256": "5ee264060976549d6b848ebc544b113752ef3763fc9a701fc8703eded168ebe1",
+  "eligible": 57153,
+  "support": 66379,
+  "candidates": 128,
+  "mean_novel": 47.997340472066206,
+  "no_novel": 0,
+  "mean_novel_target_mass": 0.19608783721923828,
+  "mean_total_new_target_mass": 0.21177157759666443,
+  "seconds": 198.261661903
+}

@@ -1,0 +1,140 @@
+{
+  "arm": "diverse_quad",
+  "initial_sha256": "5ee264060976549d6b848ebc544b113752ef3763fc9a701fc8703eded168ebe1",
+  "eligible": 57153,
+  "val_eligible": 16845,
+  "history": [
+    {
+      "step": 0,
+      "fit_kl": 1.7670423279988652,
+      "val_kl": 0.014984314191868624,
+      "retention": 0.9927734375
+    },
+    {
+      "step": 1,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 1.682544021508997,
+          "retention": 0.9701171875000001,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.021894798083487942
+    },
+    {
+      "step": 2,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 1.6066096259475833,
+          "retention": 0.9412109375000001,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.03162210707354524
+    },
+    {
+      "step": 3,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 1.5369821132338,
+          "retention": 0.9177734375000001,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 1.4725642209707728,
+          "retention": 0.8935546875000001,
+          "accepted": false
+        },
+        {
+          "alpha": 0.5,
+          "fit_kl": 1.5043808569956616,
+          "retention": 0.9064453125000002,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.0463615341616795
+    },
+    {
+      "step": 5,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 1.4537408868882682,
+          "retention": 0.8871093750000001,
+          "accepted": false
+        },
+        {
+          "alpha": 0.5,
+          "fit_kl": 1.4729373016071752,
+          "retention": 0.8945312500000001,
+          "accepted": false
+        },
+        {
+          "alpha": 0.25,
+          "fit_kl": 1.4885683353872534,
+          "retention": 0.9013671875000001,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "accepted": false,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 1.445025197823834,
+          "retention": 0.8835937500000001,
+          "accepted": false
+        },
+        {
+          "alpha": 0.5,
+          "fit_kl": 1.4632150893878568,
+          "retention": 0.8908203125000002,
+          "accepted": false
+        },
+        {
+          "alpha": 0.25,
+          "fit_kl": 1.4730314635509618,
+          "retention": 0.8947265625000002,
+          "accepted": false
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "selected": {
+      "step": 0,
+      "sha256": "5ee264060976549d6b848ebc544b113752ef3763fc9a701fc8703eded168ebe1",
+      "mean_drift": 0.0,
+      "max_drift": 0.0,
+      "max_field": 0.16523760557174683,
+      "val_kl": 0.014984314191868624
+    },
+    "last": {
+      "step": 5,
+      "sha256": "b203642a5570f514187991313467f0d27c54220236057ed9e6711ff64edaf50a",
+      "mean_drift": 0.008822457864880562,
+      "max_drift": 0.05624990537762642,
+      "max_field": 0.16523760557174683,
+      "val_kl": 0.04856604006850213
+    }
+  },
+  "seconds": 25.863843109999998,
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1"
+}

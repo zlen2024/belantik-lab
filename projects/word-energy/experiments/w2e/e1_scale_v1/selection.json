@@ -1,0 +1,12 @@
+{
+  "exact": "legacy",
+  "control": "legacy_quad",
+  "baseline_proxy": 0.014984314191868624,
+  "val": {
+    "legacy": 0.011412436981942824,
+    "legacy_quad": 0.011407884467989161,
+    "diverse": 0.014984313979563567,
+    "diverse_quad": 0.014984314191868624
+  },
+  "errors": {}
+}

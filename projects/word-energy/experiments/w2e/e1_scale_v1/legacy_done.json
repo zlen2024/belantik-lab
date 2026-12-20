@@ -1,0 +1,184 @@
+{
+  "arm": "legacy",
+  "initial_sha256": "5ee264060976549d6b848ebc544b113752ef3763fc9a701fc8703eded168ebe1",
+  "eligible": 57153,
+  "val_eligible": 16845,
+  "history": [
+    {
+      "step": 0,
+      "fit_kl": 0.008695578559699414,
+      "val_kl": 0.014984314191868624,
+      "retention": 0.9927734375
+    },
+    {
+      "step": 1,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.0064470021782644235,
+          "retention": 0.9867187500000001,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.013269397044047363
+    },
+    {
+      "step": 2,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.005112298746412534,
+          "retention": 0.982421875,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.012505625199408232
+    },
+    {
+      "step": 3,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.004230360785567362,
+          "retention": 0.9796875,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.0036058300912214397,
+          "retention": 0.9765625000000001,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.011882652508182814
+    },
+    {
+      "step": 5,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.003141412613508806,
+          "retention": 0.9740234375000001,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.0027831339129871318,
+          "retention": 0.9712890625,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.002498663559720524,
+          "retention": 0.9697265625,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.0022674793372923392,
+          "retention": 0.96875,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.011526064966155925
+    },
+    {
+      "step": 9,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.002075960418934931,
+          "retention": 0.96796875,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.0019147219457536738,
+          "retention": 0.9671875000000001,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 11,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.0017771035630444376,
+          "retention": 0.9664062500000001,
+          "accepted": true
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "accepted": true,
+      "trials": [
+        {
+          "alpha": 1.0,
+          "fit_kl": 0.0016582507231503612,
+          "retention": 0.9658203125000001,
+          "accepted": true
+        }
+      ],
+      "val_kl": 0.011412436981942824
+    }
+  ],
+  "artifacts": {
+    "selected": {
+      "step": 12,
+      "sha256": "593a59c1c6859626d003a50c499604b17ff21bffa79be880f7bf61eacde57e97",
+      "mean_drift": 0.0019256067462265491,
+      "max_drift": 0.04122854396700859,
+      "max_field": 0.16523760557174683,
+      "val_kl": 0.011412436981942824
+    },
+    "last": {
+      "step": 12,
+      "sha256": "593a59c1c6859626d003a50c499604b17ff21bffa79be880f7bf61eacde57e97",
+      "mean_drift": 0.0019256067462265491,
+      "max_drift": 0.04122854396700859,
+      "max_field": 0.16523760557174683,
+      "val_kl": 0.011412436981942824
+    }
+  },
+  "seconds": 25.588733115000004,
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1"
+}

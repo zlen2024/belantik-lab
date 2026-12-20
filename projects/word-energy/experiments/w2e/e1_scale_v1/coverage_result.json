@@ -1,0 +1,74 @@
+{
+  "lists_sha256": "57fa544cfe1a3e3e565c9683683d2c02b70e57bbe7a92789e0db6befa1d8b3fb",
+  "results": {
+    "wide_top10": {
+      "covered": 22,
+      "denominator": 60,
+      "ceiling_mrr10": 0.36666666666666664,
+      "mean_gold_recall": 0.10498027062001652
+    },
+    "wide_top64": {
+      "covered": 31,
+      "denominator": 60,
+      "ceiling_mrr10": 0.5166666666666667,
+      "mean_gold_recall": 0.18885409659910565
+    },
+    "wide_top256": {
+      "covered": 35,
+      "denominator": 60,
+      "ceiling_mrr10": 0.5833333333333334,
+      "mean_gold_recall": 0.23362975701451202
+    },
+    "wide_top1024": {
+      "covered": 39,
+      "denominator": 60,
+      "ceiling_mrr10": 0.65,
+      "mean_gold_recall": 0.2995208295435156
+    },
+    "e1_top64": {
+      "covered": 31,
+      "denominator": 60,
+      "ceiling_mrr10": 0.5166666666666667,
+      "mean_gold_recall": 0.18885409659910565
+    },
+    "diverse128_eligible": {
+      "covered": 42,
+      "denominator": 59,
+      "ceiling_mrr10": 0.711864406779661,
+      "mean_gold_recall": 0.3152336436757674
+    },
+    "diverse128_or_e1_fallback": {
+      "covered": 42,
+      "denominator": 60,
+      "ceiling_mrr10": 0.7,
+      "mean_gold_recall": 0.30997974961450464
+    }
+  },
+  "newly_covered_vs_e1_top64": [
+    "shelter",
+    "reasoning",
+    "fundamental",
+    "column",
+    "count",
+    "box",
+    "bridge",
+    "musical",
+    "plot",
+    "xenon",
+    "pennsylvania"
+  ],
+  "newly_covered_vs_wide_top64": [
+    "shelter",
+    "reasoning",
+    "fundamental",
+    "column",
+    "count",
+    "box",
+    "bridge",
+    "musical",
+    "plot",
+    "xenon",
+    "pennsylvania"
+  ],
+  "scope": "post hoc historical panel fixed-list oracle bound"
+}
