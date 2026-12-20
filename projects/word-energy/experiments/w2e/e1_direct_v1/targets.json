@@ -1,0 +1,21 @@
+{
+  "targets": {
+    "adj": {
+      "eligible": 44542,
+      "mean_r": 0.028329942375421524,
+      "sha256": "bdf21f09704cfd62b709caeb2130c741c1e0277aaa1a9f0a7f2f44a708a6f575"
+    },
+    "wide": {
+      "eligible": 57153,
+      "mean_r": 0.02358943782746792,
+      "sha256": "67f587f2417f5dfd43766ba6b93a8a54ed64336caecda2606f5dbc2c449de9d4"
+    },
+    "val": {
+      "eligible": 16845,
+      "mean_r": 0.02531786635518074,
+      "sha256": "a5a1890e8d254b747298bc7e01b11ddc4135b9c65739348dbbed8bf184c8b7cb"
+    }
+  },
+  "seconds": 16.783692854,
+  "mined_sha256": "ec9717df20d5bd568c9f6d1abfe31f7db498c43d894e54a88a075da47a4f9194"
+}

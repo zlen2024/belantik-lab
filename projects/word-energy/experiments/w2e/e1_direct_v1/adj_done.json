@@ -1,0 +1,25 @@
+{
+  "arm": "adj",
+  "checkpoint_sha256": "2ced3cd951f7c93a577bb5f0942f70a9c09037fb82b5e9f213ee0389f1323d3f",
+  "initial_sha256": "e73f5a7d3c19fac0ac25fcbbc3be9438c4e30026fa48837f9ce889e2bb211f08",
+  "alpha": 1.0,
+  "fit_initial": 0.020441857821540142,
+  "val_initial": 0.019908051187926244,
+  "val_final": 0.013971769832857379,
+  "eligible": 44542,
+  "val_eligible": 16845,
+  "history": [
+    {
+      "scale": 1.0,
+      "fit_kl": 0.012856083182455414,
+      "retention_top10": 0.9964843750000001,
+      "accepted": true
+    }
+  ],
+  "drift_mean": 0.000524833332747221,
+  "drift_max": 0.015000000596046448,
+  "max_field": 0.16523760557174683,
+  "seconds": 14.405662104000001,
+  "device": "NVIDIA L4",
+  "jax": "0.12.0.1"
+}

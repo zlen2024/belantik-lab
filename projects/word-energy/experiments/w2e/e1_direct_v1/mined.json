@@ -1,0 +1,10 @@
+{
+  "initial_sha256": "e73f5a7d3c19fac0ac25fcbbc3be9438c4e30026fa48837f9ce889e2bb211f08",
+  "mined_sha256": "ec9717df20d5bd568c9f6d1abfe31f7db498c43d894e54a88a075da47a4f9194",
+  "min_recall64": 1.0,
+  "mean_recall64": 1.0,
+  "words": 149459,
+  "candidate_count": 64,
+  "shortlist": 128,
+  "seconds": 30.930126006000002
+}

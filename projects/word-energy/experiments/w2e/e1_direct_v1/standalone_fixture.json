@@ -1,0 +1,114 @@
+{
+  "adj": {
+    "sha256": "2ced3cd951f7c93a577bb5f0942f70a9c09037fb82b5e9f213ee0389f1323d3f",
+    "keys": [
+      "ids",
+      "fields"
+    ],
+    "shape": [
+      149459,
+      900
+    ],
+    "max_drift": 0.015000000596046448,
+    "graph_span": [
+      146,
+      146
+    ],
+    "graph_degree": 0,
+    "teacher_required": false
+  },
+  "wide": {
+    "sha256": "5ee264060976549d6b848ebc544b113752ef3763fc9a701fc8703eded168ebe1",
+    "keys": [
+      "ids",
+      "fields"
+    ],
+    "shape": [
+      149459,
+      900
+    ],
+    "max_drift": 0.015000000596046448,
+    "graph_span": [
+      146,
+      146
+    ],
+    "graph_degree": 0,
+    "teacher_required": false,
+    "examples": {
+      "bank": [
+        "vysya",
+        "icici",
+        "banks",
+        "clearstream",
+        "markazi",
+        "toggenburger",
+        "idb",
+        "lloyds",
+        "amro",
+        "sungard"
+      ],
+      "music": [
+        "technopop",
+        "musical",
+        "shchedryk",
+        "jazz",
+        "worldbeat",
+        "ffvi",
+        "moloko",
+        "devotchka",
+        "goldenheart",
+        "chillwave"
+      ],
+      "spring": [
+        "summer",
+        "autumn",
+        "winter",
+        "rasputitsa",
+        "fall",
+        "snows",
+        "wintertime",
+        "thaw",
+        "chalybeate",
+        "snowmelt"
+      ],
+      "rock": [
+        "punk",
+        "screamo",
+        "protopunk",
+        "shoegazing",
+        "rockabilly",
+        "grunge",
+        "metalcore",
+        "glam",
+        "prog",
+        "roll"
+      ]
+    },
+    "thrml": {
+      "exact_score": -0.11921370643142382,
+      "sampled_score": -0.11709091669132543,
+      "chain_se": 0.0038142582880906412,
+      "programs": [
+        {
+          "estimate": 0.3727299468117702,
+          "exact": 0.374646986069024,
+          "se": 0.002571696254013406
+        },
+        {
+          "estimate": 0.37412952175636255,
+          "exact": 0.3751471961771813,
+          "se": 0.004628122385869333
+        },
+        {
+          "estimate": 0.2563388175927409,
+          "exact": 0.25568338503956056,
+          "se": 0.0027459573335897433
+        }
+      ],
+      "scope": "post hoc one-pair THRML one-block spin-only model, exact host quadrature reference; no hardware",
+      "chains": 8,
+      "samples": 1024,
+      "quadrature_nodes": 8
+    }
+  }
+}

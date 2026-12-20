@@ -1,0 +1,23 @@
+{
+  "corpus_sha256": "47846968d0b6633b3605933e42b646f6da544f441b8dcb7788eae04dc9a1175d",
+  "tokens": {
+    "fit": 64276184,
+    "val": 16038870
+  },
+  "lines": {
+    "fit": 666393,
+    "val": 165942
+  },
+  "events": {
+    "fit1": 62784580,
+    "fit2": 62135114,
+    "val1": 15666038
+  },
+  "seconds": 72.309762546,
+  "hashes": {
+    "fit1": "4b41d643fb9d95c570001c60a2a81d98125f64d87b7570c0e515ad3fc0014315",
+    "fit2": "b6e5620428057cb3c207b52743f9c878fca74018910f107afb9cbf8402d3f461",
+    "val1": "8843235841a77fd6cb61205c16cb0cac6e513ae1cbdc3691e6c1a94369e9a74c",
+    "counts": "f1a4a41392d14a035aea46ff2a8ea5be7a4444594e5b23f878072f5613025628"
+  }
+}
