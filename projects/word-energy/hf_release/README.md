@@ -22,3 +22,22 @@ Baca [model card](word2energy-v1/README.md) untuk arahan pemasangan dari awal. N
 
 Untuk semak pakej tanpa menghantar data, jalankan `python -B publish_private.py --check`. Untuk menghantar selepas login, jalankan `python -B publish_private.py --publish OWNER/word2energy-v1` dengan menggantikan OWNER dengan nama akaun. Akaun mesti mempunyai kebenaran membuat dan menulis repo peribadi. Lesen untuk edaran terbuka masih belum ditetapkan.
 
+
+## Word2Energy v2 and v3
+
+The unary Ising releases use SafeTensors checkpoints and a teacher-free exact CPU inference CLI. The model cards describe the research scope, source attribution and simulator checks. The compiled graph is degree zero on an ideal lattice. Physical-device execution remains unverified.
+
+| Release | Historical MRR@10 | Checkpoint |
+|---|---:|---|
+| [v2](https://huggingface.co/nel020513/word2energy-v2) | 0.18272 | `model-wide.safetensors` |
+| [v2](https://huggingface.co/nel020513/word2energy-v2) | 0.20079 | `model.safetensors` |
+| [v3](https://huggingface.co/nel020513/word2energy-v3) | 0.28553 | `model.safetensors` |
+
+![Measured historical development MRR@10](benchmark.png)
+
+[Source values and research note filenames](benchmark.csv). These are point estimates on a reused 60-anchor development panel, with differing training sources and vocabulary coverage. Google News Word2Vec has 52.7% candidate OOV. Qwen is the external distillation teacher.
+
+- [v2 model card](word2energy-v2/README.md) and [configuration](word2energy-v2/config.json)
+- [v3 model card](word2energy-v3/README.md) and [configuration](word2energy-v3/config.json)
+
+Model binaries are distributed via Hugging Face. SHA-256 manifests in each release folder identify the exact published files.

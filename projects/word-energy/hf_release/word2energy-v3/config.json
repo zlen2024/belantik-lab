@@ -1,0 +1,24 @@
+{
+  "model_family": "Word2Energy unary Ising",
+  "version": "v3",
+  "n_words": 149459,
+  "n_spins": 900,
+  "beta": 1.0,
+  "encoding": "{-1,+1}",
+  "energy": "E=-sum(h_i*s_i)",
+  "readout": "exact log Bhattacharyya affinity; higher is closer",
+  "default_checkpoint": "model.safetensors",
+  "checkpoints": {
+    "model.safetensors": {
+      "sha256": "d77deb9a8cc7e14d3e16e557055092f00644371d3d5beaaec937789beb206385",
+      "source_npz_sha256": "e5c727a12ccd97037ecdff7c8e80d87b361878564f251f6845d2332d3045a9fc",
+      "historical_mrr10": 0.2855291005291006,
+      "historical_hits_at10": 33,
+      "historical_anchors": 60,
+      "description": "Qwen7B RRF distillation, epoch 6 selected on lexical validation",
+      "max_abs_field": 0.10811836272478104
+    }
+  },
+  "vocab_sha256": "93fe8dc22aaa9c38f9a206917c47d08132f2d015e0cf98c6443a8464ad31acec",
+  "graph_sha256": "9702a23467e2916049be8853cd0ce7a7131e2560c1e69b17ace1cad972db9251"
+}

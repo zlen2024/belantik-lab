@@ -1,0 +1,33 @@
+{
+  "model_family": "Word2Energy unary Ising",
+  "version": "v2",
+  "n_words": 149459,
+  "n_spins": 900,
+  "beta": 1.0,
+  "encoding": "{-1,+1}",
+  "energy": "E=-sum(h_i*s_i)",
+  "readout": "exact log Bhattacharyya affinity; higher is closer",
+  "default_checkpoint": "model.safetensors",
+  "checkpoints": {
+    "model-wide.safetensors": {
+      "sha256": "4877fef60ae33e546277404e9d754fbb3ebba9d583263a9e0438685957cf7d28",
+      "source_npz_sha256": "5ee264060976549d6b848ebc544b113752ef3763fc9a701fc8703eded168ebe1",
+      "historical_mrr10": 0.18272487,
+      "historical_hits_at10": 22,
+      "historical_anchors": 60,
+      "description": "E1-D Wide, corpus-derived exploratory checkpoint",
+      "max_abs_field": 0.16523760557174683
+    },
+    "model.safetensors": {
+      "sha256": "af654e163874cd3c49d2729ce615c4574e3f4cd9c2234f6ec4aab591d1b0228a",
+      "source_npz_sha256": "f7d1cee84b4f6171ed2bb798dd93ffe18382b6feaf7cd80e537f871c516a49a8",
+      "historical_mrr10": 0.200787,
+      "historical_hits_at10": 22,
+      "historical_anchors": 60,
+      "description": "Wikilex validation-selected exact field model",
+      "max_abs_field": 0.14946328103542328
+    }
+  },
+  "vocab_sha256": "93fe8dc22aaa9c38f9a206917c47d08132f2d015e0cf98c6443a8464ad31acec",
+  "graph_sha256": "9702a23467e2916049be8853cd0ce7a7131e2560c1e69b17ace1cad972db9251"
+}

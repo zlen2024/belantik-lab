@@ -1,0 +1,12 @@
+model,historical_mrr10,model_kind,result_note
+Word2Energy v1 selector,0.12115079,Energy checkpoint,W2E_IB2_SELECTOR_RUN.md
+Word2Vec 300 (local),0.18156746,Vector baseline,W2E_E1_RANK_RESULT.md
+Word2Energy v2 Wide,0.18272487,Energy checkpoint,W2E_E1_DIRECT_RESULT.md
+Word2Energy E1-R,0.19124339,Energy checkpoint,W2E_E1_RANK_RESULT.md
+Word2Energy v2 Wikilex,0.200787,Energy checkpoint,W2E_WIKILEX_RESULT.md
+RoBERTa24 X2Static,0.234557,Pretrained teacher,W2E_X2STATIC_LARGE_RESULT.md
+Word2Vec Google News,0.23564,Vector baseline,W2E_HANDOFF_SGNS100_TO_SELECTOR_Z1.md
+BERT24 X2Static,0.25916,Pretrained teacher,W2E_X2STATIC_LARGE_RESULT.md
+RoBERTa12 X2Static,0.269927,Pretrained teacher,W2E_X2STATIC_TEACHER_RESULT.md
+Word2Energy v3 (Qwen distill),0.2855291005291006,Energy checkpoint,W2E_QWEN_DISTILL_RESULT.md
+Qwen 7B RRF,0.42390873,Pretrained teacher,W2E_LEXSUB_TEACHER_RESULT.md
