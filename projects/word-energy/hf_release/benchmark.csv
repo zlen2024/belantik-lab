@@ -1,12 +1,12 @@
-model,historical_mrr10,model_kind,result_note
-Word2Energy v1 selector,0.12115079,Energy checkpoint,W2E_IB2_SELECTOR_RUN.md
-Word2Vec 300 (local),0.18156746,Vector baseline,W2E_E1_RANK_RESULT.md
-Word2Energy v2 Wide,0.18272487,Energy checkpoint,W2E_E1_DIRECT_RESULT.md
-Word2Energy E1-R,0.19124339,Energy checkpoint,W2E_E1_RANK_RESULT.md
-Word2Energy v2 Wikilex,0.200787,Energy checkpoint,W2E_WIKILEX_RESULT.md
-RoBERTa24 X2Static,0.234557,Pretrained teacher,W2E_X2STATIC_LARGE_RESULT.md
-Word2Vec Google News,0.23564,Vector baseline,W2E_HANDOFF_SGNS100_TO_SELECTOR_Z1.md
-BERT24 X2Static,0.25916,Pretrained teacher,W2E_X2STATIC_LARGE_RESULT.md
-RoBERTa12 X2Static,0.269927,Pretrained teacher,W2E_X2STATIC_TEACHER_RESULT.md
-Word2Energy v3 (Qwen distill),0.2855291005291006,Energy checkpoint,W2E_QWEN_DISTILL_RESULT.md
-Qwen 7B RRF,0.42390873,Pretrained teacher,W2E_LEXSUB_TEACHER_RESULT.md
+model,historical_mrr10,payload_bytes,model_kind,result_note,payload_basis
+Word2Energy v1,0.12115079,165000988,Word2Energy,W2E_IB2_SELECTOR_RUN.md,released SafeTensors file bytes
+Word2Vec 300 local,0.18156746,190555200,Vector baseline,W2E_E1_RANK_RESULT.md,158796 training-vocabulary float32 vectors
+v2 Wide,0.18272487,538052400,Word2Energy,W2E_E1_DIRECT_RESULT.md,149459 x 900 float32 fields
+E1-R,0.19124339,538052400,Word2Energy,W2E_E1_RANK_RESULT.md,149459 x 900 float32 fields
+v2 Wikilex,0.200787,538052400,Word2Energy,W2E_WIKILEX_RESULT.md,149459 x 900 float32 fields
+RoBERTa24 X2Static,0.234557,612184064,Pretrained teacher,W2E_X2STATIC_LARGE_RESULT.md,149459 x 1024 compact float32 vectors
+Word2Vec Google News,0.23564,3644258522,Vector baseline,W2E_HANDOFF_SGNS100_TO_SELECTOR_Z1.md,full original binary file bytes
+BERT24 X2Static,0.25916,612184064,Pretrained teacher,W2E_X2STATIC_LARGE_RESULT.md,149459 x 1024 compact float32 vectors
+RoBERTa12 X2Static,0.269927,459138048,Pretrained teacher,W2E_X2STATIC_TEACHER_RESULT.md,149459 x 768 compact float32 vectors
+Word2Energy v3,0.2855291005291006,538052400,Word2Energy,W2E_QWEN_DISTILL_RESULT.md,149459 x 900 float32 fields
+Qwen 7B RRF,0.42390873,6029967808,Pretrained teacher,W2E_LEXSUB_TEACHER_RESULT.md,pinned two AWQ SafeTensors shards 5570829760 bytes + RoBERTa static tail
