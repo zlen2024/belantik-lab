@@ -35,9 +35,10 @@ The unary Ising releases use SafeTensors checkpoints and a teacher-free exact CP
 
 ![Measured historical development MRR@10](benchmark.png)
 
-[Source values and research note filenames](benchmark.csv). These are point estimates on a reused 60-anchor development panel, with differing training sources and vocabulary coverage. Google News Word2Vec has 52.7% candidate OOV. Qwen is the external distillation teacher.
+[Source values, payload calculations and research note filenames](benchmark.csv). The chart uses the stored inference weight/vector payload in MiB on a logarithmic axis. These are point estimates on a reused 60-anchor development panel, with differing training sources and vocabulary coverage. Google News Word2Vec has 52.7% candidate OOV. Qwen is the external distillation teacher.
 
 - [v2 model card](word2energy-v2/README.md) and [configuration](word2energy-v2/config.json)
 - [v3 model card](word2energy-v3/README.md) and [configuration](word2energy-v3/config.json)
 
 Model binaries are distributed via Hugging Face. SHA-256 manifests in each release folder identify the exact published files.
+

@@ -33,13 +33,13 @@ ax.plot([by_model[n][1] for n in trajectory],[by_model[n][0] for n in trajectory
 # Each label offset is in typographic points so clustered checkpoints stay distinguishable.
 offsets={
  'Word2Energy v1':(11,-3),'Word2Vec 300 local':(4,9),'v2 Wide':(24,-13),'E1-R':(26,0),'v2 Wikilex':(25,12),
- 'RoBERTa24 X2Static':(19,7),'Word2Vec Google News':(-10,18),'BERT24 X2Static':(20,3),
+ 'RoBERTa24 X2Static':(19,7),'Word2Vec Google News':(-8,38),'BERT24 X2Static':(20,3),
  'RoBERTa12 X2Static':(-10,-15),'Word2Energy v3':(15,19),'Qwen 7B RRF':(-10,11),
 }
 for label,score,size,kind,_,_ in DATA:
     x=size/2**20;dx,dy=offsets[label];our=kind=='Word2Energy'
     ax.scatter(x,score,marker=markers[kind],s=52 if our else 38,color=colors[kind],linewidths=1.4 if our else .65,zorder=4)
-    ax.annotate(f'{label}  {score:.3f}',(x,score),xytext=(dx,dy),textcoords='offset points',ha='right' if dx<0 else 'left',va='center',color=colors[kind],fontsize=8.6,fontweight='bold' if label=='Word2Energy v3' else 'normal',arrowprops={'arrowstyle':'-','color':colors[kind],'lw':.5,'alpha':.7} if label in ('v2 Wide','E1-R','v2 Wikilex','RoBERTa12 X2Static','Word2Energy v3') else None)
+    ax.annotate(f'{label}  {score:.3f}',(x,score),xytext=(dx,dy),textcoords='offset points',ha='right' if dx<0 else 'left',va='center',color=colors[kind],fontsize=8.6,fontweight='bold' if label=='Word2Energy v3' else 'normal',arrowprops={'arrowstyle':'-','color':colors[kind],'lw':.5,'alpha':.7} if label in ('v2 Wide','E1-R','v2 Wikilex','RoBERTa12 X2Static','Word2Energy v3','Word2Vec Google News') else None)
 ax.set_xscale('log');ax.set_xlim(112,8900);ax.set_ylim(.09,.51)
 ax.set_xticks([128,256,512,1024,2048,4096,8192],['128','256','512','1,024','2,048','4,096','8,192'])
 from matplotlib.ticker import NullLocator, NullFormatter
@@ -53,5 +53,6 @@ fig.text(.08,.025,'Payload includes stored weights/vectors, not runtime memory o
 fig.subplots_adjust(left=.12,right=.94,top=.87,bottom=.14);fig.savefig(ROOT/'benchmark.png',bbox_inches='tight',pad_inches=.18);plt.close(fig)
 with (ROOT/'benchmark.csv').open('w',newline='',encoding='utf-8') as f:
     w=csv.writer(f);w.writerow(['model','historical_mrr10','payload_bytes','model_kind','result_note','payload_basis']);w.writerows(DATA)
+
 
 

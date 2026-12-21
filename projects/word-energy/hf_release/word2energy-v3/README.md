@@ -23,6 +23,12 @@ A teacher-free Ising word embedding with 149,459 word types and 900 unary spin f
 
 The historical 60-word panel is reused development evidence. The paired historical gain over the compiled static control is +0.01560 (95% CI −0.04554 to +0.09731). On 512 lexical validation anchors MRR@10 rose from 0.19744 to 0.24722. One seed and 4,096 FIT anchor words were used; epoch 6 was selected on validation. The teacher retains a substantial advantage. External pretraining overlap cannot be ruled out. The student was trained on FIT-only generated rankings, not the historical gold.
 
+## Benchmark comparison
+
+![Historical synonym retrieval benchmark](benchmark.png)
+
+[Numeric values, payload calculations and source notes](benchmark.csv). The horizontal axis is the stored inference weight/vector payload in MiB, including the Qwen AWQ weights and static RRF tail. It is not measured energy or runtime memory. The panel is reused development evidence; training sources and vocabulary coverage differ across models. Google News Word2Vec has 52.7% candidate OOV.
+
 ## Usage
 
 ```sh
