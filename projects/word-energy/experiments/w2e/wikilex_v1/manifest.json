@@ -1,0 +1,43 @@
+{
+  "source": "jake-anto/wiktionary",
+  "revision": "4952b37aa5e8259eccd4b06a60c45a4d316efcaa",
+  "license": "CC-BY-SA-4.0",
+  "source_hashes": {
+    "linkages_en.parquet": "3127849d15372864244968e244074a3cb9a03de13441c369e6cfc1e8f0e66eb9",
+    "senses_en.parquet": "d5239bdccd012b933f0cdf0272cfb7a3415f007a9d61ee63dbeecac11ee806db",
+    "entries_en.parquet": "cd06482660d994af2da0ec04b59ec6a18e66e68a1e93c531d7fd255e1e90166a"
+  },
+  "initial_sha256": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+  "stage_sha256": "6ebce65f7e6fcb1913caf9501b7f364f418b8e0796729131102ed180bb1ccc4c",
+  "raw_counts": {
+    "raw_related": 315511,
+    "raw_derived": 701327,
+    "raw_hypernym": 31442,
+    "raw_synonym": 713310,
+    "raw_coordinate_term": 67955,
+    "raw_holonym": 2142,
+    "raw_meronym": 10539,
+    "raw_hyponym": 62920,
+    "raw_antonym": 53658
+  },
+  "alias_links": 703400,
+  "largest_vocab_family": 6693,
+  "historical_excluded_rows": 9106,
+  "historical_and_prior_val_excluded": 10778,
+  "clean_undirected_synonyms": 61089,
+  "clean_reciprocal": 15587,
+  "reserved_val_families": 1403,
+  "fit_allowed": 136042,
+  "fit_anchors": 15271,
+  "fit_directed_positives": 104066,
+  "fit_antonym_pairs": 7507,
+  "fit_relative_pairs": 10505,
+  "weak_family_vetoes": 71873,
+  "val_anchors": 512,
+  "val_directed_positives": 979,
+  "fit_val_endpoint_overlap": 0,
+  "fit_val_family_overlap": 0,
+  "historical_label_overlap": 0,
+  "prior_fit_family_overlap_val": 0,
+  "scope": "dictionary lexical labels; family-separated within same source; historical identities only used as exclusions; no historical gold pairs exported"
+}

@@ -23,6 +23,9 @@
 /.claude/*
 !/.claude/skills/
 /.claude/skills/*
+!/.claude/skills/research-math-audit/
+!/.claude/skills/research-lean-formalize/
+!/.claude/skills/research-lean-verify/
 !/.claude/skills/extropic/
 !/.claude/skills/manim-hyperframes-vertical/
 !/.claude/skills/manimce-best-practices/
@@ -66,3 +69,45 @@
 *.m4v
 *.mpeg
 *.mpg
+
+# Dated research records and curated reproducibility material.
+!/research_sessions/
+# Local verified backup is retained outside Git.
+/_research_backup_*/
+# Downloaded data and generated binaries are backed up separately. Existing tracked
+# fixture data stays versioned; new source/license manifests remain eligible.
+/projects/word-energy/data/**
+!/projects/word-energy/data/**/
+!/projects/word-energy/data/**/.gitignore
+!/projects/word-energy/data/**/SOURCE.json
+!/projects/word-energy/data/**/manifest.json
+!/projects/word-energy/data/**/README.md
+!/projects/word-energy/data/**/LICENSE*
+/projects/word-energy/**/*.npz
+/projects/word-energy/**/*.npy
+/projects/word-energy/**/*.eqx
+/projects/word-energy/**/*.safetensors
+/projects/word-energy/**/*.pt
+/projects/word-energy/**/*.pth
+/projects/word-energy/**/*.bin
+/projects/word-energy/**/*.f32
+/projects/word-energy/**/*.pkl
+/projects/word-energy/**/*.ckpt
+/projects/word-energy/**/*.txt.gz
+/projects/word-energy/**/*.log
+/projects/word-energy/**/train.txt
+/projects/word-energy/video/audio/
+/projects/word-energy/video/out/
+/projects/word-energy/video/build/
+/projects/word-energy/video/src/media/
+/projects/word-energy/paper/*.aux
+/projects/word-energy/paper/*.bbl
+/projects/word-energy/paper/*.blg
+/projects/word-energy/paper/*.fdb_latexmk
+/projects/word-energy/paper/*.fls
+/projects/word-energy/paper/*.out
+/projects/word-energy/paper/*.pdf
+/.agents/skills/modal/references/
+/projects/word-energy/.*_log.txt
+/projects/word-energy/video/cards/assets/
+/projects/word-energy/video/src/assets/

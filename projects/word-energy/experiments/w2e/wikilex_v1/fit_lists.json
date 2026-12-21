@@ -1,0 +1,17 @@
+{
+  "sha256": "e28a0498753ec4bcdb3db7ae4064f4f6b1a64d9d5f43aa57676c023d8fc4f602",
+  "stage_sha256": "6ebce65f7e6fcb1913caf9501b7f364f418b8e0796729131102ed180bb1ccc4c",
+  "anchors": 15271,
+  "active_positives": 56038,
+  "negative_counts": [
+    9278,
+    8917,
+    183252,
+    81520,
+    205705
+  ],
+  "pca_endpoints": 15271,
+  "pca_variance": 0.8214647426703756,
+  "excluded_fit_endpoints": 0,
+  "seconds": 50.292137803
+}

@@ -1,0 +1,77 @@
+% main.tex -- DRAFT preprint. Status: final training/evaluation gate (G4) not yet run.
+% Repository HEAD at time of writing: 8db7352 (branch sense-mechanism-gate), 2026-12-01. P47 in progress.
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+% cross-reference names (cleveref not available in the local TeX install)
+\newcommand{\Cref}{\autoref}
+\newcommand{\cref}{\autoref}
+\renewcommand{\sectionautorefname}{Section}
+\renewcommand{\subsectionautorefname}{Section}
+\renewcommand{\equationautorefname}{Eq.}
+\newcommand{\propositionautorefname}{Proposition}
+
+\setlength{\emergencystretch}{3em}
+
+% ---------- macros ----------
+\newcommand{\IBtwo}{\textsf{IB2}}
+\newcommand{\Btwo}{\textsf{B2}}
+\newcommand{\Btwodsix}{\textsf{B2-d6}}
+\newcommand{\Bonew}{\textsf{B1w}}
+\newcommand{\Zone}{Z1}
+\newcommand{\commit}[1]{\texttt{#1}}
+\newcommand{\verdict}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tbd}{\textbf{\textcolor{red!70!black}{TBD}}}
+\newcommand{\pending}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Pending (ongoing experiment).} #1}}\par}
+\newcommand{\Ex}{\mathbb{E}}
+\newcommand{\sgn}{\operatorname{sign}}
+\DeclareMathOperator*{\logsumexp}{logsumexp}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\arcosh}{arcosh}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{An Exactly \Zone{}-Embeddable Two-Sense Ising Selector\\
+and Preregistered Simulator Audits of Hybrid Training\\[0.5em]
+\large Draft preprint --- amendments P10--P46 reported; full training and locked evaluation (G4) pending}
+
+\author{Independent researcher\thanks{Author details withheld in this draft. Correspondence details to be added before public release.}}
+\date{Draft of 1 December 2026}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related}
+\input{sections/03_model}
+\input{sections/04_embedding}
+\input{sections/05_training}
+\input{sections/06_protocol}
+\input{sections/07_results}
+\input{sections/08_discussion}
+\input{sections/09_limitations}
+\input{sections/10_future}
+\input{sections/11_statements}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{sections/A_appendix}
+
+\end{document}

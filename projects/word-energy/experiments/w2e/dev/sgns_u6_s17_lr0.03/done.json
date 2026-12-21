@@ -1,0 +1,14 @@
+{
+  "arm": "sgns_u6",
+  "seed": 17,
+  "lr": 0.03,
+  "epochs": 8,
+  "T": 1.9031083775907374,
+  "ce_T": 5.854368684519821,
+  "ce_T1": 5.910768544158103,
+  "final_train_loss": 2.4232389247543367,
+  "train_seconds_this_session": 6.509594400005881,
+  "eval_seconds": 3.428782000002684,
+  "n_active_params": 24002,
+  "peak_rss_gib": 0.35626220703125
+}

@@ -88,6 +88,20 @@ For Word Energy, Spring Compression, and future ML research, select from these *
 | [thrml](.agents/skills/thrml/SKILL.md) | Implementing an Ising/Boltzmann model, block Gibbs sampling, or the THRML path toward Extropic hardware. |
 | [torx](.agents/skills/torx/SKILL.md) | Implementing Torx stochastic circuits, p-bits/p-dits, or directed factor graphs. Planned lowering to hardware must be verified for the available backend. |
 
+### Research mathematics and Lean
+
+Codex and Claude Code should read the matching entrypoint below. These project workflows supplement the 10 core research skills and are scoped to mathematical work.
+
+These three entries are intentionally maintained under `.claude/skills/` as the canonical files for both agents; Codex reads them through the links below. This direct routing does not imply automatic `$skill-name` discovery from `.agents/skills/`.
+
+| Skill | Choose it when the task is about |
+|---|---|
+| [research-math-audit](.claude/skills/research-math-audit/SKILL.md) | Checking an equation, assumption, exact fixture, numerical reference, or equation-to-code mapping in Word Energy or Spring Compression. |
+| [research-lean-formalize](.claude/skills/research-lean-formalize/SKILL.md) | Turning a precise mathematical claim into a Lean declaration and checking that it matches its source. |
+| [research-lean-verify](.claude/skills/research-lean-verify/SKILL.md) | Checking the pinned Lean environment, proving or repairing a fixed statement, or reviewing a Lean build and its axiom dependencies. |
+
+The workflows draw on [Lean FRO](https://github.com/leanprover/skills) for toolchain readiness and proof diagnostics, [Cameron Freer](https://github.com/cameronfreer/lean4-skills) for staged proof work, [LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills) for source-to-statement auditing, and [AI4Math Lean Agents](https://github.com/VeryMath/AI4Math-Lean-Agents) for local patch verification. The workflow text is workspace-specific.
+
 ### Thermodynamic-computing research contract
 
 The research goal is to test models that may eventually execute on thermodynamic/probabilistic hardware. Keep four execution environments distinct in plans, code, MLflow records, figures, and conclusions:
@@ -106,6 +120,10 @@ Use MLflow as the system of record for experiments. Resolve the tracking URI exp
 ### Critic checkpoint for a failed or ambiguous research result
 
 The user authorises a focused critic agent when an experiment has a meaningful problem: a preregistered gate fails, seeds disagree, a control matches the claimed signal, a numerical audit is unstable, a result conflicts with a prior result, or the core hypothesis appears unsupported. Prefer `gpt-6.1-sol` at `ultra` reasoning when that model setting is available. The critic is not a rubber stamp and must inspect the actual plan, code diff, command/artifact, MLflow record and relevant tests before advising.
+
+**Lean 4 for mathematical critique:** When spawning a research critic, explicitly instruct it to identify the mathematical claims and use Lean 4 to check an appropriate, precisely stated claim whenever the critique has a formalizable mathematical component. The critic should read [research-math-audit](.claude/skills/research-math-audit/SKILL.md) and, for the Lean work, [research-lean-formalize](.claude/skills/research-lean-formalize/SKILL.md) and [research-lean-verify](.claude/skills/research-lean-verify/SKILL.md). Use the relevant project's pinned Lean/Mathlib environment and report the statement, assumptions, commands, build and axiom-check results. A proof checks its encoded claim, not automatically the source interpretation, software implementation, sampling behavior, experimental results or physical hardware.
+
+If Lean, the required project environment or a suitable formalizable claim is unavailable, the critic must state which Lean check is blocked or not applicable and why, and continue the independent evidence and mathematical review within its scope. Do not describe a paper derivation, numerical fixture or unverified Lean draft as a completed Lean proof. Preserve this status in the critic's report and linked research record; do not silently skip it or alter a frozen experiment protocol.
 
 The critic must answer two separate questions:
 

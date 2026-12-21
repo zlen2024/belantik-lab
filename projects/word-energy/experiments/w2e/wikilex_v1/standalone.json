@@ -1,0 +1,92 @@
+{
+  "sha256": "f7d1cee84b4f6171ed2bb798dd93ffe18382b6feaf7cd80e537f871c516a49a8",
+  "selected_seed": 17,
+  "shape": [
+    149459,
+    900
+  ],
+  "max_drift": 0.28000006079673767,
+  "max_field": 0.14946328103542328,
+  "graph_degree": 0,
+  "graph_span": [
+    146,
+    146
+  ],
+  "teacher_required": false,
+  "examples": {
+    "bank": [
+      "markazi",
+      "banks",
+      "ecb",
+      "grameen",
+      "barclays",
+      "icici",
+      "banking",
+      "ubs",
+      "robber",
+      "lloyds"
+    ],
+    "music": [
+      "musical",
+      "soundtrack",
+      "video",
+      "adventurousness",
+      "lyric",
+      "elgarian",
+      "song",
+      "cognoscenti",
+      "orchestral",
+      "krautrock"
+    ],
+    "spring": [
+      "summer",
+      "winter",
+      "autumn",
+      "fall",
+      "chalybeate",
+      "thaw",
+      "semesters",
+      "blooming",
+      "volute",
+      "solstice"
+    ],
+    "rock": [
+      "punk",
+      "grunge",
+      "roll",
+      "glam",
+      "screamo",
+      "psychedelic",
+      "shoegazing",
+      "prog",
+      "bands",
+      "metalcore"
+    ]
+  },
+  "thrml": {
+    "exact_score": -0.08406774840182152,
+    "sampled_score": -0.08323437115943005,
+    "chain_se": 0.003489582512285362,
+    "programs": [
+      {
+        "estimate": 0.25681046249428163,
+        "exact": 0.2582089984961158,
+        "se": 0.0017215961875685418
+      },
+      {
+        "estimate": 0.26982934570832584,
+        "exact": 0.2696721735137544,
+        "se": 0.003757337977078597
+      },
+      {
+        "estimate": 0.18008553294187368,
+        "exact": 0.17987283751619998,
+        "se": 0.0028119060409775277
+      }
+    ],
+    "scope": "post hoc one-pair THRML one-block spin-only model, exact host quadrature reference; no hardware",
+    "chains": 8,
+    "samples": 1024,
+    "quadrature_nodes": 8
+  }
+}

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word2Energy | Landscape explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#101718;--panel:#172123;--panel2:#202d2e;--line:#304345;--text:#eef6f2;--sub:#9bb1ad;--mint:#a4f4c8;--gold:#f6c77f;--low:#183b47;--high:#f7bd74}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 42% 0%,#203535 0%,var(--bg) 52%);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif} button,input,select{font:inherit} button{cursor:pointer} button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:2px} .wrap{max-width:1460px;margin:auto;padding:28px 42px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:34px;border-bottom:1px solid var(--line);padding-bottom:18px} .brand{display:flex;align-items:center;gap:13px;font-size:19px;font-weight:650;letter-spacing:-.025em}.brand-icon{width:40px;height:40px;border:1px solid #6ba68c;border-radius:9px;display:grid;place-items:center;background:#213935;color:var(--mint);font-family:Consolas,monospace;font-weight:700;font-size:23px}.status{display:flex;align-items:center;gap:8px;color:var(--sub);font:12px/1.3 Consolas,monospace}.dot{width:8px;height:8px;border-radius:50%;background:#7ae6aa;box-shadow:0 0 12px #7ae6aa88}
+h1{margin:0;font-size:clamp(32px,4.5vw,57px);line-height:1.05;letter-spacing:-.05em;font-weight:650}h2{font-size:20px;margin:0;letter-spacing:-.02em}.lead{max-width:780px;color:var(--sub);margin:12px 0 26px}.eyebrow{font:12px Consolas,monospace;letter-spacing:.12em;color:var(--mint);text-transform:uppercase;margin:0 0 10px}
+.control{border:1px solid var(--line);border-radius:14px;background:#172123db;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}.label{display:block;font-weight:600;margin-bottom:7px}.inputrow{display:flex;gap:10px;position:relative}input[type=text]{min-width:0;width:100%;background:#10191a;border:1px solid #45605c;border-radius:8px;color:var(--text);padding:13px 14px}button{border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);padding:10px 14px}button:hover{border-color:#75a595}button.primary{background:var(--mint);color:#102119;border:none;font-weight:700;white-space:nowrap;padding:11px 20px}.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.presets button{font-size:12px;padding:6px 10px;background:transparent;color:var(--sub)}.presets button:hover{color:var(--mint)}.settings{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:15px}.blockgroup,.switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap}select{background:#10191a;color:var(--text);border:1px solid #45605c;border-radius:7px;padding:8px}.switch>button{padding:7px 10px;font-size:13px}.switch>button.active{background:#305348;border-color:#76a894;color:var(--mint)}.small{color:var(--sub);font-size:12px}.message{margin-top:10px;color:var(--gold);font-size:13px;min-height:20px}.suggestions{position:absolute;z-index:9;top:50px;left:0;right:118px;background:var(--panel2);border:1px solid #45605c;border-radius:8px;padding:6px;display:none}.suggestions button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:7px}
+.section-head{margin:30px 0 13px;display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}.section-head p{margin:3px 0 0;font-size:13px;color:var(--sub)}.legend{display:flex;align-items:center;gap:10px;font:12px Consolas,monospace;color:var(--sub)}.gradient{height:9px;width:110px;border-radius:8px;background:linear-gradient(90deg,#12394a,#40a89d,#f7bd74)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-width:0;border:1px solid var(--line);border-radius:13px;background:linear-gradient(160deg,#202d2e,#172123 70%);overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;padding:18px 19px 0}.word{font-size:25px;letter-spacing:-.04em;font-weight:650}.card-index{font:11px Consolas,monospace;color:var(--sub);margin-top:2px}.badge{font:12px Consolas,monospace;color:var(--mint);background:#213e35;padding:6px 9px;border-radius:5px}.plot{position:relative;width:100%;height:245px}.plot canvas{width:100%;height:100%;display:block;touch-action:none}.plot .tooltip{display:none;pointer-events:none;position:absolute;bottom:8px;left:8px;background:#081313e8;border:1px solid #46615d;padding:7px 10px;border-radius:7px;color:var(--text);font:11px/1.4 Consolas,monospace;z-index:1}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 16px 15px;border-top:1px solid var(--line)}.stats div{min-width:0}.stats label{display:block;color:var(--sub);font-size:11px}.stats strong{font:600 14px Consolas,monospace}.signature{display:flex;gap:2px;height:15px;border-radius:4px;overflow:hidden;padding:0;margin:0 16px 16px}.signature span{flex:1;min-width:0;border-radius:2px}.signature span.selected{outline:2px solid var(--mint);outline-offset:-2px}
+.analysis{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.panel{border:1px solid var(--line);border-radius:13px;padding:20px;background:var(--panel);min-width:0}.matrix{overflow:auto;margin-top:16px}.matrix table{border-collapse:separate;border-spacing:4px;font-size:13px;width:100%;min-width:260px}.matrix th{text-align:center;color:var(--sub);font-weight:500;padding:0 3px 4px;overflow-wrap:anywhere}.matrix th:first-child{text-align:right}.matrix td{text-align:center;border-radius:5px;padding:10px 4px;font:12px Consolas,monospace;min-width:45px;border:1px solid #ffffff15}.matrix td:hover{outline:1px solid var(--mint)}.blocks{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:18px}.block{background:#10191a;border:1px solid var(--line);padding:7px 6px 6px;min-width:0}.block.selected{border:1px solid var(--mint);background:#263f36}.block span{font:11px Consolas,monospace;color:var(--sub);display:block;line-height:1.3}.block .bar{height:24px;width:5px;margin:2px auto 3px;background:#59786e;border-radius:2px;display:flex;align-items:flex-end;overflow:hidden}.block i{background:var(--mint);width:100%;display:block}.detail{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;color:var(--sub);font-size:13px}.model-info{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;color:var(--sub);font-size:12px}.model-info span{padding:5px 9px;background:#1a2a2a;border-radius:5px}.empty{padding:30px;color:var(--sub);border:1px dashed var(--line);border-radius:12px}footer{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;color:var(--sub);font-size:12px}.scrollhint{display:none}
+.relationship{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}.relation-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.relation-top select{font-weight:650;color:var(--mint)}.relation-plot{width:100%;height:390px;display:block;touch-action:none}.relation-caption{font-size:12px;color:var(--sub);margin:0;max-width:780px}.rank-list{display:flex;flex-direction:column;gap:10px;margin-top:20px}.rank-row{display:grid;grid-template-columns:minmax(70px,95px) 1fr auto;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:11px}.rank-name{font-weight:650;overflow-wrap:anywhere}.rank-track{height:13px;background:#223435;border-radius:4px;overflow:hidden}.rank-track i{display:block;height:100%;border-radius:4px;min-width:2px}.rank-value{font:13px Consolas,monospace}.rank-meta{grid-column:2/-1;font-size:11px;color:var(--sub);margin-top:-7px}.formula{padding:13px 0 0;color:var(--mint);font:12px/1.45 Consolas,monospace}.module-detail{margin-top:28px;border:1px solid var(--line);border-radius:13px;padding:4px 16px 16px;background:#17212380}.module-detail>summary{cursor:pointer;font-weight:650;padding:10px 0}.module-detail>summary::marker{color:var(--mint)}.module-detail .section-head{margin-top:10px}.overlay-plot{height:380px;width:100%;touch-action:none;display:block}.overlay-options{display:flex;flex-wrap:wrap;gap:7px}.overlay-options button{font-size:12px;padding:6px 9px;display:flex;align-items:center;gap:6px;opacity:.42}.overlay-options button.active{opacity:1;border-color:#8ab7a6}.overlay-options i{width:8px;height:8px;border-radius:50%;display:block}.search-badge{font:12px Consolas,monospace;color:var(--mint)}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:24px}.analysis{grid-template-columns:1fr 1fr}.control{grid-template-columns:1fr}.control>div:nth-child(2){display:none}}@media(max-width:800px){.relationship{grid-template-columns:1fr}.relation-plot{height:330px}}@media(max-width:680px){.wrap{padding:18px}.cards,.analysis{grid-template-columns:1fr}.status{display:none}header{margin-bottom:22px}.control{padding:13px}.settings{align-items:flex-start}.plot{height:260px}.analysis{gap:10px}.section-head{align-items:start}.stats{padding:12px}.word{font-size:23px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="brand"><div class="brand-icon">W²</div><div>Word2Energy</div></div><div class="status"><span class="dot"></span><span id="status">Offline · model not loaded</span></div></header>
+<p class="eyebrow">Word representation explorer</p>
+<h1>Explore semantic energy.</h1>
+<p class="lead">Choose an anchor word and see which words occupy low-energy regions relative to it. Compare their exact full-embedding overlap and inspect the spin landscape behind each representation.</p>
+<section class="control">
+<div><label for="words" class="label">Search a word</label><form id="form" class="inputrow"><input type="text" id="words" value="king" autocomplete="off" placeholder="Type one word for live top 10" aria-label="Search a word"><button class="primary" type="submit" id="compare">Compare ↗</button><div id="suggestions" class="suggestions"></div></form>
+<div class="presets"><button data-preset="king, queen, cat, dog, crown">Royalty & animals</button><button data-preset="bank, river, money, water">Multiple meanings</button><button data-preset="happy, sad, thrilled, angry">Emotions</button><button data-preset="car, truck, bicycle, airplane">Transport</button></div></div>
+<div class="small">Live top-10 search<br>150,000-word vocabulary</div>
+</section>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px"><button id="load-model" class="primary">Load v1 model folder</button><input type="file" id="model-folder" webkitdirectory multiple hidden><span class="small" id="load-message">Select models/word2energy-v1 once. Type one word for live top-10 retrieval.</span></div><div class="message" id="message" role="status" aria-live="polite"></div>
+<div class="section-head"><div><h2>Relationship energy</h2><p>Lower energy means greater overlap between the two learned visible-spin distributions.</p></div><span class="search-badge" id="search-stats"></span></div>
+<section class="relationship">
+<div class="panel"><div class="relation-top"><div class="blockgroup"><label for="anchor">Reference word</label><select id="anchor" aria-label="Reference word"></select></div><div class="switch"><button id="relation2d" class="active">2D distance</button><button id="relation3d">3D energy</button></div></div><canvas class="relation-plot" id="relation-plot" aria-label="Semantic energy map"></canvas><p class="relation-caption" id="relation-caption">The radius is the exact relationship energy to the reference word. Angles separate labels.</p></div>
+<div class="panel"><h2>Energy ranking</h2><div class="small" id="rank-description">Choose an anchor word to compare the other words.</div><div class="rank-list" id="rank-list"></div><div class="formula">E<sub>rel</sub>(q,w) = −log Σ √(P<sub>q</sub>P<sub>w</sub>)<br>0 = identical distributions; greater values = less overlap.</div></div>
+</section>
+<div class="section-head"><div><h2>Overlaid energy landscapes</h2><p>Selected words on the same spin-state grid, with a shared energy scale.</p></div></div>
+<section class="panel"><div class="relation-top"><div class="blockgroup"><label for="overlay-block">Spin module</label><select id="overlay-block"></select><button id="overlay-all">Show all</button></div></div><div class="overlay-options" id="overlay-options"></div><canvas id="overlay-plot" class="overlay-plot" aria-label="Overlaid energy landscapes"></canvas><p class="relation-caption">Drag to rotate. Each wireframe represents the exact negative log-probability of the 64 visible configurations in this module. A shared height scale makes the shapes directly comparable.</p></section>
+<details class="module-detail" id="module-details"><summary>Inspect the intrinsic spin landscapes · 21 modules per word</summary>
+<div class="settings">
+<div class="blockgroup"><label for="block">Spin module</label><select id="block"></select><button id="auto">Most different</button><small id="blocknote" class="small">Same module for every word</small></div>
+<div class="switch"><button id="rel" class="active">Relative energy</button><button id="nll">−log P</button><button id="surface" class="active">3D</button><button id="heat">2D</button></div>
+</div>
+<div class="section-head"><div><h2>Free-energy landscapes</h2><p id="module-description">64 states per module · lower is more probable</p></div><div class="legend"><span id="minscale">0.00</span><span class="gradient"></span><span id="maxscale">—</span><span>βF</span></div></div>
+<section id="cards" class="cards"><div class="empty">Load the v1 model folder to start live inference.</div></section>
+</details>
+<div class="section-head"><div><h2>Compare complete embeddings</h2><p>Distance across all 128 visible spins, with the selectors marginalized.</p></div><div class="switch"><button id="bd" class="active">Log overlap distance</button><button id="hd">Hellinger</button></div></div>
+<section class="analysis">
+<div class="panel"><h2>Word-to-word distance</h2><div class="small" id="distance-caption">0 = identical distributions · smaller = more similar</div><div class="matrix" id="matrix"></div><div id="closest" class="detail"></div></div>
+<div class="panel"><h2>Module variation</h2><div class="small">Mean pairwise log overlap distance per module. Select a bar to inspect its landscape.</div><div class="blocks" id="blocks"></div><div class="detail">The six visible spins form two groups of three. Their Gray-code sequences are the X and Y coordinates. Adjacent cells change one spin, and surface lines connect discrete states for visual reference.</div></div>
+</section>
+<div class="model-info"><span>128 visible spins</span><span>21 latent selectors</span><span>149 spins per word</span><span>β = 1</span><span>Word2Energy v1</span></div>
+<footer>Exact visualization from the exported classical v1 checkpoint. The full 149-spin landscape is factorized into 21 six-leaf modules and two independent visible spins. Energy is dimensionless. No physical Z1 measurement.</footer>
+</main>
+<script>
+/* Offline Word2Energy v1 calculations. No HTTP service or external libraries. */
+const W2EOffline = (() => {
+  const BLOCKS = 21;
+  const gray = Array.from({length: 8}, (_, n) => n ^ (n >> 1));
+  const bits = gray.map(n => [2, 1, 0].map(j => (n >> j) & 1 ? 1 : -1));
+  const states = bits.flatMap(y => bits.map(x => [...x, ...y]));
+  const axis = bits.map(row => row.map(s => s === 1 ? '+' : '−').join(''));
+  const logaddexp = (a, b) => Math.max(a, b) + Math.log1p(Math.exp(-Math.abs(a - b)));
+  const sum = values => values.reduce((a, b) => a + b, 0);
+  const dot = (a, b) => sum(a.map((x, i) => x * b[i]));
+  const reshape = a => Array.from({length: 8}, (_, i) => a.slice(8*i, 8*i+8));
+  const logsumexp = a => {const m = Math.max(...a); return m + Math.log(sum(a.map(v => Math.exp(v-m))))};
+
+  function wordStatistics(word, params) {
+    const {visible_bias: h, selector_coupling: c, selector_bias: b} = params;
+    const energy=[], negative_log_probability=[], probability=[], entropy=[], mode=[];
+    const visible_mean=[], selector_mean=[], flat=[];
+    for (let k=0;k<BLOCKS;k++) {
+      const fields=Array.from(h.slice(6*k,6*k+6));
+      const coupling=Array.from(c.slice(6*k,6*k+6));
+      const cond=states.map(s=>b[k]+dot(coupling,s));
+      const nfe=states.map((s,i)=>dot(fields,s)+logaddexp(cond[i],-cond[i]));
+      const logZ=logsumexp(nfe), lp=nfe.map(v=>v-logZ), p=lp.map(Math.exp);
+      const best=Math.max(...lp);
+      energy.push(reshape(lp.map(v=>best-v)));
+      negative_log_probability.push(reshape(lp.map(v=>-v)));
+      probability.push(reshape(p)); flat.push(p);
+      entropy.push(-sum(p.map((v,i)=>v*lp[i]))/Math.log(2));
+      mode.push(lp.indexOf(best));
+      for(let j=0;j<6;j++)visible_mean.push(sum(p.map((v,i)=>v*states[i][j])));
+      selector_mean.push(sum(p.map((v,i)=>v*Math.tanh(cond[i]))));
+    }
+    const free=Array.from(h.slice(126,128));
+    visible_mean.push(...free.map(Math.tanh));
+    const free_prob=free.map(x=>[-1,1].map(s=>Math.exp(s*x-logaddexp(x,-x))));
+    return {word,energy,negative_log_probability,probability,entropy,mode,
+            visible_mean,selector_mean,flat,free_prob};
+  }
+
+  function blockDistance(p,q) {
+    return -Math.log(Math.max(1e-300,Math.min(1,sum(p.map((v,i)=>Math.sqrt(v*q[i]))))));
+  }
+
+  function rankCandidates(model, query, candidateWords, k=10) {
+    const anchor=wordStatistics(query,model.parameters(query));
+    return candidateWords.filter(word=>word!==query).map(word=>{
+      const other=wordStatistics(word,model.parameters(word));
+      const distance=sum(anchor.flat.map((p,i)=>blockDistance(p,other.flat[i])))+
+        sum(anchor.free_prob.map((p,i)=>blockDistance(p,other.free_prob[i])));
+      return {word,distance};
+    }).sort((a,b)=>a.distance-b.distance||a.word.localeCompare(b.word)).slice(0,k);
+  }
+
+  function compare(model, words) {
+    const known=words.filter(w=>model.has(w));
+    const missing=words.filter(w=>!model.has(w));
+    if(!known.length)throw Error("None of those words are loaded. Load the full model folder to use all 150,000 words.");
+    const stats=known.map(w=>wordStatistics(w,model.parameters(w)));
+    const distance=stats.map(()=>stats.map(()=>0));
+    const variation=Array(BLOCKS).fill(0);
+    for(let i=0;i<stats.length;i++)for(let j=i+1;j<stats.length;j++){
+      let d=0;
+      for(let k=0;k<BLOCKS;k++){const v=blockDistance(stats[i].flat[k],stats[j].flat[k]);d+=v;variation[k]+=2*v;}
+      for(let k=0;k<2;k++)d+=blockDistance(stats[i].free_prob[k],stats[j].free_prob[k]);
+      distance[i][j]=distance[j][i]=d;
+    }
+    const denom=Math.max(1,stats.length*(stats.length-1));
+    const block_variation=variation.map(v=>v/denom);
+    return {words:stats.map(({flat,free_prob,...rest})=>rest),distance,
+      hellinger:distance.map(row=>row.map(v=>Math.sqrt(-Math.expm1(-v)))),
+      block_variation,recommended_block:block_variation.indexOf(Math.max(...block_variation)),
+      states:reshape(states),axis_labels:axis,missing};
+  }
+
+  function demoModel(entries) {
+    const vocab=Object.keys(entries);
+    return {vocab,has:w=>Object.hasOwn(entries,w),parameters:w=>entries[w]};
+  }
+
+  function fullModel(buffer, vocab) {
+    if(!Array.isArray(vocab)||vocab.length!==150000)throw Error("Expected v1 vocab.json with 150,000 entries.");
+    const view=new DataView(buffer);
+    const headerLength=Number(view.getBigUint64(0,true));
+    if(!Number.isSafeInteger(headerLength)||headerLength<1||headerLength>buffer.byteLength-8)throw Error("Invalid Safetensors header.");
+    const header=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,8,headerLength)));
+    const offset=8+headerLength;
+    const arrays={};
+    for(const [name,cols] of Object.entries({visible_bias:128,selector_bias:21,selector_coupling:126})){
+      const item=header[name];
+      if(!item||item.dtype!=='F32'||item.shape[0]!==vocab.length||item.shape.slice(1).reduce((a,b)=>a*b,1)!==cols)
+        throw Error("Unexpected v1 tensor: "+name);
+      const [start,end]=item.data_offsets;
+      if(end-start!==vocab.length*cols*4||offset+end>buffer.byteLength)throw Error("Invalid tensor length: "+name);
+      arrays[name]={cols,data:new Float32Array(buffer,offset+start,vocab.length*cols)};
+    }
+    const idx=new Map(vocab.map((word,i)=>[word,i]));
+    return {vocab,has:w=>idx.has(w), parameters:w=>{
+      const i=idx.get(w);
+      return Object.fromEntries(Object.entries(arrays).map(([name,{cols,data}])=>[name,data.subarray(i*cols,(i+1)*cols)]));
+    }};
+  }
+
+  return {compare,rankCandidates,wordStatistics,demoModel,fullModel};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=W2EOffline;
+
+const $=id=>document.getElementById(id);let result=null,block=0,metric='energy',mode='3D',distanceMetric='distance',rotation=-Math.PI/4;
+const rgb=(v)=>{v=Math.max(0,Math.min(1,v));let a,b,t;if(v<.52){a=[18,57,74];b=[64,168,157];t=v/.52}else{a=[64,168,157];b=[247,189,116];t=(v-.52)/.48}return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')'};
+function scope(){if(!result)return [0,1];const values=result.words.flatMap(w=>w[metric][block].flat());return [metric==='energy'?0:Math.min(...values),Math.max(...values)]}
+function norm(v,min,max){return (v-min)/Math.max(max-min,.000001)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setButtons(){for(const [id,on] of [['rel',metric==='energy'],['nll',metric==='negative_log_probability'],['surface',mode==='3D'],['heat',mode==='2D'],['bd',distanceMetric==='distance'],['hd',distanceMetric==='hellinger']])$(id).classList.toggle('active',on)}
+function draw(canvas,word,tip){const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);const z=word[metric][block],p=word.probability[block],[min,max]=scope();let hits=[];
+ctx.clearRect(0,0,w,h);ctx.font='11px Consolas, monospace';ctx.lineJoin='round';ctx.lineWidth=1;
+const state=(x,y)=>result.states[y][x].map(s=>s>0?'+':'−').join('');if(mode==='2D'){const cell=Math.min((w-76)/8,(h-50)/8),ox=(w-cell*8)/2+10,oy=10;for(let y=0;y<8;y++)for(let x=0;x<8;x++){let left=ox+x*cell,top=oy+y*cell;ctx.fillStyle=rgb(norm(z[y][x],min,max));ctx.fillRect(left+.8,top+.8,cell-1.6,cell-1.6);hits.push({x:left+cell/2,y:top+cell/2,col:x,row:y});if(z[y][x]===Math.min(...z.flat())){ctx.strokeStyle='#eafff4';ctx.lineWidth=2;ctx.strokeRect(left+2,top+2,cell-4,cell-4);ctx.lineWidth=1}}ctx.fillStyle='#9bb1ad';ctx.textAlign='center';for(let x=0;x<8;x++){ctx.fillText(result.axis_labels[x],ox+(x+.5)*cell,oy+cell*8+13);ctx.textAlign='right';ctx.fillText(result.axis_labels[x],ox-6,oy+(x+.63)*cell);ctx.textAlign='center'}ctx.fillText('Visible spins 1–3',ox+cell*4,oy+cell*8+29);
+}else{const scale=Math.min(w/12.6,h/9.8),height=h*.40;const origin=[w/2,h*.62];const project=(x,y,val)=>{let a=x-3.5,b=y-3.5,t=a*Math.cos(rotation)-b*Math.sin(rotation),d=a*Math.sin(rotation)+b*Math.cos(rotation);return [origin[0]+t*scale,origin[1]+d*scale*.49-norm(val,min,max)*height,d]};const path=(points)=>{ctx.beginPath();points.forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.closePath()};
+ctx.strokeStyle='#49615e';ctx.lineWidth=.7;for(let n=0;n<8;n++){const a=project(n,0,min),b=project(n,7,min),c=project(0,n,min),d=project(7,n,min);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke()}
+const tiles=[];for(let y=0;y<7;y++)for(let x=0;x<7;x++){const vals=[z[y][x],z[y][x+1],z[y+1][x+1],z[y+1][x]],pts=[project(x,y,vals[0]),project(x+1,y,vals[1]),project(x+1,y+1,vals[2]),project(x,y+1,vals[3])];tiles.push({pts,depth:pts.reduce((s,p)=>s+p[2],0)/4,val:vals.reduce((s,v)=>s+v,0)/4})}tiles.sort((a,b)=>a.depth-b.depth);for(const tile of tiles){path(tile.pts);ctx.fillStyle=rgb(norm(tile.val,min,max));ctx.fill();ctx.strokeStyle='#18282a88';ctx.stroke()}
+let low=Math.min(...z.flat());for(let y=0;y<8;y++)for(let x=0;x<8;x++){const v=project(x,y,z[y][x]);hits.push({x:v[0],y:v[1],col:x,row:y,depth:v[2]});}
+for(const hit of hits.sort((a,b)=>a.depth-b.depth)){const isLow=z[hit.row][hit.col]===low;ctx.beginPath();ctx.arc(hit.x,hit.y,isLow?4:1.3,0,Math.PI*2);ctx.fillStyle=isLow?'#eefff4':'#c7f3dbcc';ctx.fill();if(isLow){ctx.strokeStyle='#163c37';ctx.stroke()}}
+ctx.fillStyle='#9bb1ad';ctx.font='11px Consolas, monospace';ctx.textAlign='left';ctx.fillText('βF ↑',9,19);ctx.textAlign='center';ctx.fillText('X · spins 1–3     Y · spins 4–6',w/2,h-7)}
+canvas._hits=hits;canvas._word=word;canvas._tip=tip;canvas._state=state;canvas._z=z;canvas._prob=p;
+}
+function makeCard(word,i){const card=document.createElement('article');card.className='card';const mx=Math.max(...word.probability[block].flat()),modeState=word.mode[block];const label=result.states[Math.floor(modeState/8)][modeState%8].map(s=>s>0?'+':'−').join('');card.innerHTML='<div class="card-head"><div><div class="word">'+esc(word.word)+'</div><div class="card-index">MODULE '+String(block+1).padStart(2,'0')+'</div></div><div class="badge">'+(mx*100).toFixed(1)+'% mode</div></div><div class="plot"><canvas aria-label="'+esc(word.word)+' energy landscape"></canvas><div class="tooltip"></div></div><div class="stats"><div><label>Most likely state</label><strong>'+label+'</strong></div><div><label>Entropy</label><strong>'+word.entropy[block].toFixed(2)+' bits</strong></div><div><label>Energy range</label><strong>'+Math.max(...word.energy[block].flat()).toFixed(2)+'</strong></div></div><div class="signature" title="Expected magnetization of 128 visible spins"></div>';
+const signature=card.querySelector('.signature');word.visible_mean.forEach((v,n)=>{const cell=document.createElement('span');cell.style.background=rgb((v+1)/2);if(Math.floor(n/6)===block&&n<126)cell.classList.add('selected');cell.title='spin '+(n+1)+' mean '+v.toFixed(3);signature.append(cell)});
+const canvas=card.querySelector('canvas'),tip=card.querySelector('.tooltip');let dragging=false,last=0;const hover=(ev)=>{if(dragging)return;const box=canvas.getBoundingClientRect();const x=ev.clientX-box.left,y=ev.clientY-box.top;let nearest=null,d=Infinity;for(const hit of canvas._hits||[]){const dd=Math.hypot(hit.x-x,hit.y-y);if(dd<d){d=dd;nearest=hit}}if(nearest&&d<20){const r=nearest.row,c=nearest.col;tip.textContent='State '+canvas._state(c,r)+' · βF '+canvas._z[r][c].toFixed(3)+' · P '+(100*canvas._prob[r][c]).toFixed(2)+'%';tip.style.display='block'}else tip.style.display='none'};
+canvas.addEventListener('pointermove',e=>{if(dragging&&mode==='3D'){rotation+=(e.clientX-last)*.012;last=e.clientX;document.querySelectorAll('.plot canvas').forEach(c=>draw(c,c._word,c._tip))}else hover(e)});canvas.addEventListener('pointerleave',()=>tip.style.display='none');canvas.addEventListener('pointerdown',e=>{if(mode==='3D'){dragging=true;last=e.clientX;canvas.setPointerCapture(e.pointerId);tip.style.display='none'}});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+card._draw=()=>draw(canvas,word,tip);return card}
+function renderCards(){if(!result)return;const [min,max]=scope();$('minscale').textContent=min.toFixed(2);$('maxscale').textContent=max.toFixed(2);$('module-description').textContent='Module '+(block+1)+' · 64 exact visible states · '+(mode==='3D'?'drag any surface to rotate all':'hover over any cell');const grid=$('cards');grid.replaceChildren(...result.words.map(makeCard));grid.querySelectorAll('.card').forEach(c=>c._draw());renderBlocks();setButtons()}
+function renderMatrix(){if(!result)return;setButtons();const values=result[distanceMetric],words=result.words.map(w=>w.word),max=Math.max(...values.flat());let html='<table><thead><tr><th></th>'+words.map(w=>'<th>'+esc(w)+'</th>').join('')+'</tr></thead><tbody>';let best=null;for(let i=0;i<words.length;i++){html+='<tr><th>'+esc(words[i])+'</th>';for(let j=0;j<words.length;j++){const v=values[i][j];if(i<j&&(!best||v<best.v))best={i,j,v};const ratio=norm(v,0,max);html+='<td style="background:'+rgb(ratio)+';color:'+(ratio>.52?'#142322':'#f0f8f3')+'" title="'+esc(words[i])+' / '+esc(words[j])+': '+v.toFixed(5)+'">'+v.toFixed(3)+'</td>'}html+='</tr>'}html+='</tbody></table>';$('matrix').innerHTML=html;$('closest').textContent=best?'Closest among these words: '+words[best.i]+' ↔ '+words[best.j]+' ('+best.v.toFixed(4)+')':'Add another word to compare.';$('distance-caption').textContent=distanceMetric==='distance'?'−log Bhattacharyya overlap · smaller = more similar':'Hellinger distance · 0 identical, 1 maximally different'}
+function renderBlocks(){if(!result)return;const max=Math.max(...result.block_variation,.000001);$('blocks').replaceChildren(...result.block_variation.map((v,i)=>{const btn=document.createElement('button');btn.className='block'+(i===block?' selected':'');btn.title='Module '+(i+1)+' mean distance '+v.toFixed(5);btn.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span><span class="bar"><i style="height:'+Math.max(3,100*v/max)+'%"></i></span>';btn.onclick=()=>changeBlock(i);return btn}))}
+function changeBlock(i){block=+i;$('block').value=i;renderCards()}
+let compareSeq=0;
+async function compare(live=false){
+    const seq=++compareSeq;
+    const words=[...new Set($('words').value.toLowerCase().split(/[,;\s]+/).filter(Boolean))];
+    if(!words.length){$('message').textContent='Enter at least one word.';return}
+    if(words.length>8){$('message').textContent='Compare up to eight words.';return}
+    $('compare').disabled=true;$('compare').textContent='Loading…';$('message').textContent='';
+    if(!live)$('suggestions').style.display='none';
+    try{
+        const res=await offlineFetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({words})});
+        const data=await res.json();
+        if(seq!==compareSeq)return;
+        if(!res.ok)throw Error(data.error+(data.missing?.length?' '+data.missing.join(', '):''));
+        result=data;block=result.recommended_block;$('block').value=block;
+        if(data.search){relationMode='3D';$('relation2d').classList.remove('active');$('relation3d').classList.add('active');$('search-stats').textContent=data.search.scanned.toLocaleString()+' candidates · '+data.search.total_ms.toFixed(0)+' ms';}
+        else $('search-stats').textContent='';
+        renderCards();renderMatrix();renderRelationship();
+        if(data.search){$('anchor').value=data.search.query;renderRanking(0);drawRelationship(0)}
+        resetOverlay();
+        $('message').textContent=result.missing.length?'Outside the loaded vocabulary: '+result.missing.join(', '):'';
+    }catch(e){if(seq===compareSeq)$('message').textContent=e.message;}
+    finally{if(seq===compareSeq){$('compare').disabled=false;$('compare').textContent='Compare ↗'}}
+}
+for(let i=0;i<21;i++)$('block').add(new Option('Module '+String(i+1).padStart(2,'0'),i));$('block').onchange=e=>changeBlock(e.target.value);$('auto').onclick=()=>result&&changeBlock(result.recommended_block);$('rel').onclick=()=>{metric='energy';renderCards()};$('nll').onclick=()=>{metric='negative_log_probability';renderCards()};$('surface').onclick=()=>{mode='3D';renderCards()};$('heat').onclick=()=>{mode='2D';renderCards()};$('bd').onclick=()=>{distanceMetric='distance';renderMatrix()};$('hd').onclick=()=>{distanceMetric='hellinger';renderMatrix()};$('form').onsubmit=e=>{e.preventDefault();compare()};document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{$('words').value=b.dataset.preset;compare()});let searchTimer;let searchSeq=0;$('words').oninput=()=>{clearTimeout(searchTimer);const seq=++searchSeq;const text=$('words').value;const term=text.split(/[,;\s]+/).pop();if(!term){$('suggestions').style.display='none';return}searchTimer=setTimeout(async()=>{try{const r=await offlineFetch('/api/suggest?q='+encodeURIComponent(term));const words=await r.json();if(seq!==searchSeq)return;$('suggestions').replaceChildren(...words.map(w=>{const b=document.createElement('button');b.type='button';b.textContent=w;b.onclick=()=>{$('words').value=text.slice(0,text.length-term.length)+w+', ';$('suggestions').style.display='none';$('words').focus()};return b}));$('suggestions').style.display=words.length?'block':'none'}catch{}},120)};document.addEventListener('click',e=>{if(!e.target.closest('.inputrow'))$('suggestions').style.display='none'});window.addEventListener('resize',()=>{document.querySelectorAll('.card').forEach(c=>c._draw())});
+let liveTimer;
+$('words').addEventListener('input',()=>{clearTimeout(liveTimer);liveTimer=setTimeout(()=>{if(typeof offlineModel==='undefined'||offlineModel)compare(true)},180)});
+$('suggestions').addEventListener('click',()=>{if(typeof offlineModel==='undefined'||offlineModel)compare(true)});
+let relationMode='2D';
+const pairEnergy=(i,j)=>result.distance[i][j];
+function relationCoordinates(){
+    // Classical MDS on the full Hellinger distance matrix (Euclidean distance).
+    const n=result.words.length,d=result.hellinger.map(row=>row.map(v=>v*v));
+    const avg=d.map(row=>row.reduce((s,v)=>s+v,0)/n),grand=avg.reduce((s,v)=>s+v,0)/n;
+    const gram=d.map((row,i)=>row.map((v,j)=>-.5*(v-avg[i]-avg[j]+grand)));
+    const coordinates=Array.from({length:n},()=>[0,0]),basis=[];
+    for(let axis=0;axis<2;axis++){
+        let v=Array.from({length:n},(_,i)=>Math.sin((i+1)*(axis+1)*1.618));
+        const orthogonalize=x=>{for(const b of basis){const a=x.reduce((s,v,i)=>s+v*b[i],0);x=x.map((v,i)=>v-a*b[i])}return x};
+        for(let iteration=0;iteration<80;iteration++){
+            v=orthogonalize(gram.map(row=>row.reduce((s,x,j)=>s+x*v[j],0)));
+            const norm=Math.hypot(...v);
+            if(norm<1e-14){v=Array(n).fill(0);break}
+            v=v.map(x=>x/norm);
+        }
+        const lambda=Math.max(0,v.reduce((s,x,i)=>s+x*gram[i].reduce((q,y,j)=>q+y*v[j],0),0));
+        basis.push(v);
+        coordinates.forEach((p,i)=>p[axis]=v[i]*Math.sqrt(lambda));
+    }
+    return coordinates;
+}
+function renderRelationship(){
+    if(!result)return;
+    const select=$('anchor'),current=select.value;
+    select.replaceChildren(...result.words.map(w=>new Option(w.word,w.word)));
+    if(result.words.some(w=>w.word===current))select.value=current;
+    const i=result.words.findIndex(w=>w.word===select.value);
+    renderRanking(i);drawRelationship(i);
+}
+function renderRanking(i){
+    const energy=result.distance[i],ref=result.words[i].word,max=Math.max(.000001,...result.distance.flat());
+    const candidates=result.words.map((w,j)=>({word:w.word,value:energy[j],j})).sort((a,b)=>a.value-b.value||a.j-b.j);
+    $('rank-description').textContent='Reference: '+ref+' · exact whole-embedding overlap';
+    $('rank-list').replaceChildren(...candidates.map(a=>{
+        const row=document.createElement('div');row.className='rank-row';
+        row.innerHTML='<div class="rank-name">'+esc(a.word)+(a.j===i?' · Q':'')+'</div><div class="rank-track"><i style="width:'+Math.max(1,100*a.value/max)+'%;background:'+rgb(a.value/max)+'"></i></div><strong class="rank-value">'+a.value.toFixed(3)+'</strong><div class="rank-meta">'+(a.j===i?'Reference distribution':(100*Math.exp(-a.value)).toFixed(1)+'% distribution overlap')+'</div>';
+        return row;
+    }));
+}
+function drawRelationship(i){
+    if(!result||i<0)return;
+    const canvas=$('relation-plot'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+    if(!w||!h)return;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+    const base=result.distance[i],max=Math.max(.000001,...result.distance.flat()),words=result.words.map(x=>x.word);
+    ctx.clearRect(0,0,w,h);
+    const label=(x,y,name,energy,anchor)=>{ctx.font=(anchor?'600 ':'')+'12px Segoe UI';ctx.lineWidth=3;ctx.strokeStyle='#172123';ctx.fillStyle=anchor?'#c5ffd8':'#eef6f2';ctx.strokeText(name,x,y);ctx.fillText(name,x,y);ctx.font='10px Consolas';ctx.fillStyle='#a9c2bc';ctx.strokeText(energy.toFixed(2),x,y+13);ctx.fillText(energy.toFixed(2),x,y+13)};
+    const point=(x,y,e,anchor)=>{ctx.beginPath();ctx.arc(x,y,anchor?7:5,0,2*Math.PI);ctx.fillStyle=anchor?'#a4f4c8':rgb(e/max);ctx.fill();ctx.strokeStyle='#eaf9f0';ctx.lineWidth=1;ctx.stroke()};
+    if(relationMode==='2D'){
+        const cx=w/2,cy=h/2,r=Math.min(w*.38,h*.37);
+        ctx.font='11px Consolas';ctx.fillStyle='#8ba6a0';
+        for(let n=1;n<=4;n++){const rr=r*n/4;ctx.strokeStyle='#47615d';ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(cx,cy,rr,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);ctx.fillText((max*n/4).toFixed(2),cx+5,cy-rr+12)}
+        const others=words.map((word,j)=>({word,j,e:base[j]})).filter(x=>x.j!==i);
+        others.forEach((item,n)=>{
+            const angle=-Math.PI/2+2*Math.PI*(n+.25)/Math.max(1,others.length);
+            const radius=r*item.e/max,x=cx+Math.cos(angle)*radius,y=cy+Math.sin(angle)*radius;
+            ctx.strokeStyle='#587b70';ctx.lineWidth=1;ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+            point(x,y,item.e,false);ctx.textAlign=Math.cos(angle)>.05?'left':Math.cos(angle)<-.05?'right':'center';
+            const lx=x+Math.cos(angle)*10,ly=y+Math.sin(angle)*12+(Math.sin(angle)<0?-10:3);
+            label(lx,ly,item.word,item.e,false);
+        });
+        point(cx,cy,0,true);ctx.textAlign='center';label(cx,cy+20,words[i],0,true);ctx.textAlign='left';
+        $('relation-caption').textContent='Radius = exact relationship energy from the reference word. Directions only separate labels. Low energy is closer to the centre.';
+    }else{
+        const points=relationCoordinates(),range=Math.max(.000001,...points.flat().map(Math.abs));
+        const origin=[w/2,h*.71],sx=w*.26/range,sy=h*.115/range,sz=h*.44;
+        const project=(p,e)=>[origin[0]+(p[0]-.48*p[1])*sx,origin[1]+(.42*p[0]+p[1])*sy-e/max*sz];
+        const ground=[[-range,-range],[range,-range],[range,range],[-range,range]];
+        ctx.beginPath();ground.forEach((p,n)=>{const xy=project(p,0);n?ctx.lineTo(...xy):ctx.moveTo(...xy)});ctx.closePath();ctx.fillStyle='#203536';ctx.fill();ctx.strokeStyle='#54736b';ctx.stroke();
+        for(let n=-2;n<=2;n++){let a=project([n*range/2,-range],0),b=project([n*range/2,range],0),c=project([-range,n*range/2],0),d=project([range,n*range/2],0);ctx.strokeStyle='#395550';ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.moveTo(...c);ctx.lineTo(...d);ctx.stroke()}
+        const order=points.map((p,j)=>({p,j})).sort((a,b)=>a.p[1]-b.p[1]);
+        order.forEach(({p,j})=>{const floor=project(p,0),top=project(p,base[j]);ctx.strokeStyle='#8ba6a0';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(...floor);ctx.lineTo(...top);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(...floor,3,0,2*Math.PI);ctx.fillStyle='#6c8b81';ctx.fill();point(...top,base[j],j===i);ctx.textAlign='center';label(top[0],top[1]-12,words[j],base[j],j===i)});
+        ctx.fillStyle='#9bb1ad';ctx.textAlign='left';ctx.font='11px Consolas';ctx.fillText('Relationship energy ↑',12,18);
+        $('relation-caption').textContent='Horizontal positions approximate pairwise Hellinger distances using 2D projection. Height is exact relationship energy to the selected reference. Points are measured words.';
+    }
+}
+$('anchor').addEventListener('change',()=>{if(result){const i=result.words.findIndex(w=>w.word===$('anchor').value);renderRanking(i);drawRelationship(i)}});
+for(const [id,mode] of [['relation2d','2D'],['relation3d','3D']])$(id).onclick=()=>{relationMode=mode;$('relation2d').classList.toggle('active',mode==='2D');$('relation3d').classList.toggle('active',mode==='3D');if(result)drawRelationship(result.words.findIndex(w=>w.word===$('anchor').value))};
+$('module-details').addEventListener('toggle',()=>{if($('module-details').open&&result)renderCards()});
+window.addEventListener('resize',()=>{if(result)drawRelationship(result.words.findIndex(w=>w.word===$('anchor').value))});
+const palette=['#f0fff6','#7ee1a3','#7cc6ff','#f6bf76','#df96f1','#ee8786','#73e5d5','#d2de83','#c7a1ff','#fb9bb7','#adb8dd'];
+let overlayBlock=0,overlaySelected=new Set(),overlayRotation=-Math.PI/4;
+for(let i=0;i<21;i++)$('overlay-block').add(new Option('Module '+String(i+1).padStart(2,'0'),i));
+function resetOverlay(){
+    if(!result)return;
+    overlayBlock=result.recommended_block;$('overlay-block').value=overlayBlock;
+    overlaySelected=new Set(result.words.slice(0,4).map((_,i)=>i));
+    renderOverlayOptions();drawOverlay();
+}
+function renderOverlayOptions(){
+    $('overlay-options').replaceChildren(...result.words.map((w,i)=>{
+        const btn=document.createElement('button');btn.className=overlaySelected.has(i)?'active':'';
+        btn.innerHTML='<i style="background:'+palette[i%palette.length]+'"></i>'+esc(w.word);
+        btn.onclick=()=>{if(overlaySelected.has(i))overlaySelected.delete(i);else overlaySelected.add(i);renderOverlayOptions();drawOverlay()};
+        return btn;
+    }));
+}
+function drawOverlay(){
+    if(!result)return;
+    const canvas=$('overlay-plot'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+    if(!w||!h)return;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+    const z=result.words.map(word=>word.negative_log_probability[overlayBlock]);
+    const all=z.flat(2),low=Math.min(...all),high=Math.max(...all),span=Math.max(1e-7,high-low);
+    const scale=Math.min(w/12,h/10),height=h*.40,origin=[w/2,h*.66];
+    function project(x,y,v){const a=x-3.5,b=y-3.5;return [origin[0]+(a*Math.cos(overlayRotation)-b*Math.sin(overlayRotation))*scale,origin[1]+(a*Math.sin(overlayRotation)+b*Math.cos(overlayRotation))*scale*.48-(v-low)/span*height]}
+    function line(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke()}
+    ctx.strokeStyle='#47645d';ctx.lineWidth=.8;ctx.setLineDash([3,4]);
+    for(let i=0;i<8;i++){
+        line([project(i,0,low),project(i,7,low)]);line([project(0,i,low),project(7,i,low)]);
+    }
+    ctx.setLineDash([]);
+    const indices=Array.from(overlaySelected).sort((a,b)=>b-a);
+    for(const k of indices){
+        const surface=z[k];
+        ctx.strokeStyle=palette[k%palette.length];ctx.globalAlpha=k===0?1:.65;ctx.lineWidth=k===0?2.1:1.25;
+        for(let y=0;y<8;y++)line(Array.from({length:8},(_,x)=>project(x,y,surface[y][x])));
+        for(let x=0;x<8;x++)line(Array.from({length:8},(_,y)=>project(x,y,surface[y][x])));
+        const minimum=Math.min(...surface.flat()),xy=surface.flat().indexOf(minimum),p=project(xy%8,Math.floor(xy/8),minimum);
+        ctx.beginPath();ctx.arc(...p,k===0?4.8:3.2,0,2*Math.PI);ctx.fillStyle=palette[k%palette.length];ctx.fill();
+    }
+    ctx.globalAlpha=1;ctx.font='12px Consolas';ctx.fillStyle='#a8bdb6';ctx.textAlign='left';ctx.fillText('−log P ↑   '+low.toFixed(2)+' to '+high.toFixed(2),12,22);
+    ctx.textAlign='center';ctx.fillText('X · spins 1–3      Y · spins 4–6',w/2,h-10);
+}
+$('overlay-block').onchange=e=>{overlayBlock=+e.target.value;drawOverlay()};
+$('overlay-all').onclick=()=>{if(result){overlaySelected=new Set(result.words.map((_,i)=>i));renderOverlayOptions();drawOverlay()}};
+let overlayDrag=null;
+$('overlay-plot').onpointerdown=e=>{overlayDrag=e.clientX;$('overlay-plot').setPointerCapture(e.pointerId)};
+$('overlay-plot').onpointermove=e=>{if(overlayDrag!==null){overlayRotation+=(e.clientX-overlayDrag)*.012;overlayDrag=e.clientX;drawOverlay()}};
+$('overlay-plot').onpointerup=$('overlay-plot').onpointercancel=()=>overlayDrag=null;
+window.addEventListener('resize',drawOverlay);
+const RETRIEVAL_WORKER_SOURCE="/* Exhaustive scan of cached square-root marginal distributions. */\nconst W2ERetrieval = (() => {\n  const ROW = 1348, BLOCKS = 21, WIDTH = 64;\n  function rankAll(cache, n, query, k=10) {\n    if(cache.length!==n*ROW || query<0 || query>=n)throw Error(\"Invalid retrieval cache or word ID\");\n    const qbase=query*ROW, values=new Float64Array(n);\n    const best=[];\n    for(let i=0;i<n;i++){\n      if(i===query){values[i]=Infinity;continue}\n      const base=i*ROW;\n      let d=0;\n      for(let b=0;b<BLOCKS;b++){\n        let p=0, x=base+b*WIDTH, q=qbase+b*WIDTH;\n        for(let j=0;j<WIDTH;j+=8){\n          p+=cache[x+j]*cache[q+j]+cache[x+j+1]*cache[q+j+1]+\n             cache[x+j+2]*cache[q+j+2]+cache[x+j+3]*cache[q+j+3]+\n             cache[x+j+4]*cache[q+j+4]+cache[x+j+5]*cache[q+j+5]+\n             cache[x+j+6]*cache[q+j+6]+cache[x+j+7]*cache[q+j+7];\n        }\n        d-=Math.log(Math.max(1e-300,Math.min(1,p)));\n      }\n      for(let j=1344;j<1348;j+=2){\n        const p=cache[base+j]*cache[qbase+j]+cache[base+j+1]*cache[qbase+j+1];\n        d-=Math.log(Math.max(1e-300,Math.min(1,p)));\n      }\n      values[i]=d;\n      if(best.length<k||d<best[best.length-1].distance){\n        let pos=best.length;\n        while(pos>0&&d<best[pos-1].distance)pos--;\n        best.splice(pos,0,{id:i,distance:d});\n        if(best.length>k)best.pop();\n      }\n    }\n    const threshold=best[Math.min(k-1,best.length-1)].distance + .0001;\n    const candidates=[];\n    for(let i=0;i<n;i++)if(values[i]<=threshold)candidates.push(i);\n    return {candidates,top:best,scanned:n-1};\n  }\n  return {rankAll};\n})();\nif(typeof module!=='undefined'&&module.exports)module.exports=W2ERetrieval;\n\nlet cache = null, rows = 0;\nself.onmessage = async event => {\n    const {type,id,file,manifest,query}=event.data;\n    try {\n        if(type==='load') {\n            if(file.size!==manifest.bytes || manifest.columns!==1348 || manifest.rows!==150000)\n                throw Error('Retrieval cache shape mismatch');\n            cache=new Float32Array(await file.arrayBuffer());\n            rows=manifest.rows;\n            self.postMessage({id,ready:true});\n        } else if(type==='query') {\n            if(!cache)throw Error('Retrieval cache has not loaded');\n            const start=performance.now();\n            const result=W2ERetrieval.rankAll(cache,rows,query,10);\n            self.postMessage({id,...result,scan_ms:performance.now()-start});\n        }\n    } catch(e) { self.postMessage({id,error:e.message}); }\n};\n";
+
+let offlineModel = null;
+let searchWorker = null, workerCounter=0, workerReady=false;
+const pending = new Map();
+function workerRequest(type,payload){
+    return new Promise((resolve,reject)=>{
+        const id=++workerCounter;
+        pending.set(id,{resolve,reject});
+        searchWorker.postMessage({type,id,...payload});
+    });
+}
+function makeSearchWorker(){
+    const blob=new Blob([RETRIEVAL_WORKER_SOURCE],{type:'text/javascript'});
+    const url=URL.createObjectURL(blob);
+    const worker=new Worker(url);
+    URL.revokeObjectURL(url);
+    worker.onmessage=({data})=>{const request=pending.get(data.id);if(request){pending.delete(data.id);data.error?request.reject(Error(data.error)):request.resolve(data)}};
+    worker.onerror=event=>{for(const request of pending.values())request.reject(Error(event.message||'Search worker stopped'));pending.clear();workerReady=false};
+    return worker;
+}
+const payloadResponse = (payload, ok=true) => Promise.resolve({ok,json:()=>Promise.resolve(payload)});
+async function offlineFetch(path, options={}) {
+    if (path==='/api/info') {
+        return payloadResponse(offlineModel ? {vocab_size:offlineModel.vocab.length} : {}, !!offlineModel);
+    }
+    if (!offlineModel) return payloadResponse(path.startsWith('/api/suggest') ? [] : {error:'Load the v1 model folder first.'},false);
+    if (path.startsWith('/api/suggest')) {
+        const term = new URL(path,'https://offline.local').searchParams.get('q').toLowerCase();
+        return payloadResponse(offlineModel.vocab.filter(w=>w.startsWith(term)).slice(0,8));
+    }
+    if (path==='/api/compare') {
+        try {
+            const words=JSON.parse(options.body).words;
+            if(words.length===1&&offlineModel.has(words[0])){
+                if(!workerReady)throw Error('Full-vocabulary cache is loading. Wait until search is ready.');
+                const start=performance.now(), query=words[0];
+                const scan=await workerRequest('query',{query:offlineModel.vocab.indexOf(query)});
+                const ranked=W2EOffline.rankCandidates(offlineModel,query,scan.candidates.map(id=>offlineModel.vocab[id]),10);
+                const data=W2EOffline.compare(offlineModel,[query,...ranked.map(row=>row.word)]);
+                data.search={query,scanned:scan.scanned,scan_ms:scan.scan_ms,total_ms:performance.now()-start};
+                return payloadResponse(data);
+            }
+            return payloadResponse(W2EOffline.compare(offlineModel,words));
+        }
+        catch (e) {return payloadResponse({error:e.message},false)}
+    }
+    return payloadResponse({error:'Unknown local operation'},false);
+}
+document.getElementById('load-model').onclick=()=>document.getElementById('model-folder').click();
+document.getElementById('model-folder').onchange=async event=>{
+    const message=document.getElementById('load-message');
+    const files=Array.from(event.target.files);
+    const weights=files.find(f=>f.name==='model.safetensors');
+    const vocab=files.find(f=>f.name==='vocab.json');
+    const cache=files.find(f=>f.name==='retrieval_cache.f32');
+    const manifestFile=files.find(f=>f.name==='retrieval_cache.json');
+    const configFile=files.find(f=>f.name==='config.json');
+    if(!weights||!vocab||!cache||!manifestFile||!configFile){message.textContent='Choose the exact word2energy-v1 folder containing checkpoint and retrieval cache.';return}
+    try{
+        workerReady=false;
+        if(searchWorker){searchWorker.terminate();for(const request of pending.values())request.reject(Error('Model reloaded'));pending.clear()}
+        message.textContent='Loading 165 MB checkpoint into your browser…';
+        const [buffer,words,manifest,config]=await Promise.all([weights.arrayBuffer(),vocab.text().then(JSON.parse),manifestFile.text().then(JSON.parse),configFile.text().then(JSON.parse)]);
+        if(manifest.source_model_sha256!==config.model_sha256||manifest.source_vocab_sha256!==config.vocab_sha256)throw Error('Retrieval cache belongs to a different checkpoint.');
+        offlineModel=W2EOffline.fullModel(buffer,words);
+        message.textContent='Loading the 809 MB full-vocabulary retrieval cache…';
+        searchWorker=makeSearchWorker();
+        await workerRequest('load',{file:cache,manifest});
+        workerReady=true;
+        document.getElementById('status').textContent='Offline · v1 · '+words.length.toLocaleString()+' words';
+        message.textContent='Full-vocabulary search ready. Type one word to find its top 10.';
+        document.getElementById('load-model').textContent='Reload model folder';
+        compare();
+    }catch(e){message.textContent='Could not load model: '+e.message}
+};
+
+</script>
+</body>
+</html>

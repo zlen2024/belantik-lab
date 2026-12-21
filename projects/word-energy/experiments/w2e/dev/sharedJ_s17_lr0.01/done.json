@@ -1,0 +1,14 @@
+{
+  "arm": "sharedJ",
+  "seed": 17,
+  "lr": 0.01,
+  "epochs": 8,
+  "T": 1.2957924065869975,
+  "ce_T": 5.863789950864624,
+  "ce_T1": 5.869679304556914,
+  "final_train_loss": 2.4619575875979103,
+  "train_seconds_this_session": 47.78399729999364,
+  "eval_seconds": 4.602470900019398,
+  "n_active_params": 12008,
+  "peak_rss_gib": 0.39363861083984375
+}

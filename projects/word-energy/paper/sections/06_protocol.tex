@@ -1,0 +1,69 @@
+\section{Experimental Protocol}\label{sec:protocol}
+
+\paragraph{Preregistered amendments.}
+The study is a sequence of protocol amendments (``P$n$''). Each amendment fixes the following before its run, and its verdict is the output of the decision function, never relabelled after the results are seen:
+\begin{itemize}
+  \item hypothesis, arms and seeds;
+  \item data split and metrics;
+  \item thresholds, an ordered list of verdict labels, and a decision function.
+\end{itemize}
+
+\paragraph{Deviations from strict preregistration.}
+\begin{enumerate}
+  \item S1b (P31) was specified after S1 on the same targets and is labelled exploratory.
+  \item In S1, the pseudoword evaluation articles (PW-EVAL) were read while building the fixture, to check support and compute oracle and blind scores, before training.
+  \item The exact-gradient arm of G3 had been run locally during host fixture checks before the G3 run; no parameter was changed afterwards.
+  \item All critic diagnostics (e.g.\ longer reruns, surrogate simulations, correlations with support) are post hoc.
+  \item The \emph{sequence} of amendments was chosen adaptively after earlier results, so the programme as a whole is not a single preregistered test (\Cref{sec:limitations}).
+\end{enumerate}
+
+\paragraph{Critics, reviewers and errata.}
+When a gate failed or was ambiguous, a critic was invoked.
+\begin{itemize}
+  \item The critic is a separate language-model agent. It was instructed to inspect code, artifacts and run records, and to formalise checkable claims in Lean.
+  \item A second LLM reviewer re-checked the critic.
+  \item Critics and reviewers share a pipeline with the primary agent, so their errors may be correlated. They are not independent human reviewers.
+  \item Critic readings are reported alongside the frozen verdict, never in place of it.
+\end{itemize}
+Amendment P45 corrected six specification errata and tightened all decision functions to \emph{fail closed}: a missing, duplicated or non-finite test now yields \verdict{invalid}.
+Recomputing every historical verdict with the tightened functions left all verdicts unchanged.
+\Cref{tab:timeline} lists all amendments with their commit hashes.
+
+\paragraph{Data.}
+\begin{itemize}
+  \item \emph{Synthetic data} with planted senses (deterministic generators) were used for P10--P14, P16--P21, G1--G3 and the sampler studies.
+  \item \emph{Pseudowords} \citep{gale1992work,schutze1998automatic} were built from 540 WikiText-2 \citep{merity2017pointer} training articles (``FIT''), selected by hash, with disjoint training (PW-TRAIN) and evaluation (PW-EVAL) article sets.
+  \item The pseudoword training set has 200{,}000 windows, 2{,}000 centres and 2{,}000 cues.
+  \item \emph{WikiText-2 FIT pw2} (P38--P46) has 190{,}000 training and 10{,}000 development windows, each a centre word with $k\le2$ cues.
+\end{itemize}
+Holdout articles were excluded before tokenisation and window construction. However, the parser read the raw text of the whole train file before the hash filter (\Cref{sec:limitations}).
+No sense-annotated test corpus (e.g.\ SemCor) was opened.
+
+\paragraph{Metrics.}
+Formulas and estimators are given in \Cref{app:metrics}; in brief:
+\begin{itemize}
+  \item \emph{sense separation}: pairwise AUC of posterior similarity, macro-averaged over pseudoword targets, on balanced 50:50 strata (AUC$_\text{bal}$; chance $0.5$);
+  \item \emph{predictive quality}: held-out-cue CE \eqref{eq:loo};
+  \item \emph{sampler fidelity}: $z$ of each posterior estimate against enumeration, with Bonferroni-corrected thresholds per amendment, plus split-$\widehat R$, ESS and autocorrelation time $\tau$;
+  \item \emph{gradient audit}: $z_d$ on six directions and $\cos(\hat g,g)$;
+  \item \emph{trajectory fidelity}: the hybrid-to-exact parameter distance $d_\text{hyb}$ relative to the spread $d_k$ of IID-posterior replicate trajectories.
+\end{itemize}
+
+\paragraph{Seeds, tracking and compute.}
+Model seeds are 17, 29 and 43 throughout.
+Every run is logged to a local MLflow database \citep{mlflow} with:
+\begin{itemize}
+  \item execution tier and device class;
+  \item package versions and code commit;
+  \item seeds and data hashes;
+  \item known limitations.
+\end{itemize}
+A read-only audit on 1 December 2026, before P46 was logged, counted 1{,}212 runs in 36 experiments. Of these, 660 belong to the sense-mechanism line.
+
+Remote runs used CPU containers on Modal. They were accepted only after a local-versus-remote equivalence check:
+\begin{itemize}
+  \item identical package pins and 56 source hashes;
+  \item host computations equal to within $3.3\times10^{-16}$;
+  \item bit-identical sampler traces on the checked jobs (3/3 in G2, P38, P40 and P44).
+\end{itemize}
+Remote cost from G2 to P44 was USD~4.43 at a conservative $3\times$ rate (\Cref{app:cost}).

@@ -1,0 +1,12 @@
+{
+  "format": "word2energy-retrieval-f32-v1",
+  "rows": 150000,
+  "columns": 1348,
+  "dtype": "little-endian float32",
+  "bytes": 808800000,
+  "source_model_sha256": "f52743c3614f2f8f5ab1d8a4c30b39e2c955b5d59496ccc1a79dbff8f26fa8b2",
+  "source_vocab_sha256": "fdd9b9c385aee947949b445175631c6ee063b10abaf11d755a249f4ec60ca8d9",
+  "cache_sha256": "f892fac8eac07ad9b033d3a4855c3fc9df9124a34ec575f9aaac2a66455719de",
+  "seconds": 23.770275600021705,
+  "distance": "negative log Bhattacharyya overlap summed across independent blocks"
+}

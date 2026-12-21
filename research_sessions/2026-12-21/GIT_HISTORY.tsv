@@ -1,0 +1,450 @@
+commit	date	subject
+387cd121fac6614a05f0aa3daba7414d04eb6374	2026-11-12	Initialize local research workspace
+e5bf0c3a2217ab2f89fc9af3d0d6c92600db5688	2026-11-12	Translate workspace READMEs to English
+e762a458197af0a29bdef2902ce9969dfd5b12ce	2026-11-12	Add verified full backup tool
+5380d06c6f62f2cbc3d5a2a36e05972bfaf446bc	2026-11-12	Document core research skill routing
+0ae13c9a7c733ebbf33d41de479480171d92a42f	2026-11-12	Prepare research skills for thermodynamic computing
+21b33cc960c2b8acd5c8fa63651a9a181738afb5	2026-11-12	Implement Word Energy reference foundations
+34c3e51166c0747324f3bce043b59acf4c940f37	2026-11-12	Implement exact Ising ranking pilot
+8f3a4021dee6f186905701f4e15d3faaab4c1b2f	2026-11-12	Add Gaussian lexical baseline precheck
+075f8c3386733ddd422bdac8c14cc2701c1a2437	2026-11-12	Add Ising random initialisation control
+8ffcf5311939b5329e81e6ed05d7e0fd3627fff1	2026-11-12	Add permuted lexical Ising control
+f8213deb755c57bb715cf5e72df6ff01d830a52b	2026-11-13	Add Gaussian joint quadrature reference
+e8b42e8500028ebb0ea3027fcef25ec1bd4ec128	2026-11-13	Add Gaussian joint quadrature training precheck
+b93fc69cbf54dbb438503e30770f9655da4f4ea2	2026-11-13	Add Gaussian context region audit
+349b35b48add15ca9337f5aed13649201a934ef4	2026-11-13	Stabilize Gaussian context region audit
+3e7112af442296246670992553848e4f5e744227	2026-11-13	Enforce Gaussian validation checkpoint protocol
+4fd4cc87b102f23ab552cd040179a598fc3ae10d	2026-11-13	Add frozen lexical geometry control
+5db51f773911afaccc3dc42f344f84ad3e5da10c	2026-11-13	Add Gaussian validation geometry diagnosis
+55dfc9e54270c26ec5cb711bfa2f5941340e8c6e	2026-11-13	Repair Gaussian sense region boundaries
+0598f647ea8d993e174ee205690bcf752207de82	2026-11-13	Freeze corrected M2 contextual holdout
+92dc0b7aed60e5273de8bd7b65fd3e8fb813c159	2026-11-13	Add contextual vector baseline
+f72ea736e5bb30a9434e66c650734f00cbb58d46	2026-11-13	Freeze contextual vector holdout
+76ee980ffdc92eab3daf7d7e4648ae140addfbc2	2026-11-13	Report Gaussian contextual confusion and retrieval
+04e416f43df642445221b7bf450db74ac6832e94	2026-11-13	Record corrected contextual holdout results
+afc76c2a7e0d384f1f8e92f426064328277efd03	2026-11-13	Add Gaussian joint independence sampler
+040228bb3023ef6b1a28cc89fa34ee8d9b46ea28	2026-11-14	Add Gaussian sampler mixing audit
+0a15ff32c534f201666480437e024a5ba1aaa1d3	2026-11-14	Document MLflow runs and expand sampler audit
+5027e9524bf77234d2a72d8e3c9382d1ad84dbb0	2026-11-15	Complete full validation sampler audit
+b8a7133d52baf9f863f596ee8456402f9226132f	2026-11-15	Add four-chain THRML parity audit
+65518af5785bad362288af820bea35769ee5dd22	2026-11-15	Record Ising pilot critique
+67148618042cd232641910a1a1a23fc19802dc06	2026-11-15	Diagnose Ising validation collapse
+3546498e81a03574d940c6f6780068cda6ad6dc7	2026-11-15	Record Ising collapse attribution protocol
+e5f976db666a664220e6a55855b614a4b1c473db	2026-11-15	Investigate Ising training collapse
+7f62957ed57059d800f78f004b162e871c129e95	2026-11-15	Audit Ising initialization transplants
+7fb310669610ea19cf2e47113462c0127d1a6059	2026-11-15	Analyze per-anchor Ising trajectories
+316a471930eb6472cba85821decdfa5a4cc862c3	2026-11-15	Evaluate Ising family mean initialization
+8074c34401fb5c2d1112def13060be26b655f8b9	2026-11-15	Audit and correct Ising F3 coupling
+f9a737ef1816cb21d2a9571d0f0dd78510b8d4ec	2026-11-15	Evaluate train-only spectral Ising initialization
+1178334ddb80a1a882de552af9c872d17d957328	2026-11-16	Freeze fresh synthetic Ising benchmark
+278d7ab65f083ebe6d8ff59dba6aaacffe3cbd07	2026-11-16	Record fresh synthetic Ising benchmark results
+49bcd6b72fb021af6e8ba74fea74de9f73b7ada4	2026-11-16	Freeze corpus 227 permutation follow-up
+e5edd5328af0a3b3d23bcbba7e16c17d68ea684a	2026-11-16	Record corpus 227 permutation panel findings
+1df98ab2d2e9338ff5dbf989f16e05d9a4f584d3	2026-11-16	Investigate corpus 227 permutation collapse dynamics
+5654bc4d024b00f7211d3a097932ff3c6f164a15	2026-11-16	Freeze targeted entropy intervention experiment
+2dd68b87de1a4c6e43b869350ccb93de8b200ad4	2026-11-17	Document and resume interrupted entropy panel
+5091675d13ee7411b5b64710463a203bce4fac78	2026-11-17	Record entropy intervention panel results
+8ab23d326284613ce90edf46ff8ba548f7c4701b	2026-11-17	Freeze Ising feasibility audit
+dcd5438adc443f345d594ce2ef30a61ecb32cc77	2026-11-17	Record Ising feasibility audit results
+dacab944cb285add2e6c256a6c611429c7d7924e	2026-11-17	Freeze matched text8 lexical development pilot
+071147cbd4891106c38523607da7037d5f631eff	2026-11-17	Audit text8 duplicate-candidate tie metrics
+9d289bf0390bfc22ab4b1f563726b565142ba0f9	2026-11-17	Define posthoc text8 frequency diagnostics
+aa180ab6545ed3735ab11629501dfcb31d262645	2026-11-17	Record corrected text8 lexical pilot findings
+cbcaa5128812a09200eac99d314a2e4a35b431b3	2026-11-17	Add canonical stable text8 evaluation
+9a8918049e3bd53c4a0269b2ae07c9c6aed1fceb	2026-11-17	Freeze text8 frequency and role factorial
+d08f42ea9f80cd907248c15ad896b5271e66c396	2026-11-17	Normalize factorial runner line endings
+a061460dad6c1b75aec728c29163e9ae5972ab95	2026-11-17	Record text8 frequency role study and audit
+fd63cac94f07ca8b224981dcee0d67dab5eda90f	2026-11-18	Freeze text8 frequency shuffle control
+ff8177ebd9bfbcbc5240b685c4eb7b0802a60600	2026-11-18	Record text8 frequency shuffle control results
+ddf2f1769cf85333decb79022c0f834b16cac164	2026-11-18	Freeze text8 fresh validation and multi-shuffle panel
+29913352725bdbfc46d7c4e9251314ef4b3e46b2	2026-11-18	Strengthen fresh text8 evaluation audit
+da22474f22bdd393e654219d2eba8b3baeb391be	2026-11-18	Record fresh text8 multi-shuffle results
+1f58962fd2b4a26eea0abf7c7f9b188e93acaa31	2026-11-18	Freeze document-separated WikiText2 development panel
+fc5463aecf59bdd889b98821a54aaaaa0cfa9da1	2026-11-18	Record WikiText2 document validation results
+0521ea818645f18887d62993a391adb80f86b650	2026-11-18	Record posthoc marginal frequency diagnostic
+4364c8a2e0659a9d560836a12a94f2480f3c16fb	2026-11-18	Freeze parameter-matched vector comparison
+999c2cf57a2e07a0e076245c77650c82c5700187	2026-11-18	Freeze context probe and learned THRML audit
+efdf72692a936ea59341dc519a6363f057b1d881	2026-11-18	Strengthen WiC eligibility and coverage controls
+1da5fb8ee5ad61c387db725f70f30eebb7512963	2026-11-18	Freeze THRML precision follow-up after failed gate
+ccac75a257049e2180d16dc639baf67ca819316c	2026-11-18	Repair exact WiC context similarity ties
+31553d34b885dd5f46562dd475ca72960fbd4c90	2026-11-18	Record contextual matched and THRML audit results
+65397d59a1aad344ef8245ddd51dc2e5c75d7475	2026-11-19	Freeze jointly trained WikiText context experiment
+81dec666033647b4da2c2c4396a16a6e00e54f51	2026-11-19	Record joint context training and critic findings
+12d05ab5a766b520334285ec7ee682b91b637cd1	2026-11-19	Freeze four-spin joint context experiment
+4886116496d18f54c32b2c5d9d519cc9b672baf8	2026-11-19	Add four-spin THRML sampler parity audit
+89e74ed474f49e3de88abd2c82a6b5ddd135360f	2026-11-19	Document four-spin results and simulator audit
+495d51f4511d54b83a80f95f1a0114762bbef01f	2026-11-20	Prove four-spin energy score covariance properties
+6d3d29181e15021c2b6c720b1d6227ea8cea2f73	2026-11-20	Evaluate full-vocabulary retrieval and paired four-spin data scaling
+424cec977d1a1c14a10016a6d4fd878b295d6ddf	2026-11-21	Evaluate full-vocabulary cross-entropy pilot
+8ca3818645e6ae46d9fed390ecacac40d4c655e7	2026-11-21	Evaluate full-softmax frequency prior ablation
+19fa818ed57500b1bfe2ef8c6c129e561caa47cc	2026-11-21	Compare historical noise AUC for full-softmax model
+ab87e41fa4eb67411db0e3f96c8f606ce6916868	2026-11-21	Define matched vector full-softmax comparison
+e2730d380cb8855ae0db6cd4204b0ed989f881b0	2026-11-21	Record matched vector comparison and alignment review
+ac9165b945f735c8e0c5502efd141d71cce861e4	2026-11-21	Draft two-cue contextual benchmark design
+9358d4311e0dc66568b9e0faefc834ac0c702c2c	2026-11-21	Define exact two-cue Ising feasibility fixture
+347f2313ef4b5ce3778e2908365a45dce0382fb7	2026-11-21	Define anchored multiwell Ising fixture
+0416342875ed846824a4ad37f46e6bdef44223d9	2026-11-21	Record two-cue fixture results and alignment critique
+a30f4ab26ae979df26f14fa3f3ee0e7dc7bce9e3	2026-11-21	Specify two-cue supervision and split audit
+48d7b371e8b88d5c082577570a7d4811e76c9c7f	2026-11-21	Define information audit for target-aware cue bridge
+1fa941b1fe6a2b10e560d005500c20297986d95b	2026-11-21	Define repeated contextual-sense probe for latest checkpoints
+d33897f454ee7a2501db6cc901ff066e5c6cb0e1	2026-11-21	Define label-blind SWORDS development coverage audit
+6b65e204ae37ffa083f1fb5a050a866db7aca968	2026-11-21	Record contextual evaluation and source coverage critiques
+a99c00c03487f2e55f8b454c0b3ed2754c36b27f	2026-11-21	Define contextual external-candidate SWORDS probe
+6956bca078fa78fa2823e8fb701bea5fffaa2c90	2026-11-21	Complete source sensitivity and vote audit before scoring
+e48ea73b0f54e212a10dbac6ecec7ee4cc1f7bd8	2026-11-21	Record SWORDS development probe and independent critique
+bf4b7214e56dc8997979da4cb4ff9f835b02e5ec	2026-11-21	Implement exact shared-window spin correlation readout
+aa9ce79ba3e95518ef2467d55d3912c69263849d	2026-11-21	Specify train-only vocabulary coverage audit
+c6749c5ba5dc9f087def8ffb312878406988f8e1	2026-11-21	Specify 10k vocabulary sample exposure audit
+5b53e1355f6ae86750339242cbf2df02e70443db	2026-11-21	Define posthoc THRML active-correlation audit
+61675643803f0675ff4312c029fb89e31f5692ad	2026-11-21	Record vocabulary exposure and THRML readout critiques
+bed8701cb5ffffd91dd058db7f9e6c5a18dfe60b	2026-11-21	Define shared-window R probe and context ablation
+f2f7b656222efe0b75f7fca75f3d0e872458df98	2026-11-21	Record shared-window evaluation and independent audit
+c8825a2cbadbf5496bc423d0c928526ce78ddbaf	2026-11-21	Define matched reversal support audit
+99b043f29a32546fdaa69eb8063e40f4b673d8c7	2026-11-21	Implement matched reversal support audit
+40fa8425604b580a07c1f0f616b99932a2a515c2	2026-11-21	Fix tracking client import in support audit
+ae735375a2394821b077c0300841837f7f308f44	2026-11-21	Record posthoc natural-language source overlap method
+5434e3d8e99950f247d3fd3a57f28b230f47d551	2026-11-21	Audit contextual objectives and verify shared Ising readout
+9ed4d9294c2d170ba4fedc40dabee6a8a6e2970e	2026-11-21	Freeze shared-star contextual development probe
+8c71834c99b0e82aeff45a171911fc5d6a070414	2026-11-21	Record shared-star probe and independent critique
+312a0d890bd40276b026f07b1c0ab84f955bcae2	2026-11-21	Freeze matched dummy context control
+7a40129f127fb69f9a7fe5aae5a3d19b8d229111	2026-11-21	Record matched dummy control and critique
+f4b9b0eabb392898e039eff32ea79cf5fccce95e	2026-11-21	Add verified shared pair ranking training primitive
+d67073404f2771c4a8fd20dba6fa16b102bb5d17	2026-11-21	Freeze ALaSca training pair support audit
+35037feab69e4787ae34d931fd0a2532d4c90dd7	2026-11-21	Freeze TWSI training support audit
+019975bd342359b7c346ab75cba23a5d5325182d	2026-11-21	Fix literal quotation parsing in lexical data audit
+01dac297d9e235c978077e4fa2f8cb3b17aad4c7	2026-11-21	Record corrected lexical data audit and critique
+029510a57a291d1c1ebaaf51456226f1a8bf3a51	2026-11-21	Freeze TWSI WikiText overlap audit
+df1ad15d2dfed32ccbf66ef4002a153f75b08105	2026-11-21	Record and critique training text overlap
+0314b08f669fb8536d81b3b993ace1bbc992320a	2026-11-21	Freeze TWSI connected-group split audit
+4da0cde96e52b2bf1507c68b40051d33fbc86150	2026-11-21	Freeze shared Ising and vector TWSI pair pilot
+52177420b8add86a60a7bc61b310a579dad1f06c	2026-11-21	Record TWSI pair pilot and independent critique
+199517510ec15a67e44b524b7bcd891c4f38f6f9	2026-11-21	Freeze four-cue shared Ising ranking pilot
+9a712d6a58ac44adeab995719ae1a8acf6db5dc7	2026-11-21	Record and critique four-cue context pilot
+81f464150681ad77fa7e5b6e318d232a737d3b88	2026-11-21	Freeze blind cue sufficiency review protocol
+1c4d5eb1adf978056a721056906fe7b10117137c	2026-11-22	Record blinded cue review and critique
+7ab3802509efb470cab3377d600756cde6aacb6c	2026-11-22	Freeze target posterior region diagnostic
+9eba0bd35a02ef173ffe33506ae0e5b7a82d52e9	2026-11-22	Record target posterior diagnostic and critique
+6eaae56c0890c9f34570d12544b2792835a7f8c3	2026-11-22	Document lessons from established word embeddings
+870afd0210ac34259d7e1b9348175ff5b77409e8	2026-11-22	Document prior work on multimodal energy embeddings
+c61cdc32d7c8846b335dccf19065c11a0bbc3cc9	2026-11-22	Freeze matched spin capacity lexical pilot
+535be001078cc1b21d005760ee95cf1ac4123e48	2026-11-22	Record spin results and freeze learnable coupling controls
+caf2e06b499614d0edd8fe8f3d7cb26cefe1ad2c	2026-11-22	Record learnable W control results and critique
+16d0dfa20c50ccdfde260e514d8372af318ec162	2026-11-22	Freeze prospective six versus eight spin pilot
+58f4175512da7d8a7f276d32152ea6f666f23ca7	2026-11-22	Fix prospective checkpoint loading before evaluation
+ee6beabe99c1502530a31d4ea3c94c1fe421dce7	2026-11-22	Record prospective 6 vs 8 spin evaluation
+f566417b0bf3a95c8b4ed2a4d504b2798efc4b93	2026-11-22	Freeze SemCor training anchor feasibility audit
+760cf23521bd81576a004c387f00be6adde1f6f3	2026-11-22	Record SemCor anchor audit and independent critique
+bf734df0e02eb05521577cac3d0ca4f98821cef2	2026-11-22	Freeze SemCor grouped development baseline protocol
+ac0a274f81907c206cc98ba59f3da0f47e7fd9b7	2026-11-22	Record SemCor grouped baseline and critique
+b92e0df222b3e091d2bc8997d0246e0187e75342	2026-11-22	Freeze paired SemCor development controls
+bb283365741e2e0af9a42625b27d51a7e5fba0f1	2026-11-22	Record paired SemCor controls and critique
+190c3c45f583caffc12f29035e4026f6c12b6e00	2026-11-22	Freeze matched fixed and learned W strength training
+2d82a08804d1073019e091d7c1f8499e896d9129	2026-11-22	Record matched W strength training and critique
+aca7a2c71e4bd1d8f4ce44881afcf98f1ee5969f	2026-11-22	Freeze SemCor sense crossover for learned W
+dbe346d3a1f84b2461f67710f503590d70c10766	2026-11-22	Record SemCor W crossover results and critique
+8efbcde3561831ca794941fcf631a2ec59e03bbc	2026-11-22	Freeze sense mechanism gate protocol (design step)
+09be72deb61856d823ed0dd3b3ea0ed8dcf31214	2026-11-22	Freeze sense gate code and amend lambda-epsilon control
+d5dd4b0d94af07a7343da9c14c8138e43e267985	2026-11-22	Freeze Stage 1 sense gate trainer (amendment 2)
+4a7e9bbd84b0b187eddafcebe189fef66201f87c	2026-11-22	Record Stage 1 v1 as design-invalid and freeze v2 (amendment 3)
+0df296979c6ae2d2a41c05b9b686db639352e37c	2026-11-22	Freeze 6000-update extension of Stage 1 v2 (amendment 4)
+eb6eb8f71c966b3a1646cdaa08188143c3a25dcb	2026-11-22	Record Stage 1 sense gate as not passed (stopping rule)
+65743ff9dd0989a3c74088c04ad059ddba8c6b74	2026-11-22	Freeze test P: initial lambda 5.5 for arms C/D (amendment 5)
+054be40d7d6ebccb8b3e3b88f78ba8968259d83d	2026-11-22	Record test P result: initial lambda 5.5 passes 6/6
+c70ff6d54e1676e35c7b8d1037deed3f31aafcce	2026-11-22	Freeze one-time synthetic test evaluator for test P
+261335ba9543a2c781939f152b0e67305c81dcea	2026-11-22	Record one-time synthetic test result for test P (6/6 pass)
+90278ae8ddb78c149a1c6125e5290a3d8e1f8e45	2026-11-22	Freeze Stage 2 natural-text design (amendment 6)
+186cd9de1de7503134cdc8e0330b86dbe9b0941f	2026-11-22	Record Stage 2 window data run ID before training
+2d292e9352c905dd02f6d7dda2e24056ed38755b	2026-11-22	Record Stage 2 natural-text gate failure and critic report
+7a78bced11e5c41d3116aeb0d0ccd07cc8057d03	2026-11-22	Freeze amendment 7: untied center/cue arm Du and matched V1u (hypothesis R)
+a60346565126aadbf3fb07dfbe1a20da1135451a	2026-11-22	Implement untied center/cue arms Du and V1u (amendment 7)
+6ea5f62ec55e31a2a8ac07dea6f1e62fd5069dc1	2026-11-22	Record Du ambiguous result, root-cause critic, literature and research support plan
+edc1bbe513284623f996fffd169831c23e263944	2026-11-22	Add full-text reading notes for 13 papers, research support plan v2 and Astra prompt
+601f7633d2a37d3d1b29df59493cde5bdd22fd86	2026-11-22	Merge Astra full-text review with Claude reading notes into research plan
+44a9f7fbd72498069d3183a47a5defa3d2c89b47	2026-11-22	Add Lean R1 claims (softmax optimum, two-sense median bound) and frozen R4a audit spec
+ee8d859240651a94d23e6d7cabb102f1cb59fb7f	2026-11-22	Record R1 Lean claims and R4a checkpoint measurement audit
+0642a49551c463dd3b0e61f71eed296848a7c4cc	2026-11-22	Add frozen pseudoword fixture builder and AUC task-validation spec (R4a step 3)
+1f162d25d659de42476901811367f5c2ca38961c	2026-11-22	Fix k-means++ seeding: clip tiny negative 1-cos (float error); spec unchanged
+627aee9fd9cf8f5d3bc35c493c93111a9d1c7768	2026-11-22	Record pseudoword AUC validation: V1,V2 pass, V3 (MSSG positive control) fails
+ba17740562d451be660cee796bb6bab0c39f9358	2026-11-22	Record pseudoword V3 critic: AUC instrument sound, k-means positive control weak
+eed7326a4d484e0238286843eb3e4ec173f2d4f8	2026-11-22	Add frozen V3b pseudoword validation spec (new split, aa/bb AUC, probe ceiling)
+1a8ae9abc533b98df3d84ea36d41c810875306ef	2026-11-22	Record V3b pseudoword validation: V1 and primary pass, V2 fails (not validated)
+baafec9fa529895927aeb3c153ac3595b7712ea0	2026-11-22	Record V3b critic: V2 failure is a criterion artifact; recommend preregistered V2b
+acc1ca9bde21c6ac50a7a76a80755e89f64a5a33	2026-11-22	Add frozen V2b control-check spec (10 new controls per p, permutation-null interval)
+1137a62b765217838741648d626222d4e44dd46e	2026-11-22	Record V2b pass: pseudoword AUC validated (V3b+V2b) with per-stratum scope
+d17d9814f098c1f9fe733d72d63d5e975fd2b18c	2026-11-22	Add Astra prompt for step 3 critique
+8bc097f9d3517b52c85845267df8628f0b2fd6c5	2026-11-22	Pindaan 8: freeze Du-f (alpha=1) frequency and pseudoword sense tests before any run
+da3268e1f124b8a451b814e8ccd78bdccae4be1d	2026-11-22	Record Pindaan 8 results: F_pass (slope ~0, W x6), S_pass only marginally; S_vs_Du and skew bb fail
+2245e6cd43587d1d6c880dd02e7b6133ee619046	2026-11-22	Add Astra A2 review; correct Du-f/K=2 ratio (16%, not 1/4) and paired-CI cells
+0c93146aea9f326f98f6c413b9ef29b82187f18a	2026-11-22	Record Du-f critic: signal not a measurement artifact; center-code bottleneck; next is B
+c1ec6065933a180538eb7f4fd37b6001ba45be3f	2026-11-22	Pindaan 9: preregister B (sense->cue mixture, K=2 vs K=1 vs param-matched K=1), staged R1-R4 gates
+f59421a401b027c30ac7d2457544cde3107bf865	2026-11-22	B R1 (Lean B-L4a-c, 9 theorems) and R2 (7 fixture tests) pass
+c83aba3863a367c5c8f43d7bb0fcdb6387df638d	2026-11-22	B R3: synthetic known-sense generator, trainer and frozen R3 gate (before any R3 run)
+ed08967b302787a2c5a9387ee7ed7b0bc432cf30	2026-11-22	B R3 passes 3/3 seeds: recovers known senses incl. 10% minority; proceed to R4 per frozen rule
+e31a8910384552f9ee104321ab582c3c4c22ec5f	2026-11-22	B R4: frozen pseudoword evaluator (label-independent K=2 controls, exposure-matched variant, Du-f comparison) before any R4 run
+eb8e22769b73ef62d167944060897a56affeafc1	2026-11-23	B R4: b_separates_senses (B2 .580 vs Du-f .515; minority origins detected; on par with K=2 k-means)
+b5155ac2948ea8564666f1f79928d00df24804f2	2026-11-23	Pindaan 10: preregister Ising B (selector spin + Ising6 cue codes), R1-R4 classical and R5 THRML agreement gates
+3d87f911784eb81d61fe84fa28dbfeb06c877d02	2026-11-23	Ising B R1 (Lean IB-L1..L3, 5 theorems) and R2 (7 fixture tests incl. star enumeration) pass
+f5bfcbe56f84a285b02c7e8f031ffdc37b1e644c	2026-11-23	Ising B R3: trainer and frozen R3 gate (before any R3 run)
+84d4c920451498dab83062fd343629c989a1e397	2026-11-23	Ising B R3 fails 0/3 (ib_cannot_recover_known_senses); R4/R5 not run; critic checkpoint
+c55a6f83508a1994a79b1e9070a606b8c4bf322f	2026-11-23	Add Astra prompt for Ising B R3 failure audit
+fbffbc752a40a3fb8d5c60058fe9827d517b418f	2026-11-23	Record Ising B critic: R3 failure is optimisation (bad init basin), not capacity; Ising6 code reaches .985 with correct emissions
+00c39d316c8ae104cb201809da1f71d7bcf3f9df	2026-11-23	Record Astra Ising B audit: agrees optimisation not capacity; recommends warm-start-only test
+39d7dbb42b304316d727f672a80ec99bf496e640	2026-11-28	Pindaan 11: freeze IB warm-start arms (IB2ws primary, IB2wsk secondary) before code
+eab0913526bf6f4919ecefcbe0d3e9b80255852b	2026-11-28	Pindaan 11: warm-start trainer (IB2ws, IB2wsk) and R3 gate; 5 fixture tests pass
+2215d1c2c1d6ab3a80e74af76a08c95caeeac04b	2026-11-28	Pindaan 11 R3 fails (ib_opt_not_sufficient): warm start lowers TRAIN loss but worsens sense separation
+1c2d9919362e31c84fb8182dc1be9e482cab6184	2026-11-28	Record Pindaan 11 critic: no bug; bottleneck is learning sense-informative Ising6 codes (H_code); propose IB2-distill
+c7a3e8ff645b9b2d796bea9865d7724edc4b833a	2026-11-28	Pindaan 12: freeze IB2-distill (Ising6 codes fitted to label-free B2 teacher) with symmetric control IB2d0
+de6e536467b256880910458a2ba3d3c9fc5e8ee2	2026-11-28	Pindaan 12: IB2-distill trainer (IB2d, IB2d0) and R3 gate; 5 fixture tests pass
+dab9c0a1799c00d5cb4eeda8be66c46a0cf72d6a	2026-11-28	Pindaan 12 R3 passes (ib_codes_recover_senses): symmetric control learns the selector from distilled Ising6 codes
+f5a55053e47572bddc04835f1c2ff5453d2f7f0d	2026-11-28	Record Pindaan 12 Opus critic: pass genuine but sense split inherited from teacher codes; amend overclaim; Astra review pending
+64596d724c80bbd0d9a50662744b6c8001a4bbbe	2026-11-28	Pindaan 13: freeze teacher-dependence curve for IB2-distill (H_copy test) before code
+d3659b3a60a36a51cfbca08f576c54aeb82b4c2b	2026-11-28	Pindaan 13: teacher-dependence curve trainer and frozen decision; 3 fixture tests pass
+b1789d47f5171a170614f64a5804f622f52562ca	2026-11-28	Pindaan 13 curve: frozen verdict ib_adds_beyond_teacher but weak teachers sit at chance; critic called
+71f843dbc9afe52f72d6814513732aa8b5641e29	2026-11-28	Record Pindaan 13 Opus critic: verdict is a chance-teacher artefact; data support H_copy+b, not H_add
+35b7cbac3d5c7ec394f8666f78909ffad1fa5f0c	2026-11-28	Pindaan 14: freeze label-free teacher-split rotation test (H_add vs H_copy+b) before code
+c8a37ef518adeb44d365746320906d8a8d544d8b	2026-11-28	Pindaan 14: teacher-rotation trainer and frozen decision; 3 fixture tests pass
+4d9a798a0adcf3182d51aa0ed73169b6a95680ce	2026-11-28	Pindaan 14 rotation: ib_tracks_teacher (mean +.015 over partial teachers); seeds disagree, critic called
+e39930c3e3a6e853d1b2e8d2cf1727f2896e5df7	2026-11-28	Record Pindaan 14 Opus critic: seed disagreement is distilled-code sensitivity to r; H_add closed; program reading P10-P14
+d8e0de851421242841e4ac00b0a2d509cde91820	2026-11-28	Add Terra program-review placeholder; hand pending P12 review to Terra
+a0b2b51b1ceb2573f32c1cc1deec61142688c9a5	2026-11-28	Record Terra reviews (P12-P14, program): updates-metadata erratum, P14 overclaims corrected, both reviewers recommend R4 teacher transfer
+08cc1dfc6745bd37701d692236f5eac2013ee9bf	2026-11-28	Pindaan 15: freeze R4 pseudoword teacher-transfer test for IB2-distill (IB2d0 deciding, M0 required, R0 and IB2-scratch descriptive)
+f16580d7066333787be878f5d94fcdce890bb57f	2026-11-28	Pindaan 15: R4 teacher-transfer trainer, evaluator (reproduces P9 R4 streams) and frozen decision; 5 fixture tests pass
+9d6e8eb42837c12c5523984944b9df5f008ebcc7	2026-11-28	Pindaan 15 R4 results: transfer_not_specific (G, T1, T2 pass; M0 control also separates); IB2 from scratch matches teacher on pseudoword
+d8d700aaeaa235060d47b41816b4e3a8b8f631c7	2026-11-28	Add Terra P15 review placeholder
+7e5c50e811d1381fa0b0cf519ab11cad32f1120f	2026-11-28	Record Pindaan 15 Opus critic: teacher-specific transfer not identifiable at R4 (IB2 scratch matches teacher); H_shared competing hypothesis; 70:30/90:10 cells reported
+327fe5efb4c085a4b94d7defd470817111c09c94	2026-11-28	Record Terra P15 review: agrees with Opus critic; kappa!=0 and M0-marginal caveats accepted; both recommend preregistered H_shared synthetic test
+5446b50dbbf2f23fc4ac9c7194624d534b81a0bc	2026-11-28	Pindaan 16: freeze H_shared synthetic test (IB2 from scratch, independent vs shared topics, 5 generators x 3 seeds, generator as unit)
+d24c9c5db33d7df737c096a471d56af000d0a955	2026-11-28	Pindaan 16: H_shared generator, portable training core, evaluator/decision and Modal wrapper; 7 fixture tests pass
+d7ed66eeab6b19e0f22c189e6a72f97892ee2d83	2026-11-29	Pindaan 16 results: h_shared_supported (IB2 scratch .56 -> .96, 5/5 generators); unshared 90:10 control also rises; Modal detached/volume transport
+245dc09395d62d2b6b93570b7196faa270806c63	2026-11-29	Correct topic-count arithmetic in P16 reading
+aab84ec1d7d9196ebc40d8b67b732d5fd843b3cc	2026-11-29	Add Terra P16 review placeholder
+1cccba6a6ee0b40111fcb4ff9a753112cd88527d	2026-11-29	Record Pindaan 16 Opus critic: 90:10 was shared (spec prose/formula mismatch), topic-count confound rejected post hoc, anchor mechanism; erratum on exposure and local/Modal split
+3ddfef2fb1fc8a517ef2bf5e0e05be8b540165ed	2026-11-29	Pindaan 17 preregistration: anchor purity test (pure vs mixed anchors, matched cues/centers/exposure); record Terra P16 review (R4 not explained by anchors: pw3b merges b->a)
+c1f37d269a8695e45f56c6b761ca78c0e349aa7a	2026-11-29	Pindaan 17 code: purity generator (fixed window order, only extra train_center differs), evaluator/decision, Modal wrapper with hash-named I/O and in-container manifest; 7 fixture tests pass
+12d162b018eff67ee49b28889ce24042672b626d	2026-11-29	Pindaan 17 results: purity_needed (IB2 pure .990 vs mixed .575, 5/5 g, mean delta +.414; p75 .888); B2 unaffected (.991 all); Modal 89/89 hash-verified
+4f7e690afa9cdf787d826c3ff370cc1c31d6b32c	2026-11-29	D17a anchor-index diagnostic: definition, synthetic calibration (pure 1.01, p75 .58, mixed/independent .20) and reading bands frozen before reading pw3b
+ed4d190ed0a00149c5276035beca723e50f0db34	2026-11-29	D17a pw3b anchor index: uninformative (I_null at .73-.85 sits in the frozen pure band; 16/45 targets measurable); post hoc N=60 synthetic check still separates conditions
+abf07cb76e37017c709e0f5ff3df17ffb883640d	2026-11-29	Add Terra P17 review placeholder
+39d4aa374c7f428d78492dc2ea49e83e8c7bef2a	2026-11-29	Record Terra P17/D17a review: exposure erratum (1472-1528), p75 passes gate so perfect purity not required, marginal-contrast competitor, D17a null-ceiling flaw
+ec8d10250bd1770ce960447bc0f426a702bfa462	2026-11-29	Pindaan 18 preregistration: freeze extra-center selector (kappa=pi=0) on P17 data, pure vs mixed; 45 local IB2 trainings
+6ef49eaa4a1e433b7693fd454dd73dbb1231f8ca	2026-11-29	Pindaan 18 code: masked optimiser (equals frozen recipe with empty mask), frozen extra-center selector, evaluator/decision; 4 fixture tests pass
+82792ee5232e02ac51b76aafede97f8124e95030	2026-11-29	Pindaan 18 results: gap_persists_frozen (pure-fx .990 vs mixed-fx .521, 5/5 g, mean delta +.468; frozen rows exactly 0); extra-center selector not needed
+4cee88360f1a027c9e3fd386525fca5ea1038cd5	2026-11-29	D19 preregistration: article-split anchor contrast diagnostic on full PW-TRAIN, injection calibration, raw-score permutation null, controls as negatives
+dbebed85beb453997a20057bd5ae6efdac09a3ba	2026-11-29	D19 code: article-split anchor contrast, injection calibration, raw-score permutation null, R4 correlation from logged results; 5 fixture tests pass
+637be7c30f07aecc8aa09f6bde84256fdb7f5dac	2026-11-29	D19 results: frozen bands read pure-like but normalised R unbounded (27/45 > 1); detection 21/45 random vs 0/9 controls; no positive link to R4 IB2s AUC (rho -.11); critic called; Terra placeholder
+d7adf5a82a0956b1d52a253002bcb9351c468f7c	2026-11-29	D19 critic: frozen 'pure-anchor-like' band is a design artifact (direction d shared by select/evaluate, rel ~.4; |R| vs rel rho -.76); G detection valid; post hoc three-way split R3 ~.34-.45; hypothesis untested, not contradicted; Lean r-identity (exit 0, standard axioms); next: repair measurement (D19b)
+9e3c2aa7d685a6a776c2b869354078d49f2adf4c	2026-11-29	Record D19 critic amendment: pure-like band is a design artifact (shared direction), hypothesis untested; next repair as D19b pending user decision
+49c971aeea6dc45b3d4af8eb557f212b40d31a65	2026-11-29	Preregister D19b (three-way article-split anchor-measure calibration, within-article null, article-clustered controls, validity gates) and Pindaan 19 (soft vs hard responsibility surrogate in IB2 on P17 pure/mixed); record Terra D19 review
+2a1bc73f692f62a865fc64c12eadf74f1322000e	2026-11-29	D19b and P19 code: three-way article-split anchor measure (injections through selection, within-article and window nulls, clustered controls, gate table; 8 fixtures) and soft/hard responsibility surrogate for IB2 (independent-loop value check, tie-break, stop-gradient, decision table; 5 fixtures)
+2c6293e30c6526225014621cc471764e98509b16	2026-11-29	D19b erratum before run: article-clustered controls are uninformative under the within-article null by design; V1 uses informative controls only, clustered window-null rate descriptive
+a5db84a97bce1b7c4a614e20df1200756938ca32	2026-11-29	P19 results: hard_breaks_pure (hard pure .70 vs soft .99, gate 0/5; mixed no gain; component collapse, minority usage .0002 on mixed; soft surrogate -.06 to -.07 vs LOO on mixed); critic called, Terra placeholder. D19b: V0 passes, pw3b stopped by the 30-min rule (projected 56 min), no scores logged
+a8c142aaa7f7c3db056e7e5a580f7af4613d3b22	2026-11-29	P19 critic: no implementation bug; hard failure driven by prior pi runaway in the surrogate (LOO also skews on mixed, |sigma(pi)-.5| .37); post hoc pi=0 lifts LOO mixed .57->.9 (oracle-prior control, TRAIN only); Lean 6 theorems exit 0; next: P20 pi-frozen control pending user decision
+9a19c59ae4e44e3634cf3e0073cc1efbd6bfd72c	2026-11-29	D19b results (Modal, 54/54 verified, local-vs-Modal equivalence passed): gate alat_sah but V1 vacuous (all controls have 0-2 valid directions); injection scale calibrated and no selection bias; real top candidates read 'separa, setara p75' in all strata (R3 .42/.29/.52); within-article detection 9/29; exploratory R4 rho +.17. Refactor target_row/summarise without logic change
+25e2428505b9efe5ff34834a7e559d9213b73995	2026-11-29	Preregister Pindaan 20: oracle-prior control (pi frozen at 0 on all centers), LOO-pi0 decisive and hard-pi0 secondary on P17 pure/mixed; 60 local trainings
+ec2aa2b46ec5bcee747a629794830898b01b5bbf	2026-11-29	P20 code: pi-frozen (oracle prior) LOO and hard arms, decision table with secondary hard-credit reading; 4 fixtures pass
+5d1d5cab301c5921c8da34f45a9115ad3baea1fd	2026-11-29	Record Terra P19 review: agrees hard_breaks_pure and no bug; prior runaway is a supported hypothesis, not an identified mediator; pi=0 on all centers tests freezing the whole prior; suggests hard-emission/soft-prior arm later
+5220edd6403a7272a5075363e93aedb2ede0c953	2026-11-29	P20 results: prior_runaway_supported (LOO-pi0 mixed .575 -> .856, gate 5/5, delta +.281 in 5/5); pure-mixed gap shrinks .41 -> ~.13; cost on 90:10 bal -.13 to -.15 and more spurious splits; hard-pi0 still -.20 vs LOO-pi0 on mixed; whole-prior intervention caveat (Terra)
+82455664c0905e7daee875e9f7a25c4d7b74226b	2026-11-29	Post hoc R4 prior-skew diagnostic: no P17-style prior runaway in R4 (50:50 prior ~.60, 90:10 under-skewed .57 vs .87; 0 targets with excess > .2); excess vs AUC rho ~+.4 (confounded); P20 mechanism does not directly explain R4
+4a719ee8c04f701218f9c5f06fd5530e5b135582	2026-11-29	Terra P20 review placeholder
+f1ee7454cc881e4fe95f2dd606ebd5659ca0e24e	2026-11-29	Mark D19b line as on hold (side track) per user decision
+c4ef006012d049d232378887c51345ede0080a2b	2026-11-29	Record Terra P20 review: P20 verdict and implementation confirmed; whole-prior intervention (clipping confound unmeasured); R4 'zero excess' holds only for seed means (per-seed 1-2 targets), pooled rho is strata composition; next: preregister non-oracle P21 on new generators
+defc4f5a28cd7d55c8b3e42d5a3d5b1b3dca39de	2026-11-29	Preregister Pindaan 21: non-oracle prior warm-up (pi frozen for updates 1-3000 then free) vs retrained LOO and LOO-pi0 on new generators 20261221-25; clipping rate recorded
+ac27cf9100ade0360611388f3abfcfd3c733d775	2026-11-29	P21 code: scheduled pi mask (warm-up 3000), retrained LOO and LOO-pi0 arms on new generators, clipping rates per half, decision table; 5 fixtures pass
+ceba82c4f4cbf573b915a978b9e9eb78e3a4c28c	2026-11-29	P21 results: nonoracle_prior_works (warm-up mixed .567 -> .841, gate 5/5, delta +.274 in 5/5, 98% of oracle benefit, 90:10 cost -.025); P20 replicates on new generators; clipping rate 0 everywhere; spurious one-sense splits still up. 5 local + 85 Modal trainings (equivalence 2e-13), optimiser moved verbatim to word_energy/prior_schedule.py
+0af9e207054e6ae284e98f63eec4f704d458b877	2026-11-29	Preregister Pindaan 22 (R4-warm): IB2s with prior warm-up on pw3b, evaluated with the exact R4 evaluator vs logged IB2s and B2; identity check; paired target bootstrap decision
+3265c6203fabb8dfbbb762e034bf95669c45303c	2026-11-29	P22 code: IB2s-warm training on pw3b via prior_schedule (WARM 3000) and the exact R4 evaluator (B2, IB2s, IB2w) with identity check, paired Dw bootstrap, CE, prior skew, clipping; 2 fixtures pass
+8e8b485a479378eccbb5d83ff5da0dd0b9e677a7	2026-11-29	P22 implementation erratum (P22.5) before any run: TRAIN-only and eval-only key loaders (no gate_* decompression), 900 s per training and 30-min total guard, R4 checkpoints pinned by recorded run id, fail-closed identity (groups, finite, bal/aa/bb, per-seed), explicit control primary, equivalence wording; 5 fixtures. Record Terra P21/P22 review and soften P21 clipping claim
+61b14b5465b4b7c522bcaba8de27626613180b7b	2026-11-29	P22 results: warm_equivalent_r4 (IB2s-warm .579 vs IB2s .583, Dw -.0035 [-.010, +.003]); identity check passed; controls not primary; priors nearly unchanged (no runaway in pw3b); warm-up safe but no gain on R4
+b95e6ee135c1e1757f494b56b7e962b2a9ed6e9d	2026-11-29	Synthesis note for the anchor -> prior line (P17-P22, D17a, D19, D19b) with verdict table, corrections, unknowns and next-direction options; Terra placeholder
+f50873dd76ab3a7749a00d35279828340c5f7a0a	2026-11-29	Revise synthesis per Terra review: soften causal claims (prior sensitivity, R4 not explained != disproved), fix D17a label, distinguish D19/D19b correlation estimands, per-seed prior-excess counts, P17/P18 vs P20 intervention differences, P22 CE note; add Terra's next-step recommendation (descriptive R4 audit)
+238d8b56df11275c75f09817dfd420736e3baf0d	2026-11-29	Preregister D23: exploratory descriptive R4 audit from logged artifacts (scorer agreement, variance split, paired per-target diffs, concentration, covariates, aa/bb symmetry) with fixed reading thresholds
+436d1d5de34723abfe44593f540bbe1ff1923e69	2026-11-29	D23 code: logged-artifact R4 audit (Spearman matrix, two-way SS split, exact sign tests, concentration, covariates, aa/bb) with frozen readings; 5 fixtures
+783cb4c1828384fc769bc3b4642c367d65dc5e53	2026-11-29	D23 results (exploratory): 'isyarat sebahagian besarnya dikongsi' - scorer median rho .80, scorer SS 2.1% of target SS; IB2s-B2 3/15 targets > .03 (sign p 1.0); same top-5 pseudowords carry 69-77% of excess for all scorers
+e64a41f10cbbc14420098cedb80b38ae1cb9d6e4	2026-11-29	Preregister Pindaan 23 (R5): IB2 classical-exact <-> THRML fixture; star Ising mapping with h-dependent emission normalizer folded into an h bias computed classically; toy + synthetic slice; O1 posterior, O2 hybrid held-out-cue; R-hat/ESS gates; verdict table. Record Terra D23 review
+1760fa6213dcf47eed933d8f5a82318069b6d9a4	2026-11-29	R5 code: IB2 window -> star Ising graph (7-colour blocks), classical normaliser bias, brute-force and analytic oracles, THRML block-Gibbs sampling with R-hat/ESS, O1/O2 and no-Delta negative control; 9 fixtures pass (k=1 brute == formula to 1e-12, 3-spin THRML chain vs enumeration); Lean R5Mapping (3 theorems, exit 0, standard axioms)
+397235aebddec110307f87c8ab282d24000a4b5f	2026-11-29	R5 results: sampler_not_converged (frozen). M0 mapping exact (brute vs IB2 <= 8e-16, THRML energy diff 0); realistic P21 slice matches exact (|z| <= 1.67, R-hat <= 1.018, ESS >= 1492); toy windows do not mix (R-hat 1.6-inf, ESS 31-73) under strong couplings; omitting the emission normaliser shifts posteriors by up to .78. Critic called, Terra placeholder
+5eec77216ba70fec5cb50175847ce4ed84592203	2026-11-29	R5 critic: genuine block-Gibbs mixing barrier, not an artifact (exact predicted ESS 0.05-36 for toy windows under the frozen schedule; prediction matches THRML in 4 checks); driver is kappa, not leaf fields (correction); mapping supported, strong-kappa sampling untested; Lean R5Critic 3 theorems exit 0; next: R5b with parallel tempering pending user decision
+f3aa70e7bfca081f748b944d84384bd1dee7ce90	2026-11-29	Preregister Pindaan 24 (R5b): kappa-ladder Hamiltonian replica exchange in THRML on the six R5 toys; full-energy DEO swaps, cold-slot readout, fail-closed degeneracy, per-edge acceptance and round trips, equal-budget baseline; Modal CPU per job. Record Terra R5 review
+618c7a6603d00bf55728b2a83ab0b898207f9af9	2026-11-29	R5b code: kappa-ladder PT over THRML segments with persistent full state, DEO full-energy swaps, cold-slot readout, fail-closed degeneracy, round trips, equal-budget baseline; Modal per-job runner with equivalence check; 7 fixtures (incl. exact swap invariance on 2x2 spins); Lean R5bSwap exit 0
+e866cb0c725c08a2744f38bd972c624bea37ece9	2026-11-29	R5b results: pt_matches_exact - kappa-ladder replica exchange in THRML (Modal CPU, 27/27 jobs, local==Modal exactly) matches exact on all six R5 toys (21 comparisons, max |z| 1.96, R-hat <= 1.007, ESS >= 4624); equal-budget single replica still fails (R-hat 1.2-inf); PT 50-300x ESS per replica-sweep, ~4-5x wall time per sweep (host swaps)
+4c76759672530698c875744a43f1a435d258ed00	2026-11-29	Terra R5b review placeholder
+2fd34d47e076f99f690a4a48a05fb966132c2b50	2026-11-29	Record Terra R5b review and corrections (baseline 24,998 sweeps, O1-only ranges, ESS ratios 78-302x, prospective fail-closed gap in decide_rule not triggered in this run)
+a38029f3bba9d41b58c14e067c8b7c8c01a1b342	2026-11-29	Preregister Pindaan 25 (R5c): kappa-ladder PT on 60 rule-selected synthetic windows from 10 trained P21 checkpoints vs exact, with equal-work and ~equal-time single-replica baselines, dispersed starts, raw chain summaries, per-component cost profile, fail-closed grid/finite/z-count; Modal CPU
+b49c1030902bd3b4da0337d8aca636010e5d571e	2026-11-29	R5c code: rule-based grid over 10 P21 checkpoints x 3 centers x k{2,4}, dispersed starts, profiled PT (R5b scheme) and Base-W/Base-T baselines, raw chain summaries, fail-closed grid/finite/z-count; Modal runner; 5 fixtures incl. Terra's empty-list and NaN cases
+7212137b749f0c1aa150d5d94ed1973b98529a0a	2026-11-29	R5c results: pt_not_converged_realistic (frozen). PT converged 51/60; all 9 failures degenerate on extreme posteriors (exact <= 1e-5 or >= .99998) with PT mean matching exact within 2e-5; one |z| 5.37 at r .9998 with 2 flips; on hard pure c10 windows baselines stuck in the wrong mode while PT is right; median ESS/s PT/Base-W .08 (compile 21 s). Critic called, Terra placeholder
+a9458911e6427fa0cbff8138a6d7dd88b5e81b43	2026-11-29	R5c critic: verdict driven by a gate that cannot certify extreme posteriors (expected minority readouts .0004-1.56; union bound N r < 4e-4); z 5.37 is noise (6 replicates z -1.37..0.42); hot replica mixes; dispersed starts ineffective (h overwritten on first sweep) - claim withdrawn; corrections; Lean R5cCritic exit 0; next: R5d measurement repair
+bec74385b179d6507e6e372300a0e7cae9005f72	2026-11-29	Record Terra R5c review: shared seed across all 60 windows (int.from_bytes on gid prefix), spec-code gate-order mismatch, softened critic claims; R5d should be a measurement + calibration preregistration
+7bfe012f74e13c78105d01d7fc408676ada1198f	2026-11-29	Preregister Pindaan 26 (R5d): measurement repair + calibration for PT on trained P21 checkpoints; exact-conditional leaf starts, unique seeds, measurability class N*min(r,1-r) >= 50, paired-ensemble t interval with Bonferroni, log-odds margin delta = log 2 (user-accepted), calibration stages K1 (two-state) and K2 (R5b toys) before evaluation E
+3d56c1fc28d00d69f323aa5c5b5ceff6a9cf8b57	2026-11-29	R5d code: exact conditional leaf starts, unique seeds, measurability, paired-ensemble t interval -> log-odds decision (delta log 2), excursion diagnostics, K1 two-state calibration, job runner, explicit verdict order; 8 fixtures
+90482ae3848e6fe739708dfd81d45a1659c0df71	2026-11-29	R5d fix before any recorded result: interval endpoints outside (0,1) map to infinite log-odds (spec R5d.4) instead of raising; K1 crashed on an all-zero cell; fixture added; K1 rerun from scratch
+3ef6a2d6d31a79bf11417526bc6849136d0a61c8	2026-11-29	R5d: K1 two-state calibration passed (fail_outside 0 in all 12 cells, coverage >= .996); Modal runner for equivalence, K2 and E
+5ac8e335514ff4041bcd006b71f7332dc611da67	2026-11-30	R5d results: pt_mostly_equivalent - calibration K1 (fail_outside 0, coverage >= .996) and K2 (60/60 pass) passed; PT pass_equivalent 35/42 measurable windows, 0 fail_outside, 7 inconclusive, 18 unresolvable; corrected starts expose baseline mode-locking on hard pure c10 windows while PT is correct; hard measurable window hints PT under-estimates minority mass (log-odds CI [-.77,-.10])
+00f1306ccd6286a112c5ea6518aa15f67baa0a3c	2026-11-30	Terra R5d review placeholder
+ff381a19e7bf33f42008234948e9573b627cf0fe	2026-11-30	Record Terra R5d review (no Astra): 3 vacuous K1 cells, 0/1000 bound ~.003, K2 gate weak, 35/60 overall, baseline R-hat inf vs finite clause; hard-window under-estimate is a signal to investigate
+c519f2cbcd0c3d4f3743edf348118d85eedac46f	2026-11-30	Preregister Pindaan 27 (R5e): minority-mass replication on hard window 20261224:pure:c10:k2 - 20 independent PT runs (R5d procedure) + 10 long runs, run-level log-odds error t interval, calibration on two-state chains near the odds x2 margin before Modal
+eac700b4475c97b5b36537491a27af1a95a128b1	2026-11-30	R5e code: W* loader, PT run jobs (R5d procedure), run-level log-odds t interval, verdict, two-state calibration near the margin; 5 fixtures (exact vs brute, conditional leaves on W*, seeds, classification, verdict order)
+01e7de607df243afc4dd56f2e89b2dbcd350cc14	2026-11-30	R5e: measurement_not_calibrated - two-state calibration false-bias rate .072 at L=6 rho=1 exceeds frozen .07 (L=3 .066, L=12 .044; nominal .05, MC se ~.01); Modal PT runs not executed per spec; minority-mass question unanswered
+0b25affe6aabc5f1b4bbdff1aa7297be0f160b14	2026-11-30	Preregister Pindaan 28 (R5f): W* minority-mass replication with probability-scale t interval mapped to log-odds, 2000-experiment calibration and MC-based threshold .0646, new seeds; PT not yet run
+fbb4fba44c007a453c2d8377fe41d28912b2b915	2026-11-30	R5f code: probability-scale t interval mapped to log-odds, 2000-experiment calibration, threshold .0646, new seeds; 3 fixtures
+b66150f905852d6b23056e1e531eef4f2f3db7e0	2026-11-30	R5f: calibration passed (false-bias .047-.058 <= .0646, false-equivalence 0, power 1.0); Modal runner
+1c83342f122f9d9c6192ebf1c7270ac242c19af9	2026-11-30	R5f results: no_minority_bias_detected on W* - 20 independent PT runs mean r_hat .02526 vs exact .02566, log-odds CI [-.073, +.038]; PT-long [-.047, +.005]; single-run errors -.29..+.18, so the R5d under-estimate (-.38) was single-run noise with an over-narrow within-run interval
+2b43e126eff8560053809286b8fa9a058688eadf	2026-11-30	Terra R5f review placeholder
+a36d33f3a2b3aefec63fa539053829a0360781c1	2026-11-30	Record Terra R5e/R5f review: P28 'never run' wording corrected, false-equivalence gate counted one class (true ~.021), equivalence compared means only, R5d error below all 20 replicates, R5f does not prove R5d within-run intervals anti-conservative
+f4e3363a81e3c1c55a3f4bb7125ddb0a2af0b33a	2026-11-30	Preregister Pindaan 29 (R5g): between-run replication audit of the R5d per-window interval on 9 rule-selected windows x 10 PT runs; coverage of exact with Clopper-Pearson, decision stability, chain_means saved
+b81d0e6c75cf32a83e9c20a7d0dbcb57c9afeff3	2026-11-30	R5g code: rule-based subset selector (reproduces frozen 9 windows), PT run jobs with chain_means, Clopper-Pearson coverage verdict; Modal runner with full chain_means equivalence; 3 fixtures
+0c872e2c4fd1e4981d0840d25cc4ec9382eed1d8	2026-11-30	R5g results: r5d_intervals_reliable_on_subset - R5d per-run intervals covered exact in 90/90 runs (CP [.960, 1]), every window 10/10; no fail_outside; decisions vary run to run on hard/near-boundary windows (W* 6 pass/4 inconclusive); window 22 between-run within_margin [-.51,-.01]
+d1ae7750df0a46f256fe08ec2414a55c26b68483	2026-11-30	Hardware-path synthesis R5-R5g: evidence chain, supported claims, caveats and corrections, implied backend requirements, open items, next-direction options
+dde9d48fb343aaf5300dc42e055552d4e9c32bd1	2026-11-30	Terra hardware synthesis review placeholder
+676c1221d2202ecb2a7d5c3039eb1174c821ee6c	2026-11-30	Revise hardware synthesis per Terra: tier wording (classical calibrations), PT claims limited to tested fixtures, R5g 46 pass/44 inconclusive vs 90/90 coverage, window 22 sign corrected (minority over-estimated), added caveats and backend discussion items, D23 wording softened
+e9bdca6bba76af072eb87c0032fb97f5e25db571	2026-11-30	Preregister Pindaan 30 (S1): V4 paired semantic benchmark - 36 new 50:50 pseudoword pairs in PW-TRAIN-only difficulty tertiles, IB2s vs B2 (B1w, mssg descriptive), paired target-bootstrap delta with +-.02 margin, R4 evaluator
+84b6608b57c43596529b15471418b3bee070569c	2026-11-30	S1 code: V4 selection (PW-TRAIN only, exclusions, 40-60% prevalence, difficulty tertiles, hardest first), fixture build with V1/V2 and pw4 windows, generic R4 evaluator, identity check, paired delta and decision; 4 fixtures
+b2806a31a5c8640a44557c21147ccb43d4b1d31d	2026-11-30	S1 Modal training runner (9 jobs, local-vs-Modal equivalence) and decision with pooled 50:50 group and per-tertile deltas
+075fc325c1280359b65bf4fa23270e14765d313c	2026-11-30	S1: V4 fixture built (run c706698c; 35 eligible, V1/V2 pass) and evaluator identity vs R4 passed (all groups/types/seeds <= 1e-12)
+c5ec7c9dd9a5c9cd562b007d340451218b5fc450	2026-11-30	Independent check of Z1 topology claims: R5 graph not directly embeddable (K7/degree) confirmed; Z1 degree-16/2-colour/offsets verified verbatim; auxiliary gadget identity and K7 marginal exact (1e-15); combinatorial placement on published Z1 offsets found for k=1 and k=2; per-edge coupling programmability (215,904-parameter note) and on-chip PT unverified
+487577ae8bbed006acf1ce6c66ca67f502748e3e	2026-11-30	S1 results: ib_b2_inconclusive - IB2 .559 vs B2 .574 (both above null), delta -.0146 [-.0292,-.0003] (B2 better but within .02 margin); by tertile hard +.014 [-.005,.040], medium -.012, easy -.044 [-.065,-.020]; controls null; critic called, Terra placeholder
+5b2d23b9c3da2f845abddb9d7134a90584fca7b5	2026-11-30	S1 critic: verdict robust; 'CI excludes 0' fragile (10k bootstrap UB +.0004, Wilcoxon p .062); hard tertile at floor (median delta -.002); difficulty confounded with support; capacity unmatched (13 vs 44 params per center); H_cap vs H_supp; Lean S1Critic exit 0; next: B2-d6 capacity-matched arm
+101369e7b698d173e9f88f9b624812a755403f5a	2026-11-30	Record Terra S1 review: PW-EVAL read during build before training (support/oracle/mssg), spec S1.1 vs S1.5 contradiction; historical parse('train') reads holdout article text before hash filtering (excluded before tokenisation) - affects all fit_articles-based pseudoword work; mssg-B2 not reported; easy-tertile CI upper end just above -.02
+e229819da196d863e6f8e7787373802568e2ab98	2026-11-30	Preregister Pindaan 31 (S1b: exploratory B2-d6 capacity arm) and Pindaan 32 (Z1G: auxiliary-gadget IB2 k<=2 on Z1 topology - placement certificate, exact equivalence, 2-colour THRML sampling vs 7-block baseline)
+76c4ac54524c11ff13a5b3f195a948363b27ef82	2026-11-30	S1b code: B2-d6 Modal training and S1-evaluator re-run with identity check against S1, frozen H_cap readings
+65be73615411241f540e0334adec99b14e87f1c6	2026-11-30	Z1G code: gadget graph, Z1 placement certificate, exact check (aux marginalised) vs IB2 oracle incl. O2, 2-colour THRML sampling vs 7-block, Modal runner with equivalence; fixtures pass
+1326c444e9a25c1236ccbcc03e49f3dd5d4c6f03	2026-11-30	Z1G results: gadget_exact_mixing_limited - placement cert ok (43 sites, 72 logical edges, 58 extra physical edges need J=0), exact TV<=4.7e-15, gadget 2-colour Gibbs converges on 2 easy windows (|z|<=0.8), fails like 7-block on strong-kappa toy and W*
+14233349b13916d0b1ff1eba860d2d8353874c67	2026-11-30	S1b results (exploratory): h_cap_rejected - B2d6 (42k params, 6-dim contrast) beats IB2 on easy tertile +.041 [.021,.060] and tracks B2 everywhere; identity with S1 exact
+24e7a7d2e53dd511fe5659cc95e797158d1cc127	2026-11-30	Preregister Pindaan 33 (Z1G-PT): PT on Z1 gadget graph, state-swap vs label-swap (no full-state write) vs original PT; fixtures, Lean swap lemma, frozen verdicts
+c4156a98e1691494635e3a66efff2d49c6b83909	2026-11-30	Z1G-PT code: gadget PT with state and label (temperature-label) swaps, logical swap energy, fixtures (aux invariance, logical=full swap dE, bitwise state/label), Lean aux-cancel lemma (exit 0), Modal runner
+fb7708b595ba19410ebee3f5bbbce27f252a9c01	2026-11-30	Z1G-PT results: gadget_pt_partial - gadget PT (state = label bitwise) converges 5/6 (W* R-hat 1.057, z 1.04), pt_orig 6/6; fixtures + Lean pass; critic required
+1cf21813bfb6ce0bbe62058180cc1993a04cfa48	2026-11-30	Record Terra Z1G-PT review: verdict confirmed; corrections (fixture 2 max 2.13e-14, ESS ratios .25-1.25, bitwise only on short fixture, fail-closed gaps NaN/duplicates/SE=0, reprogrammings = label changes); next: frozen paired W* replication
+d72ab0cbb29c45ba6051a4606a82551e289c1c7c	2026-11-30	Z1G-PT critic (Opus): verdict transcribed correctly; W* failure is slower mixing not bias (R-hat ~ sqrt(1+(tau-1)/h), tau_gadget ~106-119 vs 27, surrogate fails gate 54%); H_slow vs H_trap; Lean aux-marginal identity exit 0; next: W*-only 3-seed N_SEG=8000 control
+9688208e7187e895839f2e59140b6b8fa9c4798d	2026-11-30	Preregister Pindaan 34 (Z1G-W): fail-closed patches (NaN z, unique/complete rows, temp_of permutation assert, automatic Lean exit) + W*-only paired replication, gadget pt_state vs pt_orig x 3 seeds, N_SEG 8000, full traces; frozen H_slow/H_trap verdicts
+556b6099cf5573b97017b78ca0e17b4d8319b049	2026-11-30	Z1G-W code: fail-closed patches in run_z1gpt (NaN z when SE=0, unique/complete/finite rows, temp_of permutation assert; P33 regression still gadget_pt_partial), W* replication runner with full trace hashes, automatic Lean exit checks
+70c52753d2784410315c776ae1a11c54515fe14d	2026-11-30	Z1G-W results: wrep_h_slow - gadget PT converges on W* for all 3 seeds at N_SEG 8000 (|z|<=0.89), tau ratio gadget/orig median 5.4 (3.2/6.4/5.4); orig control 3/3; traces saved with hashes
+4f804bde19b7c3d47fb1b1de59649aa995553b8e	2026-11-30	Add Terra training-approach review: IB2 logical k<=2 + exact gadget sampling; gates G0-G4; first action local G1 fixture (exact vs two-posterior gradient, gadget marginal, J=0/+-eps); user decisions: dataset, HF visibility, extro-sim/Modal budget
+689cdb0462f29e956d37b80d0420f57544d1b0f1	2026-11-30	Preregister Pindaan 35 (G1): local exact fixture - IB2 loss gradient vs two-posterior formula, FD, gadget posteriors (k=2 full, k=1 LOO), gradient from gadget posteriors, J=0/+-eps, IID-oracle unbiasedness; Lean logsumexp derivative
+fab2302f9232296ca4fe26eea3bc621a0eab9d43	2026-11-30	G1 code: two-posterior gradient vs autodiff, FD, gadget posteriors and gradient, J=0/+-eps, IID oracle; Lean logsumexp derivative (pending Mathlib build)
+733f8401bb829d0543bf4dc1df8c6db865d1665e	2026-11-30	G1 results: g1_pass - two-posterior gradient = autodiff (1.6e-15), FD 1.5e-10, gadget posteriors exact (3e-15), gadget-posterior gradient (8.9e-15), J=0/+-eps clean, IID oracle max |z| 1.85; Lean G1Grad exit 0
+add0acfb7f8ed9aa392fa8853a7355c10afef72f	2026-11-30	Record user decisions before G2/G3: WikiText-2 FIT (train only) for pilot, HF private first, Modal cap USD 5, extro-sim not authorised; G2 to be re-preregistered as local-vs-Modal parity
+421eac96721dced57d09a4cb648c677f7ee089ec	2026-11-30	Preregister Pindaan 36 (G2): local-vs-Modal parity (env pins, source hashes, host quantities 1e-12, k=1 gadget certificate/TV, bitwise PT traces, mixing pilot 48 posteriors N_SEG 4000) and Pindaan 37 (G3): exact vs IID vs gadget-PT gradient audit at 6 checkpoints + 5-step Adam learning test on fixed synthetic k=2 minibatch from P21; Lean G3Linear; cost guard USD 4
+fc5ce3882610c907483c469fc3cf7287dd68ccf3	2026-11-30	G2 results: g2_pass - env pins and 56 source hashes equal local/Modal, host parity 3.3e-16 on 27 windows, k=1 gadget certificate + TV 1.8e-15, bitwise PT traces 3/3, mixing pilot 48/48 converged max|z| 3.11; attempt 1 lost the Modal connection before any result (log kept); G3 code + Lean G3Linear (exit 0) + tests
+5bb8566df411c6bdb1d50137fea68d19af58147e	2026-11-30	G3 results: g3_pass - 1008/1008 gadget posteriors converged (max|z| 3.46), gradient audit at 6 checkpoints max|z_d| 1.82 cos 1.0000 rel err ~0.1%, 5-step Adam dL gadget -1.65476/-1.65482/-1.65475 vs exact -1.65475 (tol 0.168); cost ~USD 0.67 base / 2.00 at 3x; minibatch is easy-mixing (tau<=18), not W*
+f151dc8941506eecd482a42984ef0b4893031e89	2026-11-30	Preregister Pindaan 38 (P38): hybrid IB2 pilot on WikiText-2 FIT pw2 (first two cues, 190k train / 10k dev, pw4_* keys only); classical IB2/B2/B2-d6/B1w full loop x3 seeds; IB2 start at 500 updates then 16 hybrid gadget-PT steps (B=16, warm 200, N_SEG 1000) vs exact twin and IID; mixing gate at t=0; Bonferroni |z|<=4.6, |z_d|<=4.1; dev learning gate; cost guard USD 4.75 cumulative
+6fac097a06b842c5c1e214631623b64fc2c42f45	2026-11-30	P38 results: p38_invalid - exact twin raises FIT-dev loss on all 3 seeds (dL_ex +.011/+.021/+.019 after 16 fresh-Adam lr 1e-2 B=16 steps from the 500-update checkpoint), hybrid not sent; fixtures F1-F4 + Lean pass; descriptive dev CE IB2 6.991 vs B2 6.883, B2-d6 6.894, B1w 6.925; cost ~USD 0.07 at 3x (cumulative 2.07); attempt 1 log kept (laptop off)
+e6d7967a6f0fdeb43bbe9b0be72a46627de78f3e	2026-11-30	P38 critic: design not bug - fresh Adam = lr*sign(g) moves all ~44k cue params, cue-only update reproduces dev rise, even warm-loop continuation gives -.0008/-.0008/+.0009 (gate underpowered); hybrid hypothesis untested; IB2 deficit is in p(c|w) not context use; Lean P38Critic exit 0; next: repair the measurement (Pindaan 39 proposed, not accepted); Terra placeholder
+91aa01ed6d74093915e4e808ecb09c7becc999a2	2026-11-30	Record Terra review of G1-G3 and P38: G1-G3 confirmed within scope; P38 invalid verdict correct, hybrid untested; two latent spec-code mismatches (6 vs 5 audit directions -> Bonferroni count; sd(dL_iid) vs paired sd) need erratum before any rerun; next: local frozen 2x2 optimizer audit (fresh vs restored Adam x B16 vs B128), USD 0
+317237d6305dc1300e5f34ca267a27fd934c1a21	2026-11-30	Preregister Pindaan 39: P38 erratum (E1 288 z_d tests -> 4.14; E2 sd definition) and P38b local 2x2 optimizer audit (fresh vs restored Adam x B16 vs B128, clip 5 + Adam .01, 16 updates, 3 seeds x 4 new streams SeedSequence([39,seed,r,t]), R0/R1 validity, reset/batch effects supported if positive 3/3 seeds and > 2 SE); Modal USD 0
+f23158e2494642b1612dcab918ee9fd6aae46b6a	2026-11-30	P38b results: p38b_explained - reset effect +.0039/+.0075/+.0077 and batch effect +.0099/+.0130/+.0125 (all > 2 SE, 3/3 seeds); arm means fresh16 +.018, fresh128 +.0056, restored16 +.011, restored128 -.0001 (7/12 negative); R0 exact, R1 <= 3e-10; all frozen predictions held; local only, Modal USD 0
+3a1ac4f379c6d221988e12f60d76575755815ab3	2026-11-30	Preregister Pindaan 40 (P40): hybrid IB2 trajectory fidelity on WikiText-2 FIT pw2 - restored Adam (clip 5 + .01, R1 <= 1e-8), B=16 SeedSequence([40,seed,t]), T=12; exact + K=10 IID (local) + gadget hybrid (Modal); mixing gate t=0; |z| <= 4.53 (1,728), |z_d| <= 4.07 (216, 6 dirs); fidelity d_hyb <= 3 x median IID distance per seed; dev dL descriptive; est USD 1.66 at 3x, guard 4.75; run needs separate approval
+9c67093785e15a7ad31b00c3995beb3948545bbe	2026-11-30	P40 code + local check (no Modal): F1-F3, Lean, R1 <= 3e-10 pass; exact dL_dev +.009/+.003/+.007 (descriptive); median IID distance .377/.374/.378 (fidelity limit 3x); hybrid not yet run
+28bcb967bb86925fb8722549725210e83dce820a	2026-11-30	P40 results: p40_mixing_fail - 1726/1728 gadget posteriors converged; failure concentrated in one hard window (seed 17 t5 w150 cues 53/1716: tau 122-155, R-hat 1.08-1.09, z 9.4/4.6) plus one converged posterior z 4.90 at t6; trajectory fidelity ratios .91/.30/.24 (all < 3); dev dL hybrid ~= exact; cost USD 1.41 at 3x (cumulative 3.48)
+e7dfb8775fdcf1193990d3220092cce2afad1d14	2026-11-30	Record Terra review of P38b and P40: P38b supports reset+batch contribution; P40 mixing_fail matches frozen rules, finite-budget sampling problem recurring on window 150 (provisional critic reruns z 7.6 at N=1000, 5.1 at N=4000); t=6 z 4.90 passes R-hat/ESS (diagnostics not sufficient); hybrid used failed t5 estimate onward; fidelity gate loose; normal vs t31 cutoff calibration; Lean endpoint example exit 0; next: local paired control - stationary vs default PT init on the t5 window (USD 0)
+54769f1770f9591eec908d1336be098a45b59784	2026-11-30	P40 critic: narrow real mixing failure - flipped 6-leaf cue basin (mass .03/.002, barrier 12-15 nats, untouched by kappa-only ladder); longer runs shrink z (7.6 -> 3.3 at N_SEG 16000; warm 4000: 2.0-2.3) = start-up transient; t6 same pattern; R-hat/ESS miss bias; fidelity gate uninformative; Lean P40Critic exit 0; next (critic + Terra): local paired stationary-init control
+222b3374f5222f7f1f5875e7ade1cb486d9cca88	2026-11-30	Preregister Pindaan 41 (P41): local paired stationary-init control on P40 hard posteriors (T1 t5 w150 S, T2 t5 S\1, T3 t6 w444 S, C0 easy control); default hinton init vs exact stationary init per rung, 5 shared keys; E calibrated if |mean z| <= 1.34 and each |z| <= 4; verdicts transient / kernel_or_se / inconclusive / invalid; fixtures F1-F4 incl. Lean K^n pi = pi; Modal USD 0
+b9f0d1273487b0759aa752e280ad870e65939042	2026-11-30	P41 results: p41_kernel_or_se - fixtures F1-F4 pass (Lean K^n pi = pi exit 0); default hinton init over-populates the flipped-leaf basin B (frac .34-.53 vs exact .0315 on T1) -> z +7.1/+5.5/+3.2; exact stationary init removes the positive bias but with 32 chains the rare basin is represented by 0-2 chains: skewed chain means, z-bar -2.4 (T1, one key z -11 with 0 chains in B) and -2.5 (T2); T3 E calibrated; C0 D==E (coupling); local, Modal USD 0; critic to be called
+3711ef5eb3858d176eb401d7fb5a59fc9dfeaa84	2026-11-30	Record Terra review of P41: verdict branch correct but not proof of kernel/SE bug; D vs E supports init-dependent transient; zero-B probability (1-p)^32 = 36%/94%; missing-B alone does not explain the T1 E seed-0 point (out-of-B mean below the exact lower bound by .0088); next: local one-segment invariance audit from exact product-rung init (USD 0)
+4274f148e0da2929de20b37c745b0fa3ee1dcd9a	2026-11-30	P41 critic: kernel/swap checks pass (aux identical across rungs, swap energy 9.3e-15), new-key estimates unbiased (t .21/.26/-.50); E miscalibration = near-zero between-basin crossings + skewed z (frozen-basin model predicts T2 z-bar -2.1); hinton_init over-fills B; T1 key-0 residual -3.57 se within A unexplained; Lean P41Critic exit 0; next: one-segment invariance audit (local)
+d2290a58c564463436581963062c15e74d9bc509	2026-11-30	Preregister Pindaan 42 (P42): local one-segment invariance audit of gadget PT (T1/T2/T3 at reconstructed P40 theta; N=50,000 exact product-rung starts; stages init / Gibbs segment / swap parity 0 / parity 1; P(h), P(B), P(h and A) per rung vs exact; within-A test after 1 and 10 PT steps; 184 tests, |z| <= 4.04; verdicts invariant / drift / init_fail / invalid; Lean Metropolis swap identity); Modal USD 0
+4abd81f55e1f8a11b4ffeeeab46163efff924a0e	2026-11-30	P42 results: p42_invariant - all 184 tests pass (max |z| 2.97 vs 4.04): one THRML Gibbs segment and PT swaps at both parities preserve the exact product-rung law on T1/T2/T3 (N=50,000); within-A r_A preserved after 10 PT steps (T1 .3899 vs .3900, T2 .0243 vs .0244); basin changes 0-4 per 50,000 per segment; F1-F4 pass (Lean Metropolis swap identity); kernel/swap correct, P40/P41 failure = between-basin mixing + init + z skew; local, Modal USD 0
+c3b869063280a9c9162b298f613aad9dcc2613ab	2026-11-30	Preregister Pindaan 43 (P43): exact cluster-flip MH move per cue (flip 6 leaves + internal aux, involution) after each Gibbs segment (PT+CF); A: invariance audit N=50,000 on T1-T3, 90 tests |z| <= 3.86; B: OLD vs CF with hinton init, 20 shared keys on T1/T2/T3/C0, CF calibrated if |z-bar| <= .67, each |z| <= 3.84, all converged; verdicts calibrated / still_biased / not_invariant / invalid; Modal USD 0
+399fe98beb5225c520995ba54dd32a111164a0b8	2026-11-30	Record user decision (relayed from fork): HF artifact in Equinox .eqx format following Z1T-0, with complete loader, config, pinned requirements, round-trip test, gadget_graph.json; upload still needs explicit yes, private first, after G4
+b4ac9769e449c3f2821f071253163ebc5bdf4673	2026-11-30	P43 results: p43_calibrated - exact cluster-flip move preserves the exact law (90 tests, max |z| 3.41) and opens basin moves (190-3,180 per 50,000 per step vs 0-4 for Gibbs); with hinton init, CF calibrated on T1/T2/T3/C0 (z-bar -.25/+.05/-.07/+.01, all 20/20 converged, estimates match oracle, B occupancy matches exact) vs OLD +6.3/+5.2/+3.4; ~5-18% slower; Lean P43ClusterFlip exit 0; local, Modal USD 0
+ae1bab3a6dd4b5932fdbd4daec74b988aac64d46	2026-12-01	Preregister Pindaan 44 (P44): P40 hybrid trajectory-fidelity rerun with PT+CF (run_p43.pt_cf), T=8 (t=0..7, P40 minibatches kept so seed-17 hard windows are included), new gadget keys key(44); |z| <= 4.45 (1,152 posteriors), |z_d| <= 3.98 (144), d_hyb <= 3 x median d_iid; verdicts invalid / mixing_fail / bias / fidelity_fail / noisy / pass; Modal est. USD 0.99-1.11 at 3x, guard 4.75
+23056f4781885f9fc1d39ceb0a435e156e3f2c63	2026-12-01	P44 code: run_p44 (pt_post_cf = g23 pt_post with run_p43.pt_cf, key(44); T=8 trajectory, decide, rows_ok, hard-window rows) and modal_p44 (P40 driver with PT+CF, Lean G3Linear + P43ClusterFlip, cost baseline from P40 cumulative); tests pass; CF off reproduces the P40 pt_post trace bitwise
+556078502f8fdb032e957cd28f51900d8367957b	2026-12-01	P44 results: p44_pass - with PT+CF the hybrid IB2 trajectory stays on the exact one over 8 restored-Adam steps: 1,152/1,152 converged, max |z| 3.58 (<= 4.45), max |z_d| 2.76 (<= 3.98), min cos .99988, d_hyb/median d_iid .33/.13/.16; P40 hard windows (seed 17 t5 w150, t6 w444) now |z| <= 2.71; tau <= 2.8 (P40 155); Modal USD 0.95 at 3x, cumulative 4.43
+608a08f282aa5dc6af5b59279e9033d85dcbbad8	2026-12-01	Add Terra/Astra review placeholder for P42-P44
+66c262315cc0936fe682e9a2d16f3c652c5830d1	2026-12-01	Record user decision: Modal cap raised to USD 10 (guard 9.50 at 3x); cumulative 4.43 after P44; extro-sim still not authorised
+6e0398d952fad82aee92718ca6237c28eeb724fa	2026-12-01	Preregister Pindaan 45 (P45): erratum E3-E8 for P40-P44 (family alpha <= .02 by union bound; P44 also changed T and keys; P43 crossings include swaps) and fail-closed tightening of decide in run_p40/p42/p43/p44 (P43 reports not_invariant before checking B rows; audits_ok for P40/P44; exact test counts and unique keys); historical verdicts must be unchanged; local, USD 0
+32478bdfca0a9b1af4651dc7e8cca05896eacb7c	2026-12-01	P45: fail-closed decide fixes (P43 checks invariance before part-B rows; audits_ok for P40/P44: 3T unique audits, 6 finite z_d, finite g_norm/cos; P42 exact 184 unique tests) with regression tests; recomputed historical verdicts unchanged (p40_mixing_fail, p42_invariant, p43_calibrated, p44_pass); results note; local, USD 0
+fa4d744c7df332b022b39c7a53ab13486345e63a	2026-12-01	Preregister Pindaan 46 (P46): minimum PT+CF length - arms R 200/1000, M1 100/300, M2 50/200, M3 50/100 (hinton init); set H = P43 T1/T2/T3/C0 x 20 keys (|z-bar| <= .67, |z| <= 3.84, all converged), set S = 48 random + 6 hard P44 posteriors at reconstructed P44 theta (all converged, |z| <= 3.74, |z-bar| <= .41); verdict = cheapest arm passing with all costlier arms passing; local, Modal USD 0
+d03b12b3a99f0b96b5eaafca61db6b22e5ea84f4	2026-12-01	P46 code: run_p46 (PT+CF sampler with hinton init, P44 theta reconstruction from logged means, S selection, arm_pass, monotone decide) and fail-closed tests
+736b427d3d5212eccd33ecb5f3996c96a776f26d	2026-12-01	P46 results: p46_reduce_M3 - all four PT+CF arms calibrated from hinton init (R 200/1000, M1 100/300, M2 50/200, M3 50/100; every arm 134/134 converged, H z-bar within .67, S |z| <= 3.45); but time per run only drops 14.3 s -> 8.1 s (~7 s fixed overhead per posterior: ladder build + THRML JIT), so the cost lever is compile reuse, not chain length; M3 margins thin (max |z| H 3.66); local, Modal USD 0
+58673a640c9323952bc2e083b4666baa0f086317	2026-12-01	Preregister Pindaan 47 (P47): compile-reuse PT+CF (pt_cf_cached: per-structure cached nodes/blocks/jitted step with traced bg/Jg, cached hinton_init); gate = bitwise-identical x, L, swap and CF acceptance vs run_p43.pt_cf on 116 comparisons (P46 H + S at M3 and R) and >= 2x speedup at M3; verdicts invalid / not_bitwise / no_gain / faster; local, USD 0
+8db7352d8a420a8e368ab4fd73ee9455f038aaab	2026-12-01	P47 code: fast_pt.pt_cf_cached (per-structure cached nodes/blocks/jitted segment with traced bg/Jg; same key splits and host swap/CF steps) and run_p47 (116 bitwise comparisons vs run_p43.pt_cf, alternating-order timing) with tests
+93409add01aaa9ca9c38d61b5783bee4b613c88e	2026-12-01	P47 results: p47_faster - pt_cf_cached is bitwise identical to run_p43.pt_cf on all 116 comparisons (P46 H + S at M3 and R) and 9.9x faster at M3 (7.95 s -> 0.80 s per posterior; R 13.1 -> 6.1 s), only 2 graph structures compiled; local, USD 0
+cef9e273cd2f90817be59dc3f056642bade00042	2026-12-01	Preregister Pindaan 48 (P48): hybrid IB2 T=100 on Modal with PT+CF M3 (warm 50, N_SEG 100) via fast_pt.pt_cf_cached, key(48); |z| <= 4.96 (14,400 posteriors), |z_d| <= 4.54 (1,800), fidelity d_hyb <= 3 x median d_iid at t=25/50/75/100 per seed, audits_ok; F4 local=Modal bitwise for pt_cf_cached; est. USD 0.9-1.6 at 3x, guard 9.50
+f842dd4b1ce49799ec55c059aec648ed661be697	2026-12-01	P48 code: run_p48 (pt_post_fast via fast_pt.pt_cf_cached M3, T=100 trajectory with checkpoints, checkpoint fidelity, decide with audits_ok) and modal_p48 (4 windows per job, F4 bitwise local=Modal for the cached sampler, cost guard 9.50, compact rows gz, theta_100 saved locally) with tests
+03a95931e6465d2babd1567a60923ee8a4603958	2026-12-01	Pindaan 48a: implementation-only retry (resend a step with the same keys, up to 6 tries, 60 s apart) and resume (.p48_state local + per-step state) for the P48 driver after attempt 2 lost its Modal connection (SSL closed) after step 0 passed; lost attempt charged conservatively USD 0.10; no scientific change
+32c74d7b5f3f6a36ee7b16f57df92d56ec7b9efc	2026-12-01	P48 driver (Pindaan 48a): retry a step on Modal connection errors with the same keys (6 x 60 s), atomic resume state in .p48_state (local part + per-step theta/Adam/rows/audits/checkpoints/seconds), lost attempt 2 charged USD 0.10 and retried steps charged n_jobs x p90; tests for helpers
+e33703104339c836c3eaf9a44d270ea6255e803a	2026-12-01	Pindaan 48b: user approved up to USD 2.5 for P48 (measured ~2.2 s per posterior on Modal); driver guard now min(9.50, 4.426 + 2.5); resume from step 7 unchanged
+543290f209efa9ed8bbc341f68d5c716fdac4553	2026-12-01	Preregister Pindaan 49 (P49): descriptive extro-sim L4 probe continuing the P48 trajectory from step 27 (same keys/sampler/audits; hand-written Adam since the sandbox lacks optax; self-stop at 500 s, hard timeout 560 s, <= USD 0.19); record user authorisation of extro-sim with USD 0.7 cap (first try <= 0.2)
+c71f736dd968c7ab9bb4461436a701818838497b	2026-12-01	P49 code + Pindaan 49a: xtr_p49 (hand Adam = optax <= 1e-17 with float64 on before unpickling; optax stub; in-step time guard returning a partial step before the hard timeout); local check: one step 435.8 s on the laptop, 144/144 converged, max |z| 2.60
+81db5257cf033eadfa71f17314d00bcaa0e34865	2026-12-01	Pindaan 48c: continue P48 from step 27 to 100 locally (10 processes, USD 0) with identical keys/sampler/audits/finalisation; verdict still from run_p48.decide (expected p48_invalid); descriptive fidelity at all checkpoints
+c5a068133a51ca2a0475e8b158024ab9e9a51107	2026-12-01	P48 local continuation driver (Pindaan 48c): process pool over windows, identical posterior keys/sampler, optax Adam, per-step state save, same finalisation and MLflow record
+9b1e665e6c1e7268b4e01aee503619e9fd1040a4	2026-12-01	P49: extro-sim L4 probe could not run - every job (2 l4 + 2 tiny cpu diagnostics with 1 KB and 5.6 MB inputs) failed before user code with platform error 'failed to fetch input: artifact status 404'; total charge ~USD 0.0009; local check recorded
+6387009e3f02e074271320a7b4504c36a5495954	2026-12-02	P48 results: p48_invalid - 6/14,400 posteriors at extreme oracles (r <= 3.5e-4 or >= .9993) gave all-equal M3 samples (se = 0, z NaN) and one |z| 5.44 with a Wald se of .0007 (oracle-based z ~2.9); otherwise 14,394 converged, mean z +.0006, max |z_d| 3.86, min cos .9987, fidelity passes at t = 25/50/75/100 for all seeds (ratios .51-.67); dL_dev hybrid within the IID band; steps 0-26 Modal, 27-99 local; Modal USD 0.60, cumulative 5.03
+338203d994edb71769053d140c4c008c9bc32107	2026-12-02	Add Terra/Astra review placeholder for P48
+b82f6d9b2ec8c13338b38b1dca8ca5beb4531cdd	2026-12-02	P48 critic (Opus + Lean): p48_invalid is a measurement failure - the chain-mean SE estimator fails rows_ok or the 4.96 gate in 400/400 simulated exact-sampler runs with P48's oracles; the 7 problem rows reproduce bitwise and 20 fresh keys each show no bias (459 vs 461.5 rare hits); z is ~t31 so normal thresholds have FWER ~.29 (P48), ~.13 (P40), ~.11 (P44, pass stands); resume replay exact; Lean P48Critic exit 0; next action: oracle-variance score z* + exact binomial for lambda < 20, validated on a simulated null
+ee86928dea1075d90f0eeeb277bf8ef1907d7e86	2026-12-02	Add Terra/Astra reviews: P42-P44 (verdicts stand; fail-closed gaps -> P45) and P45-P48 design review (next action: read-only integrity audit of completed P48)
+a769e2ae9928b70562d3d11889c495574226fb62	2026-12-02	gpu_port: int32 scatter fix (candidate sha256 02d5c585...), CPU reference export for 116 cases, guarded Tier A 116/116 bitwise vs stored reference + full-gadget swap fixture (max 1e-14), Lean SwapAndPadding, Modal Tier B harness
+f6ed8328245c0f73bab6f29eeb041890b70ae29d	2026-12-02	gpu_port: freeze Tier C gate in CRITIC.md before Tier B/C results are seen (M3, key(51); branch 1 bitwise smoke of 288 posteriors + theta after 2 updates; branch 2 full T=8 comparison with fixed delta/epsilon); Tier B smoke on Modal T4 4/4 bitwise; CPU benchmark reference
+d6ac151a9334749fc0449eb18c388752998f1176	2026-12-02	gpu_port: A3 device-side key tape (candidate sha256 bf15bc93...), guarded Tier A 116/116 bitwise on CPU, CPU sampler 5.5x (M3) / 5.8x (R) faster than reference; Tier B A2 full run kept as *_a2 (260/260 bitwise on Modal T4, no speedup)
+15981963f86b9f9a0f06ed7215c7274ce0dd96bd	2026-12-02	gpu_port: Tier B with candidate A3 on Modal T4: 260/260 bitwise (116 identity + 144 P48-step posteriors); bench step 21.8 s GPU vs 81.5 s CPU reference (3.7x) vs 30.4 s CPU candidate; cost nominal 0.057 / upper 0.082
+96b112239a67a69c2460cf441260e66c10ed996e	2026-12-02	gpu_port: Tier C smoke branch 1 passed (288/288 posteriors bitwise, theta after 2 updates bitwise for 3 seeds); README, APPROACHES (A3), BENCHMARKS updated
+00d54bee93fa6be0e35e3061a164ae9f707b23aa	2026-12-02	gpu_port: Opus 5.5 critic round 6 (7.30/10, PERLU PEMBAIKAN; verdict gpu_equivalent at fixture scope only) + DecisionAgreement.lean
+0cfc1a6458011a1f6b5e00b54c0d368e387771be	2026-12-02	gpu_port: fix round 6 issues in code: CF flip-residual guard (fail-closed, exact rationals) in guarded entry, finite flags and code SHA recorded by the GPU job, complete fail-closed Tier C records, reference CF must be finite, byte-level compare in parity tests; guarded Tier A 116/116 again (sampler hash unchanged bf15bc93)
+1886a8d3239459cf0de6d521ebf9170ca89cb189	2026-12-02	gpu_port: Tier C branch 1 rerun with complete fail-closed records (288/288 bitwise, 576 records, theta hashes + finite, GPU code SHA = local SHA, Tesla T4); honest speed claims (A3 gives the speedup, GPU hot-vs-hot 0.95x vs A3 CPU); disclosures; README/APPROACHES/BENCHMARKS corrected
+5bf6db22cef7f0f398d20ab0441bc4e7e35c591c	2026-12-02	gpu_port: Opus 5.5 round 7 (8.85/10; all hard gates pass, no blocker/major) + CFResidual.lean
+45d87338afaea601fa65d046e1b842ac742319e7	2026-12-02	gpu_port: A4 batched (vmapped) candidate - Tier A 116/116 bitwise on CPU; batch harness; complete tree-digest code SHA, fail-closed Tier B; GPU batch job
+ca67d431ab2deaa88cdc743f4baaa8219d81d554	2026-12-02	gpu_port: A4 Tier B on Modal T4 (116/116 identity + 144/144 P48-step posteriors bitwise, tree-digest SHA match, sampler 4.5 s per step), ladder cache (bitwise test), batched Tier A with cache 116/116, Tier C option for A4
+494b8af0857d513b78abe77b6dc954be6af31af8	2026-12-02	gpu_port: A4 (batched vmap plus ladder cache) Tier B 260/260 and Tier C smoke 288/288 on Modal T4 with code-tree SHA match; MetropolisKernel.lean; batch parity tests; README APPROACHES BENCHMARKS updated; cost about 0.57 conservative of the 5 USD ceiling
+94c8e577d5654a170aeb19267a1437abbb5f2202	2026-12-02	gpu_port: Tier B drivers fail closed (SystemExit) on code SHA mismatch, error, partial run or non-identical case
+5b83264258304c0b1af2ad26a7eb66854966d21d	2026-12-02	gpu_port: round 8 fixes (partial/budget honoured by the batch GPU function, per-file hashes kept in artifacts, specific exception in test, README consistency), A4 CPU benchmark artifact (ladder uncached 141 s), GibbsKernel.lean (heat-bath kernel invariance)
+d802c96c4d03b50e5b55f4b64a4a2d1b7d0672be	2026-12-02	gpu_port: round 8 evidence: A4 GPU five repeats (4.31-4.34 s sampler, 116/116 and 5x144/144 bitwise, code-tree SHA match with per-file hashes kept), A4 CPU benchmark and measured ladder cost, honest decomposition of the speedup, README/BENCHMARKS updated
+2d65b5fddd40087118bd93843dbcb8413f45e419	2026-12-02	gpu_port: Opus round 9 report (9.40/10) + ScanStepFull.lean; fix tier_a_batch regression, smoke tests for the batch path, hash check in the A4 CPU benchmark, honest speedup range
+863eeaa7894d7a60cc9b05486db4bdf77ddeb11d	2026-12-02	gpu_port: round 9 evidence: Tier A A4 116/116 with the fixed harness, A4 CPU benchmark with fingerprint check (second session, both sessions reported), full speedup range
+7995c4bf927a9a3d712614e33e907974cbe52ea5	2026-12-02	gpu_port: Opus round 10 report (9.50/10, all hard gates pass, verdict gpu_equivalent at fixture scope); fix last minors (README file reference, smoke test no longer rewrites tracked artifacts); final summary with recommendation for G4
+6812c81d2f5777abee18a7de40d7b61012eceb6f	2026-12-02	Preregister Pindaan 50 (G4-0): local calibration before hybrid G4 training - repaired score z* (oracle-variance normal or exact binomial when lambda < 20, no se > 0 requirement, alpha* = 1e-7), null validation on 1e8 simulated Markov-chain tests (pass iff <= 20 rejections), power table, fidelity margins delta/eps from exact + 10 IID replicates over T=300 (checkpoints 100/200/300); G4-1 (GPU training) not authorised
+9fdb51d3f16556b483013fadc872202b20183186	2026-12-02	G4-0 code (Pindaan 50): repaired z* rule (normal / exact binomial, no se>0 requirement), Markov-chain null simulation in resumable chunks, power cells, exact + IID trajectory margins (T=300), fail-closed decision; 7 unit tests pass
+e51b63e6a4b9623d5ae70f7577bb9156c1e34cf7	2026-12-02	Add placeholder for Astra re-check of the G4-0 critique
+90c043f1bb4f719f738b797d5c502d90cf0d2384	2026-12-02	Add DRAFT v2 of Pindaan 50a (not frozen): three-layer G4-0 repair (exact gradient/trajectory envelope, repaired posterior rule with valid degenerate p-value, controls on P41/P43 artifacts), CP-based null criterion with strata, 80 power cells, bias sensitivity, fail-closed manifest
+0914f2cfc4bb30654076fc975b6f163438f06095	2026-12-02	Add placeholder for Terra/Astra review of the Pindaan 50a draft v2
+1d99a8ebc0cb91bfd72b63f4684491ad930029a9	2026-12-02	Pindaan 50a draft v3 (not frozen) with Terra additions; pilot script; Terra review of v2 (5.75/10; Astra 6.0)
+53c1edd0227e0445f7cc81ae3c8e20733313de9d	2026-12-02	G4-0 null kernel for the 50a v3 candidate rule A: NumPy batch kernel (validated vs per-trace reference) and counts-based JAX kernel (validated vs NumPy on identical traces); integer rounding rule k = floor(K/4 + 1/2) removes a ties-to-even ambiguity; exploratory, nothing run on Modal
+b859a803c7bf22983ad957a8c5afbfc7e2ad257e	2026-12-02	G4-0 pilot driver for Modal T4 (exploratory; smoke then main, fail-closed backend/SHA checks, internal cost guard 1.4 USD) and power-of-two bucketing of the binomial subset
+514d63d8e6e35ce0fc2105faaba1b2493ab3f91e	2026-12-03	Pindaan 50a draft v3: Modal T4 pilot results (rule A pre-specified check passes; 4.8e8 tests in 274 s, USD 0.081 upper), per-stratum certification design enabled by the GPU kernel, step-level null, domain guard; pilot artifacts
+90909b6ec6495124bc6b49d355acc735cb38a05d	2026-12-03	Pindaan 50a v3: per-stratum pass threshold corrected to <= 2 rejections of 5e7 (Bonferroni-28 CP upper 2.107e-7)
+55d40bee7328c27c4954855de2a9fae29b6adba8	2026-12-03	Pindaan 50a draft v4 after Opus (7.0) and Terra/Astra (5.95/5.0) critiques of v3: exact-DP null certification, conditional L2 claim, rho_dom .4; reviews and Lean files (Opus report incomplete: MC table unfilled)
+ac1d71335f3c45335b9b47d57342fd8b9ba07347	2026-12-03	Pindaan 50a draft v5 with Opus v4 fixes (frozen values, r_lo=1e-3, cap=1, m=86400); Opus v4 critique and Lean file
+6c862591606422401d25bc9028259b451a87a90a	2026-12-03	Pindaan 50a draft v6 with T1-T8 from Opus v5 critique (8.5/10); hybrid budget decision still open
+d4fe42e7c8b7bb9f36e911f8a026a926e7ea79c2	2026-12-03	Pindaan 50a draft v7 with U1-U7 from Opus v6 review (8.9/10); hybrid executor decision open
+d3279c6721d5ce144e939aa6af52c78b0212fedc	2026-12-03	Pindaan 50a draft v8: hybrid lane on Modal CPU with ladder cache (user decision); smoke stage added
+54641b68906306de9865cf60a4aea9cc8a7b6186	2026-12-03	Pindaan 50a draft v9 with P1-P6 from Opus v8 critique (9.2/10); USD 4.0 frozen cap awaiting user confirmation
+2972b2887f473fbe1da1c78dddfb327414ba7bf6	2026-12-03	Pindaan 50a draft v10: USD 4.0 G4-0 CPU cap confirmed by user
+8d4468ed553c8b433d9c72dc689d99872609e6ba	2026-12-03	Pindaan 50a draft v11 with B1-B5 from Opus v10 review (9.1/10)
+cb2ac1f46452dd84f831cdf70d9dd0a155fbcf0e	2026-12-03	Pindaan 50a v11: remove duplicated Lm gate sentence
+6ef7f9af34018115292d3699666fe43dcac26917	2026-12-03	Pindaan 50a draft v12: wording fixes from Opus v11 review (9.4/10, text freezable)
+ebb0c8777182afa828e43773440f3a634258bd11	2026-12-03	Opus review of Pindaan 50a v12: 9.5/10
+5306abd6de93ac1bfdda595bb4b7f5d77f905011	2026-12-03	G4 null kernel: fix null_cell slicing for per-draw r arrays and validate inputs (written by the Terra session; 7/7 kernel tests pass on CPU)
+28deb7e15e3a749eddd0ca3a74abfbe62d960f13	2026-12-03	Freeze Pindaan 50a (G4-0 repair): conditional L2 claim with exact-DP certificate, frozen L1/L3 values, Modal CPU + ladder cache with USD 4.0 cap, smoke stage
+449f77cc090d63fadfdcd4d594f2cfd6a3b57390	2026-12-03	G4-0 (Pindaan 50a): DP bound and parity code, new decide_g4_0 and step/gate logic with negative tests
+c3e3e17a7d28505edb38973e4379464f2a805231	2026-12-03	G4-0 (Pindaan 50a): local and Modal CPU stage drivers (manifest, dp, parity, smoke, traj, power, final); control stage not written; nothing run
+48ce64b74945bfcac5cb2854f0c464e3a1cf6b13	2026-12-04	Freeze Pindaan 50b: G4-0 control stage criteria (artifacts descriptive, Rule A canary, job/cost/record rules)
+aed35827ca42fe902e2a3e2db64ee3b2ccd7fc66	2026-12-04	G4-0: implement Pindaan 50b control stage (canary job control, record schema, decide checks, provenance hashes) with negative tests; nothing run
+e8e58f5ebf89e24a9d153b380d05ee1eff0469c8	2026-12-04	G4-0: fix code review round 1 (L4a/L4b, lost hybrid seconds, mirrored DP side, full provenance, smoke/final/order, ID coverage); implementation note 50a.1; nothing run
+7c3af643349cf411413caa06ae8497643f1be2d2	2026-12-04	G4-0: fix code review round 2 (spec hash stops at next heading, verdict order, resend cost caps, L4b memory); note hybrid resend policy; nothing run
+a56f3abfde8b50aba253e15e1d96571084888364	2026-12-04	G4-0: keep the control reserve in the hybrid resend cost check; code review round 3 (9/10, no code blocker)
+6525beae3bf4daf0ccc3a9177906d0ef60892dc6	2026-12-04	G4-0: user confirmed note 50a.1; a hybrid code error is never resumed (closes as g4_0_invalid)
+5915a8025858ed8f6ec4fa662d6c1302d57e3d04	2026-12-05	Freeze Pindaan 50c: G4-0 run 2 re-registration (hard cap before every send, mean projection after 20 entries, wider infra classes); run 1 closed g4_0_invalid; blind timing probe
+5dfe6adf5455c4be46d469298bd17f6bfabbf9a7	2026-12-05	G4-0 run 2: implement Pindaan 50c (hard cap before every send, mean projection from 20 entries, pause marker, wider infra classes, spec hash over 50c)
+faf11816e30cc87ae87310bfc44b11c2d556883b	2026-12-05	G4-0 run 2: code review N1/N5 (statistics.fmean; tests for pause finality, hard cap at attempt 1/resume, control stream errors)
+e31a9e2b0830ab83e35e4315de98617d4ab29d5f	2026-12-06	G4-0 run 2 result: g4_0_pass (MLflow 96c1f5c5), with run 1 history and claim limits
+8119d9be9716e62b4d1c73ee3cf610b1d158f188	2026-12-18	Checkpoint Word2Energy 128-spin selector and lexical baselines
+408417166e97ca1e197923310a3e9d468194e315	2026-12-18	Validate THRML selector gradients and short hybrid training pilot
+52fc95a170528ef5e168338374252f28b2daf230	2026-12-18	Scale THRML Word2Energy and export portable v1 research checkpoint
+df379271a88ee67933986c1ab7299ccdb1d09c05	2026-12-18	Freeze Astra-reviewed Word2Energy Plan A and exact matched arms
+2a09a36dd2f2d3ba5c708e3cda3ab0fd4df4bc9f	2026-12-18	Record matched Plan A outcomes and freeze all final checkpoints
+8307fb19820f2bdec9ac622f51d6ed05fb71ebb5	2026-12-20	Freeze joint Ising affinity and shared-context objective pilot
+ccd8e1d42b54fa70718165cd1a2c16ae3145eda5	2026-12-20	Record objective pilot and fixed joint-affinity replication
+cc50c3de5e73db9f2d5cc491c0f7d7dc9f02d3c8	2026-12-20	Record selector-gauge test and freeze matched fresh-pass comparison
+a2a70f0a73425291b0d7dce753304b594c22d7a6	2026-12-20	Record matched fresh-pass results and Astra decision
+a109fda1a4f5c1f3d423576434c8688563e14a5a	2026-12-20	Freeze teacher-assisted joint-energy distillation pilot
+e50db7066543103f80fa1644aa7752c20b70e381	2026-12-20	Record D1 teacher transfer and standalone Ising readout
+4eb43a810043521f0b5c4600afd24feeeec8db29	2026-12-20	Freeze independent Ising ensemble mapping and training protocol
+b9408b890cc71b72f85451b95fff93b5be89a225	2026-12-20	Record near-parity standalone 900-spin Ising ensemble
+93889acd185034b9135927ee0b9c97979943e5ba	2026-12-20	Freeze direct E1 energy field refinement and exact gradient proof
+30998010ddbe244b4b282190fa48cdacb433a43b	2026-12-20	Preserve direct E1 refinement and exploratory target crossing
+5b5618e81035e92a325f40a2debb048754032276	2026-12-20	Freeze bounded Wide scaling and novel context candidate experiment
+a331f072e7c6517990ae46fac8cec0f9f9498b23	2026-12-20	Record Wide scale results and candidate coverage ceiling
+924ef42eb8124321475fc258605e8cc7396206e1	2026-12-20	Freeze masked-frame listwise objective and verified derivative
+8a872b780db6032c386bf4939704b02e68bf97c6	2026-12-20	Record masked-frame ranking improvement and standalone simulator fixture
+06a39fa3cd118877ea11d198590440ffe1bd8652	2026-12-20	Freeze leakage-screened lexical supervision and shared Ising map
+48a7bff2fa788b1269c124cd6147a4b966ae505c	2026-12-20	Fix zero-residual gradient and resume frozen lexical design
+0637435365e751d07016781416f29b2d797b059f	2026-12-20	Freeze paired lexical spectral-cap validation diagnostic
+85775bf60ec386c3854b8151a8679fe9853e901c	2026-12-20	Record lexical supervision and paired spectral-cap result

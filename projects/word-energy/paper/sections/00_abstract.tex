@@ -1,0 +1,11 @@
+\begin{abstract}
+Ising-type probabilistic samplers such as Extropic's \Zone{} motivate asking whether a lexical-semantic model can be written as an Ising program that respects a fixed hardware graph, and whether training driven by such a sampler reproduces exact training.
+We study a minimal case, \IBtwo{}: one selector spin per centre word chooses between two senses, and each context cue is a block of six coupled spins.
+For $k\le2$ clamped cues the selector posterior is exactly computable on the host, so we use sampling purely as an \emph{audit} of what a \Zone{}-shaped sampler would do; no physical chip or vendor simulator was used.
+(i)~An auxiliary-spin decoration gadget makes the model two-colourable without changing its distribution (total variation $\le4.7\times10^{-15}$), and a combinatorial placement exists on the published \Zone{} offsets for $k\le2$.
+(ii)~In the THRML simulator, replica exchange over a coupling ladder plus an exact host-side cluster-flip move kept sampler-driven training on the exact trajectory for 8 optimiser steps on WikiText-2 (1{,}152/1{,}152 posteriors converged; max $|z|=3.58$ against enumeration).
+Without cluster flips, a rare leaf-flip basin biased posteriors ($z$ up to $9.44$) and $\widehat R$/ESS diagnostics did not reliably flag the bias.
+(iii)~Semantically the result is negative: on a pseudoword benchmark \IBtwo{} did not beat a classical mixture (AUC $.559$ vs.\ $.574$), a capacity-matched control rejected the capacity explanation, and \IBtwo{} was worse than a context-blind baseline in held-out-cue cross-entropy.
+Each amendment's decision rule was frozen before its run and all outcomes are reported.
+Full training and a locked evaluation are pending.
+\end{abstract}

@@ -1,0 +1,11 @@
+{
+  "name": "WordNet 3.0 database files (WNdb-3.0.tar.gz)",
+  "url": "https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz",
+  "downloaded": "2026-12-08",
+  "bytes": 10518425,
+  "sha256": "658b1ba191f5f98c2e9bae3e25c186013158f30ef779f191d2a44e5d25046dc8",
+  "license": "Princeton WordNet license (use permitted if copyright notice and disclaimer are retained): https://wordnet.princeton.edu/license-and-commercial-use",
+  "license_text_status": "Stored in LICENSE.txt from dict/data.noun header lines 1-29 of the SHA-verified local archive; line numbers and trailing whitespace removed.",
+  "use": "local derived synonym panel only; no redistribution",
+  "license_text_sha256": "a1d9f9278816e5d55c7d35f356f5a86974408858f1d9cf4b7160ff827f93fc85"
+}

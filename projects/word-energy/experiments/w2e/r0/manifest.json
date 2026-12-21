@@ -1,0 +1,134 @@
+{
+  "arms_used": [
+    "B",
+    "B_signed",
+    "J0K11",
+    "sgns_u6",
+    "sgns_sb11"
+  ],
+  "checkpoints": {
+    "B_s17": {
+      "T": 1.748876031618663,
+      "ce_T": 5.8634856200561805,
+      "done_sha256": "ee0b8494eddd7519f1378cfbd824c4f2a683d2dd11d0eeb7bd31f7d57a6bcb7a",
+      "lr": 0.03,
+      "params_sha256": "dda97f4fd2324803f26f9a1bb60143439af5379726d2f5a41278a5439df40c56",
+      "path": "experiments\\w2e\\dev\\B_s17_lr0.03"
+    },
+    "B_s29": {
+      "T": 1.7869828900973432,
+      "ce_T": 5.865404154398166,
+      "done_sha256": "2bdc88416679e0567541082aa9882681dbc83b80430d1802a41df4ee8361ba30",
+      "lr": 0.03,
+      "params_sha256": "d2e05f139a4024c4db7f6ce748970872e1cf168f774ee5b9a718b8ebd3014200",
+      "path": "experiments\\w2e\\dev\\B_s29_lr0.03"
+    },
+    "B_s43": {
+      "T": 1.8099274486835326,
+      "ce_T": 5.866619816497112,
+      "done_sha256": "c15eb5375a7a7104583a23c8066a4051b6cd1d4252ce6547c3600ba0951b472f",
+      "lr": 0.03,
+      "params_sha256": "999194f6915a75bec98ef1eab17a5bae98a2d8b3bd5fc2151a56c7d8a0f0646d",
+      "path": "experiments\\w2e\\dev\\B_s43_lr0.03"
+    },
+    "B_signed_s17": {
+      "T": 1.5543101560950023,
+      "ce_T": 5.855244229104779,
+      "done_sha256": "436d12cefac37fd72c141a89cdd078eeee5e22217b93167562e76ddeffe231dd",
+      "lr": 0.03,
+      "params_sha256": "b88e812f9bf2f5e59d0d1a2b97b9c3ea533fed82507c7d01e259091823bf422b",
+      "path": "experiments\\w2e\\dev\\B_signed_s17_lr0.03"
+    },
+    "B_signed_s29": {
+      "T": 1.4717698788884175,
+      "ce_T": 5.8504804522029525,
+      "done_sha256": "4991cf09bae2d514263ae843857e7da062cf2f1672d727b10935b4e39b8684ba",
+      "lr": 0.03,
+      "params_sha256": "accaf6a09582969d25066055b0c81ba7ea1a52f8b57bb43b9e2fae658f5fa860",
+      "path": "experiments\\w2e\\dev\\B_signed_s29_lr0.03"
+    },
+    "B_signed_s43": {
+      "T": 1.5211415912990631,
+      "ce_T": 5.850876607853863,
+      "done_sha256": "c23d858cbec5bec4a9a01ad4622b5483e92721062e4201cff7f55485188cb793",
+      "lr": 0.03,
+      "params_sha256": "9f51a5cb766e74b1929a809e1d9a5ab48b9cdea99390679426b7a0b132e3b7e4",
+      "path": "experiments\\w2e\\dev\\B_signed_s43_lr0.03"
+    },
+    "J0K11_s17": {
+      "T": 1.6397871031023112,
+      "ce_T": 5.843748494423042,
+      "done_sha256": "0e257425b65c1ab436fdddeebd696aacc23f0570fe2724251777e2a3331f346a",
+      "lr": 0.01,
+      "params_sha256": "5d08f7d64d7bd88c0d7a10795b8e2a8865d986e14abfc9458654d8261c4edf74",
+      "path": "experiments\\w2e\\dev\\J0K11_s17_lr0.01"
+    },
+    "J0K11_s29": {
+      "T": 1.6370053208471373,
+      "ce_T": 5.847253086735093,
+      "done_sha256": "b87a45f681dcd9845fe171ad35a93c45fb2ce229c795f95017c412b9220fae60",
+      "lr": 0.01,
+      "params_sha256": "250a68e0c5945598fc98ca19c362586b0c348f665346a184de745531590c5199",
+      "path": "experiments\\w2e\\dev\\J0K11_s29_lr0.01"
+    },
+    "J0K11_s43": {
+      "T": 1.6590506913743512,
+      "ce_T": 5.845757336917985,
+      "done_sha256": "1ecb15774f00837a8cef4d4167afd9ed8e25096ae1f57d25a83e77a64c0e4f11",
+      "lr": 0.01,
+      "params_sha256": "a5fbb00a55ef3c23c9b08103becdedad41ae4b46e25b0f2532ee64bcc68c6725",
+      "path": "experiments\\w2e\\dev\\J0K11_s43_lr0.01"
+    },
+    "sgns_sb11_s17": {
+      "T": 1.371196110663035,
+      "ce_T": 5.795097186819287,
+      "done_sha256": "9885e3ccf47886c40c58d2a1b78e43e687f4cb2c618a19cd3b8f7878d83ec44b",
+      "lr": 0.003,
+      "params_sha256": "bbad425b11f0ee3fd415ef4278dde79ac05578b125f6bc9db63d7a1d487716ec",
+      "path": "experiments\\w2e\\dev\\sgns_sb11_s17_lr0.003"
+    },
+    "sgns_sb11_s29": {
+      "T": 1.3590045090393215,
+      "ce_T": 5.798526788317927,
+      "done_sha256": "b516910ab53c2d46c6acc22e478c6fc216566fcbe562956c5256827fce4b4761",
+      "lr": 0.003,
+      "params_sha256": "e6b359dcaf9776eab4ba8d08a3015be250887be1e63020bbe81e468be8c385d0",
+      "path": "experiments\\w2e\\dev\\sgns_sb11_s29_lr0.003"
+    },
+    "sgns_sb11_s43": {
+      "T": 1.3727362399402647,
+      "ce_T": 5.793233510008053,
+      "done_sha256": "0ebaf89422b851543159541798139127ecc75cbe8d9770d9e5b06978c51f4c0b",
+      "lr": 0.003,
+      "params_sha256": "76560200cb9e485d002cbf5acc27fb83563c1afc800e75bf00eef28fb4845a1a",
+      "path": "experiments\\w2e\\dev\\sgns_sb11_s43_lr0.003"
+    },
+    "sgns_u6_s17": {
+      "T": 1.5682216452433377,
+      "ce_T": 5.826989472729653,
+      "done_sha256": "5df69e6d26f2efad5ca213d90f0d8f3c5b56af014787ab98c4c9b0aaad5b4f2a",
+      "lr": 0.01,
+      "params_sha256": "af4dbab76afb561f726cbfc32a14fec313931d94746fd339aa26b5a811a1e99e",
+      "path": "experiments\\w2e\\dev\\sgns_u6_s17_lr0.01"
+    },
+    "sgns_u6_s29": {
+      "T": 1.5274972468111052,
+      "ce_T": 5.823833453359048,
+      "done_sha256": "6a95a19db24bb7295583b3f59ad96f1394145d1ad5ac13c51978344e3a50227c",
+      "lr": 0.01,
+      "params_sha256": "4155989ea8f3d2b33f7f5e839c48fb2e291eab40bde7b97b7a41dca998c743b5",
+      "path": "experiments\\w2e\\dev\\sgns_u6_s29_lr0.01"
+    },
+    "sgns_u6_s43": {
+      "T": 1.5694728110681948,
+      "ce_T": 5.828598209895805,
+      "done_sha256": "0f2279350add280ba5a7d524422ab3f62cdeb42dbc510000c6b1327384fa5380",
+      "lr": 0.01,
+      "params_sha256": "7ba90c8a4cd389fc628326b10a860cf30dfb260dfb75cc76294d345c17d5e83a",
+      "path": "experiments\\w2e\\dev\\sgns_u6_s43_lr0.01"
+    }
+  },
+  "data_manifest_sha256": "a8599413347ab05d815eb0815f61d5ade93c37b689dc031a533d13ef19d91a35",
+  "missing": [],
+  "vocab_sha256": "9b82af9f3fa1dd0145824f59ebbaae06ae76737e4f141eba9c974be1b5d4964c"
+}

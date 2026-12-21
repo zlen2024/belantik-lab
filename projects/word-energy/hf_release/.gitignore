@@ -1,0 +1,7 @@
+/.venv/
+/.uv-cache/
+*.log
+__pycache__/
+/word2energy-v1/model.safetensors
+/word2energy-v1/vocab.json
+

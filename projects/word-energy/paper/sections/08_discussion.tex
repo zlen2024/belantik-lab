@@ -1,0 +1,41 @@
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the evidence supports.}
+For $k\le2$ cues, \IBtwo{} is an exact Ising program (Proposition~\ref{prop:star}), it can be rewritten on a two-colourable graph without changing its distribution (Proposition~\ref{prop:gadget}, \Cref{tab:z1g}), a placement on the published \Zone{} offsets exists, and gradient training driven by simulator posteriors stays on the exact trajectory over the horizons tested (\Cref{tab:p44}).
+In this specific sense the answer to RQ1--RQ3 is ``yes, in simulation''.
+The answer to RQ4 is ``not so far'': on the only preregistered semantic benchmark, the Ising selector retained roughly 80\% of the classical mixture's above-chance signal (critic estimate) and was worse than a context-blind model in held-out-cue CE.
+Following \citet{li2015multisense} and \citet{dubossarsky2018coming}, we read this as the expected outcome for a model whose sense mechanism is no richer than a two-component mixture; the hardware path, not semantic superiority, is what distinguishes \IBtwo{}.
+
+\paragraph{When would a sampler be useful?}
+In \IBtwo{} the host already knows every posterior, for any $k$, so the sampler in our loop is an instrument, not an accelerator.
+A sampler would do useful work only if the latent space were too large for the host to enumerate.
+Three examples:
+\begin{itemize}
+  \item many interacting sense spins per window;
+  \item couplings between the senses of different words in the same context;
+  \item cue blocks too large to sum out.
+\end{itemize}
+In such models two things would also have to change.
+\begin{itemize}
+  \item The $O(|\mathcal V|)$ normaliser $Z_w(h)$ would have to be avoided, because it costs as much as the exact posterior. Options include unnormalised (contrastive) objectives or sampled softmaxes.
+  \item Contexts with $k>2$ would need a decomposition that keeps the selector degree within~16.
+\end{itemize}
+The present results tell us what such a model would require from the sampler: exact checks at small scale, a ladder suited to the coupling structure, and non-local moves for rare clustered basins.
+They do not show that such a model would be semantically better.
+\paragraph{Why the gadget slows mixing.}
+A plausible mechanism, which we have not isolated experimentally, is that the gadget doubles the path length between coupled leaves and inserts auxiliary spins whose conditional updates are strongly correlated with their neighbours when $a$ is large.
+The observed 3--6$\times$ increase of $\tau$ per PT segment on W$^\ast$ (\Cref{tab:z1gw}), with unchanged swap rates and round trips, is consistent with slower within-rung mixing rather than a ladder bottleneck.
+Whether this translates into slower wall-clock or higher energy on hardware depends on the per-sweep cost of a 2-block versus a 7-block schedule, which we did not measure.
+
+\paragraph{Methodological lessons.}
+\begin{enumerate}
+  \item \emph{Convergence diagnostics are not bias detectors.} Posteriors with $z=4.90$ (P40) and $\bar z=+3.38$ (P43, old sampler) passed $\widehat R$/ESS; a 16{,}000-segment run passed them while still biased. Rare basins with mass 0.2--3\% are represented by zero to two of 32 chains, so between-chain statistics cannot see them. Checks against exact enumeration, in the spirit of correctness tests for posterior simulators \citep{geweke2004getting,talts2018validating}, were essential and should accompany any hardware-sampler claim at small scale.
+  \item \emph{The bottleneck can move.} After cluster flips, P46 found that 150 segments per posterior (50 warm-up + 100 sampling) remained calibrated, but wall time fell only from 14.3 to 8.1 s per posterior because about 7 s was fixed overhead (ladder construction and just-in-time compilation). In simulation the cost lever is therefore compilation reuse, not chain length.
+  \item \emph{Gates must have power for the quantity they test.} A 16-step loss-decrease gate was not passable even by exact training (P38--P39), and a trajectory-fidelity tolerance of $3\times$ the IID spread admitted about $16\times$ the gadget noise (P40 critic). Both were replaced by better-powered tests before the next run.
+  \item \emph{Fail-closed decision code needs its own tests.} Reviews found that duplicated rows with non-finite $z$ could have produced a passing verdict and that a zero standard error mapped to $z=0$; neither occurred in a reported run, but both were fixed and regression-tested, and all historical verdicts were recomputed unchanged (P34, P45).
+  \item \emph{Preregistration preserved negative and surprising results.} Several frozen verdicts were later reinterpreted by critics (e.g.\ P13 \verdict{ib_adds_beyond_teacher}, read as a chance-teacher artefact), but the frozen labels were kept, and over-strong prose claims were corrected in the record (e.g.\ ``bit-identical in all six full runs'' was reduced to ``bit-identical on the short fixture'').
+\end{enumerate}
+
+\paragraph{Relation to hardware claims.}
+Published system-level analyses report large energy advantages for probabilistic hardware \citep{jelincic2026efficient}; our results neither support nor contradict them, because no hardware was used.
+What our results do indicate is the \emph{shape} of the work a hardware run would need: a host-computed normaliser for every centre, coupling flashes per replica for PT, and a host-in-the-loop non-local move for rare basins.

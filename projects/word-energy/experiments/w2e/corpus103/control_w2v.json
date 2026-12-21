@@ -1,0 +1,1175 @@
+{
+ "V": 150000,
+ "n_eligible": 60,
+ "gold_cov_orig": 0.9117647058823529,
+ "gnews_bin_sha256": "6cb30ecf940501bdb0a0b2921562d4008ab3e461c342b44b48f801211f9c0f8e",
+ "gnews_entries": 3000000,
+ "oov_candidates_frac": 0.5269666666666667,
+ "oov_anchors": 1,
+ "oov_gold_in_vocab_frac": 0.01152073732718894,
+ "pretrained": {
+  "MRR10": 0.2356415343915344,
+  "Hit10": 0.48333333333333334,
+  "Recall10": 0.16448138243202934
+ },
+ "freq_baseline": {
+  "MRR10": 0.0016666666666666668,
+  "Hit10": 0.016666666666666666,
+  "Recall10": 0.008333333333333333
+ },
+ "gain_mrr10": {
+  "mean": 0.23397486772486775,
+  "L95": 0.1701405367040996,
+  "U95": 0.30992867792126255,
+  "n_clusters": 47
+ },
+ "gain_hit10": {
+  "mean": 0.4666666666666667,
+  "L95": 0.3541666666666667,
+  "U95": 0.5633802816901409,
+  "n_clusters": 47
+ },
+ "per_anchor": [
+  {
+   "anchor": "bomb",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "bombs",
+    "explosives",
+    "bombing",
+    "bomber",
+    "detonation",
+    "detonate",
+    "grenade",
+    "detonated",
+    "bombings",
+    "explosions"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "shelter",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "shelters",
+    "refuge",
+    "sheltering",
+    "homeless",
+    "sheltered",
+    "sanctuary",
+    "refuges",
+    "evacuees",
+    "pantry",
+    "displaced"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "beats",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "beat",
+    "overpowers",
+    "topples",
+    "wallops",
+    "stuns",
+    "thrashes",
+    "routs",
+    "beating",
+    "pummels",
+    "crushes"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "bart",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "joseph",
+    "liz",
+    "gerald",
+    "jg",
+    "meyers",
+    "ellis",
+    "christine",
+    "becky",
+    "jessie",
+    "glenn"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "load",
+   "tertile": 0,
+   "mrr": 0.5,
+   "hit": 1.0,
+   "top10": [
+    "loads",
+    "loading",
+    "loaded",
+    "workload",
+    "unload",
+    "burden",
+    "overloaded",
+    "unloaded",
+    "hauling",
+    "unloading"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "reasoning",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "logic",
+    "rationale",
+    "reasonings",
+    "theory",
+    "argument",
+    "argumentation",
+    "supposition",
+    "reasoned",
+    "motivations",
+    "arguments"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "venom",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "vitriol",
+    "bile",
+    "venomous",
+    "venoms",
+    "invective",
+    "hatred",
+    "antivenom",
+    "nematocysts",
+    "vitriolic",
+    "spittle"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "unnamed",
+   "tertile": 0,
+   "mrr": 1.0,
+   "hit": 1.0,
+   "top10": [
+    "unidentified",
+    "anonymous",
+    "unconfirmed",
+    "unspecified",
+    "undisclosed",
+    "reportedly",
+    "nameless",
+    "alleged",
+    "unrevealed",
+    "insider"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "shut",
+   "tertile": 0,
+   "mrr": 0.3333333333333333,
+   "hit": 1.0,
+   "top10": [
+    "shutting",
+    "shuts",
+    "closed",
+    "shuttered",
+    "shutdown",
+    "reopen",
+    "clamped",
+    "knocked",
+    "suspend",
+    "reopened"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "agree",
+   "tertile": 0,
+   "mrr": 0.5,
+   "hit": 1.0,
+   "top10": [
+    "disagree",
+    "concur",
+    "agrees",
+    "disagreed",
+    "disagreeing",
+    "agreed",
+    "insist",
+    "accept",
+    "sympathize",
+    "argue"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "wound",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "wounds",
+    "gash",
+    "laceration",
+    "wrapped",
+    "sutured",
+    "lacerations",
+    "bandaging",
+    "picked",
+    "messed",
+    "sewed"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "touch",
+   "tertile": 0,
+   "mrr": 0.5,
+   "hit": 1.0,
+   "top10": [
+    "touches",
+    "touching",
+    "contact",
+    "touched",
+    "connected",
+    "sync",
+    "sparkle",
+    "connect",
+    "dab",
+    "touchscreen"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "qualifying",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "qualifier",
+    "qualifiers",
+    "qualify",
+    "qualification",
+    "preliminaries",
+    "qualified",
+    "finishing",
+    "finish",
+    "finals",
+    "qualifed"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "amun",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "the",
+    "of",
+    "and",
+    "in",
+    "to",
+    "a",
+    "was",
+    "s",
+    "on",
+    "as"
+   ],
+   "oov": true
+  },
+  {
+   "anchor": "equally",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "similarly",
+    "doubly",
+    "supremely",
+    "incredibly",
+    "extremely",
+    "hugely",
+    "particularly",
+    "exceedingly",
+    "terribly",
+    "uniformly"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "fundamental",
+   "tertile": 0,
+   "mrr": 0.25,
+   "hit": 1.0,
+   "top10": [
+    "fundamentally",
+    "basic",
+    "foundational",
+    "underlying",
+    "intrinsic",
+    "principle",
+    "profound",
+    "fundamentals",
+    "principles",
+    "important"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "restore",
+   "tertile": 0,
+   "mrr": 0.3333333333333333,
+   "hit": 1.0,
+   "top10": [
+    "restoring",
+    "restored",
+    "reestablish",
+    "preserve",
+    "regain",
+    "rebuild",
+    "restores",
+    "restoration",
+    "reclaim",
+    "maintain"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "completing",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "completed",
+    "completion",
+    "completes",
+    "complete",
+    "finishing",
+    "securing",
+    "finalizing",
+    "attaining",
+    "embarking",
+    "accomplishing"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "advocate",
+   "tertile": 0,
+   "mrr": 1.0,
+   "hit": 1.0,
+   "top10": [
+    "proponent",
+    "advocating",
+    "advocacy",
+    "advocates",
+    "activist",
+    "campaigner",
+    "supporter",
+    "crusader",
+    "advocated",
+    "educator"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "gap",
+   "tertile": 0,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "gaps",
+    "chasm",
+    "disparity",
+    "deficit",
+    "imbalance",
+    "shortfall",
+    "gulf",
+    "divide",
+    "disparities",
+    "void"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "split",
+   "tertile": 1,
+   "mrr": 0.25,
+   "hit": 1.0,
+   "top10": [
+    "splitting",
+    "splits",
+    "divided",
+    "divide",
+    "dividing",
+    "breakup",
+    "divides",
+    "separated",
+    "separation",
+    "separating"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "formally",
+   "tertile": 1,
+   "mrr": 1.0,
+   "hit": 1.0,
+   "top10": [
+    "officially",
+    "formal",
+    "informally",
+    "publicly",
+    "tentatively",
+    "unofficially",
+    "shortly",
+    "conditionally",
+    "formalized",
+    "yet"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "justice",
+   "tertile": 1,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "judicial",
+    "equality",
+    "injustice",
+    "judiciary",
+    "fairness",
+    "democracy",
+    "peace",
+    "courts",
+    "democratic",
+    "appellate"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "mean",
+   "tertile": 1,
+   "mrr": 0.5,
+   "hit": 1.0,
+   "top10": [
+    "means",
+    "imply",
+    "equate",
+    "necessarily",
+    "necessitate",
+    "entail",
+    "do",
+    "anyway",
+    "happen",
+    "meant"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "survive",
+   "tertile": 1,
+   "mrr": 0.14285714285714285,
+   "hit": 1.0,
+   "top10": [
+    "surviving",
+    "survived",
+    "survives",
+    "thrive",
+    "sustain",
+    "withstand",
+    "endure",
+    "survival",
+    "perish",
+    "outlast"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "teaching",
+   "tertile": 1,
+   "mrr": 0.125,
+   "hit": 1.0,
+   "top10": [
+    "teach",
+    "taught",
+    "learning",
+    "curriculum",
+    "teacher",
+    "teaches",
+    "teachers",
+    "education",
+    "pedagogy",
+    "classroom"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "column",
+   "tertile": 1,
+   "mrr": 0.14285714285714285,
+   "hit": 1.0,
+   "top10": [
+    "columns",
+    "columnist",
+    "article",
+    "columnists",
+    "colum",
+    "blog",
+    "editorial",
+    "editorials",
+    "essay",
+    "obituary"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "closest",
+   "tertile": 1,
+   "mrr": 1.0,
+   "hit": 1.0,
+   "top10": [
+    "nearest",
+    "close",
+    "farthest",
+    "fiercest",
+    "furthest",
+    "tightest",
+    "strongest",
+    "closer",
+    "distant",
+    "best"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "voyage",
+   "tertile": 1,
+   "mrr": 0.25,
+   "hit": 1.0,
+   "top10": [
+    "voyages",
+    "journey",
+    "circumnavigation",
+    "sail",
+    "expedition",
+    "journeys",
+    "voyaging",
+    "odyssey",
+    "sailing",
+    "trek"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "bone",
+   "tertile": 1,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "bones",
+    "cartilage",
+    "femur",
+    "tendon",
+    "rib",
+    "vertebrae",
+    "thighbone",
+    "fibula",
+    "tendons",
+    "fracture"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "tie",
+   "tertile": 1,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "tied",
+    "tying",
+    "knotted",
+    "clinch",
+    "tiebreaker",
+    "deadlock",
+    "ties",
+    "evened",
+    "win",
+    "lead"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "retained",
+   "tertile": 1,
+   "mrr": 0.3333333333333333,
+   "hit": 1.0,
+   "top10": [
+    "retain",
+    "retains",
+    "maintained",
+    "retaining",
+    "relinquished",
+    "regained",
+    "reclaimed",
+    "secured",
+    "ceded",
+    "appointed"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "driving",
+   "tertile": 1,
+   "mrr": 0.3333333333333333,
+   "hit": 1.0,
+   "top10": [
+    "speeding",
+    "driver",
+    "drive",
+    "drivers",
+    "drove",
+    "traveling",
+    "swerving",
+    "wheel",
+    "motorist",
+    "driven"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "programming",
+   "tertile": 1,
+   "mrr": 1.0,
+   "hit": 1.0,
+   "top10": [
+    "programing",
+    "broadcasts",
+    "telecasts",
+    "primetime",
+    "broadcasting",
+    "programmers",
+    "broadcast",
+    "subchannels",
+    "multiplatform",
+    "broadcasters"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "count",
+   "tertile": 1,
+   "mrr": 0.3333333333333333,
+   "hit": 1.0,
+   "top10": [
+    "counts",
+    "counted",
+    "counting",
+    "tally",
+    "totals",
+    "tallies",
+    "tabulation",
+    "felony",
+    "tabulated",
+    "charge"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "wearing",
+   "tertile": 1,
+   "mrr": 0.3333333333333333,
+   "hit": 1.0,
+   "top10": [
+    "wore",
+    "donning",
+    "wear",
+    "donned",
+    "wears",
+    "dressed",
+    "clad",
+    "don",
+    "worn",
+    "sported"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "au",
+   "tertile": 1,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "le",
+    "du",
+    "en",
+    "les",
+    "ici",
+    "leur",
+    "notre",
+    "des",
+    "qui",
+    "toute"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "price",
+   "tertile": 1,
+   "mrr": 0.16666666666666666,
+   "hit": 1.0,
+   "top10": [
+    "prices",
+    "pricing",
+    "priced",
+    "premium",
+    "stock",
+    "cost",
+    "market",
+    "valuation",
+    "value",
+    "valuations"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "nevertheless",
+   "tertile": 1,
+   "mrr": 1.0,
+   "hit": 1.0,
+   "top10": [
+    "nonetheless",
+    "although",
+    "however",
+    "though",
+    "indeed",
+    "moreover",
+    "but",
+    "sufficiently",
+    "admittedly",
+    "likewise"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "box",
+   "tertile": 1,
+   "mrr": 0.1111111111111111,
+   "hit": 1.0,
+   "top10": [
+    "boxes",
+    "drawer",
+    "envelope",
+    "shoebox",
+    "bag",
+    "mailbox",
+    "boxoffice",
+    "envelopes",
+    "corner",
+    "crate"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "saw",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "noticed",
+    "witnessed",
+    "seeing",
+    "looked",
+    "came",
+    "watched",
+    "seen",
+    "showed",
+    "went",
+    "see"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "break",
+   "tertile": 2,
+   "mrr": 0.5,
+   "hit": 1.0,
+   "top10": [
+    "breaks",
+    "breaking",
+    "broke",
+    "broken",
+    "breather",
+    "shatter",
+    "crack",
+    "breaker",
+    "loosen",
+    "smash"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "declared",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "declare",
+    "declaring",
+    "proclaimed",
+    "declares",
+    "decreed",
+    "asserted",
+    "proclaim",
+    "declaration",
+    "ruled",
+    "deemed"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "water",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "sewage",
+    "groundwater",
+    "freshwater",
+    "potable",
+    "wastewater",
+    "aquifer",
+    "aquifers",
+    "rainwater",
+    "seawater",
+    "lake"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "bridge",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "bridges",
+    "overpass",
+    "footbridge",
+    "viaduct",
+    "causeway",
+    "drawbridge",
+    "trestle",
+    "underpass",
+    "bascule",
+    "piers"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "musical",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "musicals",
+    "operatic",
+    "orchestral",
+    "choral",
+    "artistic",
+    "symphonic",
+    "jazz",
+    "music",
+    "songwriting",
+    "orchestra"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "goal",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "goals",
+    "crossbar",
+    "equalizer",
+    "deflection",
+    "objective",
+    "unassisted",
+    "equalizing",
+    "goalpost",
+    "aim",
+    "yarder"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "passing",
+   "tertile": 2,
+   "mrr": 0.5,
+   "hit": 1.0,
+   "top10": [
+    "passes",
+    "pass",
+    "rushing",
+    "passed",
+    "passer",
+    "yards",
+    "offense",
+    "rushes",
+    "stopping",
+    "blocking"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "union",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "unions",
+    "unionized",
+    "unionize",
+    "bargaining",
+    "walkout",
+    "teamsters",
+    "labor",
+    "unionization",
+    "unionism",
+    "picketing"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "wind",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "winds",
+    "gusts",
+    "breeze",
+    "breezes",
+    "gusty",
+    "gust",
+    "gales",
+    "windy",
+    "gale",
+    "gusting"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "process",
+   "tertile": 2,
+   "mrr": 0.5,
+   "hit": 1.0,
+   "top10": [
+    "processes",
+    "procedure",
+    "laborious",
+    "procedures",
+    "method",
+    "phase",
+    "tedious",
+    "system",
+    "painstaking",
+    "iterative"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "like",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "really",
+    "weird",
+    "crazy",
+    "kind",
+    "maybe",
+    "anymore",
+    "definitely",
+    "sort",
+    "nicer",
+    "kinda"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "plot",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "plots",
+    "plotting",
+    "plotted",
+    "plotline",
+    "plotters",
+    "storyline",
+    "conspiracies",
+    "conspiracy",
+    "plotlines",
+    "subplot"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "forest",
+   "tertile": 2,
+   "mrr": 0.2,
+   "hit": 1.0,
+   "top10": [
+    "forests",
+    "forested",
+    "forestry",
+    "woodlands",
+    "woodland",
+    "rainforest",
+    "timber",
+    "foresters",
+    "rainforests",
+    "grasslands"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "great",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "terrific",
+    "fantastic",
+    "tremendous",
+    "wonderful",
+    "good",
+    "incredible",
+    "marvelous",
+    "phenomenal",
+    "amazing",
+    "awesome"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "xenon",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "krypton",
+    "ionisation",
+    "argon",
+    "hydrides",
+    "photometer",
+    "ionised",
+    "neutrons",
+    "rubidium",
+    "photons",
+    "ionization"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "x",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "lx",
+    "hx",
+    "picometers",
+    "px",
+    "cx",
+    "dx",
+    "hz",
+    "sizeof",
+    "diam",
+    "buf"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "information",
+   "tertile": 2,
+   "mrr": 1.0,
+   "hit": 1.0,
+   "top10": [
+    "info",
+    "details",
+    "data",
+    "contact",
+    "updates",
+    "informations",
+    "detailed",
+    "particulars",
+    "documents",
+    "confidential"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "pennsylvania",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "massachusetts",
+    "connecticut",
+    "ohio",
+    "illinois",
+    "arkansas",
+    "michigan",
+    "virginia",
+    "florida",
+    "mississippi",
+    "oregon"
+   ],
+   "oov": false
+  },
+  {
+   "anchor": "enemy",
+   "tertile": 2,
+   "mrr": 0.0,
+   "hit": 0.0,
+   "top10": [
+    "enemies",
+    "adversary",
+    "adversaries",
+    "hostiles",
+    "aggressors",
+    "terrorists",
+    "invaders",
+    "evil",
+    "battlefield",
+    "insurgents"
+   ],
+   "oov": false
+  }
+ ],
+ "control_sensitive": true
+}

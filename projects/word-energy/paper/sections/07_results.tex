@@ -1,0 +1,199 @@
+\section{Results}\label{sec:results}
+
+All numbers below are measured values copied from the frozen result records, or computed from them by the scripts cited in figure captions; the amendment and commit of each are given in \Cref{tab:timeline}.
+Verdict labels are the outputs of the preregistered decision functions.
+
+\subsection{Sampler fidelity on the original and gadget graphs}\label{sec:results-sampler}
+
+\paragraph{Block Gibbs alone does not mix on strongly coupled windows (P23).}
+The THRML encoding of \eqref{eq:star} reproduced the exact model (mapping error $\le8\times10^{-16}$, energy difference $0$), and on a realistic synthetic slice posteriors matched enumeration ($|z|\le1.67$, $\widehat R\le1.018$, ESS $\ge1{,}492$).
+On toy windows with strong $\kappa$, however, chains did not mix ($\widehat R$ from 1.6 to $\infty$; ESS 31--73): verdict \verdict{sampler_not_converged}.
+A critic attributed this to a genuine block-Gibbs barrier driven by $\kappa$, not to an implementation artefact (exact predicted ESS matched THRML in four checks).
+
+\paragraph{Parallel tempering matches exact values (P24--P29).}
+With a $\kappa$-ladder, all 21 comparisons on the six toy windows matched enumeration (max $|z|=1.96$, $\widehat R\le1.007$, ESS $\ge4{,}624$), whereas the single-replica baseline at equal sweep budget failed ($\widehat R$ 1.19 to $\infty$); verdict \verdict{pt_matches_exact}.
+PT gave roughly 50--300$\times$ more ESS per replica sweep but cost about 3.5--5.5$\times$ more container time because swaps were executed on the host.
+On trained checkpoints a first gate (P25) could not certify extreme posteriors (exact values $\le10^{-5}$ or $\gtrsim0.99998$), and its verdict \verdict{pt_not_converged_realistic} was traced by the critic to the gate rather than the sampler.
+After repairing the measurement (P26: 35 of 42 measurable windows equivalent, 7 inconclusive, 0 failing outside the margin; a further 18 windows were unresolvable at this budget), a calibration check failed narrowly and stopped P27 before any sampling (false-bias rate 0.072 vs.\ frozen 0.07; \verdict{measurement_not_calibrated}).
+Twenty independent PT runs on the hardest window W$^\ast$ found no minority-mass bias (mean $0.02526$ vs.\ exact $0.02566$; P28), and per-window intervals covered the exact value in 90/90 replicated runs, although single-run decisions on hard windows were unstable (46 pass, 44 inconclusive, 0 fail over the 90 runs; e.g.\ W$^\ast$: 6 pass, 4 inconclusive in 10 runs; P29).
+
+\paragraph{The gadget graph preserves the target but mixes more slowly (P32--P34).}
+On the placed $k=2$ gadget, two-colour block Gibbs converged on the two easy windows ($|z|\le0.8$) but, like the original 7-block graph, not on strong-$\kappa$ windows (verdict \verdict{gadget_exact_mixing_limited}).
+With PT on the gadget (5 rungs), 5 of 6 windows converged and W$^\ast$ narrowly missed ($\widehat R=1.057$ vs.\ 1.05, $z=1.04$; \verdict{gadget_pt_partial}).
+A critic showed that for a binary read-out $\widehat R\approx\sqrt{1+(\tau-1)/n_h}$ (with $n_h$ the half-chain length in segments), which predicted 1.051 for W$^\ast$, and that a two-state surrogate failed the $\widehat R$ gate in 54\% of replications---i.e.\ the miss was largely noise from a long $\tau$, not bias.
+A preregistered replication with 4$\times$ longer runs (P34, \Cref{tab:z1gw}) confirmed this: the gadget converged on W$^\ast$ for all three seeds with no detectable bias, but with autocorrelation time 3.2--6.4$\times$ (median 5.4$\times$) that of the original graph per PT segment, while PT round trips were similar (verdict \verdict{wrep_h_slow}).
+Note that a gadget sweep updates 2 colour blocks versus 7 for the original graph, so per-segment ratios are not per-time or per-energy ratios.
+
+\begin{table}[t]
+\centering
+\caption{W$^\ast$ replication (P34): gadget PT versus PT on the original graph (oracle $P(h{=}{+}1)=0.0257$; 32 chains; 500 + 8{,}000 segments $\times$ 2 sweeps; THRML simulator on remote CPU).}
+\label{tab:z1gw}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Arm & Seed & Mean & $z$ & $\widehat R$ & ESS & $\tau$ (segments) \\
+\midrule
+Gadget PT & 1 & .0232 & $-0.89$ & 1.013 & 2{,}869 & 89 \\
+ & 2 & .0284 & $0.71$ & 1.019 & 1{,}915 & 134 \\
+ & 3 & .0243 & $-0.34$ & 1.017 & 1{,}629 & 157 \\
+\midrule
+Original PT & 1 & .0255 & $-0.11$ & 1.003 & 9{,}245 & 28 \\
+ & 2 & .0274 & $1.21$ & 1.004 & 12{,}171 & 21 \\
+ & 3 & .0272 & $0.88$ & 1.004 & 8{,}787 & 29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gradient gates G1--G3}\label{sec:results-gates}
+
+\begin{table}[t]
+\centering
+\caption{Gate G1 (P35): exact local fixture on 11 synthetic $k=2$ windows plus five leaf--leaf coupling values. Maxima over all windows.}
+\label{tab:g1}
+\small
+\begin{tabular}{@{}p{0.58\linewidth}cc@{}}
+\toprule
+Check & Max.\ & Tolerance \\
+\midrule
+Two-posterior formula \eqref{eq:twopost} vs.\ autodiff (relative to $\|\nabla\|_\infty$) & $1.6\times10^{-15}$ & $10^{-10}$ \\
+Finite differences, 5 directions & $1.5\times10^{-10}$ & $10^{-7}$ \\
+Gadget posteriors vs.\ $r_S$ ($k{=}2$) and $r_{S\setminus j}$ ($k{=}1$) & $3.0\times10^{-15}$ & $10^{-10}$ \\
+Gradient with gadget posteriors vs.\ autodiff & $8.9\times10^{-15}$ & $10^{-10}$ \\
+$J\in\{0,\pm10^{-8},\pm10^{-3}\}$: gadget posterior / FD of loss & $5.6\times10^{-16}$ / $8.9\times10^{-10}$ & $10^{-10}$ / $10^{-7}$ \\
+IID oracle, max $|z|$ (55 tests, $M=20{,}000$) & 1.85 & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+G1 (\Cref{tab:g1}) passed every check (\verdict{g1_pass}).
+G2 established local--remote parity: identical package pins and 56 source hashes, host parity $3.3\times10^{-16}$ on 27 windows, a $k=1$ gadget certificate with TV $\le1.8\times10^{-15}$, bit-identical sampler traces (3/3), and a mixing pilot in which 48/48 posteriors converged (max $|z|=3.11$) (\verdict{g2_pass}).
+G3 audited sampled gradients along an exact trajectory on synthetic data: at six checkpoints, $\max|z_d|\le1.82$, $\cos(\hat g,g)=1.0000$ and relative error $\approx0.1\%$; over five Adam steps the loss change was $-1.65476$, $-1.65482$, $-1.65475$ for three gadget seeds versus $-1.65475$ exactly (preregistered tolerance $0.168$); all 1{,}008 gadget posteriors converged (\verdict{g3_pass}).
+The G3 minibatch was easy to mix ($\tau\le18$), so G3 does not cover hard windows; the tolerance was also much looser than the observed difference ($7\times10^{-5}$).
+
+\subsection{Hybrid training on WikiText-2: failure, diagnosis and repair}\label{sec:results-fidelity}
+
+\paragraph{An underpowered gate (P38, P39).}
+The first WikiText-2 pilot required the \emph{exact} twin to lower development loss within 16 fresh-Adam steps at $B=16$; it instead raised it on all seeds ($+0.011$, $+0.021$, $+0.019$), so the hybrid arm was never run (\verdict{p38_invalid}).
+A preregistered $2\times2$ audit (P39) attributed this to the gate design: resetting Adam and using $B=16$ both increased $\Delta L_\text{dev}$ (reset effect $+0.0039$ to $+0.0077$; batch effect $+0.0099$ to $+0.0130$; all $>2$ SE in 3/3 seeds), and even the original training loop moved $\Delta L_\text{dev}$ only at noise level over 16 updates.
+We therefore replaced loss-decrease gates with trajectory fidelity.
+
+\paragraph{A rare-basin bias that standard diagnostics did not catch (P40, P41).}
+In the 12-step trajectory study P40, 1{,}726 of 1{,}728 posteriors converged, but one window (seed 17, step 5) was strongly biased ($z=9.44$ for $r_S$, $\widehat R=1.076$, $\tau=122$) and a second posterior flagged as \emph{converged} had $z=4.90$ (\verdict{p40_mixing_fail}).
+Trajectory ratios $d_\text{hyb}/\mathrm{median}\,d_k$ were $0.91$, $0.30$, $0.24$, i.e.\ within the gate, which a critic showed to be uninformative (the gate admitted about $16\times$ the gadget noise).
+Diagnosis located a second basin in which the six leaves of one cue are flipped (mass $0.0315$ and $0.0021$ for the two posteriors; barrier $\approx12$--$15$ nats).
+Lengthening chains reduced the bias only slowly ($z=7.6$, $5.1$--$6.1$, $3.3$ at $1{,}000$, $4{,}000$, $16{,}000$ segments) while $\widehat R$/ESS already passed.
+A stationary-initialisation control (P41) showed that the default initialisation over-populated the flipped basin by 10--17$\times$, and that exact stationary initialisation removed the positive bias but, with 32 chains, represented the basin by only 0--2 chains, producing skewed, mis-calibrated $z$ (\verdict{p41_kernel_or_se}).
+A one-segment invariance audit from exact product-rung states (P42) then passed all 184 tests (max $|z|=2.97$ vs.\ 4.04): the Gibbs kernel and PT swaps preserve the target, and basin changes occurred in only 0--4 of 50{,}000 states per segment (\verdict{p42_invariant}).
+The failure was therefore inter-basin mixing, not a kernel bug.
+
+\paragraph{Cluster flips repair mixing (P43).}
+Adding the exact cluster-flip move of \Cref{sec:training} preserved the target (90/90 invariance tests, max $|z|=3.41$), raised basin changes to 190--3{,}180 per 50{,}000 states per step, and calibrated all three hard targets from the default initialisation (\Cref{tab:p43}); run time increased by 5--18\% (\verdict{p43_calibrated}).
+The old sampler's T3 arm was labelled \emph{converged} in 20/20 runs while biased ($\bar z=+3.38$).
+
+\begin{table}[t]
+\centering
+\caption{P43 calibration with and without cluster flips (CF): 20 shared keys per target, default initialisation. $\bar z$ is the mean of $z$ over keys; ``conv.'' counts runs passing $\widehat R$/ESS.}
+\label{tab:p43}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Target & Old $\bar z$ (conv.) & CF $\bar z$ (conv.) & CF estimate / oracle & CF basin fraction / exact \\
+\midrule
+T1 & $+6.29$ (0/20) & $-0.25$ (20/20) & .4085 / .4092 & .0316 / .0315 \\
+T2 & $+5.20$ (0/20) & $+0.05$ (20/20) & .0264 / .0263 & .0021 / .0021 \\
+T3 & $+3.38$ (20/20) & $-0.07$ (20/20) & .1844 / .1845 & .0033 / .0034 \\
+C0 (easy) & $-0.19$ (20/20) & $+0.01$ (20/20) & .6915 / .6915 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/p40_p44_fidelity.pdf}
+\caption{Sampler fidelity during sampler-in-the-loop training on WikiText-2. (a) Distribution of $z$ of every posterior estimate against exact enumeration; dotted/dashed lines are the Bonferroni thresholds of P40 ($\pm4.53$) and P44 ($\pm4.45$). P40 (PT only, $n=1{,}728$; mean $0.013$, s.d.\ $1.19$) has outliers up to $z=9.44$; P44 (PT + cluster flip, $n=1{,}152$; mean $0.007$, s.d.\ $1.03$) has none. (b) Integrated autocorrelation time per posterior: P40 reaches $\tau=155$ segments on rare-basin windows; with cluster flips the maximum is $2.8$. Counts are raw, so the two studies have different totals; the two Bonferroni lines nearly coincide. Generated by \texttt{paper/scripts/make\_fig\_p40\_p44.py} from the recorded result files.}
+\label{fig:p44}
+\end{figure}
+
+\paragraph{Trajectory fidelity with PT + CF (P44).}
+Re-running the P40 study with PT+CF over $T=8$ steps (keeping the P40 minibatches so that the hard windows recur) passed every preregistered test (\Cref{tab:p44}, \Cref{fig:p44}; \verdict{p44_pass}).
+The previously biased windows now gave $|z|\le2.71$ with ESS $\ge27{,}000$, the maximum autocorrelation time fell from 155 to 2.8 segments, and the hybrid trajectory was 3--8$\times$ closer to the exact trajectory than the median IID replicate with $M=1{,}000$ samples: hybrid distances were $0.075$, $0.033$ and $0.035$ (seeds 17, 29, 43), below the smallest of the ten IID-replicate distances in every seed (range $0.163$--$0.322$ over all replicates). This is one hybrid trajectory per seed.
+The mean CF acceptance rate was $0.092$.
+
+\begin{table}[t]
+\centering
+\caption{Trajectory-fidelity study on WikiText-2 FIT pw2: P44 (PT+CF, $T=8$) versus P40 (PT only, $T=12$). THRML simulator on remote CPU plus host cluster flip.}
+\label{tab:p44}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Test & Threshold & P44 (PT+CF) & P40 (PT) \\
+\midrule
+Posteriors converged & all & 1{,}152 / 1{,}152 & 1{,}726 / 1{,}728 \\
+Max $|z|$ (posterior) & 4.45 & 3.58 & 9.44 \\
+Max $|z_d|$ (gradient audit) & 3.98 & 2.76 & 9.51 \\
+Min $\cos(\hat g,g)$ & 0.9 & 0.99988 & 0.989 \\
+Max $\widehat R$ / min ESS / max $\tau$ & --- & 1.0011 / 11{,}572 / 2.8 & 1.093 / 207 / 155 \\
+$d_\text{hyb}/\mathrm{median}\,d_k$ (seeds 17, 29, 43) & $\le3$ & .33 / .13 / .16 & .91 / .30 / .24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Minimum PT+CF budget (P46).}
+P46 asked how short a PT+CF chain can be while staying calibrated, starting from the default initialisation.
+It compared four warm-up/sampling arms: 200/1000, 100/300, 50/200 and 50/100 segments.
+Each arm was scored on two sets: 80 runs on the P43 hard targets, and 54 posteriors at reconstructed P44 parameters (48 random and 6 hard).
+\begin{itemize}
+  \item All four arms passed: 134/134 converged in each. On the hard-target set, $|\bar z|\le0.51$ (limit $0.67$) and $\max|z|\le3.66$ (limit $3.84$); on the P44 set, $\max|z|\le3.45$ (limit $3.74$) and $|\bar z|\le0.27$ (limit $0.41$).
+  \item The basin fractions matched the exact masses (e.g.\ T1 $0.0312$--$0.0317$ vs.\ $0.0315$).
+  \item The frozen rule selected the cheapest arm, 50/100 (\verdict{p46_reduce_M3}). Its margins were the thinnest: $\max|z|=3.66$, and $\bar z=-0.51$ on T2.
+\end{itemize}
+Laptop wall time fell only from 14.3 to 8.1 s per posterior.
+About 7 s per posterior was fixed overhead (ladder construction and compilation), so chain length is no longer the cost bottleneck.
+The chosen arm was selected among four and must be preregistered again for hybrid use.
+
+\subsection{Semantic evaluation}\label{sec:results-semantic}
+
+\paragraph{Pseudoword benchmark S1 (P30).}
+On 35 new balanced pseudoword targets stratified into difficulty tertiles (selected using PW-TRAIN only), \IBtwo{} and \Btwo{} were both above the null, and \Bonew{} was at chance by construction (\Cref{tab:s1}).
+The paired difference \IBtwo{}$-$\Btwo{} was $-0.0146$ (95\% CI $[-0.0292,-0.0003]$): \Btwo{} better, but within the preregistered $0.02$ equivalence margin, giving \verdict{ib_b2_inconclusive}.
+The critic found the exclusion of zero fragile (10{,}000-resample bootstrap upper bound $+0.0004$; Wilcoxon $p=0.062$) and the hard tertile at floor (\Btwo{} $0.515$, \IBtwo{} $0.530$), so S1 did not test whether the Ising model helps on hard pairs.
+The deficit of \IBtwo{} concentrated on easy pairs ($-0.044$, CI $[-0.065,-0.020]$), and difficulty was confounded with training support ($\rho=-0.50$). The per-target s.d.\ of $\Delta$ was $0.045$ rather than the $0.036$ assumed when planning, so power was lower than intended.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/s1_per_target.pdf}
+\caption{Per-target paired differences in S1/S1b (35 pseudoword targets, means over three seeds; red bars are tertile means). (a) \IBtwo{}$-$\Btwo{}; (b) \Btwodsix{}$-$\IBtwo{}. The deficit of \IBtwo{} is concentrated on easy pairs, where the capacity-matched \Btwodsix{} is better on average. Generated by \texttt{paper/scripts/make\_fig\_s1.py} from the recorded per-target AUCs; the same script computes the easy-tertile means in \Cref{tab:s1}.}
+\label{fig:s1}
+\end{figure}
+
+\paragraph{Capacity control S1b (P31, exploratory).}
+To test whether the lower contrast dimension of \IBtwo{} (6 vs.\ 21) explains the gap, \Btwodsix{} (42k parameters, 6-dimensional contrast) was trained with the same recipe.
+\Btwodsix{} matched \Btwo{} in every tertile and beat \IBtwo{} on easy pairs by $+0.041$ (CI $[0.021,0.060]$), rejecting the capacity explanation (\verdict{h_cap_rejected}).
+The gap is therefore more plausibly due to the Ising parameterisation of the selector and emissions (or its optimisation) than to contrast capacity; the support explanation remains untested.
+
+\begin{table}[t]
+\centering
+\caption{Pseudoword sense separation (macro AUC$_\text{bal}$, 50:50 strata) in S1 and S1b. Differences are paired with target-bootstrap 95\% CIs. Classical tier; training on remote CPU.}
+\label{tab:s1}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Tertile ($n$) & \IBtwo{} & \Btwo{} & \Btwodsix{} & \IBtwo{}$-$\Btwo{} & \Btwodsix{}$-$\IBtwo{} \\
+\midrule
+Easy (12) & .584 & .627 & .624 & $-.044\,[-.065,-.020]$ & $+.041\,[.021,.060]$ \\
+Medium (12) & .562 & .575 & .576 & $-.012\,[-.031,+.004]$ & $+.013\,[-.004,.032]$ \\
+Hard (11) & .530 & .515 & .521 & $+.014\,[-.005,+.040]$ & $-.009\,[-.030,.010]$ \\
+All (35) & .559 & .574 & .575 & $-.0146\,[-.0292,-.0003]$ & $+.016\,[.004,.028]$ \\
+\bottomrule
+\multicolumn{6}{@{}l@{}}{\footnotesize \Bonew{} AUC$_\text{bal}=.500$ (all). Easy-tertile means computed from the recorded per-target AUCs (\Cref{fig:s1}).}
+\end{tabular}
+\end{table}
+
+\paragraph{Held-out-cue prediction on WikiText-2 (P38, descriptive).}
+After 6{,}000 classical updates, development CE was $6.9910\pm0.0009$ for \IBtwo{}, $6.8829\pm0.0045$ for \Btwo{}, $6.8939\pm0.0022$ for \Btwodsix{} and $6.9252\pm0.0051$ for the context-blind \Bonew{} (mean $\pm$ s.d.\ over three seeds).
+\IBtwo{} is thus worse than a model that ignores context; the critic located the deficit in the context-free term $p(c\mid w)$ rather than in the use of context.
+This development split is not an independent test, and these numbers are descriptive only.
+
+\subsection{Earlier synthetic studies of the sense mechanism (P10--P22)}\label{sec:results-early}
+Before the hardware line, a series of classical studies on synthetic and pseudoword data examined whether the Ising selector learns senses at all.
+\IBtwo{} trained from scratch first failed to recover planted senses (AUC$_\text{bal}$ $0.62$--$0.66$ vs.\ threshold $0.747$, 0/3 seeds; P10), and warm-starting lowered training loss but worsened separation (P11).
+Distilling the Ising6 codes from a label-free \Btwo{} teacher passed the same gate (P12), but subsequent teacher-dependence and rotation studies (P13--P15) indicated that the separation was largely inherited from the teacher rather than added by the selector.
+A planted-topic study then showed that \IBtwo{} from scratch separates senses when topics are shared across words (0.56 $\to$ 0.96; P16), that it fails on mixed-purity data (pure 0.990 vs.\ mixed 0.575; P17--P18), and that the failure is driven by runaway of the sense prior $\pi$: freezing $\pi=0$ (oracle) or a non-oracle prior warm-up recovers mixed-data separation (0.575 $\to$ 0.856 and 0.567 $\to$ 0.841; P20--P21).
+The warm-up was harmless but gave no gain on the earlier pseudoword benchmark (P22).
+These results motivated the prior warm-up used in the checkpoints of the sampler studies.

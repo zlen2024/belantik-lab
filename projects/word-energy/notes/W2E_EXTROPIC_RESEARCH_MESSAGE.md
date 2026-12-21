@@ -1,22 +1,13 @@
 # Draft message to Extropic research team
 
-**Subject: Word2Energy — testing a sparse learned Ising embedding on Z1**
+**Subject** · Word2Energy research access to Z1
 
 Hi Extropic team,
 
-I'm developing Word2Energy, a research project that learns word embeddings as Ising energy functions from unlabeled text using a skip-gram-style contrastive objective. The current checkpoint contains an English vocabulary of 150,000 words. Each word has 128 visible p-bits and 21 latent selector p-bits, with learned bias and coupling parameters.
+I'm developing Word2Energy, a research project that represents 150,000 English words as Ising energy landscapes. The [public inference package on Hugging Face](https://huggingface.co/nel020513/word2energy-v1) includes weights, vocabulary, a THRML CPU CLI and a 14-p-bit reference test. After setup, you can run `python run_fixture_thrml.py` to reproduce the simulator check.
 
-A paired-word program has 298 p-bits, 380 symmetric Ising couplings, maximum active degree six, and a two-colour Gibbs schedule. We have checked an embedding on the published ideal Z1 offset graph and tested a sampled-gradient training pilot using THRML. The current inference and optimizer also use classical host computations.
+We have run inference in the THRML simulator. Our full paired-word graph has 298 p-bits, 380 symmetric couplings and a maximum active degree of six. We'd like to test a smaller 14-p-bit program on physical Z1 hardware and compare its output against exact enumeration.
 
-I'd like to make the embedding weights available on Hugging Face as a research artifact and test a small known-answer program on a real Z1, if research access is possible.
-
-Could you advise on these questions?
-
-1. What is the preferred model or program interchange format for Z1 research? Would you accept explicit bias arrays, symmetric coupling arrays, sparse edges and grid coordinates, or do you recommend a THRML/Torx/Thermalizers export, Equinox checkpoint or another schema?
-2. Can the backend program arbitrary signed symmetric Ising couplings and per-p-bit biases within the Z1 graph? What are the allowed ranges, quantization levels and temperature conventions, and can unused neighbouring couplings be disabled?
-3. Is it possible to repeatedly load two words' learned parameters into a fixed graph, execute two-colour Gibbs sampling, and read out selector/leaf spins or sufficient statistics? What are the expected programming and readout limitations?
-4. Is there a public simulator/compiler or early research access process for checking the graph and running a small exact-enumeration fixture on physical Z1? I would also be interested in research grants or collaboration.
-
-I can provide a minimal 14-p-bit paired-selector fixture, a 298-p-bit full-pair graph, test statistics from THRML, and a portable model checkpoint.
+Is there a research access programme for this kind of test? I'd also appreciate guidance on the accepted program format, supported bias and coupling ranges, and whether unused couplings can be set to zero.
 
 Thank you!

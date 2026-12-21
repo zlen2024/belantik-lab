@@ -1,0 +1,6 @@
+build/*
+!build/e1_pairs.json
+!build/timing.json
+!build/cues.json
+cards/.hyperframes/
+src/__pycache__/

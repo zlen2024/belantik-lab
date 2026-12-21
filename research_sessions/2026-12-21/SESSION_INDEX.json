@@ -1,0 +1,125 @@
+{
+  "snapshot_date": "2026-12-21",
+  "threads": [
+    {
+      "thread": "word2torx",
+      "thread_id": "01a1c311-c55f-7011-bca2-bfc1dca2c1bf",
+      "status": "exported",
+      "source_filename": "rollout-2026-11-10T09-28-04-01a1c311-c55f-7011-bca2-bfc1dca2c1bf.jsonl.zst",
+      "counts": {
+        "user": 25,
+        "final_answer": 21,
+        "commentary": 69
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (2)",
+      "thread_id": "01a1c9d2-3f33-77b1-b2da-07eea2a1c7da",
+      "status": "exported",
+      "source_filename": "rollout-2026-11-11T16-56-01-01a1c9d2-3f33-77b1-b2da-07eea2a1c7da.jsonl.zst",
+      "counts": {
+        "user": 7,
+        "final_answer": 5,
+        "commentary": 9
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (3)",
+      "thread_id": "01a1cd51-190e-7231-a039-a00136b1f031",
+      "status": "exported",
+      "source_filename": "rollout-2026-11-12T09-13-26-01a1cd51-190e-7231-a039-a00136b1f031.jsonl.zst",
+      "counts": {
+        "user": 142,
+        "commentary": 723,
+        "final_answer": 100
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (4) [Nov 20]",
+      "thread_id": "01a1f69f-f22c-7473-a73b-b63b35dca759",
+      "status": "exported",
+      "source_filename": "rollout-2026-11-20T09-44-00-01a1f69f-f22c-7473-a73b-b63b35dca759.jsonl.zst",
+      "counts": {
+        "user": 6,
+        "commentary": 9,
+        "final_answer": 3
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (4) [Nov 22]",
+      "thread_id": "01a2023d-d729-79e1-a788-371f21042a02",
+      "status": "exported",
+      "source_filename": "rollout-2026-11-22T15-52-17-01a2023d-d729-79e1-a788-371f21042a02.jsonl",
+      "counts": {
+        "user": 94,
+        "commentary": 332,
+        "final_answer": 72
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (5)",
+      "thread_id": "01a22f8b-aebe-77f1-9b0f-b87e2b210d3d",
+      "status": "exported",
+      "source_filename": "rollout-2026-12-01T11-00-13-01a22f8b-aebe-77f1-9b0f-b87e2b210d3d.jsonl.zst",
+      "counts": {
+        "user": 1,
+        "commentary": 3,
+        "final_answer": 1
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (6)",
+      "thread_id": "01a281a7-9f6d-7db1-8393-ddc7a950bff1",
+      "status": "exported",
+      "source_filename": "rollout-2026-12-17T09-39-36-01a281a7-9f6d-7db1-8393-ddc7a950bff1.jsonl",
+      "counts": {
+        "user": 49,
+        "commentary": 121,
+        "final_answer": 40
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (7)",
+      "thread_id": "01a292fd-a0f2-7303-8e65-d6143ed6b0e0",
+      "status": "exported",
+      "source_filename": "rollout-2026-12-20T18-27-05-01a292fd-a0f2-7303-8e65-d6143ed6b0e0.jsonl",
+      "counts": {
+        "user": 6,
+        "commentary": 6,
+        "final_answer": 5
+      },
+      "unparseable_lines": 0
+    },
+    {
+      "thread": "word2torx (8)",
+      "thread_id": "01a2963b-9352-7701-8e76-c007b1df813f",
+      "status": "exported",
+      "source_filename": "rollout-2026-12-21T09-33-36-01a2963b-9352-7701-8e76-c007b1df813f.jsonl",
+      "counts": {
+        "user": 2,
+        "commentary": 3,
+        "final_answer": 1
+      },
+      "unparseable_lines": 0
+    }
+  ],
+  "redactions": {
+    "workspace_path": 301,
+    "home_path": 14,
+    "email": 0,
+    "account_name": 0,
+    "secret_token": 0,
+    "credential_assignment": 0,
+    "authorization": 0,
+    "local_session": 0,
+    "phone": 0
+  },
+  "scope": "user-visible text, messages through extraction time; excludes raw tool output and attachments"
+}

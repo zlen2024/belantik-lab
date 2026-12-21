@@ -1,0 +1,150 @@
+{
+  "query": "king",
+  "device": "cpu:0",
+  "candidate_words": 149999,
+  "word2vec_shared_candidates": 149458,
+  "batch": 512,
+  "warmup": 8,
+  "samples": 32,
+  "chains": 1,
+  "seed": 1818,
+  "model_load_seconds": 0.29502099996898323,
+  "compile_fixture_seconds": 2.0900158000877127,
+  "fixture_selector_probability_rmse": 0.00846407376229763,
+  "thrml_total_seconds": 23.828659699996933,
+  "thrml_sampling_seconds": 16.956298900884576,
+  "thrml_readout_seconds": 6.8202168005518615,
+  "exact_no_cache_seconds": 9.998556500067934,
+  "word2vec_load_seconds": 0.6460069000022486,
+  "word2vec_raw_cosine_median_seconds": 0.1831571999937296,
+  "word2vec_normalized_cosine_median_seconds": 0.04129939991980791,
+  "thrml_top10": [
+    {
+      "word": "prince",
+      "score": -1.1242984064992925
+    },
+    {
+      "word": "munster",
+      "score": -1.292155644041486
+    },
+    {
+      "word": "pretender",
+      "score": -1.3371739075519145
+    },
+    {
+      "word": "queen",
+      "score": -1.3572508933139034
+    },
+    {
+      "word": "darnley",
+      "score": -1.4078871039673686
+    },
+    {
+      "word": "harclay",
+      "score": -1.424005987122655
+    },
+    {
+      "word": "crown",
+      "score": -1.4242854631738737
+    },
+    {
+      "word": "thelburg",
+      "score": -1.4385183039994445
+    },
+    {
+      "word": "coenwulf",
+      "score": -1.453526597470045
+    },
+    {
+      "word": "amalric",
+      "score": -1.4634243375621736
+    }
+  ],
+  "exact_top10": [
+    {
+      "word": "prince",
+      "score": -1.1254521504600892
+    },
+    {
+      "word": "munster",
+      "score": -1.2869107650854463
+    },
+    {
+      "word": "pretender",
+      "score": -1.3440051949956007
+    },
+    {
+      "word": "queen",
+      "score": -1.3584389904675738
+    },
+    {
+      "word": "darnley",
+      "score": -1.4063649793120268
+    },
+    {
+      "word": "crown",
+      "score": -1.4248231835984932
+    },
+    {
+      "word": "harclay",
+      "score": -1.4262300345959578
+    },
+    {
+      "word": "thelburg",
+      "score": -1.4369411790570956
+    },
+    {
+      "word": "coenwulf",
+      "score": -1.4490059569538989
+    },
+    {
+      "word": "amalric",
+      "score": -1.4588650951858133
+    }
+  ],
+  "word2vec_top10": [
+    {
+      "word": "cnut",
+      "score": 0.5791048407554626
+    },
+    {
+      "word": "kings",
+      "score": 0.5751476287841797
+    },
+    {
+      "word": "theling",
+      "score": 0.5749920010566711
+    },
+    {
+      "word": "harthacnut",
+      "score": 0.5714154839515686
+    },
+    {
+      "word": "estridsson",
+      "score": 0.5683354139328003
+    },
+    {
+      "word": "mongkut",
+      "score": 0.5680023431777954
+    },
+    {
+      "word": "forkbeard",
+      "score": 0.5660181045532227
+    },
+    {
+      "word": "wenceslaus",
+      "score": 0.5620260238647461
+    },
+    {
+      "word": "godredsson",
+      "score": 0.5615018010139465
+    },
+    {
+      "word": "guthfrithson",
+      "score": 0.5582104921340942
+    }
+  ],
+  "top10_overlap_exact": 10,
+  "score_mae": 0.0037722467515219895,
+  "limitations": "one query, one RNG seed; Rao-Blackwell hybrid readout on host; no persistent probability cache; no physical-chip execution"
+}

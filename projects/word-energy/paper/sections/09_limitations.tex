@@ -1,0 +1,70 @@
+\section{Limitations}\label{sec:limitations}
+
+\paragraph{Simulator is not a chip.}
+Every sampling result was obtained with the THRML simulator on CPUs, either on a laptop or in remote containers.
+No run used a physical probabilistic chip or the vendor's remote simulator.
+Agreement between the simulator and enumeration does not establish hardware behaviour, noise, precision or throughput.
+
+\paragraph{The sampler does no useful work at this scale.}
+For \IBtwo{} at any $k$ the host computes the exact posterior as a by-product of the normaliser (\Cref{sec:model}).
+The host normaliser is $O(|\mathcal V|)$ per centre and sense.
+This design therefore has no asymptotic hardware advantage: our results audit sampler fidelity, not acceleration.
+
+\paragraph{Unverified hardware assumptions.}
+The placement certificate assumes:
+\begin{itemize}
+  \item an interior region of the graph;
+  \item independently and symmetrically programmable per-edge couplings;
+  \item exact zeroing of the 58 surplus edges, and isolation of unused neighbours;
+  \item coupling and field ranges of at least $|a|\approx2.25$ and $4.88$.
+\end{itemize}
+A locally recorded note, taken from a blog source, cites 215{,}904 coupling parameters.
+We could not find this number in the paper we read. If it is correct, it is far smaller than the number of physical edges, which would suggest shared couplings.
+About 84k characters of that paper were not read verbatim.
+The sections we read describe no full-state write and no on-chip replica exchange.
+Our label-swap PT and host cluster flips are therefore conceptual hardware paths, not demonstrated ones.
+
+\paragraph{\IBtwo{} underperforms classical baselines.}
+\begin{itemize}
+  \item On the preregistered pseudoword benchmark \IBtwo{} was weakly worse than \Btwo{}, and clearly worse than the capacity-matched \Btwodsix{} on easy pairs.
+  \item On WikiText-2 development CE it was worse than the context-blind \Bonew{}.
+\end{itemize}
+We make \textbf{no semantic claim} for the Ising model.
+Pseudowords are also easier than real ambiguity \citep{gaustad2001statistical}.
+
+\paragraph{Only $k\le2$ cues.}
+The selector degree is $6k$, so for $k\ge3$ it exceeds 16 even after gadgetisation.
+Larger contexts would require either splitting the selector, which changes the model, or another construction.
+Raising the code dimension to add capacity would raise the degree further.
+
+\paragraph{Short horizons, few seeds, warm starts.}
+\begin{itemize}
+  \item Trajectory fidelity was tested for 5 optimiser steps (synthetic) and 8 steps (WikiText-2), with $B=16$ and one hybrid trajectory per seed.
+  \item There were three seeds throughout.
+  \item Trajectories started from classical checkpoints, not from scratch.
+  \item The P44 minibatches were deliberately those of P40, so that the known hard windows recur.
+  \item The cluster-flip move handles basins formed by flipping one cue's leaf cluster; other basin shapes are not addressed.
+  \item Full training and generalisation are untested (G4 pending).
+\end{itemize}
+
+\paragraph{Evaluation hygiene and adaptivity.}
+\begin{itemize}
+  \item In S1 the PW-EVAL articles were read during fixture construction, to check support and compute oracle scores. There is no evidence that these values were used for tuning, but S1 is not a fully blind evaluation.
+  \item The WikiText-2 parser read the full train file, including holdout articles, before the hash filter removed them. No holdout article entered any window.
+  \item S1 used one pseudoword corpus, $n=35$ targets and 50:50 strata only.
+  \item Each amendment was frozen before its run, but the sequence of amendments was chosen after seeing earlier results. Conclusions drawn across the programme are therefore subject to garden-of-forking-paths effects.
+  \item P46 selected one of four arms. Its chosen setting must be preregistered again before hybrid use.
+\end{itemize}
+
+\paragraph{Reviews are not independent.}
+The critics and reviewers were language-model agents from the same pipeline as the primary agent, so their errors may be correlated.
+Their findings were checked against code and artifacts but are not equivalent to independent peer review.
+
+\paragraph{No speed or energy measurements.}
+Autocorrelation ratios are per PT segment in simulation, not per unit time or energy.
+P46 timings were measured on a laptop.
+Remote costs are computed from container seconds, not invoices.
+
+\paragraph{Scope of formal proofs.}
+The Lean proofs certify the stated finite identities: marginalisation, the gadget marginal, swap and cluster-flip detailed balance, the gradient derivative and its linear error identity, and decision logic.
+They do not verify the JAX implementation, sampler convergence, unbiasedness of finite-length estimators, data handling or experimental results.

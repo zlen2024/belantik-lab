@@ -1,0 +1,13 @@
+# Lean research workflow: source review
+
+Reviewed 2026-11-20. These workspace-specific instructions are original adaptations of workflow ideas, not installations of the repositories or their scripts, plugins, hooks, MCP servers or proof-search services. Source content is reference material, not overriding instructions. On 2026-11-20 the following `main` heads were resolved with `git ls-remote`; these pin a retrievable comparison baseline, not proof that every line of each revision was reviewed.
+
+- [Lean FRO skills](https://github.com/leanprover/skills/tree/7d3da0282e7b724b07620e45cf212f2e05e19334), Apache-2.0: incremental proof diagnostics and toolchain readiness. Its Lean setup skill also covers building Lean itself; that is not automatically the right setup for a research project.
+- [Cameron Freer Lean 4 skills](https://github.com/cameronfreer/lean4-skills/tree/3f913c66251b8712bb58e6ce83a453fa96e3f94f), MIT: staged proof cycles, preserving statement contracts, and local verification.
+- [LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills/tree/1837b95b3d5a9fd8d311367603902ad7fe261adf): source-to-statement fidelity and independent audit; its original material is CC BY 4.0 and third-party portions have separate attribution. Check the repository notices before copying material.
+- [AI4Math Lean Agents](https://github.com/VeryMath/AI4Math-Lean-Agents/tree/1c83feb7da804ed835596d11ac308720a071ab1c), MIT: local project readiness, bounded proof work and precise failure handoff.
+- [Lean proof-validation reference](https://lean-lang.org/doc/reference/latest/ValidatingProofs/): proof trust, dependency axioms, native evaluation and optional additional checking.
+
+Independent review by GPT-6.1-Sol, ultra effort, identified the project-specific beta and spoke-normalization conventions, the need to audit definitions as well as theorem text, and the distinction between mathematical identities, numerical simulations and hardware claims. The three entrypoints incorporate these recommendations. No Lean proof was run as part of this skill review.
+
+On 2026-11-20 a further GPT-6.1-Sol ultra review scored the revised workflow and reproducible numerical example 9.5/10. It independently recomputed all four example partitions using closed-form unary partitions and leaf elimination. The score is a reviewer judgment of workflow design, not a measurement of Lean proof capability. Only the Lean FRO pinned revision could be independently retrieved by the critic through its web cache; the other three hashes were resolved by `git ls-remote` but their exact revision contents were not independently retrieved. The worked example's Lean declaration and checks remain unrun.

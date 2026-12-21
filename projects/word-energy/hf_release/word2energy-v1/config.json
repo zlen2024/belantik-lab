@@ -1,0 +1,15 @@
+{
+  "model_type": "word2energy_selector_v1",
+  "version": "1.0.0",
+  "vocab_size": 150000,
+  "visible_spins": 128,
+  "selector_spins": 21,
+  "selector_leaves": 6,
+  "isolated_visible_spins": 2,
+  "beta": 1.0,
+  "energy_sign": "negative fields and symmetric couplings",
+  "checkpoint_sha256": "1a2572a94c0c46dcfbf5b4ec260298e0ffe0d467f4d87457ee3b7c65110fefb5",
+  "training_tier": "classical_exact",
+  "model_sha256": "f52743c3614f2f8f5ab1d8a4c30b39e2c955b5d59496ccc1a79dbff8f26fa8b2",
+  "vocab_sha256": "fdd9b9c385aee947949b445175631c6ee063b10abaf11d755a249f4ec60ca8d9"
+}

@@ -1,0 +1,64 @@
+\section{Ongoing and Future Work}\label{sec:future}
+
+\paragraph{Compilation reuse (P47, in progress).}
+P46 showed that fixed per-posterior overhead dominates simulator cost after cluster flips.
+P47 tests a cached variant of the PT+CF sampler that compiles once per graph structure and passes couplings as traced inputs.
+It has two preregistered gates:
+\begin{itemize}
+  \item bit-identical states, energies and acceptance decisions versus the reference sampler on 116 comparisons;
+  \item at least a $2\times$ speed-up at the P46 setting.
+\end{itemize}
+P47 was preregistered at commit \commit{58673a6} and its code committed at \commit{8db7352}. It had not produced a verdict at the time of writing.
+\pending{P47 verdict (\verdict{p47_faster} / \verdict{p47_no_gain} / \verdict{p47_not_bitwise} / \verdict{p47_invalid}), measured speed-up and bitwise-comparison counts.}
+
+\paragraph{Full training and locked evaluation (G4).}
+G4 will train \IBtwo{} with the sampler in the loop for the full schedule on WikiText-2 FIT, with at least three seeds.
+The comparison arms are \Btwo{}, \Btwodsix{} and \Bonew{}, on identical splits, vocabulary, seeds and evaluator.
+Model selection will use development data only, and a single locked test will run after the decision rule is frozen.
+S1 and S1b remain descriptive and will not be reused as tests.
+\pending{G4 specification commit, data hashes, final loss/CE per arm, target-level AUC with paired bootstrap CIs, seed failures, compute cost and MLflow run identifiers (\Cref{tab:g4}).}
+
+\begin{table}[h]
+\centering
+\caption{Placeholder for the G4 results, to be filled after the locked evaluation.}
+\label{tab:g4}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Measure & \IBtwo{} (sampler in loop) & \Btwo{} & \Btwodsix{} & \Bonew{} \\
+\midrule
+Development CE & \tbd & \tbd & \tbd & \tbd \\
+Locked-test CE & \tbd & \tbd & \tbd & \tbd \\
+Target-level AUC$_\text{bal}$ & \tbd & \tbd & \tbd & \tbd \\
+Sampler fidelity (max $|z|$) & \tbd & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Release.}
+After G4 we plan a private model release in Equinox format \citep{kidger2021equinox}, following the layout of an existing \Zone{} model repository \citep{extropic2026z1t0}.
+It will contain:
+\begin{itemize}
+  \item the serialised parameters;
+  \item a self-contained loader and configuration, with pinned dependencies;
+  \item a round-trip test that reloads the model in a clean environment and checks for bit-identical outputs;
+  \item the gadget graph (sites, edges and couplings) for each $k$.
+\end{itemize}
+The model card will state ``simulator only, not a \Zone{} deployment'' and will include the negative semantic results.
+
+\paragraph{Open questions for hardware.}
+\begin{enumerate}
+  \item Are couplings programmable independently per edge, and what do the 215{,}904 parameters refer to?
+  \item What coupling and field ranges and resolutions are available?
+  \item Can surplus edges be set exactly to zero, and can symmetric couplings be enforced?
+  \item Is there a full-state write? If not, can couplings be reprogrammed per replica without disturbing the state, as label-swap PT requires?
+  \item What are the latencies of readout, flashing and clamping relative to a Gibbs sweep?
+  \item Is a host-in-the-loop non-local move, such as the cluster flip, practical?
+\end{enumerate}
+
+\paragraph{Scientific next steps.}
+\begin{itemize}
+  \item Test the support hypothesis for the easy-pair deficit.
+  \item Evaluate on real ambiguity (e.g.\ WiC; \citealp{pilehvar2019wic}) once licensing and provenance are checked.
+  \item Explore emission parameterisations that avoid the host normaliser.
+  \item Find latent structures that genuinely require sampling within degree~16 (\Cref{sec:discussion}).
+\end{itemize}

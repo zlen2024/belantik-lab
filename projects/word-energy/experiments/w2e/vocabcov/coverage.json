@@ -1,0 +1,94 @@
+{
+ "stats": {
+  "pool_size": 3260,
+  "tertile_sizes": [
+   1086,
+   1087,
+   1087
+  ],
+  "panel_size": 60,
+  "salt": "w2e-vocabcov-2026|",
+  "anchor_min_count": 20,
+  "demo_excluded": [
+   "bank",
+   "rock",
+   "spring",
+   "music"
+  ]
+ },
+ "coverage": {
+  "n_types_min_count": 16799,
+  "min_count": 5,
+  "sizes": {
+   "2000": {
+    "available": true,
+    "min_count_at_V": 76,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 84,
+    "gold_coverage_orig": 0.17647058823529413,
+    "gold_seen_in_fit_total": 362,
+    "gold_coverage_of_seen": 0.23204419889502761,
+    "anchors_in_vocab": 22,
+    "anchors_eligible": 13,
+    "eligible_per_tertile": [
+     0,
+     0,
+     13
+    ],
+    "mean_per_anchor_coverage_eligible": 0.29865836620644315,
+    "gold_count_in_vocab_median": 165.5,
+    "gold_count_in_vocab_p10": 86.3,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.0
+   },
+   "5000": {
+    "available": true,
+    "min_count_at_V": 27,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 135,
+    "gold_coverage_orig": 0.28361344537815125,
+    "gold_seen_in_fit_total": 362,
+    "gold_coverage_of_seen": 0.3729281767955801,
+    "anchors_in_vocab": 48,
+    "anchors_eligible": 37,
+    "eligible_per_tertile": [
+     5,
+     17,
+     15
+    ],
+    "mean_per_anchor_coverage_eligible": 0.45688617876117876,
+    "gold_count_in_vocab_median": 98.0,
+    "gold_count_in_vocab_p10": 34.4,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.2222222222222222
+   },
+   "10000": {
+    "available": true,
+    "min_count_at_V": 10,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 209,
+    "gold_coverage_orig": 0.43907563025210083,
+    "gold_seen_in_fit_total": 362,
+    "gold_coverage_of_seen": 0.5773480662983426,
+    "anchors_in_vocab": 60,
+    "anchors_eligible": 53,
+    "eligible_per_tertile": [
+     16,
+     19,
+     18
+    ],
+    "mean_per_anchor_coverage_eligible": 0.5550779736510868,
+    "gold_count_in_vocab_median": 51.0,
+    "gold_count_in_vocab_p10": 13.0,
+    "gold_lt20_frac": 0.23923444976076555,
+    "gold_lt50_frac": 0.49760765550239233
+   },
+   "20000": {
+    "available": false,
+    "reason": "only 16799 types with count >= 5"
+   }
+  }
+ },
+ "n_fit_types": 53136,
+ "n_fit_tokens": 1257609
+}

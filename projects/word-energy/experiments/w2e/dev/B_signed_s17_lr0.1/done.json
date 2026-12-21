@@ -1,0 +1,14 @@
+{
+  "arm": "B_signed",
+  "seed": 17,
+  "lr": 0.1,
+  "epochs": 8,
+  "T": 1.6709688128478646,
+  "ce_T": 5.898265491181175,
+  "ce_T1": 5.9139822110645275,
+  "final_train_loss": 2.5076990383243,
+  "train_seconds_this_session": 43.45682910000323,
+  "eval_seconds": 4.829292699985672,
+  "n_active_params": 22003,
+  "peak_rss_gib": 0.4004859924316406
+}

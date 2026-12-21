@@ -1,0 +1,11 @@
+# Cadangan pemulihan state Adam P38 — belum dijalankan
+
+[Ukur] Checkpoint P38 `IB2_{17,29,43}_start.npz` yang ditemui mengandungi enam array parameter dan tiada count/moment Adam. Laluan P40 `restored_state` boleh mengira semula 500 langkah asal, tetapi itu tetap kerja optimizer sebenar dan bukan sekadar membaca checkpoint.
+
+[Inferens] `scripts/rebuild_adam_terra.py` disediakan sebagai calon **masih dilumpuhkan dan belum diluluskan untuk dijalankan**. Ia bertujuan menggunakan CPU x64 dan membuka hanya dua ahli NPZ yang dinamakan tepat `pw4_center.npy`/`pw4_cues.npy`, membina semula tiga seed 17/29/43, menyemak hash data dan checkpoint P38 yang direkod, dan mensyaratkan setiap parameter sama tepat sebelum menyimpan sebarang output. Tidak membaca SemCor, holdout atau PW-EVAL. Tidak menggunakan Modal/cloud. Output baharu dicadangkan dalam `artifacts/terra_reconstructed_adam_p38/`; jika direktori sudah wujud, skrip menolak overwrite.
+
+[Inferens] Pemadanan parameter dan count bukan bukti mandiri bahawa moment yang dikira semula ialah moment yang benar-benar wujud dalam sesi asal: catat sebagai **reconstructed**, termasuk versi dan hash. Perbezaan numerik CPU/JAX atau data/hash yang tidak sepadan mesti menghentikan proses tanpa menerbitkan checkpoint. Semakan Sol serta kebenaran pengguna diperlukan sebelum sebarang 500 langkah dijalankan.
+
+[Inferens] Anggaran masa CPU belum diukur dan mungkin panjang kerana saiz kosa kata 2,000. Tiada kos Modal. Pemulihan ini berbeza daripada kalibrasi 80 trajectory per seed; ia tidak membuka kunci untuk menjalankan kalibrasi, canary atau model G4 tanpa pradaftar dan kebenaran yang berkenaan.
+
+[Ukur] Audit Sol mengenal pasti perbezaan dtype resipi, sumber archive, dan alias ahli ZIP; draf telah dibaiki dan ujian tiga guard fail sintetik lulus. Sumber rujukan P38 kini dipadankan secara semantik kepada artifact MLflow yang hash-nya dipinkan. CLI skrip masih sengaja mengembalikan `DISABLED`, dan tidak mengakses data apabila dipanggil sebagai modul. Semakan `1800` saat berlaku selepas setiap 500 langkah, seperti resipi sumber; ia bukan hard timeout yang boleh menghentikan proses tepat pada masa itu. Versi CPU Windows mungkin tidak menghasilkan parameter bit-identical dengan Modal asal; jika berbeza, skrip gagal dan tidak menerbitkan output.

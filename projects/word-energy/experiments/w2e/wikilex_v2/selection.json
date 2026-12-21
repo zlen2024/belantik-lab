@@ -1,0 +1,69 @@
+{
+  "config": "rank",
+  "seed": 17,
+  "validation_means": {
+    "rank": 0.0596036396329365,
+    "wide": 0.05408993675595238,
+    "full": 0.05408993675595238
+  },
+  "rank_jobs": [
+    [
+      "rank",
+      "exact",
+      17
+    ],
+    [
+      "wide",
+      "exact",
+      17
+    ],
+    [
+      "full",
+      "exact",
+      17
+    ],
+    [
+      "rank",
+      "exact",
+      29
+    ],
+    [
+      "rank",
+      "exact",
+      43
+    ],
+    [
+      "rank",
+      "shuffled",
+      17
+    ],
+    [
+      "full",
+      "quad",
+      17
+    ]
+  ],
+  "checkpoints": {
+    "rank_exact_17": "8b11af25b782e7f93cad4f8002ad2d3d755468d20c649992bb8938071b86bd28",
+    "rank_exact_29": "e31865f1c811c702fab1473122e79faeab78186a683a55916905cd113a7e07f3",
+    "rank_exact_43": "3deeb7ad0779c289c77145893c0f1a2cae06ebd97d85143acb2daf623001e0a8",
+    "rank_shuffled_17": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "rank_shuffled_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "rank_shuffled_43": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "wide_exact_17": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "wide_exact_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "wide_exact_43": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "wide_shuffled_17": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "wide_shuffled_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "wide_shuffled_43": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_exact_17": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_exact_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_exact_43": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_shuffled_17": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_shuffled_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_shuffled_43": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_quad_17": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_quad_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "full_quad_43": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2"
+  }
+}

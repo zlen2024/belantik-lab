@@ -1,0 +1,101 @@
+\section{Sampler-in-the-Loop Training}\label{sec:training}
+
+\subsection{Two-posterior gradient}
+Write $f_h(X)=\log\rho_w(h)+\sum_{c\in X}\log p(c\mid w,h)$, so that $A_w(X)=\log\sum_h e^{f_h(X)}$.
+Since $\nabla\log\sum_h e^{f_h}=\sum_h r_X(h)\nabla f_h$, the gradient of the leave-one-out loss \eqref{eq:loo} is
+\begin{equation}
+\nabla_\theta\,\ell(w,S)=\frac1k\sum_{j=1}^{k}\Big[\sum_{h}r_{S\setminus j}(h)\,\nabla_\theta f_h(S\setminus j)-\sum_{h}r_{S}(h)\,\nabla_\theta f_h(S)\Big].
+\label{eq:twopost}
+\end{equation}
+Each term needs only two selector posteriors: the full-context $r_S$ and the leave-one-out $r_{S\setminus j}$.
+A $k=2$ window therefore needs three distinct posteriors ($r_S$, $r_{S\setminus1}$, $r_{S\setminus2}$).
+The derivatives $\nabla_\theta f_h$ involve the emissions and $Z_w(h)$ and are computed exactly on the host.
+
+Since $h$ is binary, \eqref{eq:twopost} is an affine function of the posteriors: the gradient error caused by using estimates $\hat r$ is a fixed linear combination of the posterior errors $\hat r-r$.
+\begin{itemize}
+  \item The \emph{bias} of the estimated gradient is therefore the same linear combination of the posterior biases.
+  \item An unbiased or consistent posterior estimator gives an unbiased or consistent gradient.
+  \item Finite-length MCMC/PT estimates are only asymptotically unbiased (initialisation bias is exactly the failure in \Cref{sec:results-fidelity}), which is why every posterior in this paper is audited against enumeration.
+\end{itemize}
+Lean files:
+\begin{itemize}
+  \item \texttt{G1Grad.lean} formalises the derivative identity behind \eqref{eq:twopost}.
+  \item \texttt{G3Linear.lean} formalises the algebraic identity expressing the gradient error as a linear function of posterior errors. It does not prove unbiasedness or mixing.
+\end{itemize}
+Because $\nabla_\theta f_h$ is evaluated in the \emph{logical} parameters $(\bm a,\bm\kappa,\pi,\beta,W,b)$, the gadget map $J\mapsto a(J)$ never enters the gradient. This matters because its derivative is singular at $J=0$ ($a\approx\sqrt{|J|}$ near zero).
+
+\subsection{Division of labour}
+The host computes:
+\begin{itemize}
+  \item the emissions, $Z_w(h)$ and the selector field $\phi_w(h)$;
+  \item the gadget couplings $a(J)$;
+  \item gradient clipping (global norm 5) and Adam updates \citep{kingma2015adam};
+  \item the cluster-flip move below.
+\end{itemize}
+The sampler (THRML block Gibbs here, prospectively a chip) draws $(h,\bm u,\text{aux})$ from the clamped gadget graph and returns $\hat r_S$ and $\hat r_{S\setminus j}$.
+The operation that scales with $|\mathcal V|$, the normaliser, remains classical, and the gadget does not change that.
+As noted in \Cref{sec:model}, the host could equally compute $r$ exactly. In this paper the exact values serve as the reference against which every sampled $\hat r$ is scored.
+
+\subsection{Hamiltonian replica exchange over a coupling ladder}
+Single-chain block Gibbs did not mix on strongly coupled windows (\Cref{sec:results-sampler}).
+
+\paragraph{Ladder and per-rung field.}
+We run $R=5$ replicas whose selector--leaf couplings are scaled by the ladder $s\in\{1,0.7,0.5,0.35,0.25\}$, i.e.\ $\bm\kappa\leftarrow s\bm\kappa$ at rung $s$. All other parameters are kept.
+The selector field $\phi_w(h)$ is recomputed for each rung from that rung's emissions. Each rung is therefore a different Hamiltonian, as in Hamiltonian replica exchange \citep{sugita2000multidimensional,fukunishi2002hamiltonian}, rather than a temperature ladder \citep{geyer1991markov,hukushima1996exchange}.
+For the gadget, each rung's gadget is built from that rung's logical couplings.
+
+\paragraph{Schedule and swap rule.}
+One PT \emph{segment} is two block-Gibbs sweeps of every replica followed by swap proposals with a deterministic even--odd schedule:
+\begin{itemize}
+  \item even segments propose pairs $(1,2)$ and $(3,4)$;
+  \item odd segments propose $(2,3)$ and $(4,5)$.
+\end{itemize}
+A swap of states $x,x'$ between rungs $s,s'$ is accepted with probability
+\begin{equation}
+\alpha=\min\Big\{1,\exp\big(E_{s}(x)+E_{s'}(x')-E_{s}(x')-E_{s'}(x)\big)\Big\},
+\label{eq:swap}
+\end{equation}
+using full energies including the per-rung field. The Metropolis swap identity is formalised in Lean (\texttt{R5bSwap.lean}, \texttt{Z1GptSwap.lean}, \texttt{P42Swap.lean}).
+Read-outs use the rung $s=1$.
+
+\paragraph{Label swaps.}
+Swapping rung \emph{labels} (i.e.\ reprogramming couplings) instead of states is equivalent in distribution and avoids writing full states.
+This matters because no full-state write is described in the sections of the \Zone{} source that we read \citep{amico2026thermalizing}.
+In simulation, label and state swaps produced bit-identical traces on a short fixture (P33).
+
+\subsection{Exact cluster-flip move}
+\paragraph{Why it is needed.}
+Trained models contain rare windows in which a cue's six leaves have a second, flipped basin with small mass. The estimated barrier separating the two basins is 12--15 nats (\Cref{sec:results-fidelity}).
+The coupling ladder does not lower this barrier because it does not touch the leaf--leaf couplings.
+
+\paragraph{The move.}
+After each Gibbs segment we propose, for each cue $j$, the involution that flips all six leaves of cue $j$ together with the auxiliary spins of that cue's internal gadgets.
+Every internal term $a\,x\,t+\sgn(J)\,a\,t\,y$ is invariant under $(x,y,t)\mapsto(-x,-y,-t)$. The energy change therefore depends only on the leaf fields and the selector coupling. At rung $s$,
+\begin{equation}
+\Delta E_j = 2\sum_{i=1}^{6}\big(a_{w,i}+\beta_{c_j,i}+h\,s\,\kappa_{w,i}\big)\,u_{j,i},
+\label{eq:cf}
+\end{equation}
+and the move is accepted with probability $\min\{1,e^{-\Delta E_j}\}$ \citep{metropolis1953equation,hastings1970monte}.
+
+\paragraph{Correctness.}
+A deterministic involutive proposal with this acceptance satisfies detailed balance. This and the invariance of the auxiliary marginal are formalised in Lean (\texttt{P43ClusterFlip.lean}).
+In the implementation, the computed $\Delta\log\pi$ matched the full gadget energy difference to within $7\times10^{-15}$.
+
+\paragraph{Relation to cluster algorithms.}
+The move is related to cluster algorithms \citep{swendsen1987nonuniversal,wolff1989collective,houdayer2001cluster}, but uses a \emph{fixed}, known cluster (one cue's leaf block) rather than stochastically grown clusters.
+It runs on the host. On hardware it would require host-in-the-loop read, propose and write steps (\Cref{sec:limitations}).
+
+\subsection{Schedule used in the trajectory studies}
+In the WikiText-2 trajectory studies (P40, P44), each posterior was estimated as follows:
+\begin{itemize}
+  \item $C=32$ independent chains, each running the PT ensemble from the default initialisation;
+  \item 200 warm-up and 1{,}000 sampling segments.
+\end{itemize}
+The optimisation setting was:
+\begin{itemize}
+  \item minibatches of $B=16$ windows;
+  \item Adam (learning rate $10^{-2}$, clipping 5), continuing from the optimiser state of a reconstructed classical checkpoint $\theta_s$ (reconstruction error $\le3\times10^{-10}$);
+  \item seeds 17, 29 and 43.
+\end{itemize}
+The default initialisation draws each spin independently with $P(s{=}{+}1)=\sigma(b)$ for its field $b$ (not the exact single-spin marginal $\sigma(2b)$) and ignores couplings; \Cref{sec:results-fidelity} shows why this matters.
+Estimator definitions are given in \Cref{app:metrics}.

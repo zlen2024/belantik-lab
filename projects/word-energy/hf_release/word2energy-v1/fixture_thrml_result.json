@@ -1,0 +1,8 @@
+{
+  "spin_rmse": 0.0035696888697878716,
+  "edge_rmse": 0.004614602100283136,
+  "chains": 32,
+  "samples_per_chain": 2048,
+  "warmup": 128,
+  "tier": "thrml_simulator"
+}

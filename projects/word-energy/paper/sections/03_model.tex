@@ -1,0 +1,96 @@
+\section{The \IBtwo{} Model}\label{sec:model}
+
+We use spins in $\{-1,+1\}$ and absorb the inverse temperature ($\beta=1$); energies are dimensionless compatibility scores, lower meaning more compatible.
+The model was frozen in protocol amendment P10 before any code was written (\Cref{sec:protocol}).
+
+\subsection{Variables and parameters}
+A training window consists of a centre word $w$ and a multiset $S=(c_1,\dots,c_k)$ of context cues drawn from a cue vocabulary $\mathcal{V}$.
+The centre carries one \emph{selector spin} $h\in\{-1,+1\}$ (the two senses); each cue occurrence $j$ carries a block of six \emph{leaf spins} $\bm u_j\in\{-1,+1\}^6$.
+
+\emph{Cue codes.} Each cue $c$ has an ``Ising6'' code, a pairwise log-potential over the $2^6=64$ leaf states,
+\begin{equation}
+L_c(\bm u)=\sum_{i=1}^{6}\beta_{c,i}\,u_i+\sum_{1\le i<i'\le 6}W_{c,ii'}\,u_iu_{i'},\qquad
+\tilde L_c(\bm u)=L_c(\bm u)-\log\sum_{\bm u'}e^{L_c(\bm u')},
+\label{eq:code}
+\end{equation}
+with $6+15=21$ parameters, bounded in the implementation as $\beta=2.5\tanh(\cdot)$ and $W=2\tanh(\cdot)$, and a cue bias $b_c$.
+
+\emph{Centre parameters.} Each centre $w$ has a leaf field $\bm a_w\in\mathbb{R}^6$, a selector--leaf coupling $\bm\kappa_w\in\mathbb{R}^6$ and a selector field $\pi_w$ defining the sense prior $\rho_w(h)=\sigma(h\,\pi_w)$.
+This gives $13$ parameters per centre and $22$ per cue. At the vocabulary used in the pseudoword and WikiText-2 studies the total is approximately $70$k parameters (\Cref{tab:arms}). The pseudoword training data have 2{,}000 centres and 2{,}000 cues; the \IBtwo{} total follows as $13\cdot2000+22\cdot2000=70$k, and the other totals in \Cref{tab:arms} are approximately consistent with the per-word counts of the protocol.
+
+\subsection{Emission, posterior and objective}
+Given sense $h$, the centre presents the leaf field $\bm t_{w,h}=\bm a_w+h\bm\kappa_w$ and the cue distribution is a softmax over the full cue vocabulary,
+\begin{equation}
+s(c\mid w,h)=b_c+\log\sum_{\bm u\in\{\pm1\}^6}\exp\!\big(\tilde L_c(\bm u)+\bm t_{w,h}^{\top}\bm u\big),\qquad
+p(c\mid w,h)=\frac{e^{s(c\mid w,h)}}{Z_w(h)},\quad Z_w(h)=\sum_{c'\in\mathcal V}e^{s(c'\mid w,h)}.
+\label{eq:emission}
+\end{equation}
+The normaliser $Z_w(h)$ sums over all $|\mathcal V|$ cues and is computed classically on the host (\Cref{sec:training}).
+For a cue multiset $X$ the sense posterior and the log-evidence are
+\begin{equation}
+r_X(h)\equiv r(h\mid w,X)=\frac{\rho_w(h)\prod_{c\in X}p(c\mid w,h)}{\sum_{h'}\rho_w(h')\prod_{c\in X}p(c\mid w,h')},\qquad
+A_w(X)=\log\sum_{h}\rho_w(h)\prod_{c\in X}p(c\mid w,h).
+\label{eq:posterior}
+\end{equation}
+Training minimises the \emph{leave-one-out held-out-cue cross-entropy}: each cue is predicted from the remaining cues,
+\begin{equation}
+\ell(w,S)=\frac1k\sum_{j=1}^{k}-\log\sum_{h}r_{S\setminus j}(h)\,p(c_j\mid w,h)
+=\frac1k\sum_{j=1}^{k}\big[A_w(S\setminus j)-A_w(S)\big],
+\label{eq:loo}
+\end{equation}
+where the second form follows by substituting \eqref{eq:posterior}.
+The sense read-out for a window is $r_S(h)$.
+
+\subsection{Star-Ising form}
+\begin{proposition}[Star marginal]\label{prop:star}
+For $k$ clamped cues $X=(c_1,\dots,c_k)$ define the energy
+\begin{equation}
+E_w(h,\bm u_{1:k}\mid X)=-\phi_w(h)-\sum_{j=1}^{k}\Big[(\bm a_w+h\bm\kappa_w)^{\top}\bm u_j+\tilde L_{c_j}(\bm u_j)\Big],\qquad
+\phi_w(h)=\log\rho_w(h)-k\log Z_w(h).
+\label{eq:star}
+\end{equation}
+Then the $h$-marginal of $p(h,\bm u_{1:k})\propto e^{-E_w}$ equals $r_X(h)$.
+\end{proposition}
+\noindent\emph{Proof sketch.} Summing $e^{-E_w}$ over each $\bm u_j$ gives
+\[
+\sum_{\bm u_{1:k}}e^{-E_w}=\rho_w(h)\,Z_w(h)^{-k}\prod_{j}e^{s(c_j\mid w,h)-b_{c_j}}
+=e^{-\sum_j b_{c_j}}\,\rho_w(h)\prod_{j}p(c_j\mid w,h),
+\]
+and the $h$-independent factor cancels on normalisation. \qed
+
+\begin{remark}[The posterior is host-computable for every $k$]
+Forming $Z_w(h)$ requires $s(c\mid w,h)$ for every $c\in\mathcal V$, including the clamped cues, so $r_X(h)$ in \eqref{eq:posterior} costs almost nothing once the normaliser is known.
+Because \IBtwo{} has a single binary latent per window and the posterior factorises over cues, this holds for every $k$; the restriction $k\le2$ in \Cref{sec:embedding} comes from the degree bound, not from computability.
+Sampling the star (or its gadget) is therefore not a computational shortcut here. It is a fidelity test of a sampler that \emph{could} be placed in the loop (\Cref{sec:intro}).
+\end{remark}
+
+The graph of \eqref{eq:star} is a \emph{star}: $h$ couples to all $6k$ leaves with strengths $\bm\kappa_w$, each leaf receives field $a_{w,i}+\beta_{c,i}$, leaves within one cue are coupled by $W_c$, and $h$ receives the scalar field $\tfrac12[\phi_w(+1)-\phi_w(-1)]$.
+Proposition~\ref{prop:star} and two symmetry facts (relabelling $h$ permutes the posterior; $\bm\kappa=0$ gives $r=\rho$) are proved in Lean~4 (theorems \texttt{star\_marginal}, \texttt{star\_posterior}, \texttt{evidence\_perm}, \texttt{post\_perm}, \texttt{post\_flat}; Lean 4.36.0, Mathlib \texttt{fc4f59e5}; only the standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+The identity was also checked numerically against brute-force enumeration of $2\times64^2$ joint states (tolerance $10^{-12}$), and omitting the host normaliser shifted posteriors by up to $0.78$ in the THRML fixture, confirming that $\phi_w$ cannot be dropped.
+
+\subsection{Classical baselines}
+The baselines are $K$-component mixtures with the same objective \eqref{eq:loo} and the same fully normalised softmax:
+$\rho_w(z)=\softmax(\bm\pi_w)_z$ and $p(c\mid w,z)=\softmax_c(\bm e_c^{\top}\bm t_{w,z}+b_c)$, with separate cue vectors $\bm e_c$ and sense vectors $\bm t_{w,z}\in\mathbb R^d$.
+\IBtwo{} is a two-component mixture of this type with $\bm t_{w,\pm}=\bm a_w\pm\bm\kappa_w$ in which the cue feature is the free energy of an Ising6 code rather than an inner product.
+
+\begin{table}[t]
+\centering
+\caption{Model arms. Parameter totals are at the vocabulary of the S1 and P38 studies; ``contrast'' is the dimension of the difference between the two sense components of a centre.}
+\label{tab:arms}
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+Arm & $K$ & $d$ & Contrast dim. & Params & Role \\
+\midrule
+\IBtwo{}   & 2 (spin $h$) & 6 (leaves) & 6  & 70k  & test model \\
+\Btwo{}    & 2 & 21 & 21 & 132k & classical mixture \\
+\Btwodsix{} & 2 & 6  & 6  & 42k  & capacity-matched control \\
+\Bonew{}   & 1 & 32 & --- & 132k & context-blind (posterior constant) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+Compared with SGNS \citep{mikolov2013distributed}, all arms are normalised conditional models with two (or one) sense components per centre.
+Compared with Gaussian embeddings \citep{vilnis2015word,athiwaratkun2017multimodal}, the latent sense variable of \IBtwo{} is a discrete spin coupled pairwise to discrete leaves, which is what makes block-Gibbs sampling, and hence a hardware path, possible.
+We claim hardware compatibility as the distinguishing property, not semantic superiority.
+\end{remark}

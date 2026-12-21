@@ -1,0 +1,18 @@
+{
+  "seed": {
+    "exact": 17,
+    "quad": 17,
+    "shuffled": 17
+  },
+  "checkpoints": {
+    "exact_17": "f7d1cee84b4f6171ed2bb798dd93ffe18382b6feaf7cd80e537f871c516a49a8",
+    "exact_29": "a000f9ec39ee1cfa1c4f8e96fcfe71d3fb4d8918b6410c1547d930a5c7bb03a1",
+    "exact_43": "fda534c9e018ad7b71315e96579771d360915edffb5090627af572fdb9fadea7",
+    "quad_17": "ac475a9c290f9b1c2e13a3d2e0f65a51d7e4e48706aaad6a91fcbc8f82d3b883",
+    "quad_29": "dae7dc745a0d3ba9076cefbd7f5d1ab6eedd8fae0946ba8de2efb32ef9a588e7",
+    "quad_43": "081bbcc7b7895a85ebe6bf1305b909d5a999d15e7a3d212682ab6bb2f912ea14",
+    "shuffled_17": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "shuffled_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "shuffled_43": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2"
+  }
+}

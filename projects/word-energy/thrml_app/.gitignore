@@ -1,0 +1,5 @@
+model/model.safetensors
+model/vocab.json
+*.log
+__pycache__/
+

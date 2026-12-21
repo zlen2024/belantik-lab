@@ -1,0 +1,5 @@
+{
+ "train_100k_pairs_one_epoch_s": 4.411870199983241,
+ "queries_1000_fullvocab_transfer_s": 1.4730610999977216,
+ "peak_rss_gib": 0.3756561279296875
+}

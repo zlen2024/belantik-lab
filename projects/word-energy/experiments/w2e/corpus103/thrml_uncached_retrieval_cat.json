@@ -1,0 +1,150 @@
+{
+  "query": "cat",
+  "device": "cpu:0",
+  "candidate_words": 149999,
+  "word2vec_shared_candidates": 149458,
+  "batch": 512,
+  "warmup": 8,
+  "samples": 32,
+  "chains": 1,
+  "seed": 1818,
+  "model_load_seconds": 0.14629609999246895,
+  "compile_fixture_seconds": 1.5717651000013575,
+  "fixture_selector_probability_rmse": 0.008487432263791561,
+  "thrml_total_seconds": 21.38726620003581,
+  "thrml_sampling_seconds": 15.660051398910582,
+  "thrml_readout_seconds": 5.677506799227558,
+  "exact_no_cache_seconds": 10.89022219995968,
+  "word2vec_load_seconds": 0.9691832000389695,
+  "word2vec_raw_cosine_median_seconds": 0.15111570002045482,
+  "word2vec_normalized_cosine_median_seconds": 0.02988839999306947,
+  "thrml_top10": [
+    {
+      "word": "worm",
+      "score": -1.1709793824120425
+    },
+    {
+      "word": "scorpion",
+      "score": -1.2064097547208803
+    },
+    {
+      "word": "hound",
+      "score": -1.2223132578656077
+    },
+    {
+      "word": "feline",
+      "score": -1.2465410478180274
+    },
+    {
+      "word": "candace",
+      "score": -1.2514138619881123
+    },
+    {
+      "word": "werewolf",
+      "score": -1.2565637338266242
+    },
+    {
+      "word": "goat",
+      "score": -1.2591231787810102
+    },
+    {
+      "word": "dog",
+      "score": -1.2652208645522478
+    },
+    {
+      "word": "asami",
+      "score": -1.2693049182271352
+    },
+    {
+      "word": "lilac",
+      "score": -1.2707220767624676
+    }
+  ],
+  "exact_top10": [
+    {
+      "word": "worm",
+      "score": -1.1741666895689453
+    },
+    {
+      "word": "scorpion",
+      "score": -1.2076160951238788
+    },
+    {
+      "word": "hound",
+      "score": -1.2255396909634226
+    },
+    {
+      "word": "candace",
+      "score": -1.2500212263378954
+    },
+    {
+      "word": "feline",
+      "score": -1.2519363139080095
+    },
+    {
+      "word": "werewolf",
+      "score": -1.25529159246
+    },
+    {
+      "word": "goat",
+      "score": -1.25945115177467
+    },
+    {
+      "word": "dog",
+      "score": -1.2654034129953466
+    },
+    {
+      "word": "asami",
+      "score": -1.267735324924903
+    },
+    {
+      "word": "lilac",
+      "score": -1.2693274684017857
+    }
+  ],
+  "word2vec_top10": [
+    {
+      "word": "dog",
+      "score": 0.5966819524765015
+    },
+    {
+      "word": "cats",
+      "score": 0.591803789138794
+    },
+    {
+      "word": "mouse",
+      "score": 0.5513145923614502
+    },
+    {
+      "word": "pinscher",
+      "score": 0.5237172842025757
+    },
+    {
+      "word": "burglar",
+      "score": 0.5109424591064453
+    },
+    {
+      "word": "poodle",
+      "score": 0.5051183104515076
+    },
+    {
+      "word": "velveteen",
+      "score": 0.5050283074378967
+    },
+    {
+      "word": "fancier",
+      "score": 0.5027384757995605
+    },
+    {
+      "word": "cowslip",
+      "score": 0.49709054827690125
+    },
+    {
+      "word": "gorie",
+      "score": 0.49344584345817566
+    }
+  ],
+  "top10_overlap_exact": 10,
+  "score_mae": 0.004042047245987198,
+  "limitations": "one query, one RNG seed; Rao-Blackwell hybrid readout on host; no persistent probability cache; no physical-chip execution"
+}

@@ -1,0 +1,189 @@
+{
+ "corpus": {
+  "articles_kept": 27859,
+  "articles_excluded_wt2_train": 612,
+  "tokens": 81268532,
+  "types": 464791,
+  "kept_titles_sha256": "8c9014579337ac96d499bede2c05bcd209b1afcb39e4b02733c233704c29cf4c"
+ },
+ "wt2_excluded_titles": 600,
+ "ceiling": {
+  "gold_n": 476,
+  "ge1": 0.9516806722689075,
+  "ge5": 0.9159663865546218
+ },
+ "coverage": {
+  "n_types_min_count": 159670,
+  "min_count": 5,
+  "sizes": {
+   "5000": {
+    "available": true,
+    "min_count_at_V": 1595,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 146,
+    "gold_coverage_orig": 0.3067226890756303,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.32229580573951433,
+    "anchors_in_vocab": 50,
+    "anchors_eligible": 42,
+    "eligible_per_tertile": [
+     9,
+     17,
+     16
+    ],
+    "mean_per_anchor_coverage_eligible": 0.4157732066214209,
+    "gold_count_in_vocab_median": 6217.5,
+    "gold_count_in_vocab_p10": 1978.5,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.0
+   },
+   "10000": {
+    "available": true,
+    "min_count_at_V": 606,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 208,
+    "gold_coverage_orig": 0.4369747899159664,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.45916114790286977,
+    "anchors_in_vocab": 57,
+    "anchors_eligible": 51,
+    "eligible_per_tertile": [
+     15,
+     19,
+     17
+    ],
+    "mean_per_anchor_coverage_eligible": 0.5559598829819418,
+    "gold_count_in_vocab_median": 3373.5,
+    "gold_count_in_vocab_p10": 883.1,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.0
+   },
+   "20000": {
+    "available": true,
+    "min_count_at_V": 209,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 289,
+    "gold_coverage_orig": 0.6071428571428571,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.6379690949227373,
+    "anchors_in_vocab": 58,
+    "anchors_eligible": 56,
+    "eligible_per_tertile": [
+     18,
+     20,
+     18
+    ],
+    "mean_per_anchor_coverage_eligible": 0.6759627091658343,
+    "gold_count_in_vocab_median": 1655.0,
+    "gold_count_in_vocab_p10": 294.6,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.0
+   },
+   "30000": {
+    "available": true,
+    "min_count_at_V": 107,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 328,
+    "gold_coverage_orig": 0.6890756302521008,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.7240618101545254,
+    "anchors_in_vocab": 59,
+    "anchors_eligible": 56,
+    "eligible_per_tertile": [
+     18,
+     20,
+     18
+    ],
+    "mean_per_anchor_coverage_eligible": 0.7340240674504067,
+    "gold_count_in_vocab_median": 1221.0,
+    "gold_count_in_vocab_p10": 189.10000000000002,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.0
+   },
+   "50000": {
+    "available": true,
+    "min_count_at_V": 43,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 370,
+    "gold_coverage_orig": 0.7773109243697479,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.8167770419426048,
+    "anchors_in_vocab": 60,
+    "anchors_eligible": 58,
+    "eligible_per_tertile": [
+     19,
+     20,
+     19
+    ],
+    "mean_per_anchor_coverage_eligible": 0.8106754416560451,
+    "gold_count_in_vocab_median": 908.0,
+    "gold_count_in_vocab_p10": 98.0,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.016216216216216217
+   },
+   "75000": {
+    "available": true,
+    "min_count_at_V": 20,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 402,
+    "gold_coverage_orig": 0.8445378151260504,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.8874172185430463,
+    "anchors_in_vocab": 60,
+    "anchors_eligible": 59,
+    "eligible_per_tertile": [
+     19,
+     20,
+     20
+    ],
+    "mean_per_anchor_coverage_eligible": 0.8584474318054827,
+    "gold_count_in_vocab_median": 686.5,
+    "gold_count_in_vocab_p10": 53.2,
+    "gold_lt20_frac": 0.0,
+    "gold_lt50_frac": 0.0945273631840796
+   },
+   "100000": {
+    "available": true,
+    "min_count_at_V": 11,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 416,
+    "gold_coverage_orig": 0.8739495798319328,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.9183222958057395,
+    "anchors_in_vocab": 60,
+    "anchors_eligible": 59,
+    "eligible_per_tertile": [
+     19,
+     20,
+     20
+    ],
+    "mean_per_anchor_coverage_eligible": 0.8779460064417691,
+    "gold_count_in_vocab_median": 610.0,
+    "gold_count_in_vocab_p10": 40.5,
+    "gold_lt20_frac": 0.028846153846153848,
+    "gold_lt50_frac": 0.125
+   },
+   "150000": {
+    "available": true,
+    "min_count_at_V": 5,
+    "gold_total_orig": 476,
+    "gold_in_vocab": 434,
+    "gold_coverage_orig": 0.9117647058823529,
+    "gold_seen_in_fit_total": 453,
+    "gold_coverage_of_seen": 0.9580573951434879,
+    "anchors_in_vocab": 60,
+    "anchors_eligible": 60,
+    "eligible_per_tertile": [
+     20,
+     20,
+     20
+    ],
+    "mean_per_anchor_coverage_eligible": 0.9080500171125171,
+    "gold_count_in_vocab_median": 548.0,
+    "gold_count_in_vocab_p10": 32.0,
+    "gold_lt20_frac": 0.06912442396313365,
+    "gold_lt50_frac": 0.16129032258064516
+   }
+  }
+ }
+}

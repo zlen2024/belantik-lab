@@ -1,0 +1,5 @@
+# Prompt untuk Terra: critic keputusan dev Word2Energy
+
+Baca `AGENT.md` (bahagian critic checkpoint), `notes/ASTRA_WORD2ENERGY_ARCH_PLAN.md` §5–§7, `notes/W2E_PREREG_PHASE_AB.md`, `notes/W2E_IMPLEMENTATION_REPORT.md`, `notes/OPUS_W2E_CRITIC.md` dan kod `word_energy/w2e/`, `scripts/w2e_cli.py`, `tests/test_w2e_*.py`, `theory/W2ECauchySchwarz.lean`. Jangan ubah kod, nota beku atau `experiments/w2e/dev`; jangan buka SemCor, holdout, GATE, PW-EVAL, eval_*; tiada Modal/cloud. Tulis jawapan dalam `notes/TERRA_W2E_REVIEW.md` (BM + istilah English; tag [Ukur]/[Lean]/[Inferens]).
+
+Soalan: (1) Adakah STOP komponen CE H1 (B − SGNS d=6 = +0.0387 nats) dan STOP H2 (J tidak menambah nilai) disebabkan protokol, kepala skor B (kernel positif simetri, kekangan heterophily), optimisasi 8 epoch tetap, offset f_pair/ν, kalibrasi T pada dev yang sama, atau ralat kod? (2) Jika eksperimen sah, adakah ia menafikan H1/H2 atau hanya membiarkannya belum diuji? (3) Satu tindakan terhad seterusnya dan apa yang tidak boleh diubah tanpa pradaftar baharu. Semak juga bahawa Lean `w2e_log_cauchy_schwarz` hanya mengesahkan ketaksamaan vektor nyata, bukan skor Python.

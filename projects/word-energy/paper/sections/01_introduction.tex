@@ -1,0 +1,53 @@
+\section{Introduction}\label{sec:intro}
+
+\paragraph{Problem statement.}
+Energy-based models (EBMs) define probabilities through $p\propto e^{-E}$ \citep{lecun2006tutorial,song2021train}.
+When the variables are spins and the energy is pairwise, sampling is exactly what Ising-type probabilistic hardware does natively: p-bit Ising machines \citep{camsari2017stochastic,aadit2022massively} and Extropic's \Zone{}, described as a fixed, mostly regular, two-colourable graph of degree~16 performing chromatic Gibbs sampling \citep{amico2026thermalizing}.
+Such hardware has been used to train Boltzmann machines on sparse graphs \citep{niazi2024training}, and system-level analyses argue for energy savings over GPUs \citep{jelincic2026efficient,aifer2024thermodynamic}.
+Language models, however, are built from continuous vectors \citep{mikolov2013distributed,levy2014neural}, and two questions precede any claim about efficiency or semantic quality for a lexical model on such hardware.
+(a)~Can a non-trivial lexical-semantic model be written as an Ising program whose graph fits the hardware's connectivity \emph{without changing its distribution}?
+(b)~If its expectations are estimated by a hardware-style sampler instead of computed exactly, does gradient training still follow the exact training trajectory, and what sampler machinery does that require?
+Physical-implementation constraints (restricted topology, limited coupling range, noise) are known to change what Boltzmann models can learn \citep{dumoulin2014challenges}, so these questions need exact references rather than end-task scores alone.
+
+We study the smallest lexical-semantic setting in which the questions are meaningful: \emph{two-sense disambiguation from context cues}.
+Polysemy has motivated multi-prototype and multi-sense embeddings \citep{reisinger2010multi,huang2012improving,neelakantan2014efficient,bartunov2016breaking,camachocollados2018word} and density embeddings \citep{vilnis2015word,athiwaratkun2017multimodal}.
+It is also a domain where careful controls matter, because apparent multi-sense gains often vanish under matched baselines \citep{li2015multisense,dubossarsky2018coming}.
+
+\paragraph{Scope: an audit, not an offload.}
+For the model studied here the selector posterior is analytically available on the host for any number of cues; the restriction to $k\le2$ comes only from the degree bound of the hardware graph.
+The host must compute every cue emission anyway to form the softmax normaliser (\Cref{sec:model}).
+Sampling therefore provides \emph{no computational benefit at this scale}.
+We use it as a controlled testbed: because exact answers are available for every posterior, we can measure precisely whether a \Zone{}-shaped sampler, placed in the training loop, reproduces exact training.
+A sampler becomes necessary only for models whose latent space is not host-enumerable, which our construction does not yet reach (\Cref{sec:discussion}).
+
+\paragraph{Research questions.}
+\begin{enumerate}\renewcommand{\labelenumi}{\textbf{RQ\arabic{enumi}}}
+  \item \textbf{Representability.} Can a two-sense context model be written as a pairwise Ising energy whose selector marginal equals the model posterior? (\Cref{sec:model})
+  \item \textbf{Embeddability.} Can that program be mapped onto a two-colourable degree-16 graph with the published \Zone{} connectivity, preserving its distribution exactly? (\Cref{sec:embedding})
+  \item \textbf{Sampler fidelity in training.} When the posteriors in the gradient are estimated by block-Gibbs sampling on the embedded graph, does training stay on the exact trajectory, and which sampler components are necessary? (\Cref{sec:training} and \ref{sec:results})
+  \item \textbf{Semantic value.} Does the Ising model separate word senses at least as well as matched classical mixtures? (\Cref{sec:results-semantic})
+\end{enumerate}
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A two-sense Ising selector model, \IBtwo{}, whose clamped-cue distribution is a star Ising model with a host-computed normaliser field, with Lean~4 proofs of the marginalisation identity (\Cref{sec:model}).
+  \item An application of the classical decoration transformation \citep{fisher1959transformations} that makes the leaf cliques two-colourable while preserving the distribution exactly, together with a combinatorial placement certificate for $k\le2$ on the published \Zone{} offsets (\Cref{sec:embedding}).
+  \item A two-posterior gradient identity and a sampler-in-the-loop training audit using Hamiltonian replica exchange over a coupling ladder \citep{sugita2000multidimensional,fukunishi2002hamiltonian} and an exact cluster-flip move. Every posterior is checked against enumeration; we identify a rare-basin bias that standard convergence diagnostics missed and show that cluster flips remove it (\Cref{sec:training} and \ref{sec:results-fidelity}).
+  \item A preregistered record of 37 protocol amendments (P10--P46), including negative semantic results and methodological failures, with all frozen verdicts reported (\Cref{sec:protocol} and \ref{sec:discussion}).
+\end{itemize}
+
+\paragraph{Summary of findings.}
+RQ1 and RQ2 are answered positively in exact arithmetic for $k\le2$, subject to unverified assumptions about the hardware (\Cref{sec:limitations}).
+RQ3 is answered positively within the THRML simulator for short horizons (5 steps on synthetic data, 8 steps on WikiText-2), but only after adding cluster flips.
+RQ4 is answered negatively so far.
+The full multi-seed training and single locked evaluation (gate G4) have not been run (\Cref{sec:future}).
+
+\paragraph{Execution tiers.}
+We distinguish four tiers:
+\begin{itemize}
+  \item \emph{classical reference}: exact enumeration and JAX \citep{jax2018github};
+  \item \emph{THRML simulator} on a laptop CPU \citep{thrml2025};
+  \item the same simulator on remote CPU containers, accepted after a local-versus-remote equivalence check;
+  \item a \emph{physical probabilistic chip}.
+\end{itemize}
+\textbf{No result in this paper was obtained on a physical chip or on a vendor remote simulator.}

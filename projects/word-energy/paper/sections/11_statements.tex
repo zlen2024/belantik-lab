@@ -1,0 +1,13 @@
+\section*{Reproducibility, Data and AI-Assistance Statements}
+
+\paragraph{Reproducibility.}
+Every amendment, its code and its results are committed to a version-controlled repository (commit hashes in \Cref{tab:timeline}); result artifacts are stored as JSON next to the code, and every run is recorded in a local MLflow database with execution tier, device class, package versions, seeds, data hashes and known limitations. Lean proofs build with Lean 4.36.0 and Mathlib \texttt{fc4f59e5}. The repository is not yet public; release is planned after G4 (\tbd: URL).
+
+\paragraph{Data and licences.}
+WikiText-2 \citep{merity2017pointer} is used for training and development only; licence terms reported on public dataset cards are inconsistent and are being checked before any data-derived release. No sense-annotated test corpus was opened.
+
+\paragraph{Use of AI assistants.}
+Code, analyses and drafts were produced with the assistance of large-language-model agents operating under the preregistration protocol; separate (non-independent) language-model critic and reviewer agents audited failed or ambiguous results. All verdicts are outputs of frozen decision code, and all numbers in this paper are copied from recorded artifacts or computed from them by the scripts in \texttt{paper/scripts/}. Responsibility for the content rests with the author.
+
+\paragraph{Funding and compute.}
+Funding: \tbd{} (independent work; to be stated by the author). Remote CPU compute from G2 to P44 cost about USD~4.43 at a conservative $3\times$ rate; P45--P47 ran locally (\Cref{app:cost}). No physical hardware or vendor simulator was used.

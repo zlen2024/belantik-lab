@@ -1,0 +1,14 @@
+{
+  "arm": "sgns_sb11",
+  "seed": 17,
+  "lr": 0.003,
+  "epochs": 8,
+  "T": 1.371196110663035,
+  "ce_T": 5.795097186819287,
+  "ce_T1": 5.812264615303013,
+  "final_train_loss": 2.3440287941899953,
+  "train_seconds_this_session": 5.427882399992086,
+  "eval_seconds": 3.5773451999993995,
+  "n_active_params": 22002,
+  "peak_rss_gib": 0.3560981750488281
+}

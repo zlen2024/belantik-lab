@@ -1,0 +1,8 @@
+{
+ "n_valid_undirected_train": 155640159,
+ "n_valid_undirected_dev": 1850366,
+ "n_train_directed": 10000000,
+ "unique_train_directed": 3511404,
+ "n_dev_directed": 100000,
+ "pair_seed": 17
+}

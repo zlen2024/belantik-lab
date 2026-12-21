@@ -1,0 +1,85 @@
+\section{Background and Related Work}\label{sec:related}
+
+\paragraph{Word embeddings and their objectives.}
+Skip-gram with negative sampling (SGNS) learns one point vector per word \citep{mikolov2013distributed}.
+Its objective is not the conditional likelihood $p(c\mid w)$ \citep{goldberg2014word2vec}, and it implicitly factorises a shifted PMI matrix \citep{levy2014neural}, which makes word frequency a strong confound.
+\citet{press2017using} show that tying input and output embeddings helps neural language models but is detrimental in word2vec-style models.
+Our models are skip-gram-like conditional models, so centre and cue parameters are kept separate.
+Unlike SGNS, all models compared here are trained with a fully normalised softmax over the cue vocabulary.
+Undirected models over word observations also exist, e.g.\ the replicated-softmax RBM for documents \citep{hinton2009replicated}; ours instead places a binary latent variable on the \emph{centre word} and spins on the \emph{cues}.
+
+\paragraph{Multi-sense and distributional word representations.}
+\begin{itemize}
+  \item \emph{Multi-prototype models} cluster contexts and learn one vector per cluster \citep{reisinger2010multi,huang2012improving}.
+  \item MSSG selects senses online \citep{neelakantan2014efficient}, and AdaGram infers the number of senses with a stick-breaking prior \citep{bartunov2016breaking}.
+  \item \emph{Gaussian and Gaussian-mixture embeddings} represent words as densities \citep{vilnis2015word,athiwaratkun2017multimodal}.
+  \item Word vectors can be read as linear superpositions of sense vectors \citep{arora2018linear}.
+\end{itemize}
+See \citet{camachocollados2018word} for a survey.
+
+Two findings shape our evaluation.
+First, dimension- and parameter-matched comparisons often remove the apparent benefit of multi-sense embeddings \citep{li2015multisense}.
+Second, random sense assignment can reproduce reported gains \citep{dubossarsky2018coming}.
+We therefore compare against classical mixtures with the same objective and include a capacity-matched arm.
+
+We use \emph{pseudowords}, artificial ambiguous tokens formed by merging two words \citep{gale1992work,schutze1998automatic}, so that the origin of every occurrence is known.
+Pseudowords are known to be easier than real ambiguity \citep{gaustad2001statistical}, and large-scale pseudoword frameworks try to mimic real sense distributions \citep{pilehvar2014large}.
+Our pseudoword results are therefore a necessary check, not evidence about real polysemy.
+Real-ambiguity benchmarks such as WiC \citep{pilehvar2019wic} are future work.
+
+We monitor two recurring failure modes:
+\begin{itemize}
+  \item skewed sense frequencies \citep{mccarthy2004finding};
+  \item collapse of a latent variable onto one component, analogous to posterior collapse \citep{bowman2016generating,lucas2019dont}.
+\end{itemize}
+\IBtwo{} is structurally a two-component mixture over senses. Its distinguishing feature is not a new semantic inductive bias: its latent sense variable is a spin with pairwise couplings, so inference is Ising sampling.
+
+\paragraph{EBM training and sampling.}
+EBMs are usually trained by maximum likelihood with MCMC-estimated expectations, e.g.\ contrastive divergence \citep{hinton2002training}; see \citet{song2021train} and \citet{lecun2006tutorial}.
+
+Gibbs sampling \citep{geman1984stochastic} on a properly coloured graph updates each colour class in parallel (chromatic Gibbs; \citealp{gonzalez2011parallel}). Simulators and \Zone{} run this schedule.
+
+For multimodal targets, single-chain Gibbs mixes poorly. Standard remedies include:
+\begin{itemize}
+  \item \emph{replica exchange}: over temperatures \citep{geyer1991markov,hukushima1996exchange}, or over modified Hamiltonians (``Hamiltonian replica exchange''; \citealp{sugita2000multidimensional,fukunishi2002hamiltonian}), which is what our coupling ladder is;
+  \item \emph{cluster moves} \citep{swendsen1987nonuniversal,wolff1989collective,houdayer2001cluster}.
+\end{itemize}
+Both are accepted with the Metropolis--Hastings rule \citep{metropolis1953equation,hastings1970monte}.
+
+Split-$\widehat{R}$ and ESS \citep{gelman1992inference,vehtari2021rank} diagnose non-convergence but do not test correctness. Correctness tests compare simulator output with known distributions:
+\begin{itemize}
+  \item joint-distribution tests \citep{geweke2004getting};
+  \item simulation-based calibration \citep{talts2018validating}.
+\end{itemize}
+Our checks against exact enumeration are in this spirit, and \Cref{sec:results-fidelity} shows why they were necessary.
+
+\paragraph{Embedding problems onto fixed hardware graphs.}
+\begin{itemize}
+  \item \emph{Annealers.} Mapping a logical Ising problem onto fixed hardware is the minor-embedding problem: logical spins become chains of physical spins tied by strong couplings, and parameters must be set so that the ground state is preserved \citep{choi2008minor,cai2014practical}.
+  \item \emph{p-bit machines.} Sparse Ising machines replace dense graphs by sparsified graphs with copy nodes, then run chromatic Gibbs \citep{aadit2022massively,niazi2024training}.
+  \item \emph{Our construction.} We need distribution preservation at finite temperature, not only ground-state preservation. The decoration (bond) transformation of Ising models \citep{fisher1959transformations} provides exactly that. It is what our gadget uses, and we do not claim it as new.
+\end{itemize}
+\citet{dumoulin2014challenges} studied how limited parameter range, noise and restricted topology affect RBMs trained on physical samplers. Our hardware assumptions (\Cref{sec:limitations}) are of this kind.
+
+\paragraph{Probabilistic and thermodynamic hardware.}
+\Zone{} is described as having degree-16 local connectivity given by rotations of the offsets $(1,0),(2,1),(2,3),(4,1)$. Its primitive operations are coupling flashing, clamping and state readout \citep[\S II.2]{amico2026thermalizing}.
+
+Related lines of work:
+\begin{itemize}
+  \item a companion framework for stochastic differentiable programming targets earlier p-bit chips \citep{verdon2026framework};
+  \item denoising thermodynamic models have been analysed for energy efficiency at the system level \citep{jelincic2026efficient};
+  \item thermodynamic linear algebra is a non-Ising line \citep{aifer2024thermodynamic}.
+\end{itemize}
+THRML is the JAX simulator for block-Gibbs programs of this kind \citep{thrml2025}.
+
+Compared with sparse-Ising-machine training of Boltzmann networks \citep{niazi2024training}, our model is much smaller, but it has three features:
+\begin{itemize}
+  \item it is a normalised conditional language model with a host-side softmax;
+  \item it is embedded on a specific published connectivity with an exact distribution check;
+  \item its sampler-driven gradients are audited against exact gradients at every step.
+\end{itemize}
+We are not aware of prior work combining these three elements for a lexical model.
+
+\paragraph{Preregistration.}
+We follow the practice of freezing hypotheses, analyses and decision rules before data collection \citep{nosek2018preregistration}.
+Selected identities are formalised in Lean~4 with Mathlib \citep{demoura2021lean4,mathlib2020}. A Lean proof certifies only the stated finite identity, not the software, the sampler or the data.
