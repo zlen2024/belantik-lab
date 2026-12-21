@@ -1,8 +1,8 @@
 """Historical-development panel chart from recorded Word2Energy experiments."""
 from pathlib import Path
 import csv
+import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 ROOT=Path(__file__).resolve().parents[1]/'hf_release'
 DATA=[
  ('Word2Energy v1 selector',.12115079,'Energy checkpoint','W2E_IB2_SELECTOR_RUN.md'),
@@ -17,18 +17,22 @@ DATA=[
  ('Word2Energy v3 (Qwen distill)',.2855291005291006,'Energy checkpoint','W2E_QWEN_DISTILL_RESULT.md'),
  ('Qwen 7B RRF',.42390873,'Pretrained teacher','W2E_LEXSUB_TEACHER_RESULT.md'),
 ]
-colors={'Energy checkpoint':'#1c8c7d','Vector baseline':'#73839d','Pretrained teacher':'#d18141'}
-fig,ax=plt.subplots(figsize=(11,7.4),dpi=165);fig.patch.set_facecolor('#fdfcf9');ax.set_facecolor('#fdfcf9')
+colors={'Energy checkpoint':'#146c60','Vector baseline':'#596777','Pretrained teacher':'#a66127'}
+markers={'Energy checkpoint':'o','Vector baseline':'s','Pretrained teacher':'D'}
+plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.linewidth':.8,'mathtext.default':'regular'})
+fig,ax=plt.subplots(figsize=(8.6,6.4),dpi=200)
 for i,(label,value,kind,_) in enumerate(DATA):
-    ax.barh(i,value,height=.66,color='#087d70' if 'v3' in label else colors[kind],alpha=.97)
-    ax.text(value+.009,i,f'{value:.3f}',va='center',fontsize=10,color='#263444',fontweight='bold' if 'v3' in label else 'normal')
-ax.set_yticks(range(len(DATA)),[d[0] for d in DATA],fontsize=10);ax.set_xlim(0,.535);ax.set_xlabel('MRR@10  ·  higher is better',fontsize=11);ax.xaxis.grid(True,alpha=.16);ax.set_axisbelow(True)
-ax.axvline(.5,color='#606d78',ls='--',lw=1.1);ax.text(.5,len(DATA)-.25,'Target 0.50',ha='right',va='bottom',fontsize=9,color='#606d78')
+    ax.scatter(value,i,s=67 if 'v3' in label else 47,c=colors[kind],marker=markers[kind],edgecolors='white',linewidths=.7,zorder=4)
+    ax.text(value+.011,i,f'{value:.3f}',va='center',fontsize=9,color='#222222',fontweight='bold' if 'v3' in label else 'normal')
+ax.set_yticks(range(len(DATA)),[d[0] for d in DATA]);ax.set_xlim(.08,.535);ax.set_ylim(-.6,len(DATA)-.35)
+ax.set_xticks(np.arange(.1,.51,.1));ax.set_xlabel('Mean reciprocal rank at 10 (MRR@10)');ax.xaxis.grid(True,color='#d9d9d9',linewidth=.6);ax.yaxis.grid(True,color='#e8e8e8',linewidth=.5);ax.set_axisbelow(True)
+ax.axvline(.5,c='#777777',linestyle='--',lw=.9);ax.text(.5,len(DATA)-.45,'Target 0.50',ha='right',va='bottom',fontsize=8,color='#555555')
 for side in ('top','right','left'):ax.spines[side].set_visible(False)
-ax.spines['bottom'].set_color('#c1c5c8');ax.tick_params(axis='y',length=0,pad=8);ax.tick_params(axis='x',colors='#526372')
-fig.text(.085,.955,'Word2Energy — historical synonym retrieval',fontsize=18,fontweight='bold',color='#182730');fig.text(.085,.91,'60 anchors · reused development panel · point estimates',fontsize=11,color='#586874')
-fig.legend(handles=[Patch(facecolor=c,label=k) for k,c in colors.items()],loc='lower center',bbox_to_anchor=(.53,.062),ncol=3,frameon=False,fontsize=10)
-fig.text(.085,.024,'Different training sources/coverage; Google News has 52.7% candidate OOV. Qwen is a teacher, not an energy checkpoint.',fontsize=8.7,color='#586874')
-fig.subplots_adjust(left=.32,right=.95,top=.855,bottom=.18);fig.savefig(ROOT/'benchmark.png',facecolor=fig.get_facecolor(),bbox_inches='tight',pad_inches=.22);plt.close(fig)
+ax.tick_params(axis='y',length=0,pad=7);ax.tick_params(axis='x',direction='out',length=3)
+fig.text(.06,.96,'Historical synonym retrieval benchmark',fontsize=15,fontweight='bold');fig.text(.06,.923,'60 anchors, reused development panel',fontsize=10,color='#555555')
+from matplotlib.lines import Line2D
+fig.legend(handles=[Line2D([0],[0],marker=markers[k],color='none',markerfacecolor=c,markeredgecolor=c,label=k,markersize=6) for k,c in colors.items()],loc='lower center',bbox_to_anchor=(.54,.07),ncol=3,frameon=False,fontsize=9)
+fig.text(.06,.026,'Point estimates; differing training sources and coverage (Google News: 52.7% candidate OOV).',fontsize=8,color='#555555')
+fig.subplots_adjust(left=.33,right=.96,top=.87,bottom=.18);fig.savefig(ROOT/'benchmark.png',bbox_inches='tight',pad_inches=.2);plt.close(fig)
 with (ROOT/'benchmark.csv').open('w',newline='',encoding='utf-8') as f:
     w=csv.writer(f);w.writerow(['model','historical_mrr10','model_kind','result_note']);w.writerows(DATA)
