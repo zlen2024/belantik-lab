@@ -1,0 +1,89 @@
+{
+  "checkpoint_sha256": "e5c727a12ccd97037ecdff7c8e80d87b361878564f251f6845d2332d3045a9fc",
+  "shape": [
+    149459,
+    900
+  ],
+  "max_field": 0.10811836272478104,
+  "ideal_graph_degree": 0,
+  "ideal_graph_span": [
+    146,
+    146
+  ],
+  "examples": {
+    "bank": [
+      "banking",
+      "gotta",
+      "fund",
+      "gonna",
+      "banks",
+      "gimme",
+      "river",
+      "emptive",
+      "dollar",
+      "cannot"
+    ],
+    "music": [
+      "musical",
+      "sound",
+      "musicians",
+      "concert",
+      "songs",
+      "orchestra",
+      "melody",
+      "band",
+      "soundtrack",
+      "entertainment"
+    ],
+    "spring": [
+      "springtime",
+      "gonna",
+      "gotta",
+      "flower",
+      "didn",
+      "hasn",
+      "gimme",
+      "wanna",
+      "angoul",
+      "emptive"
+    ],
+    "rock": [
+      "stone",
+      "gonna",
+      "stones",
+      "rocks",
+      "gimme",
+      "gotta",
+      "wouldn",
+      "wanna",
+      "didn",
+      "hasn"
+    ]
+  },
+  "thrml": {
+    "exact_score": -0.006648356998084637,
+    "sampled_score": -0.0049082441367780255,
+    "chain_se": 0.0031380557117347604,
+    "programs": [
+      {
+        "estimate": 0.12405256256650482,
+        "exact": 0.12498572529932517,
+        "se": 0.0019253499437346183
+      },
+      {
+        "estimate": 0.12405960203711339,
+        "exact": 0.12498482017633705,
+        "se": 0.0019513890223127504
+      },
+      {
+        "estimate": 0.11914783816503108,
+        "exact": 0.11833691579238348,
+        "se": 0.0028228834140627827
+      }
+    ],
+    "scope": "post hoc one-pair THRML one-block spin-only model, exact host quadrature reference; no hardware",
+    "chains": 8,
+    "samples": 1024,
+    "quadrature_nodes": 8
+  }
+}

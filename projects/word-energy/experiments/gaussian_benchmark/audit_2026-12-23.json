@@ -1,0 +1,346 @@
+{
+  "checkpoints": {
+    "v3": "hf_release/word2energy-v3/model.safetensors",
+    "v2": "hf_release/word2energy-v2/model.safetensors",
+    "v2-wide": "hf_release/word2energy-v2/model-wide.safetensors"
+  },
+  "results": [
+    {
+      "benchmark": "SimLex",
+      "pairs": 999,
+      "common": 996,
+      "duplicate_unordered_pairs": 1,
+      "identical_word_pairs": 0,
+      "oov": [
+        [
+          "orthodontist",
+          "dentist"
+        ],
+        [
+          "doctor",
+          "orthodontist"
+        ],
+        [
+          "disorganize",
+          "organize"
+        ]
+      ],
+      "training_exposure": {
+        "qwen_positive": 46,
+        "qwen_negative": 19,
+        "wikilex_positive": 46
+      },
+      "v3": 38.519483724245326,
+      "v2": 31.266360021049973,
+      "v2-wide": 36.588704142573654,
+      "v3_field_cosine": 38.51715484765272,
+      "sgns": 36.281169156744696,
+      "delta_vs_recorded": {
+        "v3": 0.0,
+        "sgns": 0.0
+      }
+    },
+    {
+      "benchmark": "WordSim",
+      "pairs": 353,
+      "common": 353,
+      "duplicate_unordered_pairs": 2,
+      "identical_word_pairs": 1,
+      "oov": [],
+      "training_exposure": {
+        "qwen_positive": 4,
+        "qwen_negative": 4,
+        "wikilex_positive": 4
+      },
+      "v3": 38.832674252201954,
+      "v2": 59.8412476673135,
+      "v2-wide": 69.74895644183884,
+      "v3_field_cosine": 38.83795322007854,
+      "sgns": 69.3470455645367,
+      "delta_vs_recorded": {
+        "v3": 7.105427357601002e-15,
+        "sgns": -1.4210854715202004e-14
+      }
+    },
+    {
+      "benchmark": "WordSim-S",
+      "pairs": 203,
+      "common": 203,
+      "duplicate_unordered_pairs": 0,
+      "identical_word_pairs": 1,
+      "oov": [],
+      "training_exposure": {
+        "qwen_positive": 4,
+        "qwen_negative": 0,
+        "wikilex_positive": 4
+      },
+      "v3": 52.12759856281133,
+      "v2": 66.89598140519556,
+      "v2-wide": 76.45367733302668,
+      "v3_field_cosine": 52.12759856281133,
+      "sgns": 75.96520905732831,
+      "delta_vs_recorded": {
+        "v3": 0.0,
+        "sgns": 0.0
+      }
+    },
+    {
+      "benchmark": "WordSim-R",
+      "pairs": 252,
+      "common": 252,
+      "duplicate_unordered_pairs": 1,
+      "identical_word_pairs": 0,
+      "oov": [],
+      "training_exposure": {
+        "qwen_positive": 0,
+        "qwen_negative": 4,
+        "wikilex_positive": 0
+      },
+      "v3": 24.943847154733145,
+      "v2": 52.40496948015365,
+      "v2-wide": 63.43674409839909,
+      "v3_field_cosine": 24.95393320297652,
+      "sgns": 62.42101529946675,
+      "delta_vs_recorded": {
+        "v3": -7.105427357601002e-15,
+        "sgns": 0.0
+      }
+    },
+    {
+      "benchmark": "MEN",
+      "pairs": 3000,
+      "common": 3000,
+      "duplicate_unordered_pairs": 0,
+      "identical_word_pairs": 0,
+      "oov": [],
+      "training_exposure": {
+        "qwen_positive": 47,
+        "qwen_negative": 51,
+        "wikilex_positive": 27
+      },
+      "v3": 51.971452022855644,
+      "v2": 57.05060364677617,
+      "v2-wide": 71.08147696432826,
+      "v3_field_cosine": 51.971608468870556,
+      "sgns": 70.88660929303735,
+      "delta_vs_recorded": {
+        "v3": 0.0,
+        "sgns": -1.4210854715202004e-14
+      }
+    },
+    {
+      "benchmark": "MC",
+      "pairs": 30,
+      "common": 30,
+      "duplicate_unordered_pairs": 0,
+      "identical_word_pairs": 0,
+      "oov": [],
+      "training_exposure": {
+        "qwen_positive": 1,
+        "qwen_negative": 0,
+        "wikilex_positive": 2
+      },
+      "v3": 67.92033314891421,
+      "v2": 59.24112937169386,
+      "v2-wide": 77.04462429932536,
+      "v3_field_cosine": 67.92033314891421,
+      "sgns": 78.6469388428122,
+      "delta_vs_recorded": {
+        "v3": 0.0,
+        "sgns": 0.0
+      }
+    },
+    {
+      "benchmark": "RG",
+      "pairs": 65,
+      "common": 65,
+      "duplicate_unordered_pairs": 0,
+      "identical_word_pairs": 0,
+      "oov": [],
+      "training_exposure": {
+        "qwen_positive": 4,
+        "qwen_negative": 1,
+        "wikilex_positive": 4
+      },
+      "v3": 61.33706331342158,
+      "v2": 64.84472335111991,
+      "v2-wide": 72.33865872138011,
+      "v3_field_cosine": 61.33706331342158,
+      "sgns": 73.53410422955518,
+      "delta_vs_recorded": {
+        "v3": 1.4210854715202004e-14,
+        "sgns": 1.4210854715202004e-14
+      }
+    },
+    {
+      "benchmark": "YP",
+      "pairs": 130,
+      "common": 126,
+      "duplicate_unordered_pairs": 0,
+      "identical_word_pairs": 0,
+      "oov": [
+        [
+          "solve",
+          "figure out"
+        ],
+        [
+          "divide",
+          "figure out"
+        ],
+        [
+          "express",
+          "figure out"
+        ],
+        [
+          "list",
+          "figure out"
+        ]
+      ],
+      "training_exposure": {
+        "qwen_positive": 2,
+        "qwen_negative": 0,
+        "wikilex_positive": 7
+      },
+      "v3": 40.689088942366894,
+      "v2": 28.104103653894146,
+      "v2-wide": 45.80264054687908,
+      "v3_field_cosine": 40.689088942366894,
+      "sgns": 46.82625219885164,
+      "delta_vs_recorded": {
+        "v3": 0.0,
+        "sgns": 0.0
+      }
+    },
+    {
+      "benchmark": "Rel-122",
+      "pairs": 122,
+      "common": 100,
+      "duplicate_unordered_pairs": 0,
+      "identical_word_pairs": 0,
+      "oov": [
+        [
+          "digital camera",
+          "photographer"
+        ],
+        [
+          "pixel",
+          "digital camera"
+        ],
+        [
+          "fax",
+          "e-mail"
+        ],
+        [
+          "solar system",
+          "sphere"
+        ],
+        [
+          "recording studio",
+          "loudspeaker"
+        ],
+        [
+          "truss",
+          "cantilever bridge"
+        ],
+        [
+          "agility",
+          "fox hunting"
+        ],
+        [
+          "drug",
+          "public school"
+        ],
+        [
+          "forestry",
+          "urban area"
+        ],
+        [
+          "propagation",
+          "radio wave"
+        ],
+        [
+          "public domain",
+          "brand"
+        ],
+        [
+          "enclosure",
+          "mental health"
+        ],
+        [
+          "coronation",
+          "majority rule"
+        ],
+        [
+          "scrap",
+          "chemical element"
+        ],
+        [
+          "half-hour",
+          "weeknight"
+        ],
+        [
+          "robbery",
+          "mobile phone"
+        ],
+        [
+          "public service",
+          "array"
+        ],
+        [
+          "fresco",
+          "modern times"
+        ],
+        [
+          "musical group",
+          "confession"
+        ],
+        [
+          "home run",
+          "surfer"
+        ],
+        [
+          "mishap",
+          "cube root"
+        ],
+        [
+          "gladiator",
+          "plastic bag"
+        ]
+      ],
+      "training_exposure": {
+        "qwen_positive": 1,
+        "qwen_negative": 2,
+        "wikilex_positive": 1
+      },
+      "v3": 48.190963669474826,
+      "v2": 50.94644748432017,
+      "v2-wide": 60.306211540060026,
+      "v3_field_cosine": 48.190963669474826,
+      "sgns": 59.61434027731685,
+      "delta_vs_recorded": {
+        "v3": -7.105427357601002e-15,
+        "sgns": 0.0
+      }
+    }
+  ],
+  "dataset_editions": {
+    "MEN": {
+      "txt_pairs": 3000,
+      "json_pairs": 3000,
+      "shared": 2179,
+      "gold_spearman": 1.0
+    },
+    "MC": {
+      "txt_pairs": 27,
+      "json_pairs": 30,
+      "shared": 27,
+      "gold_spearman": 1.0
+    }
+  },
+  "overlap": {
+    "S_and_R": 103,
+    "S_in_WordSim": 203,
+    "R_in_WordSim": 251,
+    "MC_in_RG": 29
+  }
+}

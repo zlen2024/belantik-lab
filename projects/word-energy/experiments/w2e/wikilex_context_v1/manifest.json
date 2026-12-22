@@ -1,0 +1,35 @@
+{
+  "tokens": {
+    "fit": 64276184,
+    "val": 16038870
+  },
+  "lines": {
+    "fit": 666393,
+    "val": 165942
+  },
+  "corpus_sha256": "47846968d0b6633b3605933e42b646f6da544f441b8dcb7788eae04dc9a1175d",
+  "context_count": 32,
+  "side": 4,
+  "projection_dim": 64,
+  "initial_sha256": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+  "stage_sha256": "6ebce65f7e6fcb1913caf9501b7f364f418b8e0796729131102ed180bb1ccc4c",
+  "list_sha256": "e28a0498753ec4bcdb3db7ae4064f4f6b1a64d9d5f43aa57676c023d8fc4f602",
+  "hashes": {
+    "neighbors.npy": "1c323a067c4c9c2c73c89dd9a6317a0e73c46dd470e7db9336f00b8c10e93c86",
+    "context.npy": "7158120f03c15920e1ca60299e6a17cb840f46ff58d3cf0f95ed14e026b5edb5",
+    "shuffled_context.npy": "02566740c10f8969deeb6fb9dc3befdd707def9f11cf95c4fc1070e0d3e2de5a",
+    "context_meta.npz": "d13a374f513dfc4415487fdf1920f78febd8a86a6fc46d199289d4375359789a"
+  },
+  "words": 149459,
+  "nonempty_words": 149291,
+  "full32_words": 13940,
+  "mean_views": 17.664556834984847,
+  "fit_mean_views": 17.018472236515194,
+  "val_anchor_mean_views": 21.474609375,
+  "fixed_donor_rows": 1,
+  "fixed_donor_fit": 0,
+  "donor_changed_view_count": 21,
+  "forbidden_context_features": 0,
+  "self_family_context_features": 0,
+  "seconds": 87.055352133
+}

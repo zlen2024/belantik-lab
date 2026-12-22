@@ -1,0 +1,42 @@
+{
+  "sha256": "9e92fface857ae0d57ebcf6742a3ffa2ff182795dc3f1b7a085b3cc92c957287",
+  "selected_seed": 43,
+  "shape": [
+    149459,
+    900
+  ],
+  "max_drift": 0.28000006079673767,
+  "max_field": 0.14408785104751587,
+  "graph_degree": 0,
+  "graph_span": [
+    146,
+    146
+  ],
+  "teacher_required": false,
+  "thrml": {
+    "exact_score": -0.09863790352812885,
+    "sampled_score": -0.0962171000103636,
+    "chain_se": 0.0036461320492576117,
+    "programs": [
+      {
+        "estimate": 0.2825016597386341,
+        "exact": 0.28470573143090405,
+        "se": 0.002301998516662787
+      },
+      {
+        "estimate": 0.29646193615225946,
+        "exact": 0.2967494644580029,
+        "se": 0.004517447253919885
+      },
+      {
+        "estimate": 0.19326469793508322,
+        "exact": 0.19208969318026448,
+        "se": 0.00262061962233305
+      }
+    ],
+    "scope": "post hoc one-pair THRML one-block spin-only model, exact host quadrature reference; no hardware",
+    "chains": 8,
+    "samples": 1024,
+    "quadrature_nodes": 8
+  }
+}

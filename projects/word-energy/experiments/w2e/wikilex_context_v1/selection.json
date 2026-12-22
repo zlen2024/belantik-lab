@@ -1,0 +1,36 @@
+{
+  "passed": false,
+  "comparisons": {
+    "context_vs_v1": {
+      "mean": -0.006679635830026456,
+      "L95": -0.013986706132926168,
+      "U95": -0.00015230036550699876,
+      "clusters": 461,
+      "draws": 20000
+    },
+    "context_vs_shuffle": {
+      "mean": -0.001666614996693122,
+      "L95": -0.008262528997311412,
+      "U95": 0.004729637097826195,
+      "clusters": 461,
+      "draws": 20000
+    }
+  },
+  "fixed_epoch6_means": {
+    "v1": 0.059132151124338624,
+    "context": 0.05245251529431217,
+    "shuffled_context": 0.05411913029100529
+  },
+  "seeds": {
+    "context": 43,
+    "shuffled_context": 43
+  },
+  "checkpoints": {
+    "context_17": "05fdbb1390dcb4186bc4fea262bd19d609d27d761ecd8ae95a19fc003351ea3e",
+    "context_29": "886c9c32f6e8cdc4e7e7586269101474d383f8533d615c1021dc6205eeb4229d",
+    "context_43": "9e92fface857ae0d57ebcf6742a3ffa2ff182795dc3f1b7a085b3cc92c957287",
+    "shuffled_context_17": "6352f3b41ad52bb092fa45164d8bef433690c255f5e00f67c7b68826ac7fcf67",
+    "shuffled_context_29": "b2cda48a19e00d39c10a9c11c8b7129b65b840fa092f08893fad6f893fc7f5e2",
+    "shuffled_context_43": "6e5d89b22ee1efb960eac0b435fee2c780983fe96425f258463e4595a13cb01f"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scope": "synthetic only, no teacher fit or distillation",
+  "shape": [
+    1300,
+    900
+  ],
+  "projection_fit": 1100,
+  "mean_retained_sq_norm": 0.9789779782295227,
+  "teacher_projection_top10_overlap": 0.8791666666666668,
+  "projection_ising_top10_overlap": 1.0,
+  "max_field": 0.12821820378303528,
+  "graph_degree": 0,
+  "span": [
+    146,
+    146
+  ],
+  "cosine_error_bound": true
+}

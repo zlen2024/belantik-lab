@@ -1,0 +1,324 @@
+% Compile from projects/word-energy:  xelatex -output-directory=proposal proposal/word2energy_masters_proposal.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,array,longtable,booktabs,graphicx,float}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks,breaklinks]{hyperref}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\setlength{\belowcaptionskip}{6pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\confirm}{[to confirm with supervisor]}
+
+\newcommand{\chapterhead}[1]{\refstepcounter{section}\section*{Chapter \thesection: #1}\addcontentsline{toc}{section}{Chapter \thesection: #1}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\LARGE\bfseries Word2Energy: Ising Energy Landscapes as Word Representations under Sparse-Coupling Constraints in Probabilistic Hardware, Using THRML\par}
+\vspace{2cm}
+{\Large Daniel Nel\par}
+\vspace{1cm}
+{\large Master's Research Proposal\\[4pt] Chapters 1--3\par}
+\vfill
+{Institution, faculty and programme: \confirm\\
+Student number: \confirm\\
+Supervisor: \confirm\\
+Submission date: \confirm\par}
+\end{titlepage}
+
+\section*{Abstract}
+Neural language models combine features through dense matrices, in which each output depends on every input. Probabilistic chips offer a different resource: on Extropic's Z1, each p-bit couples directly to at most 16 others, so a dense layer cannot be mapped to the chip as it stands. Existing work makes the projections of a network sparse but keeps conventional word vectors. This study asks whether the word representation itself can be designed for sparse coupling. It proposes Word2Energy, in which all words share one sparse spin graph and each word is defined by its own fields and couplings on that graph. Two words are compared through the overlap of their spin distributions. The study will formulate the model and its host--chip partition, measure how word-similarity performance changes with the number of couplings per spin, compare it with skip-gram and binary embeddings, and check sampling in THRML against exact values. The expected contribution is a measured account of what sparse coupling costs in semantic quality and sampling effort. The study uses simulation only.
+
+\textbf{Keywords:} word representations; Ising model; sparse coupling; probabilistic computing; thermodynamic hardware; THRML.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\chapterhead{Introduction}
+\subsection{Background}
+Language models represent words as vectors learned from the contexts in which words appear. Skip-gram with negative sampling (SGNS) learns such vectors by separating observed word--context pairs from sampled ones \citep{mikolov2013}, GloVe fits global co-occurrence counts \citep{pennington2014}, and contextual models such as BERT compute representations from the surrounding sentence \citep{devlin2019}. These models mix features by multiplying vectors with dense matrices.
+
+Probabilistic computers take a different approach. Their basic unit, the p-bit, is a random binary variable whose probability of each state depends on a bias and on its neighbours \citep{camsari2017}. A set of coupled p-bits samples from an Ising model. Some machines connect every unit to every other \citep{yang2026}; others are sparse, which allows many units to update in parallel \citep{aadit2022,niazi2024}. Extropic's Z1 belongs to the second group: it has a fixed, two-colourable graph in which most p-bits have 16 neighbours and boundary p-bits have fewer \citep{amico2026,verdon2026}.
+
+\subsection{Problem Statement}
+A direct mapping of a dense layer with 300 inputs needs at least 300 couplings for each output unit (Figure~\ref{fig:problem}a). A Z1 p-bit offers 16 (Figure~\ref{fig:problem}b), so most inputs of such a layer have no direct link (Figure~\ref{fig:problem}c). The difficulty therefore lies in \emph{dense interactions}, not in vector length: a long vector can be stored, and even processed, if each unit reads only a few others.
+
+Recent work follows this route. Extropic's Z1T keeps a model dimension of 512 and replaces dense projections with sparse ones, so that each output p-bit spends its 16 couplings on four input values of four p-bits each; the embedding and vocabulary readout run on a conventional processor \citep{verdon2026}. Such work adapts the network around a conventional embedding. It is less clear whether the \emph{word representation itself} can be defined in spins with a limited number of couplings, how semantic quality changes as that number falls, and which operations must remain on a conventional host.
+
+This study addresses that uncertainty with Word2Energy. All words share one sparse spin graph, and each word has its own fields and couplings on it (Figure~\ref{fig:pipeline}, Section~\ref{sec:model}). Word2Energy is a first building block and does not by itself replace a dense layer. The proposed study tests the word representation itself; extending it to a context-dependent sparse network is outside the present scope.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{proposal/figures/problem_sparse.pdf}
+\caption{The coupling constraint. (a) In a direct mapping of a dense $d\times d$ layer, each output unit needs $d$ couplings. (b) A Z1 p-bit has at most 16. (c) For $d=300$, one p-bit can couple directly to at most 16 of the inputs, even if each input occupies only one p-bit; the other 284 have no direct link. Each drawn line stands for about 20 inputs. Schematic, not the Z1 layout.}
+\label{fig:problem}
+\end{figure}
+
+\subsection{Research Aim}
+To determine how well words can be represented and compared when each representation is a spin model restricted to sparse coupling.
+
+\subsection{Research Questions and Objectives}
+\begin{table}[H]
+\centering
+\caption{Research questions and objectives.}
+\begin{tabular}{@{}L{.49\linewidth}L{.47\linewidth}@{}}
+\toprule
+\textbf{Research question} & \textbf{Research objective} \\
+\midrule
+\textbf{RQ1 (Formulation).} Which spin graphs for a word can be placed within the Z1 connection pattern, and how much programming, readout and host computation does comparing two words require? & \textbf{RO1.} Define the graphs, energy function and comparison score, check placement, and account for programming, readout and host work. \\
+\textbf{RQ2 (Cost of sparsity).} How does word-similarity performance change with the number of couplings per spin, and how does it compare with SGNS and binary embeddings derived from the same corpus? & \textbf{RO2.} Measure performance at several coupling limits and compare it with the baselines. \\
+\textbf{RQ3 (Sampling).} How closely do THRML samples reproduce exact overlap values and word rankings, and how many samples are needed? & \textbf{RO3.} Measure estimation error and ranking agreement against sample count. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope and Delimitations}
+The study concerns static representations of English words, evaluated on word similarity and retrieval of related words. The final similarity test uses verbs only, so its conclusions do not extend to other word classes. Hardware behaviour is studied through exact calculation, the THRML simulator and graph placement analysis, with Z1 as the reference design. It makes no measurement of speed or energy, and simulator results are not hardware results. A physical chip is not required by any research question.
+
+Context-dependent meaning is a later extension. An Ising-based sense selector, in which context spins select one of several senses of a word, is one possible design for a later extension. It would add couplings between words, which would then share the budget of 16 with the couplings inside each word.
+
+\subsection{Significance and Expected Contribution}
+For designers of probabilistic hardware, the study is expected to show how many couplings per p-bit a language representation can use productively, what a comparison requires from the host, and how many samples it needs. For language representation, it is expected to show how an energy-based spin representation behaves against vector and binary baselines. The result remains informative if added couplings give no gain: it would indicate that, at the scale studied, couplings add little beyond fields.
+
+\subsection{Operational Definitions}
+\begin{table}[H]
+\centering
+\caption{Operational definitions.}
+\begin{tabular}{@{}L{.24\linewidth}L{.72\linewidth}@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning in this proposal} \\
+\midrule
+Spin, p-bit & A binary model variable $s_i\in\{-1,+1\}$; the physical or simulated unit that samples it. \\
+Field, coupling & Parameter acting on one spin ($h_i$); parameter acting on a pair of spins ($J_{ij}$). \\
+Degree, $k$ & Number of spins directly coupled to a given spin; $k$ is the limit set in an experiment. \\
+Host & The conventional processor that stores parameters and performs what the chip does not. \\
+Two-colourable & The spins split into two groups with couplings only between the groups. \\
+THRML & Extropic's JAX library for simulating block Gibbs sampling \citep{thrml}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapterhead{Literature Review}
+The review is organised around one issue: which parts of a language computation have to change when direct coupling is limited.
+
+\subsection{Word Representations as Vectors and Codes}
+SGNS implicitly factorises a shifted word--context association matrix \citep{levy2014}, and GloVe fits co-occurrence statistics explicitly \citep{pennington2014}. Both show that the training signal, not only the form of the representation, determines what is learned. A comparison between representations is therefore informative only when corpus, vocabulary and training signal are stated and, where possible, matched.
+
+Representations need not be real-valued. \citet{tissier2019} convert existing embeddings into binary codes of 128 or 256 bits with a small reported loss of quality. Binary codes are the closest conventional counterpart to spins, so a spin model that does not improve on them offers no semantic reason to be preferred. Representations can also be distributions: \citet{vilnis2015} embed words as Gaussian densities, which makes comparison a question of overlap between distributions. Sense-aware methods give a word several vectors \citep{neelakantan2014}, which addresses a limitation that any single static representation shares.
+
+\subsection{Energy-Based Models of Words}
+An energy-based model assigns an energy to each configuration and, under a Boltzmann distribution, gives lower-energy configurations higher probability \citep{song2021}. Boltzmann machines have been applied to words: \citet{dahl2012} train restricted Boltzmann machines on word observations with a large vocabulary, and \citet{hinton2009} model word counts in documents. In these models the hidden units describe text, and connectivity is not restricted by a hardware degree. They show that spin-like units can model language data, but not what happens to a word representation under a coupling limit.
+
+\subsection{Sparse Probabilistic Hardware}
+Sparsity is an architectural choice. Sparse Ising machines gain parallel updates \citep{aadit2022} and have been used to train deep Boltzmann networks \citep{niazi2024}, whereas \citet{yang2026} report a 250-junction machine that is fully connected. When a required graph is denser than the hardware graph, it can be embedded by chaining several physical variables, as studied for quantum annealing \citep{choi2008}; this costs extra units. A degree limit is also only a necessary condition: a graph must still be placed on the fixed topology \citep{amico2026}.
+
+\begin{longtable}{@{}L{.22\linewidth}L{.23\linewidth}L{.22\linewidth}L{.26\linewidth}@{}}
+\caption{Approaches closest to this study.}\label{tab:related}\\
+\toprule
+\textbf{Approach} & \textbf{What is sparse or compact} & \textbf{What remains conventional} & \textbf{Open point for this study} \\
+\midrule
+Z1T \citep{verdon2026} & Network projections & Embedding and vocabulary readout on the host & Word representation is not a spin model \\
+Sparse Boltzmann networks \citep{niazi2024} & Network graph & Learning updates & Not a study of word meaning \\
+Binary embeddings \citep{tissier2019} & Stored codes & Conventional computation & No couplings or sampling \\
+Word RBMs \citep{dahl2012} & --- & Sampling on conventional computers & No hardware degree limit \\
+Word2Energy (proposed) & The word representation & Parameter storage, overlap estimate, search & To be tested \\
+\bottomrule
+\end{longtable}
+
+\subsection{Evaluating Semantic Quality}
+Similarity, topical association and contextual substitutability are different relations. SimLex-999 was built to measure similarity rather than association \citep{hill2015}, and retrieval against a lexical resource such as WordNet \citep{miller1995} measures whether related words are ranked highly. Neither measures understanding of words in context, so conclusions are limited to the relation each measure defines.
+
+\subsection{Synthesis and Research Gap}
+Boltzmann machines have been trained on words, embeddings have been compressed to binary codes, sparse Ising machines have been used for learning, and Z1T makes a network's projections fit a degree-16 chip. Within the scoping search reported in Appendix~\ref{app:search}, no study was found that defines each word as an Ising distribution on a degree-limited graph and measures how semantic quality changes with that limit. This is a statement about the search performed, which the first work package will extend before novelty is claimed.
+
+\subsection{Conceptual Framework}
+The independent variable is the coupling limit $k$. It affects the expressiveness of each word distribution and hence semantic performance, the sampling effort needed to compare words, and the feasibility of placing the graph on hardware. Training data, training signal, number of spins and random seed are controlled or reported.
+
+\chapterhead{Research Methodology}
+\subsection{Research Design}
+The study is a quantitative computational experiment. Each research question has its own comparison: a formulation analysis (RQ1), a controlled comparison across coupling limits and baselines (RQ2) and a simulator-against-exact study (RQ3). Choices marked \confirm\ are provisional.
+
+\subsection{Proposed Model}\label{sec:model}
+Within each experimental arm, all words share a two-colourable graph $(V,\mathcal{E})$ with $|V|=n$ spins, in which each spin has at most $k\le 16$ couplings. Word $w$ has fields $\mathbf{h}_w$ and couplings $\mathbf{J}_w$ on this graph:
+\begin{equation}
+E_w(\mathbf{s})=-\sum_{i\in V}h_{w,i}s_i-\sum_{(i,j)\in\mathcal{E}}J_{w,ij}s_is_j,\qquad
+p_w(\mathbf{s})=\frac{e^{-\beta E_w(\mathbf{s})}}{Z_w},
+\end{equation}
+where $Z_w$ sums $e^{-\beta E_w}$ over all states. Two words are compared by the Bhattacharyya coefficient,
+\begin{equation}
+\mathrm{BC}(A,B)=\sum_{\mathbf{s}}\sqrt{p_A(\mathbf{s})\,p_B(\mathbf{s})}
+=\frac{Z\!\left[(E_A+E_B)/2\right]}{\sqrt{Z_A\,Z_B}} .
+\end{equation}
+The averaged energy uses the same edges, so comparison needs no additional couplings. Because $Z$ is not a direct chip readout, the coefficient will be estimated from samples of each word's own distribution:
+\begin{equation}
+\mathrm{BC}(A,B)=\Big(\mathbb{E}_{p_A}\big[e^{-\beta(E_B-E_A)/2}\big]\;\mathbb{E}_{p_B}\big[e^{-\beta(E_A-E_B)/2}\big]\Big)^{1/2}.
+\end{equation}
+The normalising sums cancel. In the proposed hardware pathway, the probabilistic backend would provide samples, while the host would evaluate energies and estimate the comparison score (Figure~\ref{fig:pipeline}). The study will test this workflow in simulation; execution on physical hardware is outside its scope. For independent samples, the relative variance of one term in either expectation is $1/\mathrm{BC}^2-1$, so with $N$ samples per word the relative error of the estimate is approximately
+\begin{equation}
+\sqrt{\frac{1/\mathrm{BC}^2-1}{2N}}
+\end{equation}
+(a first-order approximation for independent samples, appropriate only when the relative error is small). The sample cost therefore rises steeply as the overlap falls, which favours ranking close neighbours. RQ3 tests how far this holds for correlated Gibbs samples.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{proposal/figures/word2energy_pipeline.pdf}
+\caption{Proposed comparison of two words. Each word's parameters are programmed on the shared graph and sampled; the host computes the energy of each sample under both words, estimates the overlap and ranks candidates. In the graphs, shading indicates field values; in the samples, filled and open circles are the two spin states. Schematic.}
+\label{fig:pipeline}
+\end{figure}
+
+Two parameter designs will be studied: (i) word-specific fields and couplings, and (ii) word-specific fields with one shared set of couplings. The second stores and writes fewer parameters per word, and the coupling terms cancel in $E_B-E_A$, so the host needs only the field differences to score a sample. Whether fields can be updated on hardware without rewriting couplings is not documented in the sources reviewed. The first design assumes that couplings can be set independently for each edge; WP2 will check this against hardware documentation. Fields and couplings will be bounded during training, and sensitivity to rounding will be reported.
+
+\textbf{Loading a vocabulary.} Reprogramming is reported to be costly relative to sampling, and re-flashing at most about once per second is advised \citep{amico2026}. Many words can, however, be placed side by side and sampled together: at 32 spins per word, a chip with 269,568 p-bits \citep{verdon2026} could hold at most about 8,400 words. This is an arithmetic upper bound that ignores placement, spacing, isolation between words and other backend limits. Samples can be drawn once per word and stored, so that a query needs no reprogramming. The host then evaluates stored samples under pairs of words, and RQ1 counts this work and the data it needs.
+
+\subsection{Data}
+\begin{itemize}
+\item \textbf{Training corpus:} WikiText-103 \citep{merity2017}, with one fixed tokenisation and vocabulary for all trained models \confirm.
+\item \textbf{Development evaluation:} SimLex-999 \citep{hill2015} for similarity and related-word retrieval against WordNet \citep{miller1995} will be used for development and secondary evaluation. These resources have also informed earlier exploratory work and will not be treated as unseen final tests.
+\item \textbf{Final evaluation:} the official 3,000-pair test split of SimVerb-3500 \citep{gerz2016}, subject to confirming before the final evaluation that this split has not been scored in the project. Its 500-pair development split has already been used in exploratory work. Results will be limited to verb similarity, and vocabulary coverage will be reported.
+\item \textbf{Separation:} settings are chosen on development resources only, and the final test split is kept whole and scored once. Licences will be checked and missing vocabulary reported.
+\end{itemize}
+
+\subsection{Comparisons and Controls}
+\begin{table}[H]
+\centering
+\caption{Experimental arms.}
+\begin{tabular}{@{}L{.38\linewidth}L{.58\linewidth}@{}}
+\toprule
+\textbf{Arm} & \textbf{Purpose} \\
+\midrule
+Word2Energy, $k\in\{0,2,4,6\}$, $n=32$ & Effect of the coupling limit on graphs chosen to fit the Z1 connection pattern. \\
+Word2Energy, complete two-group graph ($k=16$), $n=32$ & Dense reference; it cannot be placed directly on Z1. \\
+Word2Energy, shared couplings, largest placeable $k$, $n=32$ & Value of word-specific couplings. \\
+Independent spins with 64, 96, 128 and 288 spins & Same number of parameters as $k=2,4,6,16$, without couplings. \\
+SGNS, small and 300-dimensional & Conventional reference at comparable and customary size. \\
+Binary embeddings, 128 and 256 bits & The same-corpus SGNS vectors, binarised \citep{tissier2019}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+With $n=32$ and two groups, $Z_w$ is computed exactly by summing over the $2^{16}$ states of one group. A graph of 32 spins cannot use the limit of 16 fully within the Z1 pattern; couplings not used inside a word remain available for couplings between words in the later context extension. If a 6-coupling graph cannot be placed, the largest placeable level replaces it. Stored bits per word will be reported for every arm, since a 32-spin word with real-valued parameters is not a 32-bit code.
+
+\textbf{Compute.} The main cost is exact training: each word pair needs about $2\times10^{5}$ state terms for its three sums. For example, $10^7$ training pairs would need about $2\times10^{12}$ state terms per arm and seed. Five arms need these sums ($k=2,4,6,16$ and shared couplings), plus the repeat with a second graph; independent-spin arms have a closed form. A pilot in WP2 will measure the time per pair and fix the vocabulary, number of pairs and seeds within the available budget \confirm.
+
+\subsection{Procedure}
+\begin{enumerate}
+\item Select each sparse graph as a subgraph of the published Z1 connection pattern \citep{amico2026}, and check its degree and two groups; record any extra units needed. The graphs are nested, so that each level keeps the couplings of the level below and adds new ones. One level is repeated with a second graph to show how much results depend on the particular layout.
+\item Train each arm from the same corpus pairs and negative samples. Word2Energy parameters are fitted on the host with exact gradients of a skip-gram-style objective based on $\log\mathrm{BC}$. Any score scaling and offset, including whether they are fixed or learned, will be specified before the main experiment and selected using development data only. Each word has one parameter set, whereas SGNS uses separate word and context vectors.
+\item Choose settings on development resources, then evaluate once on the final test split.
+\item Encode selected words in THRML, draw samples at several budgets, and compare the estimates with exact values.
+\item Analyse results against the questions and record failures and deviations from the protocol.
+\end{enumerate}
+The simulator study will first be validated on graphs small enough to enumerate fully.
+
+\subsection{Measures and Analysis}
+\begin{itemize}
+\item \textbf{Primary (RQ2):} Spearman correlation on the SimVerb-3500 test split. \textbf{Secondary, reported as development results:} SimLex-999 and mean reciprocal rank at 10 for retrieval.
+\item \textbf{Decision rule:} two contrasts are fixed in advance for the largest placeable $k$. (a) \emph{Per p-bit:} against $k=0$ with the same 32 spins. (b) \emph{Per parameter:} against independent spins with the same number of parameters, which use more p-bits. For each contrast, a benefit is claimed only if the paired bootstrap interval, adjusted for two comparisons, excludes zero and its direction agrees across seeds; otherwise it is reported as no demonstrated benefit. A gain in (a) but not in (b) would mean that couplings save p-bits but not parameters.
+\item \textbf{Sampling (RQ3):} error in $\mathrm{BC}$, error in spin means and pair correlations, effective sample size, and agreement between sampled and exact top-10 rankings over a fixed candidate list.
+\item \textbf{Hardware-oriented (RQ1):} spins, edges, maximum degree, placement overhead, parameters written per word and data returned to the host.
+\item \textbf{Variation:} at least three fixed seeds \confirm, reported individually; bootstrap intervals over evaluation items, kept separate from seed variation.
+\end{itemize}
+
+\subsection{Alignment Matrix}
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Alignment matrix.}
+\begin{tabular}{@{}L{.13\linewidth}L{.05\linewidth}L{.13\linewidth}L{.15\linewidth}L{.15\linewidth}L{.15\linewidth}L{.11\linewidth}@{}}
+\toprule
+\textbf{Gap} & \textbf{RQ, RO} & \textbf{Objective (short)} & \textbf{Data} & \textbf{Method} & \textbf{Measure and analysis} & \textbf{Output} \\
+\midrule
+Placeable graphs and comparison cost unknown & 1 & Define model; check placement & Model graphs; Z1 connection pattern & Derivation and placement analysis & Degree, overhead, host traffic & Placement and host-cost table \\
+Semantic cost of sparsity unknown & 2 & Vary $k$; compare baselines & WikiText-103; SimVerb-3500; SimLex-999; WordNet & Controlled comparison across arms & Spearman, MRR@10, seeds, intervals & Quality against $k$ curve \\
+Sampling effort for comparison unknown & 3 & Simulate and compare & Trained word parameters & THRML against exact values & Error and rank agreement against samples & Sample budget \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Timeline and Outputs}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{proposal/figures/timeline.pdf}
+\caption{Provisional 18-month plan \confirm. M1: protocol fixed. M2: coupling-limit results. M3: sampling study complete. M4: thesis submitted.}
+\label{fig:timeline}
+\end{figure}
+Outputs are the search log and protocol (WP1), the placement and host-cost table (WP2), the comparison tables and curve (WP3), the sample-budget analysis (WP4) and the thesis (WP5).
+
+\subsection{Risks and Alternatives}
+\begin{table}[H]
+\centering
+\caption{Risks and alternatives.}
+\begin{tabular}{@{}L{.30\linewidth}L{.25\linewidth}L{.41\linewidth}@{}}
+\toprule
+\textbf{Risk} & \textbf{Effect} & \textbf{Response} \\
+\midrule
+Couplings give no gain over $k=0$ & Negative answer to RQ2 & Report it with the parameter-matched control. \\
+Small models may be too limited to separate the experimental arms & Comparison is uninformative & Check the evaluation with a reference vector model; increase $n$ with tractable graph structure. \\
+Exact training is too slow & Fewer arms or words & Reduce vocabulary or $n$ and state the limit. \\
+Overlap estimate has high variance & Unreliable rankings & Report sample counts; compare against exact values; add intermediate distributions. \\
+Degree is met but placement fails & Weaker hardware relevance & Report overhead; restrict to placeable graphs. \\
+No chip access & No physical claim & No research question depends on a chip. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Research Quality, Ethics and Data Management}
+Code, settings, data versions, seeds and outputs will be recorded for every run. Earlier exploratory implementations and evaluations informed the study design. Their results are not presented as findings of the proposed study. Development resources are distinguished from the final test split, whose project-use status will be checked before evaluation. The study involves no human participants. Corpora, lexical resources and software will be used within their licences, and any release will be checked for them. Institutional requirements for research data will be followed \confirm.
+
+\subsection{Summary}
+The study fixes one question that a sparse probabilistic chip forces on language models, the cost of limiting how many units each unit can reach, and tests it first at the word representation through a formulation, a controlled comparison and a sampling study.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem[Aadit et~al.(2022)]{aadit2022} Aadit, N. A., Grimaldi, A., Carpentieri, M., Theogarajan, L., Martinis, J. M., Finocchio, G. and Camsari, K. Y. (2022). Massively parallel probabilistic computing with sparse Ising machines. \emph{Nature Electronics}, 5, 460--468. \url{https://doi.org/10.1038/s41928-022-00774-2}
+\bibitem[Amico et~al.(2026)]{amico2026} Amico, M., Jelin\v{c}i\v{c}, A., Nancarrow, C. O., Tyrpak, L., Roberts, D., Morton, S., Sakthivadivel, D., Gopal, A. and Verdon, G. (2026). Thermalizing stochastic programs. arXiv:2608.01615. \url{https://arxiv.org/abs/2608.01615}
+\bibitem[Camsari et~al.(2017)]{camsari2017} Camsari, K. Y., Faria, R., Sutton, B. M. and Datta, S. (2017). Stochastic $p$-bits for invertible logic. \emph{Physical Review X}, 7, 031014. \url{https://doi.org/10.1103/PhysRevX.7.031014}
+\bibitem[Choi(2008)]{choi2008} Choi, V. (2008). Minor-embedding in adiabatic quantum computation: I. The parameter setting problem. \emph{Quantum Information Processing}, 7, 193--209. \url{https://doi.org/10.1007/s11128-008-0082-9}
+\bibitem[Dahl et~al.(2012)]{dahl2012} Dahl, G. E., Adams, R. P. and Larochelle, H. (2012). Training restricted Boltzmann machines on word observations. \emph{Proceedings of ICML}. arXiv:1202.5695. \url{https://arxiv.org/abs/1202.5695}
+\bibitem[Devlin et~al.(2019)]{devlin2019} Devlin, J., Chang, M.-W., Lee, K. and Toutanova, K. (2019). BERT: pre-training of deep bidirectional transformers for language understanding. \emph{Proceedings of NAACL-HLT}. \url{https://aclanthology.org/N19-1423/}
+\bibitem[Extropic(2025)]{thrml} Extropic (2025). THRML: a JAX library for block Gibbs sampling. Software repository. \url{https://github.com/extropic-ai/thrml}
+\bibitem[Gerz et~al.(2016)]{gerz2016} Gerz, D., Vuli\'c, I., Hill, F., Reichart, R. and Korhonen, A. (2016). SimVerb-3500: a large-scale evaluation set of verb similarity. \emph{Proceedings of EMNLP}, 2173--2182. \url{https://aclanthology.org/D16-1235/}
+\bibitem[Hill et~al.(2015)]{hill2015} Hill, F., Reichart, R. and Korhonen, A. (2015). SimLex-999: evaluating semantic models with (genuine) similarity estimation. \emph{Computational Linguistics}, 41(4), 665--695. \url{https://aclanthology.org/J15-4004/}
+\bibitem[Hinton and Salakhutdinov(2009)]{hinton2009} Hinton, G. E. and Salakhutdinov, R. R. (2009). Replicated softmax: an undirected topic model. \emph{Advances in Neural Information Processing Systems}, 22, 1607--1614.
+\bibitem[Levy and Goldberg(2014)]{levy2014} Levy, O. and Goldberg, Y. (2014). Neural word embedding as implicit matrix factorization. \emph{Advances in Neural Information Processing Systems}, 27.
+\bibitem[Merity et~al.(2017)]{merity2017} Merity, S., Xiong, C., Bradbury, J. and Socher, R. (2017). Pointer sentinel mixture models. \emph{International Conference on Learning Representations}. \url{https://arxiv.org/abs/1609.07843}
+\bibitem[Mikolov et~al.(2013)]{mikolov2013} Mikolov, T., Sutskever, I., Chen, K., Corrado, G. and Dean, J. (2013). Distributed representations of words and phrases and their compositionality. \emph{Advances in Neural Information Processing Systems}, 26. \url{https://arxiv.org/abs/1310.4546}
+\bibitem[Miller(1995)]{miller1995} Miller, G. A. (1995). WordNet: a lexical database for English. \emph{Communications of the ACM}, 38(11), 39--41.
+\bibitem[Neelakantan et~al.(2014)]{neelakantan2014} Neelakantan, A., Shankar, J., Passos, A. and McCallum, A. (2014). Efficient non-parametric estimation of multiple embeddings per word in vector space. \emph{Proceedings of EMNLP}. \url{https://aclanthology.org/D14-1113/}
+\bibitem[Niazi et~al.(2024)]{niazi2024} Niazi, S., Aadit, N. A., Mohseni, M., Chowdhury, S., Qin, Y. and Camsari, K. Y. (2024). Training deep Boltzmann networks with sparse Ising machines. \emph{Nature Electronics}, 7, 610--619. \url{https://doi.org/10.1038/s41928-024-01182-4}
+\bibitem[Pennington et~al.(2014)]{pennington2014} Pennington, J., Socher, R. and Manning, C. D. (2014). GloVe: global vectors for word representation. \emph{Proceedings of EMNLP}. \url{https://aclanthology.org/D14-1162/}
+\bibitem[Song and Kingma(2021)]{song2021} Song, Y. and Kingma, D. P. (2021). How to train your energy-based models. arXiv:2101.03288. \url{https://arxiv.org/abs/2101.03288}
+\bibitem[Tissier et~al.(2019)]{tissier2019} Tissier, J., Gravier, C. and Habrard, A. (2019). Near-lossless binarization of word embeddings. \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 33. \url{https://arxiv.org/abs/1803.09065}
+\bibitem[Verdon et~al.(2026)]{verdon2026} Verdon, G., Neagoe, A., Lockwood, O. and Morton, S. (2026). Z1T: sparse transformer-like models for probabilistic hardware. Extropic research article, 4 September. \url{https://extropic.ai/writing/z1t/}
+\bibitem[Vilnis and McCallum(2015)]{vilnis2015} Vilnis, L. and McCallum, A. (2015). Word representations via Gaussian embedding. \emph{International Conference on Learning Representations}. \url{https://arxiv.org/abs/1412.6623}
+\bibitem[Yang et~al.(2026)]{yang2026} Yang, S., Grimaldi, A., Bao, Y., Raimondo, E., Si, J., Finocchio, G. and Yang, H. (2026). 250 magnetic tunnel junctions-based probabilistic Ising machine. \emph{Nature Communications}, 17, 5368. \url{https://doi.org/10.1038/s41467-026-72020-8}
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Scoping Search Record}\label{app:search}
+The search so far is a scoping search, not a systematic review: it started from an existing bibliography and added targeted web searches for primary sources on 22--23 December 2026, without a date limit or citation tracing.
+
+\begin{longtable}{@{}L{.48\linewidth}L{.48\linewidth}@{}}
+\toprule
+\textbf{Concepts searched} & \textbf{Sources retained} \\
+\midrule
+Distributional word representations; negative sampling; co-occurrence & \citet{mikolov2013,levy2014,pennington2014} \\
+Binary, Gaussian, multi-sense and contextual representations & \citet{tissier2019,vilnis2015,neelakantan2014,devlin2019} \\
+Boltzmann machines on words; energy-based training & \citet{dahl2012,hinton2009,song2021} \\
+p-bits; sparse Ising machines; graph embedding; Z1 & \citet{camsari2017,aadit2022,niazi2024,choi2008,yang2026,amico2026,verdon2026} \\
+Semantic evaluation resources & \citet{gerz2016,hill2015,miller1995} \\
+\bottomrule
+\end{longtable}
+Work package 1 will repeat the search in named databases (Google Scholar, ACL Anthology, arXiv, IEEE Xplore), record each query, date and number of results, and screen for work that would overturn the gap stated in Chapter~2.
+
+\end{document}

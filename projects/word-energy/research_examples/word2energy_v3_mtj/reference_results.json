@@ -1,0 +1,57 @@
+{
+  "seed": 29043,
+  "samples_per_setting": 10000,
+  "convention": "E(s) = -sum(h_i*s_i), beta=1, s_i in {-1,+1}, J=0",
+  "words": {
+    "music": {
+      "log_partition": 623.9574482036583,
+      "mean_p_plus": 0.4987627088721557,
+      "mc_marginal_rmse": 0.005033209384254227,
+      "mc_max_absolute_error": 0.015790937841873187
+    },
+    "musical": {
+      "log_partition": 623.9574481668276,
+      "mean_p_plus": 0.49876257884990466,
+      "mc_marginal_rmse": 0.0047801146539954735,
+      "mc_max_absolute_error": 0.016620350198796874
+    }
+  },
+  "pair": {
+    "left": "music",
+    "right": "musical",
+    "exact_log_overlap": -0.005202795255627279,
+    "bhattacharyya_coefficient": 0.9948107158416287,
+    "sum_block_log_overlaps": -0.005202795255655701,
+    "absolute_block_sum_error": 2.842170943040401e-14
+  },
+  "blocks": [
+    {
+      "index": 0,
+      "n_spins": 225,
+      "start_inclusive": 0,
+      "stop_exclusive": 225,
+      "exact_log_overlap": -0.0014849690690255102
+    },
+    {
+      "index": 1,
+      "n_spins": 225,
+      "start_inclusive": 225,
+      "stop_exclusive": 450,
+      "exact_log_overlap": -0.001464247647220418
+    },
+    {
+      "index": 2,
+      "n_spins": 225,
+      "start_inclusive": 450,
+      "stop_exclusive": 675,
+      "exact_log_overlap": -0.0018112338117077798
+    },
+    {
+      "index": 3,
+      "n_spins": 225,
+      "start_inclusive": 675,
+      "stop_exclusive": 900,
+      "exact_log_overlap": -0.0004423447277019932
+    }
+  ]
+}

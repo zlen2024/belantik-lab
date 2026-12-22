@@ -1,0 +1,14 @@
+{
+  "bert": {
+    "val_gold_pair_covered": 978,
+    "val_gold_endpoint_covered": 978,
+    "val_gold_pairs": 979,
+    "val_anchors_with_covered_gold": 511
+  },
+  "roberta": {
+    "val_gold_pair_covered": 978,
+    "val_gold_endpoint_covered": 978,
+    "val_gold_pairs": 979,
+    "val_anchors_with_covered_gold": 511
+  }
+}

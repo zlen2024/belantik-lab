@@ -1,0 +1,16 @@
+{
+  "synthetic_only": true,
+  "mapping": "linear zero pad: h=0.5*u",
+  "dim": [
+    128,
+    900
+  ],
+  "max_abs_field": 0.07718023657798767,
+  "exact_cosine_top10_overlap": 1.0,
+  "graph_degree": 0,
+  "span": [
+    146,
+    146
+  ],
+  "curvature_bound": true
+}

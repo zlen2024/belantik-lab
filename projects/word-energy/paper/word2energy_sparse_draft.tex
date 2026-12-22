@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\title{Word2Energy: Preliminary Word Representations under Sparse-Coupling Constraints}
+\author{Daniel Nel\\Independent Researcher}
+\date{Working draft, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sparse physical coupling graphs motivate word representations whose probabilistic states can map onto constrained hardware. We describe Word2Energy, a representation using independent Ising spins and an exact log-Bhattacharyya similarity. The current checkpoint contains 900 fields per word for 149,459 words, initialized from contextual-model-derived static embeddings and trained with lexical-substitution rankings. On a repeatedly consulted 60-query development panel, it attains MRR@10 0.28553; a compiled static control attains 0.26993 and a locally trained Word2Vec 300 reference attains 0.18157. Models differ in pretraining and supervision, and the paired confidence interval for the difference from the static control includes zero. On 512 lexical-validation queries, the selected checkpoint improves from 0.19744 to 0.24722, with selection and reporting on the same validation set. A post hoc THRML pair agrees with the exact score within estimated sampling uncertainty. An ideal placement has degree zero among occupied vertices, while physical isolation, programming, sample-based vocabulary retrieval and end-to-end hardware cost remain untested. These exploratory findings motivate controlled semantic and backend studies.
+\end{abstract}
+\section{Introduction}
+Distributed word representations support semantic retrieval and prediction \citep{mikolov2013distributed}. Probabilistic machines offer another computational substrate: stochastic binary units interact according to an energy function, constrained by their physical graph. Extropic describes Z1 as a fixed sparse graph with up to 16 neighbors per p-bit \citep{extropic_z1t}. Mapping a representation requires bounding degree and specifying placement, programming, observation and orchestration. High vector dimension alone does not imply a dense physical coupling graph.
+
+We ask whether a semantic word representation can be expressed as an analyzable sparse Ising system, and which components of retrieval remain outside the demonstrated mapping. The current independent-spin model is an initial reference. Its training incorporates contextual-model-derived vectors and generated lexical rankings, so it does not isolate an advantage of Ising representations. The earlier IB2 selector is a distinct preliminary research program.
+\section{Related work}
+Skip-gram with negative sampling learns vectors from word-context co-occurrences \citep{mikolov2013distributed}. Gupta and Jaggi use contextual embeddings to learn static representations \citep{gupta2021static}. Wada et al. use language models and context augmentation for lexical simplification \citep{wada2023context}. These works motivate teacher and static-vector comparisons. Energy-based models require explicit objectives and sampling choices \citep{song2021train}. THRML provides simulation tooling \citep{thrml2025}; a separate experimental 250-MTJ system integrates stochastic devices with an FPGA \citep{yang2026mtj}. Hardware capabilities vary by platform.
+\section{Model and exact readout}
+For word $w$ let $s_i\in\{-1,+1\}$ and define, at inverse temperature $\beta=1$,
+\begin{equation}
+E_w(s)=-\sum_{i=1}^{n}h_{w,i}s_i,\qquad p_w(s)=\frac{\exp[-E_w(s)]}{Z(h_w)}.
+\end{equation}
+The current model has zero pairwise couplings and $Z(h)=\prod_i 2\cosh h_i$. The pair score is
+\begin{equation}
+S(a,b)=\log Z\!\left(\frac{h_a+h_b}{2}\right)-\frac{\log Z(h_a)+\log Z(h_b)}{2}.
+\label{eq:score}
+\end{equation}
+This equals $\log\sum_s\sqrt{p_a(s)p_b(s)}$. The score is symmetric and non-positive, with zero for identical distributions. Independent blocks can be evaluated separately and their log scores summed. The full-vocabulary reference uses classical analytic scoring. The score is not a calibrated synonym probability.
+
+The v3 checkpoint stores 149,459 word IDs and 900 float32 fields per word. Starting from normalized 768-dimensional RoBERTa2Static hybrid vectors, we train a shared rank-128 residual map, normalize and scale its output, and append 132 zero coordinates. The learned map is compiled into per-word fields, so inference requires neither teacher nor map \citep{projectv3}.
+\section{Training and evaluation}
+The Qwen2.5-7B-Instruct-AWQ teacher receives target-only and masked-context prompts. Generated lists are combined with a RoBERTa12 static tail through reciprocal-rank fusion. From the existing FIT split, 4,096 distinct anchors were selected with a fixed seed. FIT masks and family exclusions were checked against the 512-query lexical-validation set. Teacher rankings supply ten positive positions per anchor, with static-list and random FIT negatives and family-based vetoes. A rank-discounted softmax cross-entropy objective trains exact affinity with Adam. One seed is reported; an epoch is selected using lexical validation at epochs 0, 1, 3, 6 and 12.
+
+The historical WordNet-derived panel contains 60 targets and has been consulted repeatedly. Direct gold labels were not supplied as teacher training labels, but exposure through external pretraining and resource overlap cannot be ruled out. We report MRR@10 and hit count. Candidate coverage differs, including 52.7\% candidate out-of-vocabulary for the Google News control. The paired family-cluster bootstrap uses 47 clusters and 20,000 draws for the historical comparison, and 461 clusters for validation. Validation also selects the checkpoint, so its interval is descriptive.
+\section{Preliminary results}
+\begin{table}[ht]
+\centering
+\caption{Historical 60-query development panel. Sources and supervision differ.}
+\begin{tabular}{lrr}
+\toprule
+Model & MRR@10 & Hits/60\\
+\midrule
+Local Word2Vec 300 & 0.18157 & 20\\
+Word2Energy v2 (Wikilex) & 0.20079 & 22\\
+Google News Word2Vec & 0.23564 & 29\\
+RoBERTa12 static hybrid & 0.26993 & 33\\
+Word2Energy v3 & 0.28553 & 33\\
+Qwen 7B plus static-tail RRF teacher & 0.42391 & 40\\
+\bottomrule
+\end{tabular}
+\end{table}
+The historical difference between v3 and the compiled static control is +0.01560, with paired 95\% bootstrap interval $[-0.04554,0.09731]$ \citep{projectv3}. The hit counts are equal. On lexical validation, the static control yields 0.19744 and the epoch-6 checkpoint 0.24722. The selected difference is +0.04978 with descriptive interval $[0.02525,0.07449]$. These findings motivate further investigation of teacher transfer, without establishing a reliable general improvement on unseen data.
+
+An earlier six-spin model and matched six-dimensional SGNS both obtained MRR@10 0.000 under a separate corpus-scale configuration \citep{projectcorpus}. That result does not identify spin count as the cause. Word2Energy v2 also uses additional lexical supervision, so its increase cannot be attributed to dimensionality alone.
+\section{Mapping and simulator check}
+The 900 occupied sites have a stride-five ideal lattice placement with span $146\times146$ and no edges among occupied vertices under the studied ideal offset rule. This is a combinatorial degree-zero property. Isolation from unused sites, boundary constraints, programmable biases, precision, data transfer and device access remain backend-specific questions. Lean checks the encoded stride property, not the physical machine or complete inference \citep{projectv3}.
+
+A post hoc bank--money pair on local THRML produced sampled score $-0.004908$ versus exact $-0.006648$, with estimated chain standard error $0.003138$ \citep{projectv3}. The setup used eight chains, 1,024 samples per integration node, 32 warm-up steps and eight integration nodes. This one-pair estimate does not establish full-vocabulary sampled retrieval, calibrated uncertainty across all words, or physical hardware performance. An earlier IB2 selector underwent separate gadget and hybrid-sampler studies, including a G4-0 fidelity pass \citep{projectg4}; those results are not a contextual experiment for the present checkpoint.
+\section{Limitations and proposed work}
+Limitations include reused development data, one selected v3 seed, unknown external pretraining overlap, heterogeneous baselines, and incomplete hardware-path evidence. The independent-spin score is symmetric and cannot represent all directional preferences. The ideal lattice property does not resolve embedding-table storage or retrieval orchestration. We have not measured physical latency, energy or an Ising-specific advantage under matched supervision.
+
+A follow-up should freeze independent lexical evaluation and compare SGNS, quadratic/static-teacher controls and Word2Energy with explicitly matched data and teacher conditions. A separate simulator protocol should evaluate sampling error and full retrieval costs on representative cases. A contextual IB2-inspired extension requires its own topology, task and matched controls. These studies are planned rather than completed.
+\section*{Reproducibility and disclosures}
+Model release: \url{https://huggingface.co/nel020513/word2energy-v3}. Source checkpoint SHA-256: \texttt{e5c727a12ccd97037ecdff7c8e80d87\allowbreak b361878564f251f6845d2332d3045a9fc}. Training MLflow run \texttt{bd3d16a16d524fd1\allowbreak addf39d5181202c5}; THRML run \texttt{a6c9d00855234711\allowbreak b76fb2140fe824c8}. This working draft has not undergone external peer review. Author affiliation, correspondence, funding, conflicts and institutional requirements require confirmation. No protected final test was opened for this paper.
+\bibliographystyle{plainnat}
+\bibliography{references,word2energy_sparse_extra}
+\end{document}
+
+
