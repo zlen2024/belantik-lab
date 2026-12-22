@@ -1,0 +1,33 @@
+{
+  "model_family": "Word2Energy unary Ising",
+  "version": "v4",
+  "n_words": 149459,
+  "n_spins": 900,
+  "beta": 1.0,
+  "encoding": "{-1,+1}",
+  "energy": "E=-sum(h_i*s_i)",
+  "readout": "exact log Bhattacharyya affinity; higher is closer",
+  "default_checkpoint": "model.safetensors",
+  "checkpoints": {
+    "model.safetensors": {
+      "sha256": "a05198c2490b3272e75dc06e1c64e66f59475909ac30e68b26880f11bd299d34",
+      "source_npz_sha256": "92933398d1cc3ed60c96b450db7e0edf4aa4e8a6942e65606db603bb5740e92d",
+      "historical_mrr10": 0.2462037037037037,
+      "historical_hits_at10": 32,
+      "historical_anchors": 60,
+      "description": "v3 + v2 Wide + Google News word2vec, 300 spins each; chosen on MTurk-287",
+      "max_abs_field": 0.2711322009563446
+    },
+    "model-base.safetensors": {
+      "sha256": "b7157f91e4842a9252e3faeeb862eaebd05971dd057d3e872984cec146185c95",
+      "source_npz_sha256": "29303ed8225435b9887aa19aa88521e41d4c623008245da42256f2858d19fc0e",
+      "historical_mrr10": 0.25675264550264554,
+      "historical_hits_at10": 31,
+      "historical_anchors": 60,
+      "description": "v3 (450 spins) + 0.5 x v2 Wide (450 spins), projected and rotated; chosen on development sets",
+      "max_abs_field": 0.12339021265506744
+    }
+  },
+  "vocab_sha256": "93fe8dc22aaa9c38f9a206917c47d08132f2d015e0cf98c6443a8464ad31acec",
+  "graph_sha256": "9702a23467e2916049be8853cd0ce7a7131e2560c1e69b17ace1cad972db9251"
+}
