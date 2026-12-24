@@ -1,0 +1,1083 @@
+1
+00:00:00,900 --> 00:00:03,000
+Cuba fikir perkataan music.
+
+2
+00:00:03,040 --> 00:00:07,380
+Dalam kepala kita, ia dekat dengan jazz,
+
+3
+00:00:07,420 --> 00:00:12,740
+songs dan musicians, tetapi jauh daripada banana.
+
+4
+00:00:12,780 --> 00:00:19,303
+Model bahasa biasa menyimpan setiap perkataan sebagai vector, iaitu satu senarai nombor.
+
+5
+00:00:19,343 --> 00:00:21,351
+Kami cuba sesuatu yang lain.
+
+6
+00:00:21,391 --> 00:00:28,300
+Setiap perkataan kami simpan sebagai sembilan ratus syiling yang berat sebelah.
+
+7
+00:00:28,340 --> 00:00:30,369
+Syiling ini dipanggil spin.
+
+8
+00:00:30,409 --> 00:00:35,159
+Biru lebih suka satu arah, oren lebih suka arah yang lain.
+
+9
+00:00:35,199 --> 00:00:39,640
+Corak keseluruhannya itulah yang mewakili perkataan.
+
+10
+00:00:39,680 --> 00:00:40,674
+Kenapa syiling?
+
+11
+00:00:40,714 --> 00:00:45,640
+Sebab syarikat Extropic sedang membangunkan chip bernama Z1,
+
+12
+00:00:45,680 --> 00:00:49,420
+yang bahan asasnya memang bit rawak seperti ini.
+
+13
+00:00:49,460 --> 00:00:51,801
+Ini cerita bagaimana kami sampai ke situ.
+
+14
+00:00:51,841 --> 00:01:00,240
+Ia bermula dengan model bernama IB2, kemudian Word2Energy v1, v2, v3 dan v4.
+
+15
+00:01:00,280 --> 00:01:04,606
+Ada yang gagal, dan kegagalan itulah yang mengajar kami.
+
+16
+00:01:04,646 --> 00:01:06,180
+Satu perkara awal-awal.
+
+17
+00:01:06,220 --> 00:01:11,808
+Semua hasil dalam video ini dikira pada komputer biasa dan simulator.
+
+18
+00:01:11,848 --> 00:01:16,700
+Belum ada satu pun yang dijalankan pada chip Z1 sebenar.
+
+19
+00:01:18,667 --> 00:01:20,891
+Mula dengan satu spin.
+
+20
+00:01:20,931 --> 00:01:23,407
+Ia hanya ada dua keadaan:
+
+21
+00:01:23,447 --> 00:01:27,387
+tambah satu, atau tolak satu.
+
+22
+00:01:27,427 --> 00:01:31,667
+Setiap spin ada satu tombol bernama field, kita tulis h.
+
+23
+00:01:31,707 --> 00:01:36,907
+Kalau h positif, spin lebih kerap jadi tambah satu.
+
+24
+00:01:36,947 --> 00:01:39,807
+Kalau h negatif, sebaliknya.
+
+25
+00:01:39,847 --> 00:01:43,927
+Kalau h sifar, ia syiling yang adil.
+
+26
+00:01:43,967 --> 00:01:47,867
+Dua spin boleh disambung dengan coupling, kita tulis J.
+
+27
+00:01:47,907 --> 00:01:52,167
+J positif membuat dua spin suka sepakat.
+
+28
+00:01:52,207 --> 00:01:56,107
+J negatif membuat mereka suka berlawanan.
+
+29
+00:01:56,147 --> 00:02:01,347
+Semua kehendak ini dikumpul dalam satu nombor, iaitu energy.
+
+30
+00:02:01,387 --> 00:02:07,207
+Keadaan yang memenuhi kehendak field dan coupling mendapat energy yang rendah.
+
+31
+00:02:07,247 --> 00:02:08,727
+Peraturannya mudah:
+
+32
+00:02:08,767 --> 00:02:12,247
+energy rendah bermaksud lebih kerap muncul.
+
+33
+00:02:12,287 --> 00:02:18,147
+Ini taburan Boltzmann, dan model seperti ini dipanggil Ising model.
+
+34
+00:02:18,187 --> 00:02:22,807
+Jadi, melatih model bermaksud memusing tombol h dan J,
+
+35
+00:02:22,847 --> 00:02:27,467
+sampai corak yang kita mahu menjadi corak yang paling kerap muncul.
+
+36
+00:02:27,507 --> 00:02:31,547
+Energy di sini ialah nombor dalam model, bukan bil elektrik.
+
+37
+00:02:33,567 --> 00:02:38,367
+Model pertama kami bernama IB2. Soalannya:
+
+38
+00:02:38,407 --> 00:02:43,767
+bolehkah satu spin menjadi suis makna?
+
+39
+00:02:43,807 --> 00:02:45,154
+Ambil perkataan bank.
+
+40
+00:02:45,194 --> 00:02:48,947
+Dekat dengan river, ia tebing sungai.
+
+41
+00:02:48,987 --> 00:02:52,667
+Dekat dengan money, ia tempat simpan duit.
+
+42
+00:02:52,707 --> 00:02:56,667
+Tulisannya sama, maknanya dua.
+
+43
+00:02:56,707 --> 00:03:01,367
+Dalam IB2, kita letak satu spin di tengah, bernama selector.
+
+44
+00:03:01,407 --> 00:03:06,387
+Tambah satu untuk satu makna, tolak satu untuk makna yang lain.
+
+45
+00:03:06,427 --> 00:03:12,007
+Setiap perkataan di sekelilingnya kita panggil cue,
+
+46
+00:03:12,047 --> 00:03:16,227
+dan setiap cue diwakili oleh enam spin.
+
+47
+00:03:16,267 --> 00:03:23,907
+Enam spin memberi dua kuasa enam, iaitu 64 corak yang mungkin.
+
+48
+00:03:23,947 --> 00:03:27,867
+Selector disambung kepada semua spin cue.
+
+49
+00:03:27,907 --> 00:03:34,307
+Bila cue ialah river, corak enam spin itu menarik selector ke satu arah.
+
+50
+00:03:34,347 --> 00:03:39,387
+Bila cue ialah money, ia menarik ke arah sebaliknya.
+
+51
+00:03:39,427 --> 00:03:44,901
+Dalam persamaan, tarikan pada cue ialah a tambah h darab kappa.
+
+52
+00:03:44,941 --> 00:03:47,623
+a ialah sifat biasa perkataan itu.
+
+53
+00:03:47,663 --> 00:03:52,192
+Kappa ialah bahagian yang bertukar bila makna bertukar.
+
+54
+00:03:52,232 --> 00:03:58,219
+Dan tiada siapa beritahu model mana satu makna sungai, mana satu makna duit.
+
+55
+00:03:58,259 --> 00:04:01,727
+Ia perlu menemui pemisahan itu sendiri.
+
+56
+00:04:03,900 --> 00:04:08,140
+Cara latihnya macam permainan teka perkataan.
+
+57
+00:04:08,180 --> 00:04:14,300
+Sorok satu cue, tunjuk cue yang lain, dan minta model teka yang disorok.
+
+58
+00:04:14,340 --> 00:04:19,120
+Kalau salah, tombol h dan J dibetulkan sedikit.
+
+59
+00:04:19,160 --> 00:04:24,120
+Untuk memeriksa, kami guna data buatan yang jawapannya kami sudah tahu.
+
+60
+00:04:24,160 --> 00:04:26,155
+Skornya bernama AUC.
+
+61
+00:04:26,195 --> 00:04:34,240
+0.5 bermaksud meneka rambang, dan 1 bermaksud pemisahan sempurna.
+
+62
+00:04:34,280 --> 00:04:35,280
+Cubaan pertama gagal.
+
+63
+00:04:35,320 --> 00:04:42,640
+Tiga ulangan mendapat sekitar 0.62 hingga 0.66,
+
+64
+00:04:42,680 --> 00:04:49,500
+sedangkan had lulus yang kami tetapkan lebih awal ialah 0.747.
+
+65
+00:04:49,540 --> 00:04:52,608
+Formulanya betul. Masalahnya latihan.
+
+66
+00:04:52,648 --> 00:04:57,730
+Siasatan kami menunjukkan kod enam spin setiap cue tersangkut pada
+
+67
+00:04:57,770 --> 00:05:03,040
+penyelesaian yang buruk, dan satu makna mengambil terlalu banyak ruang.
+
+68
+00:05:03,080 --> 00:05:08,720
+Jadi kami pinjam seorang guru, iaitu model klasik yang lebih mudah dilatih.
+
+69
+00:05:08,760 --> 00:05:13,667
+Guru memberi titik mula untuk kod cue, kemudian IB2 dilatih semula.
+
+70
+00:05:13,707 --> 00:05:20,640
+Skornya naik ke sekitar 0.84, dan ketiga-tiga ulangan lulus.
+
+71
+00:05:20,680 --> 00:05:22,743
+Kemudian kami jumpa cara tanpa guru:
+
+72
+00:05:22,783 --> 00:05:27,263
+kunci kecenderungan awal selector pada separuh pertama latihan.
+
+73
+00:05:27,303 --> 00:05:34,360
+Pada data buatan yang sukar, skor naik daripada 0.57 kepada 0.84.
+
+74
+00:05:36,467 --> 00:05:37,607
+Sekarang, chip.
+
+75
+00:05:37,647 --> 00:05:41,760
+Bayangkan Z1 sebagai papan dam yang besar.
+
+76
+00:05:41,800 --> 00:05:47,727
+Setiap petak ialah satu spin fizikal, dipanggil p-bit.
+
+77
+00:05:47,767 --> 00:05:49,247
+Peraturan pertama:
+
+78
+00:05:49,287 --> 00:05:52,547
+spin hanya boleh bercakap dengan jiran tertentu.
+
+79
+00:05:52,587 --> 00:05:56,127
+Satu langkah ke sisi, atau lompatan dua-satu,
+
+80
+00:05:56,167 --> 00:05:59,350
+dua-tiga dan empat-satu, dipusing ke empat arah.
+
+81
+00:05:59,390 --> 00:06:01,127
+Jumlahnya enam belas jiran.
+
+82
+00:06:01,167 --> 00:06:02,987
+Peraturan kedua:
+
+83
+00:06:03,027 --> 00:06:06,727
+setiap sambungan pergi dari petak gelap ke petak cerah.
+
+84
+00:06:06,767 --> 00:06:11,687
+Dua petak yang sama warna tidak pernah bersambung.
+
+85
+00:06:11,727 --> 00:06:12,298
+Ini berguna.
+
+86
+00:06:12,338 --> 00:06:17,487
+Semua petak gelap boleh dikemas kini serentak, kemudian semua petak cerah, dan ulang.
+
+87
+00:06:17,527 --> 00:06:22,307
+Cara bergilir ini dipanggil block Gibbs sampling.
+
+88
+00:06:22,347 --> 00:06:25,107
+Tetapi peraturan kedua ada akibat besar:
+
+89
+00:06:25,147 --> 00:06:26,491
+segi tiga mustahil.
+
+90
+00:06:26,531 --> 00:06:29,907
+Kalau A gelap, maka B cerah, dan C gelap semula.
+
+91
+00:06:29,947 --> 00:06:34,083
+A dan C sama warna, jadi mereka tidak boleh bersambung.
+
+92
+00:06:34,123 --> 00:06:36,266
+Kami belum ada chip sebenar.
+
+93
+00:06:36,306 --> 00:06:40,507
+Jadi kami guna THRML, simulator daripada Extropic yang
+
+94
+00:06:40,547 --> 00:06:43,855
+menjalankan block Gibbs sampling pada CPU atau GPU.
+
+95
+00:06:43,895 --> 00:06:48,487
+Peraturan grid pula kami semak dengan kod dan bukti matematik.
+
+96
+00:06:50,400 --> 00:06:53,560
+Cuba letak IB2 pada papan ini.
+
+97
+00:06:53,600 --> 00:06:59,220
+Selector dan enam spin satu cue saling bersambung, semua dengan semua.
+
+98
+00:06:59,260 --> 00:07:02,840
+Tujuh spin, 21 sambungan.
+
+99
+00:07:02,880 --> 00:07:04,584
+Rajah ini penuh dengan segi tiga.
+
+100
+00:07:04,624 --> 00:07:10,140
+Ia melanggar peraturan warna, jadi ia tidak boleh dipasang terus.
+
+101
+00:07:10,180 --> 00:07:12,248
+Penyelesaiannya satu helah.
+
+102
+00:07:12,288 --> 00:07:17,140
+Ambil satu sambungan antara dua spin, x dan y.
+
+103
+00:07:17,180 --> 00:07:22,100
+Buang wayar itu, dan letak satu spin pembantu, t, di tengah.
+
+104
+00:07:22,140 --> 00:07:23,391
+Biarkan t bergerak bebas.
+
+105
+00:07:23,431 --> 00:07:26,799
+Bila kita jumlahkan kedua-dua keadaannya,
+
+106
+00:07:26,839 --> 00:07:30,348
+kesan pada x dan y sama tepat dengan wayar asal,
+
+107
+00:07:30,388 --> 00:07:34,420
+asalkan kekuatan a dipilih dengan betul.
+
+108
+00:07:34,460 --> 00:07:37,660
+Ulang untuk semua 15 sambungan antara daun.
+
+109
+00:07:37,700 --> 00:07:42,000
+Tujuh spin menjadi 22, tetapi tiada lagi segi tiga.
+
+110
+00:07:42,040 --> 00:07:45,100
+Sekarang dua warna sudah cukup.
+
+111
+00:07:45,140 --> 00:07:49,200
+Dan inilah susunan yang kami jumpa pada grid Z1 yang ideal:
+
+112
+00:07:49,240 --> 00:07:53,180
+selector di tengah, enam daun, dan 15 pembantu.
+
+113
+00:07:53,220 --> 00:07:56,800
+Setiap garisan ialah sambungan yang dibenarkan.
+
+114
+00:07:56,840 --> 00:07:59,160
+Cara ini cukup untuk dua cue.
+
+115
+00:07:59,200 --> 00:08:04,860
+Dengan tiga cue, selector memerlukan 18 jiran, sedangkan grid hanya memberi 16.
+
+116
+00:08:06,967 --> 00:08:11,895
+Susunan sudah ada, tetapi sampling ada masalah lain.
+
+117
+00:08:11,935 --> 00:08:17,987
+Bayangkan bola di dalam dua lembah, satu lembah untuk setiap makna.
+
+118
+00:08:18,027 --> 00:08:22,587
+Bila coupling kuat, dinding antara lembah menjadi tinggi.
+
+119
+00:08:22,627 --> 00:08:28,167
+Bola tersangkut dalam satu makna, dan sampling memberi jawapan yang salah.
+
+120
+00:08:28,207 --> 00:08:31,367
+Penawarnya dipanggil parallel tempering.
+
+121
+00:08:31,407 --> 00:08:34,147
+Kami jalankan lima salinan serentak.
+
+122
+00:08:34,187 --> 00:08:39,307
+Dalam salinan yang lembut, dindingnya rendah, jadi bola mudah menyeberang.
+
+123
+00:08:39,347 --> 00:08:42,587
+Kemudian salinan bertukar tempat.
+
+124
+00:08:42,627 --> 00:08:49,640
+Pada enam contoh ujian yang sukar, semua 21 perbandingan sepadan dengan kiraan tepat.
+
+125
+00:08:49,680 --> 00:08:52,547
+Rantai tunggal dengan bajet yang sama gagal.
+
+126
+00:08:52,587 --> 00:08:57,427
+Akhirnya kami latih IB2 dengan THRML di dalam gelung latihan:
+
+127
+00:08:57,467 --> 00:09:00,047
+300 langkah, tiga ulangan.
+
+128
+00:09:00,087 --> 00:09:05,227
+Tiga ukuran latihannya kekal dalam had yang dibina daripada rujukan klasik.
+
+129
+00:09:05,267 --> 00:09:07,227
+Itulah pencapaian IB2.
+
+130
+00:09:07,267 --> 00:09:12,847
+Tetapi pada teks sebenar, IB2 belum mengalahkan model klasik yang setara.
+
+131
+00:09:12,887 --> 00:09:17,647
+Ia menunjukkan laluan latihan ini boleh dibuat, bukan bahawa ia lebih pandai.
+
+132
+00:09:17,687 --> 00:09:20,547
+Dan kami mahukan sesuatu yang lebih besar:
+
+133
+00:09:20,587 --> 00:09:22,127
+seluruh kamus.
+
+134
+00:09:24,000 --> 00:09:26,850
+Di sinilah Word2Energy bermula.
+
+135
+00:09:26,890 --> 00:09:28,707
+Matlamatnya berubah:
+
+136
+00:09:28,747 --> 00:09:36,840
+satu corak spin untuk setiap perkataan, dalam kamus 150 ribu perkataan.
+
+137
+00:09:36,880 --> 00:09:40,389
+v1 mengambil idea selector daripada IB2.
+
+138
+00:09:40,429 --> 00:09:43,902
+Enam spin dikumpulkan di bawah satu selector.
+
+139
+00:09:43,942 --> 00:09:52,160
+Ulang 21 kali, tambah dua spin bebas, dan jumlahnya 128 spin yang kelihatan.
+
+140
+00:09:52,200 --> 00:09:54,115
+Perhatikan satu perubahan penting.
+
+141
+00:09:54,155 --> 00:09:57,380
+Daun tidak lagi bersambung sesama sendiri.
+
+142
+00:09:57,420 --> 00:10:02,100
+Tiada segi tiga, jadi tiada spin pembantu diperlukan.
+
+143
+00:10:02,140 --> 00:10:03,711
+Untuk melatih sepasang perkataan,
+
+144
+00:10:03,751 --> 00:10:08,399
+kita letak dua rangkaian bersebelahan dan sambungkan spin yang sepadan.
+
+145
+00:10:08,439 --> 00:10:15,940
+298 spin, 380 sambungan, dan paling banyak enam jiran bagi setiap spin.
+
+146
+00:10:15,980 --> 00:10:18,360
+Ia muat pada grid ideal.
+
+147
+00:10:18,400 --> 00:10:20,228
+Data latihannya ialah teks Wikipedia.
+
+148
+00:10:20,268 --> 00:10:25,880
+Perkataan yang muncul berdekatan ditarik supaya energy bersama mereka rendah.
+
+149
+00:10:25,920 --> 00:10:29,040
+Perkataan yang dipilih secara rawak ditolak menjauh.
+
+150
+00:10:29,080 --> 00:10:32,020
+Hampir 70 juta pasangan.
+
+151
+00:10:32,060 --> 00:10:36,900
+Latihan ini dikira secara tepat pada GPU, sebab setiap kumpulannya kecil.
+
+152
+00:10:36,940 --> 00:10:41,960
+THRML kami guna untuk menyemak arah pembetulan, dan untuk sampling selepas model siap.
+
+153
+00:10:43,833 --> 00:10:47,373
+Macam mana nak tahu dua perkataan itu dekat?
+
+154
+00:10:47,413 --> 00:10:50,749
+Setiap perkataan ialah satu taburan corak.
+
+155
+00:10:50,789 --> 00:10:55,833
+Jadi kita ukur sebanyak mana dua taburan itu bertindih.
+
+156
+00:10:55,873 --> 00:10:59,553
+Untuk setiap corak, darab dua kebarangkalian itu,
+
+157
+00:10:59,593 --> 00:11:03,433
+ambil punca kuasa dua, kemudian jumlahkan semuanya.
+
+158
+00:11:03,473 --> 00:11:05,697
+Namanya Bhattacharyya overlap.
+
+159
+00:11:05,737 --> 00:11:09,273
+Nilai satu bermaksud sama tepat.
+
+160
+00:11:09,313 --> 00:11:10,170
+Kemudian kita uji.
+
+161
+00:11:10,210 --> 00:11:13,309
+Beri satu perkataan, susun semua perkataan lain,
+
+162
+00:11:13,349 --> 00:11:16,373
+dan cari di mana sinonim pertama muncul.
+
+163
+00:11:16,413 --> 00:11:22,685
+Tempat pertama dapat satu mata, tempat kedua setengah, tempat ketiga satu pertiga.
+
+164
+00:11:22,725 --> 00:11:25,193
+Selepas tempat kesepuluh, kosong.
+
+165
+00:11:25,233 --> 00:11:28,293
+Purata mata itu dipanggil MRR@10.
+
+166
+00:11:28,333 --> 00:11:32,339
+Kami mengukurnya pada 60 perkataan ujian.
+
+167
+00:11:32,379 --> 00:11:36,424
+v1 mendapat 0.121.
+
+168
+00:11:36,464 --> 00:11:44,813
+Word2Vec, kaedah klasik yang dilatih pada korpus yang sama, mendapat 0.182.
+
+169
+00:11:44,853 --> 00:11:45,933
+Kami kalah.
+
+170
+00:11:45,973 --> 00:11:51,589
+Yang lebih menarik, versi tanpa selector pun mendapat 0.121.
+
+171
+00:11:51,629 --> 00:11:56,513
+Struktur yang kami reka dengan teliti itu belum terbukti membantu.
+
+172
+00:11:56,553 --> 00:11:58,753
+Penemuan itu mengubah arah kami.
+
+173
+00:12:00,667 --> 00:12:01,826
+Soalan baharu:
+
+174
+00:12:01,866 --> 00:12:08,987
+bagaimana kalau kita buang semua sambungan, dan guna lebih banyak spin yang bebas?
+
+175
+00:12:09,027 --> 00:12:15,007
+Idea v2 bermula dengan Word2Vec, yang belajar meneka perkataan jiran.
+
+176
+00:12:15,047 --> 00:12:19,227
+Kami latih tiga salinan, setiap satu 300 nombor.
+
+177
+00:12:19,267 --> 00:12:24,687
+Cantumkan, dan kita dapat 900 nombor untuk setiap perkataan.
+
+178
+00:12:24,727 --> 00:12:29,812
+Setiap nombor x kemudian ditukar menjadi satu field h melalui formula ini.
+
+179
+00:12:29,852 --> 00:12:35,607
+Ia dipilih supaya overlap spin meniru jarak antara vector asal.
+
+180
+00:12:35,647 --> 00:12:36,028
+Berjaya?
+
+181
+00:12:36,068 --> 00:12:41,247
+Senarai sepuluh teratasnya sama tepat dengan gabungan tiga Word2Vec,
+
+182
+00:12:41,287 --> 00:12:44,027
+pada semua 60 perkataan ujian.
+
+183
+00:12:44,067 --> 00:12:48,387
+Jadi spin bebas memang boleh membawa makna yang sama.
+
+184
+00:12:48,427 --> 00:12:50,319
+Kemudian field itu dilatih terus:
+
+185
+00:12:50,359 --> 00:12:55,030
+mula-mula dengan konteks ayat, kemudian dengan sinonim daripada Wiktionary.
+
+186
+00:12:55,070 --> 00:12:59,098
+Skor naik berperingkat sehingga 0.201.
+
+187
+00:12:59,138 --> 00:13:05,567
+Setiap langkahnya kecil, dan 60 perkataan belum cukup untuk memastikannya.
+
+188
+00:13:05,607 --> 00:13:08,447
+Pada chip, susunannya jadi paling mudah.
+
+189
+00:13:08,487 --> 00:13:11,447
+Letak satu spin pada setiap lima petak.
+
+190
+00:13:11,487 --> 00:13:17,187
+Sambungan Z1 paling jauh hanya empat petak, jadi tiada dua spin yang bersentuhan.
+
+191
+00:13:17,227 --> 00:13:20,027
+30 kali 30, tepat 900.
+
+192
+00:13:22,400 --> 00:13:25,823
+v2 belajar daripada teks dan kamus.
+
+193
+00:13:25,863 --> 00:13:30,280
+Untuk v3, kami cari guru yang lebih pandai:
+
+194
+00:13:30,320 --> 00:13:34,700
+Qwen, model bahasa dengan tujuh bilion parameter.
+
+195
+00:13:34,740 --> 00:13:35,502
+Kami tanya guru:
+
+196
+00:13:35,542 --> 00:13:40,518
+dalam ayat ini, perkataan apa yang boleh menggantikan perkataan ini?
+
+197
+00:13:40,558 --> 00:13:43,258
+Guru memberi senarai sepuluh calon.
+
+198
+00:13:43,298 --> 00:13:48,200
+Kami ulang untuk 4096 perkataan.
+
+199
+00:13:48,240 --> 00:13:53,328
+Murid pula bermula daripada vector sedia ada bernama RoBERTa2Static.
+
+200
+00:13:53,368 --> 00:13:58,080
+Ia belajar satu pembetulan yang dikongsi oleh semua perkataan,
+
+201
+00:13:58,120 --> 00:14:01,280
+supaya susunannya mengikut susunan guru.
+
+202
+00:14:01,320 --> 00:14:04,120
+Proses ini dipanggil distillation.
+
+203
+00:14:04,160 --> 00:14:08,400
+Selepas siap, guru dan pembetulan itu tidak diperlukan lagi.
+
+204
+00:14:08,440 --> 00:14:12,220
+Yang tinggal hanyalah field pada setiap spin.
+
+205
+00:14:12,260 --> 00:14:17,160
+Titik mula sebelum guru mendapat 0.270.
+
+206
+00:14:17,200 --> 00:14:20,812
+Selepas distillation, 0.286.
+
+207
+00:14:20,852 --> 00:14:25,745
+Guru sendiri mendapat 0.424, jadi masih jauh.
+
+208
+00:14:25,785 --> 00:14:37,400
+Pada 512 perkataan pengesahan yang berasingan, skor naik daripada 0.197 kepada 0.247.
+
+209
+00:14:37,440 --> 00:14:39,322
+Dan di sini bahagian yang saya suka.
+
+210
+00:14:39,362 --> 00:14:42,640
+Susunan pada chip langsung tidak berubah.
+
+211
+00:14:42,680 --> 00:14:45,860
+Grid sama, 900 spin yang sama.
+
+212
+00:14:45,900 --> 00:14:48,220
+Hanya nilai tombolnya yang lebih baik.
+
+213
+00:14:50,367 --> 00:14:53,467
+v3 pandai mencari sinonim.
+
+214
+00:14:53,507 --> 00:14:56,498
+Tanya car, jawapan pertamanya automobile.
+
+215
+00:14:56,538 --> 00:15:03,094
+Tetapi ada kedekatan jenis lain, seperti car dengan driver, atau music dengan jazz.
+
+216
+00:15:03,134 --> 00:15:05,167
+Itu bukan sinonim. Itu berkaitan.
+
+217
+00:15:05,207 --> 00:15:08,697
+Kami uji dengan sembilan benchmark yang
+
+218
+00:15:08,737 --> 00:15:13,087
+membandingkan skor model dengan penilaian manusia.
+
+219
+00:15:13,127 --> 00:15:20,407
+Purata v3 hanya 47, manakala Word2Vec kami mendapat 64.
+
+220
+00:15:20,447 --> 00:15:23,767
+Mujurlah v2 kuat di tempat v3 lemah.
+
+221
+00:15:23,807 --> 00:15:26,667
+Jadi v4 tidak dilatih dari awal.
+
+222
+00:15:26,707 --> 00:15:29,787
+Ia mencantumkan kepakaran yang sudah ada.
+
+223
+00:15:29,827 --> 00:15:35,307
+Setiap sumber dimampatkan kepada 300 nombor yang paling penting:
+
+224
+00:15:35,347 --> 00:15:38,207
+v3, v2, dan vector Google News.
+
+225
+00:15:38,247 --> 00:15:42,487
+Setiap blok kemudian diputar supaya nilainya tersebar rata,
+
+226
+00:15:42,527 --> 00:15:46,607
+jadi tiada spin melebihi had field yang kami tetapkan.
+
+227
+00:15:46,647 --> 00:15:50,247
+Tiga blok, 900 spin, dan masih grid yang sama.
+
+228
+00:15:50,287 --> 00:15:52,963
+Purata naik kepada 69.
+
+229
+00:15:53,003 --> 00:15:56,587
+Versi asal v4, tanpa Google News, mendapat 65.
+
+230
+00:15:56,627 --> 00:16:02,007
+Sejujurnya, banyak kenaikan itu datang daripada vector Google News,
+
+231
+00:16:02,047 --> 00:16:05,907
+yang bersendirian sudah mendapat 68.
+
+232
+00:16:05,947 --> 00:16:09,671
+Dan untuk sinonim semata-mata, v3 masih lebih baik:
+
+233
+00:16:09,711 --> 00:16:14,907
+0.286 berbanding 0.246.
+
+234
+00:16:16,900 --> 00:16:21,360
+Jadi, adakah ini bukti bahawa chip lebih baik?
+
+235
+00:16:21,400 --> 00:16:22,520
+Belum.
+
+236
+00:16:22,560 --> 00:16:27,600
+Mari asingkan apa yang sudah disahkan dan apa yang belum.
+
+237
+00:16:27,640 --> 00:16:30,140
+Pertama, matematik.
+
+238
+00:16:30,180 --> 00:16:34,383
+Skor dikira secara tepat dan disemak pada contoh kecil.
+
+239
+00:16:34,423 --> 00:16:41,240
+Beberapa identiti dibuktikan dengan Lean, iaitu program yang memeriksa bukti.
+
+240
+00:16:41,280 --> 00:16:42,090
+Kedua, simulator.
+
+241
+00:16:42,130 --> 00:16:49,380
+Untuk v3, kami anggar overlap bank dan money melalui sampling THRML,
+
+242
+00:16:49,420 --> 00:16:54,040
+dan hasilnya sepadan dengan kiraan tepat dalam ralat sampling.
+
+243
+00:16:54,080 --> 00:16:59,880
+Tetapi itu satu pasangan sahaja, dan v4 belum diuji begitu.
+
+244
+00:16:59,920 --> 00:17:02,200
+Ketiga, chip sebenar. Belum diuji.
+
+245
+00:17:02,240 --> 00:17:06,632
+Ketepatan field, gangguan daripada spin jiran,
+
+246
+00:17:06,672 --> 00:17:11,041
+dan kos membaca hasil, semuanya masih soalan terbuka.
+
+247
+00:17:11,081 --> 00:17:12,380
+Ada satu lagi hakikat.
+
+248
+00:17:12,420 --> 00:17:18,556
+Spin yang bebas sepenuhnya memang mudah dikira oleh komputer biasa,
+
+249
+00:17:18,596 --> 00:17:22,680
+dan cosine biasa memberi skor yang hampir sama.
+
+250
+00:17:22,720 --> 00:17:28,300
+Setakat ini, spin boleh membawa makna, tetapi belum memberi kelebihan.
+
+251
+00:17:28,340 --> 00:17:33,960
+Jangkaan kami, kelebihan chip lebih mungkin muncul bila banyak spin saling bersambung,
+
+252
+00:17:34,000 --> 00:17:37,200
+sehingga kiraan tepat menjadi terlalu mahal.
+
+253
+00:17:37,240 --> 00:17:40,860
+Dan itu membawa kita balik kepada soalan IB2.
+
+254
+00:17:42,733 --> 00:17:48,473
+Lihat semula perjalanan ini sebagai satu rangkaian yang berubah bentuk.
+
+255
+00:17:48,513 --> 00:17:50,113
+IB2:
+
+256
+00:17:50,153 --> 00:17:52,853
+satu selector dengan banyak sambungan,
+
+257
+00:17:52,893 --> 00:17:56,913
+dan ia perlukan spin pembantu untuk muat pada grid.
+
+258
+00:17:56,953 --> 00:18:02,453
+v1: 21 kumpulan kecil tanpa segi tiga.
+
+259
+00:18:02,493 --> 00:18:04,673
+v2, v3 dan v4:
+
+260
+00:18:04,713 --> 00:18:08,937
+900 spin bebas pada grid yang sama.
+
+261
+00:18:08,977 --> 00:18:12,553
+Yang berubah ialah sumber pengetahuannya.
+
+262
+00:18:12,593 --> 00:18:18,373
+Korpus dan kamus, kemudian guru Qwen, kemudian gabungan.
+
+263
+00:18:18,413 --> 00:18:19,514
+Pelajaran terbesar kami:
+
+264
+00:18:19,554 --> 00:18:23,124
+struktur yang cantik belum tentu membantu.
+
+265
+00:18:23,164 --> 00:18:24,833
+Ukur dahulu, kemudian baru percaya.
+
+266
+00:18:24,873 --> 00:18:31,333
+Langkah seterusnya, pulangkan sambungan sedikit demi sedikit,
+
+267
+00:18:31,373 --> 00:18:35,013
+dan cari di mana ia benar-benar menambah makna.
+
+268
+00:18:35,053 --> 00:18:37,593
+Selepas itu, barulah chip.
+
+269
+00:18:37,633 --> 00:18:44,153
+Model v1 hingga v4 ada di Hugging Face, bersama nombor dan had setiap satu.
+
+270
+00:18:44,193 --> 00:18:48,013
+Dan kalau anda baru bermula, ingat satu perkara:
+
+271
+00:18:48,053 --> 00:18:51,653
+makna pun boleh disimpan dalam syiling yang berat sebelah.

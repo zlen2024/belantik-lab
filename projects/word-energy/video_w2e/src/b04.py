@@ -1,0 +1,40 @@
+from kit import *
+
+
+def v1net(u=.86, r=.3, rs=.065):
+    g = VGroup(*[group6(r, rs, True, i).move_to([(i % 7 - 3) * u, (1 - i // 7) * u, 0]) for i in range(21)]); f = VGroup(dot(1, rs), dot(-1, rs)).arrange(RIGHT, buff=.3).move_to([0, -1.75 * u, 0]); return VGroup(g, f)
+
+
+class S08(Doc):
+    def construct(self):
+        self.say("Di sinilah Word2Energy bermula. Matlamatnya berubah: satu corak spin untuk setiap perkataan, dalam kamus 150 ribu perkataan.")
+        self.title("Word2Energy v1: selector kecil, berulang"); W = VGroup(*[wd(s, DIM, 26) for s in "music river happy teach car king rock ocean doctor winter money jazz".split()]).arrange_in_grid(3, 4, buff=(1.1, .8)).move_to([0, 0, 0]); self.show(*W, rt=2.5, lag=.2)
+        self.say("v1 mengambil idea selector daripada IB2. Enam spin dikumpulkan di bawah satu selector. Ulang 21 kali, tambah dua spin bebas, dan jumlahnya 128 spin yang kelihatan.")
+        self.wipe(); g = group6(1.5, .28).move_to([0, 0, 0]); self.play(FadeIn(g[1]), FadeIn(g[2]), Create(g[0]), run_time=1); self.wait(self.left(.3, 3)); n = v1net(); n.move_to([0, .3, 0]); self.play(ReplacementTransform(g, n[0][10]), run_time=.8); self.play(LaggedStart(*[FadeIn(x, scale=.4) for i, x in enumerate(n[0]) if i != 10], lag_ratio=.05), run_time=1.4); f = M(r"21\times 6+2=128", 46).move_to([0, -2.5, 0]); self.play(FadeIn(n[1]), Write(f), run_time=1)
+        self.say("Perhatikan satu perubahan penting. Daun tidak lagi bersambung sesama sendiri. Tiada segi tiga, jadi tiada spin pembantu diperlukan.")
+        self.wipe(); a = group6(1.4, .24).move_to([-3.5, .2, 0]); K = VGroup(*[ln(a[1][i], a[1][j], RED_, 2) for i in range(6) for j in range(i)]); b = group6(1.4, .24).move_to([3.5, .2, 0]); self.play(FadeIn(a), FadeIn(K), FadeIn(T("IB2", 30, PUR, True).move_to([-3.5, 2.5, 0]))); self.play(TransformFromCopy(a, b), FadeIn(T("v1", 30, BLUE_, True).move_to([3.5, 2.5, 0])), run_time=1.4); self.show(T("ada segi tiga", 26, RED_, True).move_to([-3.5, -2.2, 0]), T("tiada segi tiga", 26, GRN, True).move_to([3.5, -2.2, 0]), lag=.6, rt=1.4)
+        self.say("Untuk melatih sepasang perkataan, kita letak dua rangkaian bersebelahan dan sambungkan spin yang sepadan. 298 spin, 380 sambungan, dan paling banyak enam jiran bagi setiap spin. Ia muat pada grid ideal.")
+        self.wipe(); A, B = group6(1.15, .2, seed=1).move_to([-3.2, .5, 0]), group6(1.15, .2, seed=2).move_to([1.2, .5, 0]); self.play(FadeIn(A, B), FadeIn(wd("music", BLUE_, 26).move_to([-3.2, 2.35, 0])), FadeIn(wd("jazz", BLUE_, 26).move_to([1.2, 2.35, 0]))); X = VGroup(*[ln(p, q, GRN, 3) for p, q in zip(A[1], B[1])]); self.play(LaggedStart(*[Create(x) for x in X], lag_ratio=.2), run_time=1.6); self.show(*[T(s, 26, c, True).move_to([5.2, y, 0]) for s, c, y in (("298 spin", INK, 1.5), ("380 sambungan", INK, .7), ("≤ 6 jiran", GRN, -.1), ("2 warna", GRN, -.9))], T("satu daripada 21 kumpulan ditunjukkan", 20, DIM).move_to([-1, -1.5, 0]), rt=self.left(.6, 5), lag=.5); self.src("Kotak 80 × 36 pada grid ideal, disemak dengan kod · W2E_IB2_SELECTOR_RUN.md")
+        self.say("Data latihannya ialah teks Wikipedia. Perkataan yang muncul berdekatan ditarik supaya energy bersama mereka rendah. Perkataan yang dipilih secara rawak ditolak menjauh. Hampir 70 juta pasangan.")
+        self.wipe(); c = wd("music", BLUE_, 44); P = [wd(s, GRN, 30).move_to(p) for s, p in (("band", [-3.4, 1.2, 0]), ("song", [3.3, 1.4, 0]))]; Q = [wd(s, RED_, 30).move_to(p) for s, p in (("banana", [-2.1, -1, 0]), ("tax", [1.9, -1, 0]), ("river", [0, -1.4, 0]))]; self.play(FadeIn(c, *P, *Q)); self.wait(self.left(.15, 2)); self.play(*[p.animate.move_to(p.get_center() * .55 + UP * .25) for p in P], run_time=1.6); self.wait(self.left(.2, 2)); self.play(*[q.animate.move_to(q.get_center() * 1.75 + DOWN * .2) for q in Q], run_time=1.6); self.show(T("69,644,288 pasangan positif, 5 negatif setiap satu", 24, DIM).move_to([0, 2.6, 0])); self.src("Perkataan contoh ialah ilustrasi · WikiText-103, seed 17")
+        self.say("Latihan ini dikira secara tepat pada GPU, sebab setiap kumpulannya kecil. THRML kami guna untuk menyemak arah pembetulan, dan untuk sampling selepas model siap.")
+        self.wipe(); self.show(T("Latihan: kiraan tepat, 5 pusingan pada GPU", 30, BLUE_, True).move_to([0, 1.1, 0]), rt=.7); self.wait(self.left(.35, 4)); self.show(T("THRML: semakan gradient dan sampling", 30, PUR, True).move_to([0, -.2, 0]), T("ralat laluan latihan 8.4% selepas 4 langkah semakan", 23, DIM).move_to([0, -1.1, 0]), rt=1); self.src("W2E_THRML_BRIDGE_RESULT.md, F2")
+
+
+class S09(Doc):
+    def construct(self):
+        self.say("Macam mana nak tahu dua perkataan itu dekat? Setiap perkataan ialah satu taburan corak. Jadi kita ukur sebanyak mana dua taburan itu bertindih.")
+        self.title("Mengukur kedekatan"); g = lambda m: (lambda t: 2.6 * math.exp(-(t - m) ** 2 / 1.4)); ax = Line([-6, -1.3, 0], [6, -1.3, 0], color=DIM); d = ValueTracker(2.2); F = lambda m, c: always_redraw(lambda: curve(g(m * d.get_value()), -6, 6, 0, -1.3, 1, 1, c)); a, b = F(-1, BLUE_), F(1, ORG)
+        ov = always_redraw(lambda: Polygon(*[[t, -1.3, 0] for t in (-6, 6)][::1], *[[t, -1.3 + min(g(-d.get_value())(t), g(d.get_value())(t)), 0] for t in np.linspace(6, -6, 121)], stroke_width=0).set_fill(GRN, .45)); self.play(Create(ax), FadeIn(a, b, ov), run_time=1); self.show(T("perkataan 1", 24, BLUE_, True).move_to([-4.6, 2, 0]), T("perkataan 2", 24, ORG, True).move_to([4.6, 2, 0])); self.play(d.animate.set_value(.5), run_time=self.left(.7, 5)); self.src("ilustrasi satu dimensi")
+        self.say("Untuk setiap corak, darab dua kebarangkalian itu, ambil punca kuasa dua, kemudian jumlahkan semuanya. Namanya Bhattacharyya overlap. Nilai satu bermaksud sama tepat.")
+        self.play(FadeIn(M(r"\mathrm{overlap}=\sum_{s}\sqrt{P(s)\,Q(s)}", 52).move_to([0, -2.45, 0])), run_time=.8); self.wait(self.left(.5, 5)); self.play(d.animate.set_value(0), run_time=1.5)
+        self.say("Kemudian kita uji. Beri satu perkataan, susun semua perkataan lain, dan cari di mana sinonim pertama muncul. Tempat pertama dapat satu mata, tempat kedua setengah, tempat ketiga satu pertiga. Selepas tempat kesepuluh, kosong.")
+        [m.clear_updaters() for m in (a, b, ov)]; self.wipe(); self.show(T("shut  →  ?", 34, INK, True).move_to([-4.3, 2.3, 0])); R = VGroup(*[VGroup(T(str(i + 1), 26, DIM), T(s, 30, c, True), M(p, 40, GRN)) for i, (s, c, p) in enumerate((("closed", GRN, "1"), ("sinonim di sini", DIM, r"\tfrac12"), ("atau di sini", DIM, r"\tfrac13")))])
+        for i, r in enumerate(R): r[0].move_to([-2.6, 1.1 - i * .95, 0]); r[1].move_to([-1.9, 1.1 - i * .95, 0], aligned_edge=LEFT); r[2].move_to([3.6, 1.1 - i * .95, 0])
+        self.wait(self.left(.3, 4)); self.show(T("mata", 24, GRN, True).move_to([3.6, 1.8, 0]), *R, rt=self.left(.6, 5), lag=.6); self.show(T("tempat ke-11 dan seterusnya: 0", 26, RED_, True).move_to([0, -2.2, 0])); self.src("shut → closed ialah output sebenar v1")
+        self.say("Purata mata itu dipanggil MRR@10. Kami mengukurnya pada 60 perkataan ujian.")
+        self.wipe(); self.src(""); self.play(Write(M(r"\mathrm{MRR@10}=\frac{1}{60}\sum_{i=1}^{60}\frac{1}{\mathrm{tempat}_i}", 60)), run_time=1.6)
+        self.say("v1 mendapat 0.121. Word2Vec, kaedah klasik yang dilatih pada korpus yang sama, mendapat 0.182. Kami kalah.")
+        self.wipe(); b = self.bars([("Word2Vec 300", .182, DIM), ("v1 (dengan selector)", .121, BLUE_), ("v1 tanpa selector", .121, "#8DB4E3")], .22, x=-1.5, y=1.5, w=6.2); self.grow(b[1]); self.wait(self.left(.15, 1.5)); self.grow(b[0]); self.src("Panel pembangunan, 60 perkataan, 1 seed · W2E_IB2_SELECTOR_RUN.md")
+        self.say("Yang lebih menarik, versi tanpa selector pun mendapat 0.121. Struktur yang kami reka dengan teliti itu belum terbukti membantu. Penemuan itu mengubah arah kami.")
+        self.grow(b[2]); self.play(Circumscribe(VGroup(b[1], b[2]), color=RED_), run_time=1.2); self.show(T("selector: tiada manfaat yang dapat dikesan", 28, RED_, True).move_to([0, -1.6, 0]))
