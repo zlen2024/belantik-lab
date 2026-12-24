@@ -41,6 +41,12 @@ The default checkpoint is higher than the local Word2Vec and the paper's Gaussia
 - MC (30 pairs) is a tie with Word2Vec.
 - Word2Vec 300 is trained on WikiText-103, and the Gaussian values ([Vilnis and McCallum, 2015](https://arxiv.org/abs/1412.6623), 50 dimensions) are copied from the paper. Corpora and capacity differ.
 
+## Mean word-similarity score against model size
+
+![Mean of nine similarity benchmarks against inference weight payload](mean9.png)
+
+[Per-benchmark values and means](mean9.csv). The score is the unweighted mean of the nine sets above, which had been seen before these checkpoints were built (exploratory). The default checkpoint is 1.25 points above Google News cosine and contains Google News information itself. The Gaussian line takes the best paper variant separately on each benchmark, so it is not a single model. The vertical axis starts at 40.
+
 ## Other sets
 
 The base checkpoint was scored once on these sets, held out at the time. The default checkpoint was built afterwards, so its numbers here are not a held-out test. Pairs overlapping the nine older benchmarks or v3 training pairs were removed.

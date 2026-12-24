@@ -1,6 +1,6 @@
 {
   "repo": "nel020513/word2energy-v4",
-  "revision": "72a48b6af8a214ff5667f3418ec7806af554d3bd",
+  "revision": "58e18702e3e1bb5cec80f3c99f0de59f7858686a",
   "url": "https://huggingface.co/nel020513/word2energy-v4",
   "verification": "all files, sizes and hashes verified",
   "files": [
@@ -10,11 +10,13 @@
     "benchmark.png",
     "config.json",
     "graph.json",
+    "mean9.csv",
+    "mean9.png",
     "model-base.safetensors",
     "model.safetensors",
     "requirements.txt",
     "vocab.json",
     "w2e.py"
   ],
-  "previous_revision": "351c7c4cdaef150cadeb4d8cc4f99db56c000f6e"
+  "previous_revision": "72a48b6af8a214ff5667f3418ec7806af554d3bd"
 }
