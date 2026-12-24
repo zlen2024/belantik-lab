@@ -1,0 +1,19 @@
+{
+  "fit": {
+    "articles": 190,
+    "tokens": 555050,
+    "directed_pairs": 2116196
+  },
+  "dev": {
+    "articles": 30,
+    "tokens": 81905,
+    "directed_pairs": 287688
+  },
+  "test": {
+    "articles": 50,
+    "tokens": 146410,
+    "directed_pairs": 504266
+  },
+  "sha256": "be17d834c09c523e37913103e7bbd00f18cc2a1401780e029a8706408e0264e1",
+  "coverage_top_words": 0.6718673993333933
+}
