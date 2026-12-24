@@ -1,0 +1,268 @@
+{
+  "identities": {
+    "posterior_vs_sigmoid": 4.440892098500626e-16,
+    "gradient_vs_finite_difference": 4.152889143682614e-11,
+    "autodiff_vs_moments": 1.0234868508263162e-15,
+    "small_field_corr": 0.9999159536706568,
+    "aux_graph_max_rel_error": 1.84297022087776e-14
+  },
+  "graph": {
+    "nodes": 41,
+    "edges": 64,
+    "degree_min": 2,
+    "degree_mean": 3.1219512195121952,
+    "degree_max": 16,
+    "y_degree": 16,
+    "couplings": {
+      "al": 0.85,
+      "ay": -0.4662599052717675,
+      "a0": 1.2162599052717675,
+      "e": 0.6298471629407993,
+      "yb": 0.5150833732706395
+    }
+  },
+  "thrml_vs_enumeration": [
+    {
+      "scale": 0.3,
+      "J": 0.5,
+      "graph": "pairwise+aux",
+      "phase": "free",
+      "max_abs_err": 0.0062784808658783026,
+      "max_z": 1.5909774124764229,
+      "half_drift": 0.016764322916667018
+    },
+    {
+      "scale": 0.3,
+      "J": 0.5,
+      "graph": "pairwise+aux",
+      "phase": "y=+1",
+      "max_abs_err": 0.008238813449752913,
+      "max_z": 1.8105224006277534,
+      "half_drift": 0.01573893229166627
+    },
+    {
+      "scale": 0.3,
+      "J": 0.5,
+      "graph": "pairwise+aux",
+      "phase": "y=-1",
+      "max_abs_err": 0.006672252068162819,
+      "max_z": 2.553317275844207,
+      "half_drift": 0.011686197916667196
+    },
+    {
+      "scale": 0.3,
+      "J": 0.5,
+      "graph": "three-body",
+      "phase": "free",
+      "max_abs_err": 0.003193707041810573,
+      "max_z": 1.5004615995887534,
+      "half_drift": 0.009554036458333453
+    },
+    {
+      "scale": 0.3,
+      "J": 0.5,
+      "graph": "three-body",
+      "phase": "y=+1",
+      "max_abs_err": 0.004954313423850137,
+      "max_z": 2.034588795900284,
+      "half_drift": 0.008919270833332438
+    },
+    {
+      "scale": 0.3,
+      "J": 0.5,
+      "graph": "three-body",
+      "phase": "y=-1",
+      "max_abs_err": 0.0050938346802203265,
+      "max_z": 2.5126876217614607,
+      "half_drift": 0.010221354166666667
+    },
+    {
+      "scale": 0.3,
+      "J": 0.0,
+      "graph": "pairwise+aux",
+      "phase": "free",
+      "max_abs_err": 0.0038374668640081544,
+      "max_z": 2.015453932822794,
+      "half_drift": 0.007421874999999977
+    },
+    {
+      "scale": 0.3,
+      "J": 0.0,
+      "graph": "pairwise+aux",
+      "phase": "y=+1",
+      "max_abs_err": 0.003683700253799188,
+      "max_z": 1.8561420607309593,
+      "half_drift": 0.008300781250000068
+    },
+    {
+      "scale": 0.3,
+      "J": 0.0,
+      "graph": "pairwise+aux",
+      "phase": "y=-1",
+      "max_abs_err": 0.005953352280673119,
+      "max_z": 3.1137383499998017,
+      "half_drift": 0.009570312500001038
+    },
+    {
+      "scale": 0.3,
+      "J": 0.0,
+      "graph": "three-body",
+      "phase": "free",
+      "max_abs_err": 0.0049322559954995265,
+      "max_z": 2.449547680838981,
+      "half_drift": 0.010319010416666675
+    },
+    {
+      "scale": 0.3,
+      "J": 0.0,
+      "graph": "three-body",
+      "phase": "y=+1",
+      "max_abs_err": 0.003761386903950177,
+      "max_z": 1.8773267904459505,
+      "half_drift": 0.007194010416666676
+    },
+    {
+      "scale": 0.3,
+      "J": 0.0,
+      "graph": "three-body",
+      "phase": "y=-1",
+      "max_abs_err": 0.004802357306837228,
+      "max_z": 2.407591563807726,
+      "half_drift": 0.007503255208333337
+    },
+    {
+      "scale": 1.0,
+      "J": 0.5,
+      "graph": "pairwise+aux",
+      "phase": "free",
+      "max_abs_err": 0.005827600726056176,
+      "max_z": 1.9181196536695804,
+      "half_drift": 0.01363932291666603
+    },
+    {
+      "scale": 1.0,
+      "J": 0.5,
+      "graph": "pairwise+aux",
+      "phase": "y=+1",
+      "max_abs_err": 0.00687426072523456,
+      "max_z": 2.2265534959212965,
+      "half_drift": 0.014013671875000036
+    },
+    {
+      "scale": 1.0,
+      "J": 0.5,
+      "graph": "pairwise+aux",
+      "phase": "y=-1",
+      "max_abs_err": 0.006697005242700338,
+      "max_z": 2.1212757642950426,
+      "half_drift": 0.016308593750001737
+    },
+    {
+      "scale": 1.0,
+      "J": 0.5,
+      "graph": "three-body",
+      "phase": "free",
+      "max_abs_err": 0.004187570261515533,
+      "max_z": 1.9716059527306382,
+      "half_drift": 0.010253906249999722
+    },
+    {
+      "scale": 1.0,
+      "J": 0.5,
+      "graph": "three-body",
+      "phase": "y=+1",
+      "max_abs_err": 0.0033877835456070926,
+      "max_z": 1.9326478124233568,
+      "half_drift": 0.00895182291666663
+    },
+    {
+      "scale": 1.0,
+      "J": 0.5,
+      "graph": "three-body",
+      "phase": "y=-1",
+      "max_abs_err": 0.0036696407734134184,
+      "max_z": 1.9791516918412706,
+      "half_drift": 0.005631510416665764
+    },
+    {
+      "scale": 1.0,
+      "J": 0.0,
+      "graph": "pairwise+aux",
+      "phase": "free",
+      "max_abs_err": 0.00428695152180366,
+      "max_z": 2.1673365557069575,
+      "half_drift": 0.00877278645833468
+    },
+    {
+      "scale": 1.0,
+      "J": 0.0,
+      "graph": "pairwise+aux",
+      "phase": "y=+1",
+      "max_abs_err": 0.0026466422281963137,
+      "max_z": 1.570167820668884,
+      "half_drift": 0.009586588541666732
+    },
+    {
+      "scale": 1.0,
+      "J": 0.0,
+      "graph": "pairwise+aux",
+      "phase": "y=-1",
+      "max_abs_err": 0.0023334381604910304,
+      "max_z": 1.3863791068385996,
+      "half_drift": 0.007568359375000666
+    },
+    {
+      "scale": 1.0,
+      "J": 0.0,
+      "graph": "three-body",
+      "phase": "free",
+      "max_abs_err": 0.003965006310953589,
+      "max_z": 2.1393216937152526,
+      "half_drift": 0.012955729166666811
+    },
+    {
+      "scale": 1.0,
+      "J": 0.0,
+      "graph": "three-body",
+      "phase": "y=+1",
+      "max_abs_err": 0.0035589555989724575,
+      "max_z": 2.7360909524016965,
+      "half_drift": 0.008544921875000083
+    },
+    {
+      "scale": 1.0,
+      "J": 0.0,
+      "graph": "three-body",
+      "phase": "y=-1",
+      "max_abs_err": 0.0048829228098553334,
+      "max_z": 2.521226228286661,
+      "half_drift": 0.005566406250001266
+    }
+  ],
+  "negative_control_max_z": 13622.862114729101,
+  "estimator": {
+    "split": {
+      "slope": 0.9965615272521973,
+      "slope_se": 0.003426967654377222,
+      "noise_rms": 0.1935819834470749,
+      "exact_rms": 0.07355187088251114,
+      "pairs_per_s": 11000.631260898797
+    },
+    "two_phase": {
+      "slope": 0.9980238080024719,
+      "slope_se": 0.006698413286358118,
+      "noise_rms": 0.37837889790534973,
+      "exact_rms": 0.07355187088251114,
+      "pairs_per_s": 14107.228586926125
+    }
+  },
+  "checks": {
+    "identities": true,
+    "graph": true,
+    "thrml": true,
+    "negative_control_detected": true,
+    "estimator_unbiased": true
+  },
+  "passed": true,
+  "seconds": 54.875000953674316
+}
