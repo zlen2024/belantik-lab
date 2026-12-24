@@ -1,20 +1,161 @@
 {
   "name": "sgns_spin_v1",
-  "purpose": "Can skip-gram embeddings be trained from random numbers with gradients measured by sampling coupled spins (THRML simulator)?",
-  "status": "planned",
+  "purpose": "Can skip-gram embeddings be trained from random numbers with gradients measured by sampling coupled spins (THRML simulator)? Stopped at the Step 1 gate: only the exact-gradient arms were trained.",
+  "status": "stopped",
   "date": "2026-12-24",
   "model": {
-    "family": "Ising EBM (one 41-spin graph per word pair, shared couplings)", "task": "skip-gram with negative sampling",
-    "base_model": null, "parameters_total": 16000, "parameters_trainable": 16000, "dtype": "float32",
-    "weights_mb_expected": 0.064, "checkpoint_mb_actual": null, "layers": [],
-    "graph": {"nodes": 41, "nodes_by_role": {"match y": 1, "centre word": 8, "context word": 8, "auxiliary": 24}, "edges": 64, "edges_by_type": {"word-aux": 32, "match-aux": 16, "cancel-aux": 16}, "degree_min_mean_max": [2, 3.12, 16]},
-    "ebm": {"energy": "E = -h.s - g.t - b*y - sum J(1+y)/2 s_i t_i, J=0.5 fixed", "encoding": "{-1,+1}", "beta": 1.0, "sampler": "THRML two-colour block Gibbs", "chains": "1 per phase, 3 phases per pair", "burn_in": 16, "samples": 32},
-    "z1": {"intended_for_z1": true, "placement_file": null, "bounding_box": null, "auxiliary_spins": 24, "max_degree": 16, "placement_check": "not placed on Z1 yet (Step 3)", "ran_on_physical_chip": false}
+    "family": "Ising EBM (one 41-spin graph per word pair, shared couplings)",
+    "task": "skip-gram with negative sampling",
+    "base_model": null,
+    "parameters_total": 16000,
+    "parameters_trainable": 16000,
+    "dtype": "float32",
+    "weights_mb_expected": 0.064,
+    "checkpoint_mb_actual": 0.57675,
+    "layers": [],
+    "graph": {
+      "nodes": 41,
+      "nodes_by_role": {
+        "match y": 1,
+        "centre word": 8,
+        "context word": 8,
+        "auxiliary": 24
+      },
+      "edges": 64,
+      "edges_by_type": {
+        "word-aux": 32,
+        "match-aux": 16,
+        "cancel-aux": 16
+      },
+      "degree_min_mean_max": [
+        2,
+        3.12,
+        16
+      ]
+    },
+    "ebm": {
+      "energy": "E = -h.s - g.t - b*y - sum J(1+y)/2 s_i t_i, J=0.5 fixed",
+      "encoding": "{-1,+1}",
+      "beta": 1.0,
+      "sampler": "THRML two-colour block Gibbs",
+      "chains": "1 per phase, 3 phases per pair",
+      "burn_in": 16,
+      "samples": 32
+    },
+    "z1": {
+      "intended_for_z1": true,
+      "placement_file": null,
+      "bounding_box": null,
+      "auxiliary_spins": 24,
+      "max_degree": 16,
+      "placement_check": "not placed on Z1 yet (Step 3)",
+      "ran_on_physical_chip": false
+    }
   },
-  "data": [{"name": "WikiText-2 raw v1", "version_or_revision": "official train parquet 49280f3d...; 270 PW-TRAIN articles only", "split": "190 FIT / 30 DEV / 50 TEST articles", "examples": 2116196, "sha256": "be17d834c09c523e37913103e7bbd00f18cc2a1401780e029a8706408e0264e1", "license": "CC-BY-SA-3.0 and GFDL"}],
-  "training": {"command": "python train.py --arm sampled --J 0.5 --lr <from step1> --seed 0", "working_directory": "projects/word-energy/experiments/w2e/sgns_spin_v1", "config_file": "notes/W2E_SPIN_SGNS_PROTOCOL.md", "seeds": [0, 1, 2], "loss": "-log P(y=label), 1 positive + 5 negatives", "optimizer": "SGD, linear decay", "learning_rate": null, "batch_size": 256, "epochs_or_steps": 2343, "checkpoint_rule": "last update"},
-  "environment": {"execution_tier": "thrml_simulator", "device_class": "cpu_gpu_simulator", "backend_and_version": "thrml 0.1.4 (5911729f), jax 0.12.0.1", "where": "local", "hardware": "Intel i5-1335U CPU, 16 GB", "python": "3.13.15", "requirements_file": "projects/word-energy/requirements-research.txt", "duration_s": null, "cost_usd_estimated": 0, "cost_usd_actual": 0},
-  "results": {"evaluation_command": "python run.py step1 / step2", "metrics": [], "baselines": [], "verdict": "", "limitations": []},
-  "links": {"code_commit": "", "mlflow_run_id": null, "huggingface": null, "graph_figure_before": "graph_before.png", "graph_figure_after": "graph_after.png", "checkpoint_path": "runs/", "checkpoint_sha256": "", "review_request": "shared/reviews/2026-12-24_w2e-balik-ke-coupling.md"},
-  "license": "", "unknown": {"training.learning_rate": "chosen on DEV in Step 1", "license": "no release planned"}
+  "data": [
+    {
+      "name": "WikiText-2 raw v1",
+      "version_or_revision": "official train parquet 49280f3d...; 270 PW-TRAIN articles only",
+      "split": "190 FIT / 30 DEV / 50 TEST articles",
+      "examples": 2116196,
+      "sha256": "be17d834c09c523e37913103e7bbd00f18cc2a1401780e029a8706408e0264e1",
+      "license": "CC-BY-SA-3.0 and GFDL"
+    }
+  ],
+  "training": {
+    "command": "python run.py lr; python run.py step1",
+    "working_directory": "projects/word-energy/experiments/w2e/sgns_spin_v1",
+    "config_file": "notes/W2E_SPIN_SGNS_PROTOCOL.md",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "loss": "-log P(y=label), 1 positive + 5 negatives",
+    "optimizer": "SGD, linear decay",
+    "learning_rate": {
+      "w2v": 0.2,
+      "exact": 0.4
+    },
+    "batch_size": 256,
+    "epochs_or_steps": 2343,
+    "checkpoint_rule": "last update"
+  },
+  "environment": {
+    "execution_tier": "Step 0: thrml_simulator; Step 1: classical",
+    "device_class": "cpu_gpu_simulator",
+    "backend_and_version": "thrml 0.1.4 (5911729f), jax 0.12.0.1",
+    "where": "local",
+    "hardware": "Intel i5-1335U CPU, 16 GB",
+    "python": "3.13.15",
+    "requirements_file": "projects/word-energy/requirements-research.txt",
+    "duration_s": 30,
+    "cost_usd_estimated": 0,
+    "cost_usd_actual": 0
+  },
+  "results": {
+    "evaluation_command": "python run.py step1 (runs once; refuses to rescore TEST)",
+    "metrics": [
+      {
+        "name": "gain (AUC - .5), Ising exact",
+        "dataset": "WikiText-2",
+        "split": "TEST 50 articles",
+        "value": 0.03865974999999999,
+        "ci95": null,
+        "higher_is_better": true
+      },
+      {
+        "name": "R1 = gain exact / gain w2v",
+        "dataset": "WikiText-2",
+        "split": "TEST",
+        "value": 0.7602118486448937,
+        "ci95": [
+          0.6880293455653509,
+          0.8257239972648585
+        ],
+        "higher_is_better": true
+      }
+    ],
+    "baselines": [
+      {
+        "name": "w2v",
+        "gain": 0.05085391666666661
+      },
+      {
+        "name": "exact_J0",
+        "gain": 0.0008925833333334188
+      },
+      {
+        "name": "random",
+        "gain": 0.0008925833333334188
+      }
+    ],
+    "verdict": "Step 0 pass; Step 1 FAIL (needed R1 >= .90); Step 2 not run",
+    "limitations": [
+      "D=8, 1,000 words, small absolute gains",
+      "articles were used earlier in the project",
+      "no sampled training yet",
+      "not placed on Z1, no chip run",
+      "diagnosis is post hoc on DEV",
+      "frozen lr rule tolerance was as large as the pass margin; best-lr DEV ratio is .85, still below .90"
+    ]
+  },
+  "links": {
+    "code_commit": "3f673706c732761cf34d35ae3ea58e48b2072615",
+    "mlflow_run_id": [
+      "2b8b10740718436dbfc4ed9ed4c45399",
+      "35085fd27375432f9195edf193848311"
+    ],
+    "huggingface": null,
+    "graph_figure_before": "graph_before.png",
+    "graph_figure_after": "graph_after.png",
+    "checkpoint_path": "runs/step1.npz (local; w2v, exact, exact_J0 x 3 seeds)",
+    "checkpoint_sha256": "7f7759449f2c79b9f4f6e91d3233d16de99b5e3301d306e1ecabbff53828f6f6",
+    "review_request": "shared/reviews/2026-12-24_w2e-balik-ke-coupling.md"
+  },
+  "license": "",
+  "unknown": {
+    "license": "no release planned",
+    "metrics[0].ci95": "only the ratio was bootstrapped"
+  }
 }

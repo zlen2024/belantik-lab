@@ -62,5 +62,21 @@ def before():
     (HERE / "graph.json").write_text(json.dumps(dict(nodes=[dict(name=n, role=r, degree=int(d), colour=int(r == "aux")) for n, r, d in zip(G.names, G.roles, dg)], edges=[dict(u=G.names[u], v=G.names[v], J=float(w), type=k, trained=False) for (u, v), w, k in zip(G.edges, G.weights, G.edge_types)], constants={k: float(v) for k, v in G.q.items()}, z1_coordinates=None, note="not placed on Z1 yet"), indent=1))
 
 
+def after():
+    from data import OUT
+    z = np.load(OUT); words = list(z["words"]); e = np.load(HERE / "runs" / "step1.npz")["exact"][0]; w, c = "film", "music"; hw, gc = e[0][words.index(w)], e[1][words.index(c)]
+    G = M.PairGraph(D, .5); f = np.asarray(G.fields(hw, gc)); sc = float(M.score(hw, gc, .5)); mn = min(map(abs, G.weights))
+    fig, (ax, bx) = plt.subplots(2, 1, figsize=(15, 9.6), gridspec_kw=dict(height_ratios=[1.35, 1], hspace=.22)); m = draw(ax, G, f)
+    for i in range(D): ax.text(i, -.12, f"dimensi {i}", ha="center", fontsize=9)
+    fig.colorbar(m, ax=ax, shrink=.7, pad=.01, label="field spin (oren negatif, ungu positif)")
+    ax.set_title(f"A. Selepas latihan Langkah 1 (gradient tepat, seed 0): pasangan '{w}' - '{c}', skor {sc:+.2f}, P(y=+1) = {1 / (1 + np.exp(-sc)):.2f}\n"
+                 f"64 coupling tetap, tidak dilatih: |J| {mn:.2f} hingga {max(map(abs, G.weights)):.2f}; 0 coupling hampir sifar (ambang .05). Belum disusun pada Z1.", fontsize=12, loc="left")
+    ax.legend(handles=[Line2D([], [], color="#2c5d8f", lw=2, label="J positif"), Line2D([], [], color="#c0392b", lw=2, label="J negatif")], loc="upper left", frameon=False)
+    b = np.linspace(-5, 5, 81); bx.hist(e[0].ravel(), b, histtype="step", lw=2, color=ROLE["centre"][0], label="h, perkataan tengah (8,000)"); bx.hist(e[1].ravel(), b, histtype="step", lw=2, color=ROLE["context"][0], label="g, perkataan konteks (8,000)")
+    for x in (-1.472, 1.472): bx.axvline(x, color="#999", ls="--", lw=1)
+    bx.set_title(f"B. Semua 16,000 field yang dilatih. Di luar garis putus, |tanh| > .9: spin hampir beku ({(abs(np.tanh(e)) > .9).mean():.1%})", fontsize=12, loc="left"); bx.set_xlabel("nilai field"); bx.set_ylabel("bilangan"); bx.legend(frameon=False); bx.spines[["top", "right"]].set_visible(False)
+    fig.savefig(HERE / "graph_after.png", dpi=130, bbox_inches="tight")
+
+
 if __name__ == "__main__":
-    {"before": before}[sys.argv[1]]()
+    {"before": before, "after": after}[sys.argv[1]]()
