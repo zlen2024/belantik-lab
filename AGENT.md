@@ -6,6 +6,40 @@ Shared workspace guidance for Codex and Claude Code. This file is the canonical 
 Postman CLI is installed on this device, and can be used for API Engineering work.
 <!-- postman-cli:installation:end -->
 
+## Working rules at a glance
+
+The user's standing rules. The sections linked here hold the detail. If a rule is unclear, or two rules conflict, ask the user instead of guessing.
+
+**Training a model**
+
+1. Show the shape of the model in the chat before training: every layer for a neural network, every node and edge for a graph model, and the chip position for a Z1 model. See [Model graph figure](#model-graph-figure-required-for-every-training-run).
+2. Report the model's metadata with the figure: what it is, its size in MB, its purpose and its data. Save the same metadata beside the training code. See [Model record](#model-record-required-for-every-training-run).
+3. Do not wait for approval to start a local run. Show the figure and metadata, then train.
+4. Use the cloud only when a run is long, about 30 minutes or more locally, or when the local time is uncertain. Prefer Modal. There is no fixed budget, so give a cost estimate and get a yes for each paid run. Use at most 9 GPU containers at once.
+5. Compare with a fair baseline, normally including the previous version and a matched classical model.
+6. Report failures and ties as plainly as wins. Say what is measured and what is interpretation.
+
+**Review and critique**
+
+7. When a result fails or is unclear, use a critic. The critic model is Opus 5.6 unless the user's prompt names another. See [Critic checkpoint](#critic-checkpoint-for-a-failed-or-ambiguous-research-result).
+8. Put work that needs review in [shared/reviews](shared/reviews/README.md): one file with a `reviewer` field, all files to read and a prompt. A free reviewer agent picks it up later.
+
+**Git and publishing**
+
+9. Commit your own finished and checked work locally, without asking. Commit only files you changed; leave other people's changes alone. Keep secrets, large weights, videos and unlicensed data out.
+10. Push to GitHub, upload to Hugging Face or publish anywhere only when the user asks. After an upload, add the link to the model record.
+
+**Safety of work and data**
+
+11. Do not delete or overwrite checkpoints, results or the user's files.
+12. Do not open protected evaluation data (SemCor, holdout, GATE, PW-EVAL) without explicit permission.
+13. Never print or save credentials in output, code, logs or documents.
+
+**Explaining to the user**
+
+14. Reply in Bahasa Melayu and keep technical terms in English. Explain each jargon term the first time it is used.
+15. Videos: make the voice first and fit the visuals to it, never speed up the voice, and render at 480p unless the user asks for 1080p.
+
 ## Repository layout
 
 `master/` is a workspace of independent sub-projects plus installed agent skills. A new local root Git repository has been initialized during the 12 November 2026 migration; existing nested repos retain their separate history. Each sub-project has its own README and dependencies.
@@ -117,9 +151,52 @@ For an EBM, `E` is normally a learned compatibility score or dimensionless Boltz
 
 Use MLflow as the system of record for experiments. Resolve the tracking URI explicitly from the active project's tracking decision; Word Energy's local SQLite URI is described in `projects/word-energy/TRACKING_DECISION.md`, so directory-dependent defaults must not select a different tracker. Every thermodynamic-computing run records: `execution_tier`, `device_class` (`cpu_gpu_simulator`, `remote_simulator`, or `physical_probabilistic_chip`), backend and package version, Git commit or dirty-tree snapshot, model family, energy/encoding convention, sampler/update schedule and applicable chain count, burn-in and sample count, graph size/degree, seed, data version/hash and split, environment/config artifact, measured metrics, and known limitations. TensorBoard may visualize dense diagnostics, but should link back to the MLflow run rather than become a second, conflicting experiment record. Do not start paid cloud or physical hardware runs without explicit authorization.
 
+### Model graph figure: required for every training run
+
+The user wants to see how every model is wired. This applies to every model that is trained, in any project and framework, including baselines and ablation arms. Arms with the same graph may share one figure that names them all.
+
+**Before training starts**, build the figure from the model's actual edge list or layer definition, show it to the user in the chat, and state the counts. A concept sketch does not satisfy this rule. The figure must show:
+
+1. **Nodes:** every node, coloured by role (visible, hidden/selector, cue, auxiliary, output), with a legend and the count per role.
+2. **Edges:** every edge the model uses, coloured by type, with the total count and the minimum, mean and maximum degree. Mark which edges are trained, shared or fixed. If there are no couplings, write `J = 0, 0 edges` on the figure; do not draw lines that are not in the model.
+3. **Large graphs:** show the whole graph at reduced detail plus a readable zoom of one repeated block, and say how many times it repeats. Never present a subset as the whole graph.
+
+**For a neural network, show it layer by layer**, from input to output, in the order data flows. Do not merge or skip layers. The figure must show:
+
+- every layer as its own block, with its name, type, input and output shape, activation, parameter count and size in MB;
+- normalization, dropout, pooling, residual or skip connections, and any weights shared between layers;
+- which layers are trained and which are frozen or pretrained;
+- a node-level zoom of one representative layer, showing how its nodes connect;
+- the totals: layers, parameters, trainable parameters and MB.
+
+Also give the same information as a table in the chat, with one plain sentence on what each layer does. For repeated blocks, draw one block fully and mark it `× N`; the table still lists all the layers. Read the shapes and counts from the built model, not from memory.
+
+**After training**, redraw the same layout with the learned values: edge colour for the sign of `J`, width for `|J|`, node colour for `h`, with a scale. Say which couplings are close to zero, using a stated threshold.
+
+**For a model intended for Z1**, also show its position on the chip grid:
+
+- Draw the real `(x, y)` site of every spin on the Z1 grid, including unused neighbouring sites, the two update colours, auxiliary spins and the bounding box. Label the logical spin on each site, or in the zoom when the graph is large.
+- Check the placement in code before drawing: unique sites, only the allowed offsets `(1,0)`, `(2,1)`, `(2,3)`, `(4,1)` and their rotations, two-colourable, degree at most 16, and no missing or unintended edges. For Word Energy, reuse `certificate` in `projects/word-energy/scripts/w2e_z1_layout.py`. State the result on the figure.
+- If the model does not fit, show which spins or edges fail. Do not hide them or call the model Z1-compatible.
+- Label it `ideal Z1 grid, not a chip run` unless it was executed on a physical device and meets the evidence rule in the contract above. Core boundaries, isolation of unused sites, precision and the range of `J` remain unverified until measured.
+
+Save the figures (PNG) and the graph file (JSON: nodes, roles, edges and, for Z1, coordinates) with the experiment, and log both as MLflow artifacts of the run. Do not start the training run until the pre-training figure exists and has been shown. Once it has been shown, a local run may start without waiting for a reply. A paid cloud run still needs a cost estimate and the user's yes.
+
+### Model record: required for every training run
+
+Copy [model_record.template.json](shared/templates/model_record.template.json) to `<experiment>/model_record.json`, beside the training code, so that the result can be reproduced from Git.
+
+- **Before training:** fill in the name, purpose, layers or graph, parameters, expected size in MB, data with version, hash and licence, seeds, hyperparameters, the exact command and the environment. Commit the code first and put that commit in `links.code_commit`.
+- **After training:** fill in the metrics with their baselines, the actual checkpoint size and hash, duration, cost, limitations and the MLflow run ID. Commit the finished record with the code, configuration and figures.
+- **Weights:** do not commit large weights. Record the local path and SHA-256, and the Hugging Face link once uploaded. The model card there must agree with the record.
+- **Unknown values:** use `null` and give the reason under `unknown`. Never guess.
+- **Failed runs** keep their record, with `status` set to `failed` or `stopped`.
+
+In the chat, report a short version: model, purpose, size in MB, parameters, data, where it runs, expected time and cost. MLflow stays the system of record for metrics; the model record points to it.
+
 ### Critic checkpoint for a failed or ambiguous research result
 
-The user authorises a focused critic agent when an experiment has a meaningful problem: a preregistered gate fails, seeds disagree, a control matches the claimed signal, a numerical audit is unstable, a result conflicts with a prior result, or the core hypothesis appears unsupported. Prefer `gpt-6.1-sol` at `ultra` reasoning when that model setting is available. The critic is not a rubber stamp and must inspect the actual plan, code diff, command/artifact, MLflow record and relevant tests before advising.
+The user authorises a focused critic agent when an experiment has a meaningful problem: a preregistered gate fails, seeds disagree, a control matches the claimed signal, a numerical audit is unstable, a result conflicts with a prior result, or the core hypothesis appears unsupported. Use Opus 5.6 as the critic model (`model: "opus"` in Claude Code) unless the user's prompt names another model or asks for no critic. An agent that cannot run Opus writes a review request in [shared/reviews](shared/reviews/README.md) instead. The critic is not a rubber stamp and must inspect the actual plan, code diff, command/artifact, MLflow record and relevant tests before advising.
 
 **Lean 4 for mathematical critique:** When spawning a research critic, explicitly instruct it to identify the mathematical claims and use Lean 4 to check an appropriate, precisely stated claim whenever the critique has a formalizable mathematical component. The critic should read [research-math-audit](.claude/skills/research-math-audit/SKILL.md) and, for the Lean work, [research-lean-formalize](.claude/skills/research-lean-formalize/SKILL.md) and [research-lean-verify](.claude/skills/research-lean-verify/SKILL.md). Use the relevant project's pinned Lean/Mathlib environment and report the statement, assumptions, commands, build and axiom-check results. A proof checks its encoded claim, not automatically the source interpretation, software implementation, sampling behavior, experimental results or physical hardware.
 

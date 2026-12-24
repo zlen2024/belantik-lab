@@ -1,0 +1,71 @@
+{
+  "_help": "Copy to <experiment>/model_record.json, next to the training code. Use null plus a reason in 'unknown' for anything not known; never guess. Delete this line.",
+  "name": "",
+  "purpose": "one or two plain sentences: what question this run answers",
+  "status": "planned | running | finished | failed | stopped",
+  "date": "YYYY-MM-DD",
+  "model": {
+    "family": "e.g. MLP, RBM, Ising EBM, Transformer",
+    "task": "",
+    "base_model": null,
+    "parameters_total": null,
+    "parameters_trainable": null,
+    "dtype": "e.g. float32",
+    "weights_mb_expected": null,
+    "checkpoint_mb_actual": null,
+    "layers": [
+      {"name": "", "type": "", "input_shape": [], "output_shape": [], "activation": null, "parameters": 0, "mb": 0, "trainable": true}
+    ],
+    "graph": {"nodes": null, "nodes_by_role": {}, "edges": null, "edges_by_type": {}, "degree_min_mean_max": []},
+    "ebm": {"energy": null, "encoding": null, "beta": null, "sampler": null, "chains": null, "burn_in": null, "samples": null},
+    "z1": {"intended_for_z1": false, "placement_file": null, "bounding_box": null, "auxiliary_spins": null, "max_degree": null, "placement_check": null, "ran_on_physical_chip": false}
+  },
+  "data": [
+    {"name": "", "version_or_revision": "", "split": "", "examples": null, "sha256": "", "license": ""}
+  ],
+  "training": {
+    "command": "exact command, runnable from the stated directory",
+    "working_directory": "",
+    "config_file": "",
+    "seeds": [],
+    "loss": "",
+    "optimizer": "",
+    "learning_rate": null,
+    "batch_size": null,
+    "epochs_or_steps": null,
+    "checkpoint_rule": "how the final checkpoint is chosen"
+  },
+  "environment": {
+    "execution_tier": "classical | thrml_simulator | torx_simulator | physical_chip",
+    "device_class": "cpu_gpu_simulator | remote_simulator | physical_probabilistic_chip",
+    "backend_and_version": "",
+    "where": "local | modal | extro-sim",
+    "hardware": "",
+    "python": "",
+    "requirements_file": "",
+    "duration_s": null,
+    "cost_usd_estimated": null,
+    "cost_usd_actual": null
+  },
+  "results": {
+    "evaluation_command": "",
+    "metrics": [
+      {"name": "", "dataset": "", "split": "", "value": null, "ci95": null, "higher_is_better": true}
+    ],
+    "baselines": [],
+    "verdict": "",
+    "limitations": []
+  },
+  "links": {
+    "code_commit": "commit that contains the training code, made before the run",
+    "mlflow_run_id": null,
+    "huggingface": null,
+    "graph_figure_before": "",
+    "graph_figure_after": "",
+    "checkpoint_path": "",
+    "checkpoint_sha256": "",
+    "review_request": null
+  },
+  "license": "",
+  "unknown": {}
+}
