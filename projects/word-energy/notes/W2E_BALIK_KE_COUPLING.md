@@ -15,7 +15,7 @@ Fail ini ialah titik mula. Baca ikut turutan:
 
 **Projek dalam satu perenggan.** Word2Energy mewakili perkataan sebagai program spin Ising yang direka untuk grid Z1 Extropic. IB2 ialah model awal: selector dan coupling memilih makna perkataan ikut konteks. v1 cuba selector untuk 150 ribu perkataan. v2 hingga v4 membuang semua coupling dan menggunakan 900 spin bebas. v4 ialah versi terkini dan sudah diterbitkan.
 
-**Matlamat sesi baharu.** Bawa balik coupling ke dalam Word2Energy, dan uji dengan adil sama ada ia membantu makna. Butiran dalam §5 dan §6.
+**Matlamat sesi baharu.** Latih embedding cara Word2Vec (skip-gram + negative sampling, SGNS) **dari kosong**, tetapi dengan pengiraan latihan yang dibuat oleh spin yang bersambung, menggunakan apa yang dibina dalam IB2. Butiran dalam §4 hingga §6. Hala tuju ini ditetapkan oleh pengguna pada 24 Disember 2026 dan menggantikan cadangan awal tentang perkataan dua makna.
 
 **Istilah**
 
@@ -28,6 +28,8 @@ Fail ini ialah titik mula. Baca ikut turutan:
 | cue | perkataan konteks di sekeliling perkataan sasaran |
 | spin pembantu | spin tambahan yang menggantikan satu edge yang tidak dibenarkan oleh grid |
 | B2 | campuran klasik yang menjadi lawan IB2 |
+| SGNS | cara latihan Word2Vec: bezakan pasangan perkataan sebenar daripada pasangan rawak |
+| spin padanan `y` | spin baharu yang menjawab "adakah pasangan ini sebenar?" |
 
 **Fail dan kod penting** (relatif kepada `projects/word-energy/`)
 
@@ -45,7 +47,7 @@ Fail ini ialah titik mula. Baca ikut turutan:
 - Branch `sense-mechanism-gate`. v4 di-commit sebagai `b0a672d`.
 - Fail `proposal/` dan `notes/TERRA_PROPOSAL_IDEA_ONLY_REVIEW.md` mungkin kelihatan berubah dalam Git. Itu bukan sebahagian kerja ini. Jangan sentuh.
 - Nota ini sudah dimasukkan dalam giliran semakan: `shared/reviews/2026-12-24_w2e-balik-ke-coupling.md` (dari root workspace). Semak sama ada bahagian Review sudah diisi.
-- Belum bermula: Langkah 0 dan Langkah 1. Pengguna belum memilih data konteks (§8).
+- Belum bermula: semua langkah dalam §6.
 
 **Peraturan kerja**
 
@@ -58,7 +60,7 @@ Fail ini ialah titik mula. Baca ikut turutan:
 - Asingkan tiga perkara dalam setiap laporan: kiraan klasik, simulator THRML dan chip sebenar. Setakat ini tiada run pada chip sebenar.
 - Balas pengguna dalam Bahasa Melayu dengan istilah teknikal English, dan terangkan jargon.
 
-**Tindakan pertama:** ringkaskan pemahaman kepada pengguna, dapatkan jawapan §8, kemudian mulakan Langkah 0. Jangan terus melatih model.
+**Tindakan pertama:** ringkaskan pemahaman kepada pengguna, kemudian mulakan Langkah 0.
 
 ## 1. Isu yang dibangkitkan
 
@@ -68,7 +70,15 @@ Selepas melihat semula v2 hingga v4, pengguna membangkitkan tiga perkara:
 2. Kalau begitu, chip biasa pun boleh buat. Tak perlu thermodynamic computing.
 3. Apa yang dibina dalam IB2 (selector, coupling, susunan pada grid Z1) sudah tidak digunakan.
 
-**Ketiga-tiganya betul untuk v2 hingga v4.** Pengguna mahu Word2Energy disambung dengan mengambil semula konsep coupling.
+**Ketiga-tiganya betul untuk v2 hingga v4.** Pengguna mahu projek ini kekal sebagai latihan embedding cara SGNS, tetapi dikaji cara melakukannya atas thermodynamic hardware dengan konsep IB2.
+
+Pengguna juga menegaskan supaya jangan "menipu" seperti v2 hingga v4. Maksudnya dalam rekod projek:
+
+- v2 bermula daripada tiga Word2Vec yang ditukar menjadi field;
+- v3 belajar daripada embedding pretrained dan guru Qwen;
+- v4 menggabungkan field sedia ada, dan versi default menambah vector Google News.
+
+Ketiga-tiganya didokumenkan dengan jujur, tetapi tiada satu pun belajar embedding dari kosong melalui spin yang bersambung. **Yang paling hampir ialah v1**: ia dilatih dengan SGNS dari kosong dan ada coupling, tetapi semua pengiraannya klasik dan tepat.
 
 ![IB2, satu cue pada grid Z1: selector h, enam daun dan 15 spin pembantu](figures/ib2_satu_cue_grid_z1.png)
 
@@ -99,96 +109,111 @@ Mengembalikan coupling memang perlu, tetapi belum mencukupi. Empat fakta mesti d
 3. **Pada teks sebenar, IB2 belum menang.** AUC .559 lawan .574 bagi model klasik B2, 35 pasangan pseudoword, verdict `ib_b2_inconclusive` [Ukur]. Pada data sintetik ia berfungsi selepas masalah latihan dibaiki (.567 → .841 dengan warm-up prior) [Ukur].
 4. **Coupling kuat menyebabkan sampling tersangkut.** Block Gibbs biasa gagal pada kes sukar; parallel tempering membetulkannya pada fixture yang diuji (21/21) [Ukur, simulator THRML].
 
-## 4. Dua soalan yang mesti dipisahkan
+## 4. Soalan kajian dan peraturan jujur
 
-| | Soalan A: makna | Soalan B: chip |
-|---|---|---|
-| Hipotesis | Coupling membantu model memilih makna ikut konteks | Masalahnya cukup rumit sehingga sampling diperlukan |
-| Lawan yang adil | v4 tanpa coupling, dan campuran klasik yang sama saiz | kiraan tepat, dan sampling di GPU |
-| Gagal jika | Tidak mengatasi kedua-dua lawan itu | CPU boleh kira tepat, atau GPU lebih baik |
+**Soalan utama:** bolehkah SGNS dilatih dari kosong dengan gradient yang datang daripada sampling spin bersambung, dan sejauh mana embeddingnya menghampiri Word2Vec biasa?
 
-Lulus A tidak membuktikan B, dan sebaliknya. Versi baharu patut dinamakan mengikut apa yang benar-benar dibuktikannya.
+**Bukan dakwaan:** kajian ini tidak mendakwa chip lebih pantas, lebih jimat atau lebih baik. Itu soalan berasingan yang memerlukan chip sebenar.
 
-## 5. Cadangan arah [Cadangan]
+**Peraturan jujur**
 
-### 5.1 Coupling terus pada wayar Z1
+1. Bermula daripada nombor rawak. Tiada Word2Vec, Google News, RoBERTa, Qwen, Wiktionary atau checkpoint v1 hingga v4 sebagai permulaan, guru atau komponen.
+2. Coupling mesti aktif. Laporkan kekuatannya, dan sertakan kawalan yang coupling padanannya dimatikan.
+3. Dalam lengan "sampled", gradient mesti datang daripada sampel THRML sahaja. Kiraan tepat hanya untuk menyemak, dan tidak boleh masuk ke dalam update.
+4. Word2Vec pembanding dilatih pada corpus, pasangan, negatif, dimensi, bilangan update dan seed yang sama.
+5. Laporkan juga keputusan yang kalah.
 
-IB2 menyambungkan semua daun dengan semua daun, jadi ia memerlukan 15 spin pembantu bagi setiap enam daun. Cadangannya terbalik: **mulakan daripada wayar yang Z1 memang ada**, dan latih coupling pada wayar itu sahaja.
+**Apa yang tetap sama:** setiap perkataan masih disimpan sebagai satu senarai nombor, sebab itulah maksud embedding. Yang berubah ialah cara nombor itu dipelajari dan cara skor dikira.
 
-- Blok 30 × 30 yang rapat memuatkan 900 spin dan **6,384 sambungan sah** mengikut offset Z1, darjah maksimum 16, dua warna [Semak, grid ideal]. Menyambung semua pasangan pula memerlukan 404,550.
-- Tiada spin pembantu diperlukan.
-- Susunan v4 sekarang menjarakkan spin lima petak supaya tidak bersambung. Susunan baharu mesti dibuat rapat, dan spin yang berkaitan mesti diletakkan berjiran.
-- Graf ini penuh dengan gelung, jadi partition function tidak lagi mudah. Di sinilah THRML mula ada kerja sebenar.
+## 5. Cadangan: selector IB2 menjadi spin padanan
 
-### 5.2 Semua perkataan berkongsi satu J
+SGNS sentiasa bertanya satu soalan ya atau tidak: *adakah pasangan perkataan ini sebenar atau rawak?* Itu tugas yang sesuai untuk satu spin. Jadi selector IB2, yang dahulu memilih makna, kini menjadi **spin padanan `y`**:
 
-Coupling sendiri bagi setiap perkataan bermakna 6,384 × 149,459 ≈ 954 juta parameter. Cadangannya: `h` untuk setiap perkataan (bermula daripada v4), dan satu `J` yang dikongsi.
+- `y = +1`: pasangan sebenar. Coupling antara dua perkataan dihidupkan.
+- `y = −1`: pasangan rawak. Coupling dimatikan.
 
 ```
-E_w(s) = − Σ h_w,i s_i − Σ_(i,j) J_ij s_i s_j        (β = 1, s ∈ {−1, +1})
+E(s, t, y) = − Σ h_w,i s_i − Σ g_c,i t_i − b y − Σ J_i · (1 + y)/2 · s_i t_i
 
-log overlap(a, b) = log Z((h_a + h_b)/2) − ½ log Z(h_a) − ½ log Z(h_b)
+s : spin perkataan tengah, field h_w      t : spin perkataan konteks, field g_c
+β = 1, semua spin {−1, +1}
 ```
 
-Identiti ini tepat apabila `J` dikongsi (ralat 2e-15 pada 200 kes rawak 8 spin) [Semak]. Bila `J = 0`, ia kembali **tepat kepada skor v2 hingga v4**. Jadi v4 menjadi titik mula sekaligus kawalan: kalau J tidak berguna, kita boleh nampak.
+### 5.1 Kenapa ini benar-benar SGNS
 
-Kos yang perlu diterima: `log Z` kini mesti dianggar, maka mencari jiran antara 149 ribu perkataan tidak lagi murah. Coupling sesuai untuk menyusun semula calon yang sudah dipilih oleh v4, bukan mengimbas seluruh kamus.
-
-### 5.3 Konteks masuk semula
-
-Ambil idea utama IB2: perkataan sekeliling mengubah keadaan spin.
+- **Kebarangkalian `y` ialah sigmoid SGNS.** `P(y = +1 | w, c) = σ(skor)` dengan `skor = Σ log[cosh J_i (1 + tanh h_i · tanh g_i · tanh J_i)] + 2b`. Ralat 1e-15 pada 200 kes rawak, 4 dimensi [Semak].
+- **Untuk field kecil, skor itu menjadi dot product Word2Vec.** Dengan `J` yang sama pada setiap dimensi, `skor ≈ tanh J · (h · g) + pemalar`. Pada skala field .1, korelasi .9999 (64 dimensi, J = .5) [Semak].
+- **Gradient tidak memerlukan partition function.** Ia ialah beza dua purata:
 
 ```
-river ─┐
-       ├─ coupling ─→ spin "bank" ─→ corak tebing
-money ─┘                          └→ corak duit
+gradient = purata bila y dikunci pada label − purata bila y dibiarkan bebas
 ```
 
-Setiap cue membawa field v4 miliknya. Coupling antara blok cue dengan blok sasaran menentukan corak mana yang menang. Inilah yang satu vector tetap tidak boleh buat.
+  Kedua-dua purata boleh diambil daripada sampel. Formula ini sepadan dengan finite difference (ralat 2e-10) [Semak].
 
-### 5.4 Tugas yang memang perlukan sampling
+Ini lebih jauh daripada ujian THRML v1 (F2). Di sana host masih mengira logit dan faktor loss secara tepat. Di sini spin `y` menggantikan pengiraan itu.
 
-Untuk Soalan B, carian sinonim bukan tugas yang sesuai. Cadangan tugas: **isi beberapa perkataan kosong serentak dalam satu ayat**, dengan setiap pilihan mempengaruhi yang lain. Outputnya ialah beberapa kemungkinan yang serasi, jadi sampling ialah sebahagian daripada jawapan.
+### 5.2 Kenapa ia sesuai untuk chip
 
-Perhatian: slot yang disambung sebaris sahaja masih boleh dikira tepat dengan transfer matrix. Graf mesti ada gelung yang lebar.
+`J` boleh ditetapkan sama untuk semua perkataan. Maka wayar dan coupling chip kekal, dan **hanya field yang ditukar** bagi setiap pasangan perkataan. Ini juga mengurangkan risiko jika Z1 tidak membenarkan setiap coupling diprogram berasingan (§7).
+
+### 5.3 Masalah yang perlu diselesaikan
+
+1. **Sambungan tiga hala.** Terma `y·s·t` melibatkan tiga spin, sedangkan Z1 hanya menyambung dua. Ia boleh ditukar menjadi sambungan dua spin dengan **empat spin pembantu bagi setiap dimensi**: satu pembantu berfield yang berjiran dengan `s`, `t` dan `y`, dan tiga pembantu gaya IB2. Taburannya sama tepat untuk J = .1, .3 dan .5 (ralat ≤ 3e-13) [Semak]. J = 1 gagal dengan tetapan pembantu yang dicuba, jadi julat J perlu dikaji.
+2. **Jiran `y`.** Reka bentuk itu memberi `y` tiga jiran bagi setiap dimensi. Dengan had 16, satu `y` hanya cukup untuk 5 dimensi. Dimensi lebih besar memerlukan salinan `y` yang disambung kuat. Ini masalah yang sama seperti selector IB2 dengan tiga cue.
+3. **Salinan `y` yang kuat boleh menyebabkan sampling tersangkut.** Parallel tempering daripada IB2 ialah calon penyelesaian.
+4. **Sampel yang sedikit memberi gradient bising.** Perlu diukur berapa banyak sampel cukup untuk belajar.
+5. **Kos.** Resipi F2 mengambil kira-kira 12 s bagi setiap positif pada CPU. Ujian mesti kecil dan dijalankan secara batch.
+
+### 5.4 Batas yang mesti diakui
+
+Tanpa coupling di dalam satu perkataan, setiap dimensi terpisah apabila `y` ditetapkan. CPU masih boleh mengira model ini dengan tepat. Jadi versi pertama menjawab **bagaimana** SGNS dilatih secara thermodynamic, bukan **kenapa** chip diperlukan. Langkah 4 menambah coupling dalaman yang menjadikan pengiraan benar-benar sukar.
 
 ## 6. Langkah dan syarat berhenti [Cadangan]
 
 | Langkah | Kerja | Teruskan jika | Berhenti jika |
 |---|---|---|---|
-| 0 | Fixture kecil: identiti §5.2, J = 0 sama dengan v4, THRML lawan kiraan tepat | semua sepadan dalam ralat sampling | tidak sepadan |
-| 1 | Soalan A, klasik dan kecil: perkataan dua makna dengan konteks | coupling mengatasi v4 J = 0 **dan** campuran klasik sama saiz, pada 3 seed | tiada beza yang jelas |
-| 2 | Letakkan pada 900 spin dengan wayar Z1, latih melalui THRML | R-hat baik, sepadan dengan rujukan | sampling tersangkut walaupun dengan tempering |
-| 3 | Soalan B: isi beberapa slot serentak | kiraan tepat terbukti tidak praktikal, dan kualiti setara atau lebih baik daripada GPU | CPU atau GPU sudah mencukupi |
-| 4 | Chip sebenar | ada akses dan kebenaran khusus | — |
+| 0 | Fixture kecil: ulang semakan §5 dalam kod projek, kemudian THRML lawan kiraan tepat, dengan dan tanpa spin pembantu | semua sepadan dalam ralat sampling | tidak sepadan |
+| 1 | SGNS-Ising dari kosong dengan gradient **tepat**, corpus kecil, lawan Word2Vec biasa | ia belajar, dan setara dengan Word2Vec dalam margin yang dibekukan | jauh lebih lemah |
+| 2 | Latihan yang sama dengan gradient daripada **sampel THRML sahaja** | menghampiri lengan tepat dalam margin yang dibekukan, 3 seed | tidak belajar, atau hanya belajar dengan sampel yang terlalu banyak |
+| 3 | Susunan pada grid Z1, termasuk spin pembantu dan salinan `y` | susunan sah dan sampling masih sepadan | tidak muat atau tersangkut |
+| 4 | Tambah coupling di dalam blok perkataan, pada wayar Z1 yang sedia ada | lebih baik daripada versi tanpa coupling dalaman | tiada beza |
+| 5 | Chip sebenar | ada akses dan kebenaran khusus | — |
 
-**Mulakan dengan Langkah 0 dan 1 sahaja.** Kedua-duanya klasik atau simulator kecil. Langkah 1 menjawab soalan paling penting, iaitu sama ada coupling membawa makna, sebelum masa dihabiskan untuk hardware.
+**Kerjakan Langkah 0 hingga 2 dahulu, kemudian berhenti dan lapor.**
 
-Langkah 1 dan 2 melibatkan latihan, jadi kedua-duanya mesti didahului oleh graf node dan edge. Langkah 2 mesti juga menunjukkan kedudukan setiap spin pada grid Z1.
+**Data [Cadangan]:** WikiText-2 FIT, vocabulary kecil (contohnya 1,000 hingga 2,000 perkataan). Data ini sudah ada, dan cukup kecil untuk sampling.
 
-Kawalan wajib dalam Langkah 1:
+**Lengan wajib dalam Langkah 1 dan 2:**
 
-- `J = 0` (v4 sahaja);
-- purata vector konteks ditambah v4, dengan cosine;
-- campuran klasik dua komponen dengan bilangan parameter sepadan;
-- konteks yang dikocok, untuk memastikan model benar-benar menggunakan konteks.
+- Word2Vec SGNS biasa;
+- SGNS-Ising, gradient tepat;
+- SGNS-Ising, gradient daripada sampel;
+- coupling padanan dimatikan (`J = 0`): ia sepatutnya **tidak** boleh belajar hubungan antara perkataan;
+- embedding rawak yang tidak dilatih.
+
+**Ukuran:** utama ialah keupayaan membezakan pasangan sebenar daripada pasangan rawak pada teks yang ditahan (AUC dan loss). Jiran terdekat dan benchmark similarity hanya sokongan, sebab vocabulary kecil dan benchmark sudah pernah dilihat. Laporkan juga bilangan sampel, masa dan ralat gradient.
+
+Semua latihan mesti didahului oleh graf node dan edge serta `model_record.json`. Untuk Langkah 2, lukis graf sebenar termasuk spin pembantu jika digunakan. Kedudukan pada grid Z1 mesti ditunjukkan sebaik sahaja susunannya wujud; sebelum itu tulis "belum disusun pada Z1".
 
 ## 7. Risiko dan perkara yang belum diketahui
 
-- **Coupling mungkin tetap tidak membantu.** v1 dan IB2 kedua-duanya belum menunjukkan kelebihan. Keputusan negatif yang bersih masih berguna.
-- **Z1 sebenar mungkin tidak membenarkan setiap wayar diprogram berasingan.** `Z1_CLAIMS_CHECK.md` §4 merekodkan angka 215,904 parameter coupling yang belum disahkan. Kalau betul, coupling mungkin dikongsi, dan §5.1 perlu diubah.
+- **Hasil terbaik yang munasabah untuk Langkah 2 ialah setara dengan Word2Vec, bukan lebih baik.** Nilainya ialah latihan itu dibuat melalui sampling. Keputusan negatif yang bersih masih berguna.
+- **Z1 sebenar mungkin tidak membenarkan setiap wayar diprogram berasingan.** `Z1_CLAIMS_CHECK.md` §4 merekodkan angka 215,904 parameter coupling yang belum disahkan. Kalau betul, coupling mungkin dikongsi. `J` yang tetap (§5.2) mengurangkan risiko ini, tetapi susunannya masih perlu disemak.
 - **Precision, julat J dan pengasingan tapak** pada chip belum diketahui.
-- **Data ujian:** sembilan benchmark dan set final v4 sudah dilihat, dan semuanya tanpa konteks. Langkah 1 memerlukan set konteks yang dipilih dan dibekukan sebelum skor dibuka. SemCor, holdout, GATE dan PW-EVAL kekal dilindungi.
+- **Data ujian:** sembilan benchmark dan set final v4 sudah dilihat, jadi ia hanya boleh digunakan secara exploratory. Bekukan pembahagian data, margin dan ukuran utama sebelum melihat skor. SemCor, holdout, GATE dan PW-EVAL kekal dilindungi.
 - v4 kekal sebagai rujukan. Checkpoint dan release sedia ada tidak diubah.
 
-## 8. Keputusan yang diperlukan daripada pengguna
+## 8. Keputusan pengguna
 
-1. Setuju bermula dengan Langkah 0 dan 1?
-2. Data konteks mana untuk Langkah 1? Cadangan: pseudoword baharu daripada WikiText, sebab jawapannya diketahui dan tiada set dilindungi perlu dibuka.
+- [24 Disember 2026] Kekal dengan SGNS atau skip-gram untuk melatih embedding. Kaji cara melakukannya atas thermodynamic hardware dengan konsep IB2.
+- [24 Disember 2026] Jangan ambil jalan pintas seperti v2 hingga v4.
+- Spin padanan `y` (§5) ialah cadangan Claude. Ia belum diuji dalam latihan.
 
 ## Sumber
 
 - IB2: `ISING_B_RESULTS.md`, `SYNTHESIS_P17_P22.md`, `SYNTHESIS_HARDWARE_R5.md`
 - Topologi Z1: `Z1_CLAIMS_CHECK.md`, `W2E_Z1_LAYOUT.md`
-- v1: `W2E_IB2_SELECTOR_RUN.md`
+- v1: `W2E_IB2_SELECTOR_RUN.md`, `W2E_THRML_BRIDGE_RESULT.md`
+- Kod v1: `word_energy/w2e/scale_selector.py`, `word_energy/w2e/thrml_scale.py`
 - v4: `W2E_V4_FINAL_RESULT.md`, `W2E_V5_GNEWS_RESULT.md`
