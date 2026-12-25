@@ -5,6 +5,8 @@ R1 = json.loads((ROOT.parent / "experiments/w2e/sgns_scale_v1/test_result.json")
 R2 = json.loads((ROOT.parent / "experiments/w2e/sgns_chain_v1/test_result.json").read_text(encoding="utf-8"))
 G = {k: v["gain"] for k, v in R2["arms"].items()}
 CHAIN = "#0F7F5A"
+MEANF = json.loads((ROOT.parent / "experiments/w2e/meaning_v1/result.json").read_text(encoding="utf-8")); MEAN = MEANF["results"]
+READ = json.loads((ROOT.parent / "experiments/w2e/meaning_v1/diag_readout.json").read_text(encoding="utf-8"))
 
 
 def hubs(n, x0, dx, y, r=.36):
@@ -55,13 +57,35 @@ class S09(Doc):
 
 class S10(Doc):
     def construct(self):
+        self.say("Sekarang soalan yang lebih menarik. Adakah embedding ini faham makna? Idea ujiannya mudah: dua perkataan yang digunakan dengan cara yang serupa, patut mempunyai embedding yang serupa.")
+        self.title("Adakah makna muncul?")
+        rows = VGroup(*[VGroup(wd(w, c, 34).move_to([-4.6, y, 0]), T(q, 28, DIM).move_to([1.4, y, 0])) for w, q, c, y in (("song", "the band played a ___", BLUE_, 1.4), ("music", "the band played ___", BLUE_, .4), ("river", "a bridge across the ___", ORG, -1.0))])
+        for r in rows: self.show(r, rt=.6); self.wait(self.left(.14, 2))
+        self.wait(self.left(.4)); br = SurroundingRectangle(VGroup(rows[0], rows[1]), color=GRN, buff=.2); self.play(Create(br), run_time=.6); self.show(wd("jiran serupa, jadi embedding patut serupa", GRN, 28).move_to([0, -2.3, 0]), T("ayat contoh sahaja", 18, DIM).move_to([0, -3.0, 0]), rt=.5)
+        self.say("Kami banding hampir 500,000 pasangan perkataan dengan cara ia digunakan dalam 1,550 artikel lain. Skor kosong bermaksud tiada kaitan langsung. Skor satu bermaksud susunannya sepadan penuh.")
+        self.wipe(); ax = Line([-5, 0, 0], [5, 0, 0], color=INK, stroke_width=4); self.wait(self.left(.4)); self.play(Create(ax), run_time=.5); self.show(*[VGroup(Line([x, -.15, 0], [x, .15, 0], color=INK, stroke_width=4), wd(a, INK, 36).move_to([x, .65, 0]), T(q, 24, DIM).move_to([x, -.65, 0])) for x, a, q in ((-5, "0", "tiada kaitan"), (5, "1", "sepadan penuh"))], rt=.8)
+        self.say("Model daripada sampel spin mendapat 0.47. Kalau rantai diputuskan, ia turun ke 0.40. Dan kalau coupling dimatikan, skornya jatuh ke kosong. Jadi makna itu memang datang daripada latihan melalui spin.")
+        u = MEAN["usage"]["arms"]; v = [("sampel, dengan rantai", u["sampled_K1.0_D48"]["rho"], CHAIN), ("sampel, tanpa rantai", u["sampled_K0.0_D48"]["rho"], "#98A2B3"), ("coupling dimatikan", u["J0_D24"]["rho"], RED_)]; assert [round(q[1], 2) for q in v] == [.47, .40, 0]
+        self.wipe(); b = self.bars(v, .5, x=-1.4, y=1.7, w=5.4, h=.7, gap=.45, fmt="{:.2f}", size=26); self.grow(b[0], rt=.8); self.wait(self.left(.2)); self.grow(b[1], rt=.8); self.wait(self.left(.25)); self.grow(b[2], rt=.6); self.show(T("persamaan penggunaan, 3 seed. D = 48, kecuali coupling dimatikan: D = 24", 20, DIM).move_to([0, -2.0, 0]), rt=.4)
+        self.say("Word2Vec mendapat 0.37 pada ujian yang sama. Nampak macam kami menang. Tetapi kami curiga, lalu kami cuba cara lain untuk membaca vektornya. Dengan cara itu, kedua-duanya seri. Jadi yang jujur ialah: setanding, bukan menang.")
+        self.wipe(); W = u["w2v_K1.0_D48"]["rho"]; r = READ["sampled|48|1.0|0.28"]["sum-c0"][0], READ["w2v|48|1.0|0.14"]["sum-c0"][0]; assert round(W, 2) == .37 and abs(r[0] - r[1]) < .005
+        b1 = self.bars([("spin", v[0][1], CHAIN), ("Word2Vec", W, BLUE_)], .5, x=-3.6, y=2.0, w=5.4, h=.55, gap=.25, fmt="{:.2f}", size=26); b2 = self.bars([("spin", r[0], CHAIN), ("Word2Vec", r[1], BLUE_)], .5, x=-3.6, y=-.4, w=5.4, h=.55, gap=.25, fmt="{:.2f}", size=26)
+        self.grow(*b1, rt=1.2); self.show(T("cara 1: ditetapkan sebelum ujian", 22, DIM).move_to([4.6, 1.6, 0]), rt=.3); self.wait(self.left(.5)); self.grow(*b2, rt=1.0); self.show(T("cara 2: dicuba selepas ujian", 22, DIM).move_to([4.6, -.8, 0]), rt=.3); self.wait(self.left(.45)); self.show(wd("setanding, bukan menang", PUR, 34).move_to([0, -2.6, 0]), rt=.5)
+        self.say("Ini pun persamaan penggunaan, bukan sinonim yang tepat. Contohnya, untuk perkataan team, jiran terdekatnya ialah coach, win dan match, tetapi juga their.")
+        nb = [w for w in MEANF["neighbours"]["team"]["sampled_K1.0_D48"]]; assert nb == ["coach", "somerset", "win", "their", "match"], nb
+        self.wipe(); c = wd("team", BLUE_, 44).move_to([0, 0, 0]); self.show(c, rt=.5); self.wait(self.left(.35)); P = [(-4.2, 1.5), (-4.2, -1.5), (4.2, 1.6), (4.6, 0), (4.2, -1.6)]; N = [wd(w, RED_ if w in ("their", "somerset") else GRN, 34).move_to([x, y, 0]) for w, (x, y) in zip([nb[0], nb[1], nb[2], nb[3], nb[4]], P)]
+        self.play(LaggedStart(*[AnimationGroup(FadeIn(n), Create(Line(c.get_center() + (n.get_center() - c.get_center()) * .3, c.get_center() + (n.get_center() - c.get_center()) * .68, color=LINE, stroke_width=4))) for n in N], lag_ratio=.35), run_time=2.2); self.show(T("5 jiran terdekat, sampel spin, D = 48, seed 0", 20, DIM).move_to([0, -3.0, 0]), rt=.3)
+
+
+class S11(Doc):
+    def construct(self):
         self.say("Adakah ia mengalahkan Word2Vec? Belum. Versi rantai kuat mencapai 90 hingga 93% daripada gain Word2Vec. Versi pertama, yang dibantu CPU, mencapai 94 hingga 99%.")
         self.title("Apa yang terbukti, dan apa yang belum")
         self.grow(*self.bars([("Word2Vec", 100, BLUE_), ("rantai kuat, D = 24", 90, CHAIN), ("rantai kuat, D = 48", 93, CHAIN), ("dibantu CPU, D = 8", 94, PUR), ("dibantu CPU, D = 64", 99, PUR)], 100, x=-1.6, y=2.2, w=5.8, h=.55, gap=.32, fmt="{:.0f}%", size=25), rt=2.6); self.show(T("gain berbanding Word2Vec. Dua versi diuji pada artikel yang berlainan.", 20, DIM).move_to([0, -2.6, 0]), rt=.4)
         self.say("Tugasan ini juga sukar pada data sekecil ini. Kalau diberi satu jiran sebenar dan satu perkataan rawak, Word2Vec sendiri memilih dengan betul lebih kurang 56 kali daripada 100. Teka rambang dapat 50.")
         self.wipe(); ds = VGroup(*[Square(.3, stroke_width=0).set_fill("#DDE2EA", 1).move_to([-3.4 + (i % 20) * .36, 1.5 - (i // 20) * .36, 0]) for i in range(100)]); self.show(ds, rt=.6); self.wait(self.left(.35)); self.play(*[ds[i].animate.set_fill(BLUE_, 1) for i in range(56)], run_time=1.2); self.show(wd("Word2Vec: 56 betul daripada 100", BLUE_, 32).move_to([0, -.9, 0]), rt=.4); self.wait(self.left(.5)); self.show(wd("teka rambang: 50", DIM, 28).move_to([0, -1.7, 0]), rt=.4)
-        self.say("Ada kerja yang masih dibuat oleh CPU. Ia menulis field, mengira ralat, mengemas kini embedding, dan mempurata y semasa memberi skor. Semuanya pula masih simulasi, dengan 1,000 perkataan sahaja. Persamaan makna antara perkataan belum diuji dalam keputusan ini.")
-        self.wipe(); it = VGroup(*[VGroup(wd("•", ORG, 34), T(k, 30)).arrange(RIGHT, buff=.4) for k in ("CPU masih mengemas kini embedding", "simulasi, bukan chip", "1,000 perkataan sahaja", "persamaan makna belum diuji di sini")]).arrange(DOWN, buff=.55, aligned_edge=LEFT).move_to([0, 0, 0])
+        self.say("Ada kerja yang masih dibuat oleh CPU. Ia menulis field, mengira ralat, mengemas kini embedding, dan mempurata y semasa memberi skor. Semuanya pula masih simulasi, dengan 1,000 perkataan sahaja. Jadi langkah seterusnya ialah membesarkan data, dan mengurangkan kerja CPU itu.")
+        self.wipe(); it = VGroup(*[VGroup(wd("•", ORG, 34), T(k, 30)).arrange(RIGHT, buff=.4) for k in ("CPU masih mengemas kini embedding", "simulasi, bukan chip", "1,000 perkataan sahaja", "seterusnya: besarkan data, kurangkan kerja CPU")]).arrange(DOWN, buff=.55, aligned_edge=LEFT).move_to([0, 0, 0])
         for q, f in zip(it, (.45, .3, .3, .1)): self.show(q, rt=.5); self.wait(self.left(f, 7))
         self.say("Jadi apa yang kami dapat? Embedding boleh dilatih dari nombor rawak, dengan gradient daripada sampel spin sahaja. Wheel boleh berkongsi maklumat melalui rantai spin. Dan graf itu boleh membesar tanpa melanggar peraturan grid.")
         self.wipe(); k = VGroup(wd("gradient daripada sampel spin sahaja", BLUE_, 34), wd("wheel berkongsi melalui rantai spin", CHAIN, 34), wd("graf boleh membesar pada grid", PUR, 34)).arrange(DOWN, buff=.7).move_to([0, .1, 0]); self.wait(self.left(.15))
