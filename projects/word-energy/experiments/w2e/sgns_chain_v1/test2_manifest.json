@@ -1,0 +1,7 @@
+{
+ "articles": 200,
+ "directed_pairs": 2010842,
+ "title_sha": "e8008bb2b9056748dc4756a6c7c3f3d819f09b9ad3a9a5864fea121a8c49e93a",
+ "sha256": "72887c1d5caa567ce8109117ffda46d8931507ed78eb6d0b006d6021e5e16226",
+ "disjoint_from": "sgns_scale_v1 dev and test"
+}
