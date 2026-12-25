@@ -1,7 +1,7 @@
 {
  "name": "w2e-sgns-scale-v1",
  "purpose": "Test whether SGNS embeddings can be trained on a spin graph that stays placeable on Z1 as dimension grows (chain of 4-dimension wheels, shared-error rule), against Word2Vec on the same data and seeds.",
- "status": "running",
+ "status": "completed",
  "date": "2026-12-26",
  "model": {
   "family": "Ising EBM (chain of wheels) and Word2Vec SGNS baseline",
@@ -16,7 +16,11 @@
    "D32": 0.256,
    "D64": 0.512
   },
-  "checkpoint_mb_actual": null,
+  "checkpoint_mb_actual": {
+   "runs/many/sampled_D32_K0.5_J1.0_lr.28-.2_s012.npz": 1.536,
+   "runs/many/sampled_D64_K0.5_J1.0_lr.2_s012.npz": 1.536,
+   "runs/many/sampled_D8_K0.5_J1.0_lr.28-.4_s012.npz": 0.384
+  },
   "layers": [],
   "graph": {
    "per": "one word pair",
@@ -102,7 +106,26 @@
   ],
   "loss": "shared-error local rule r=mean hub P - label (not the exact gradient of one loss)",
   "optimizer": "SGD, linear decay",
-  "learning_rate": null,
+  "learning_rate": {
+   "w2v_D8": 0.2,
+   "wheel_D8": 0.4,
+   "w2v_D16": 0.2,
+   "wheel_D16": 0.28,
+   "w2v_D32": 0.14,
+   "wheel_D32": 0.28,
+   "w2v_D64": 0.14,
+   "wheel_D64": 0.2,
+   "sampled_D8": 0.4,
+   "sampled_D32": 0.2,
+   "sampled_D64": 0.2,
+   "sampled_K0_D32": 0.28,
+   "blind_D8": 0.28,
+   "K0_D8": 0.4,
+   "own_D8": 0.28,
+   "blind_D32": 2.24,
+   "K0_D32": 0.28,
+   "own_D32": 0.4
+  },
   "batch_size": "256 positives x 6",
   "epochs_or_steps": "2343 steps (600k positives)",
   "checkpoint_rule": "final"
@@ -115,39 +138,138 @@
   "hardware": "NVIDIA T4, 2 cores, 4 GiB",
   "python": "3.13",
   "requirements_file": null,
-  "duration_s": null,
-  "cost_usd_estimated": 2.0,
-  "cost_usd_actual": null
+  "duration_s": "D=8 3 min per seed batch, D=32 9 min, D=64 18 min on one T4",
+  "cost_usd_estimated": 2.4,
+  "cost_usd_actual": 0.0
  },
  "results": {
-  "evaluation_command": null,
-  "metrics": [],
+  "evaluation_command": "python test_final.py (once)",
+  "metrics": [
+   {
+    "name": "sampled/exact D=8 TEST-A",
+    "ratio": 0.9803544713542651,
+    "ci95": [
+     0.9630521651873559,
+     0.9994587379022462
+    ],
+    "per_seed": [
+     0.9368696282753798,
+     1.0155319986908726,
+     0.9919529128000968
+    ]
+   },
+   {
+    "name": "chain on - off, sampled D=32 TEST-B",
+    "diff": 0.0008742261322906485,
+    "ci95": [
+     3.409927506040901e-05,
+     0.0017435421094287975
+    ],
+    "per_seed": [
+     -0.0003071847507332137,
+     0.0018321114369500568,
+     0.0010977517106548484
+    ]
+   },
+   {
+    "name": "sampled/exact D32 TEST-B",
+    "ratio": 0.9902496774467943,
+    "ci95": [
+     0.9744196803271408,
+     1.0045157849070643
+    ],
+    "per_seed": [
+     0.9825273726502838,
+     0.9872023388111031,
+     1.0013493866819896
+    ]
+   },
+   {
+    "name": "sampled/exact D64 TEST-B",
+    "ratio": 0.987164066955513,
+    "ci95": [
+     0.9786131302443136,
+     0.9958535631673749
+    ],
+    "per_seed": [
+     0.981849867889527,
+     0.9943099959530558,
+     0.985349848248708
+    ]
+   },
+   {
+    "name": "sampled/w2v D8 A",
+    "ratio": 0.9446206671306392,
+    "ci95": [
+     0.9299855217119231,
+     0.9583351317906781
+    ],
+    "per_seed": [
+     0.9159423039477576,
+     0.9631619097724582,
+     0.9560371739946623
+    ]
+   },
+   {
+    "name": "sampled/w2v D32 B",
+    "ratio": 0.9642975485025372,
+    "ci95": [
+     0.9442860610217378,
+     0.9843507304944648
+    ],
+    "per_seed": [
+     0.9414168050265329,
+     0.9752373821317485,
+     0.9768820491914671
+    ]
+   },
+   {
+    "name": "sampled/w2v D64 B",
+    "ratio": 0.9893621920331576,
+    "ci95": [
+     0.9671661877964223,
+     1.0100970540567729
+    ],
+    "per_seed": [
+     0.9982118945752657,
+     0.9854090128824227,
+     0.984518043159335
+    ]
+   }
+  ],
   "baselines": [
    "Word2Vec SGNS, same data, D, seeds"
   ],
-  "verdict": null,
+  "verdict": "Sampled training passes G7 and G8; G9 with samples fails, so the claim of one connected graph is dropped for this version",
   "limitations": [
    "simulator, not a chip",
    "parameter updates, negative sampling and the error P-bar - label are computed on CPU",
    "shared-error rule is not the exact gradient of a single loss",
-   "architecture chosen on the old v1 DEV"
+   "architecture chosen on the old v1 DEV",
+   "gates use exact P-bar; with 128 hub samples the gain nearly halves",
+   "the chain between wheels is not shown to help sampled training",
+   "absolute gain is small for all models (AUC about .55-.56)",
+   "word similarity not tested"
   ]
  },
  "links": {
-  "code_commit": null,
-  "mlflow_run_id": null,
+  "code_commit": "497999d",
+  "mlflow_run_id": "208ee4ebb21847a3a4cbfcc82ffcae4f",
   "huggingface": null,
   "graph_figure_before": "graph_before.png",
-  "graph_figure_after": null,
-  "checkpoint_path": "runs/ (local)",
-  "checkpoint_sha256": null,
+  "graph_figure_after": "graph_after.png",
+  "checkpoint_path": "runs/many/ (local; several seeds and lrs per file)",
+  "checkpoint_sha256": {
+   "runs/many/sampled_D32_K0.5_J1.0_lr.28-.2_s012.npz": "d6b1e43f416d17d689dc8421d6dc929facd40958c70155c7e6c054578d751b6d",
+   "runs/many/sampled_D64_K0.5_J1.0_lr.2_s012.npz": "ce6c972a9e64a7a94a15c0678c2947cedc2f66c9a11dcd78d50999b5404f0b7f",
+   "runs/many/sampled_D8_K0.5_J1.0_lr.28-.4_s012.npz": "12a131c47ea712f9d31f878d1579f56b6b225c68d6edad2da54bafc6049ba594"
+  },
   "review_request": null
  },
  "license": "CC BY-SA (data)",
  "unknown": {
-  "code_commit": "filled when protocol is frozen",
-  "learning_rate": "chosen on new DEV",
-  "layers": "not a neural network; graph given instead"
+  "layers": "not a neural network; graph given instead",
+  "cost_usd_actual": "billed cost 0 so far because workspace credits cover it"
  },
  "earlier_failed_runs": [
   {
