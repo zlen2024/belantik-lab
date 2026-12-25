@@ -1,0 +1,164 @@
+{
+ "name": "w2e-sgns-scale-v1",
+ "purpose": "Test whether SGNS embeddings can be trained on a spin graph that stays placeable on Z1 as dimension grows (chain of 4-dimension wheels, shared-error rule), against Word2Vec on the same data and seeds.",
+ "status": "running",
+ "date": "2026-12-26",
+ "model": {
+  "family": "Ising EBM (chain of wheels) and Word2Vec SGNS baseline",
+  "task": "skip-gram with negative sampling embeddings",
+  "base_model": null,
+  "parameters_total": "2*1000*D: 16000, 32000, 64000, 128000 for D=8,16,32,64",
+  "parameters_trainable": "same",
+  "dtype": "float32",
+  "weights_mb_expected": {
+   "D8": 0.064,
+   "D16": 0.128,
+   "D32": 0.256,
+   "D64": 0.512
+  },
+  "checkpoint_mb_actual": null,
+  "layers": [],
+  "graph": {
+   "per": "one word pair",
+   "D8": {
+    "spins": 44,
+    "edges": 67,
+    "degree_min_mean_max": [
+     2,
+     3.05,
+     9
+    ]
+   },
+   "D64": {
+    "spins": 366,
+    "edges": 557,
+    "degree_min_mean_max": [
+     2,
+     3.04,
+     10
+    ]
+   },
+   "trained_edges": 0,
+   "trained": "fields of s and t spins"
+  },
+  "ebm": {
+   "energy": "-(fields.z) - sum J_ij z_i z_j, beta=1",
+   "encoding": "{-1,+1}",
+   "beta": 1,
+   "sampler": "THRML 0.1.4 block Gibbs engine with a custom conditional sampler and xoshiro128++ RNG (rw_fast.py); flip probabilities equal SpinGibbsConditional to 1.2e-7",
+   "chains": "3 per pair: free, hub +1, hub -1",
+   "burn_in": "64 free, 32 hub +1, 32 hub -1",
+   "samples": "128 free, 1024 hub +1, 512 hub -1"
+  },
+  "z1": {
+   "intended_for_z1": true,
+   "placement_file": "graph.json, periodic_c4_L3.json",
+   "bounding_box": {
+    "D8": [
+     21,
+     16
+    ],
+    "D64": [
+     189,
+     58
+    ],
+    "D256": [
+     765,
+     202
+    ]
+   },
+   "auxiliary_spins": "3 per dimension + 2 relays per wheel link",
+   "max_degree": 10,
+   "placement_check": "induced, two-colourable, allowed offsets only; ideal grid",
+   "ran_on_physical_chip": false
+  }
+ },
+ "data": [
+  {
+   "name": "WikiText-2 (190 PW-TRAIN articles) FIT",
+   "version_or_revision": "as sgns_spin_v1",
+   "split": "FIT",
+   "examples": 2116196,
+   "sha256": "3e70231a85fdb01d99a92062aea546590f51b1aa72978e0f4b786adfe8536b5c",
+   "license": "CC BY-SA"
+  },
+  {
+   "name": "WikiText-103 fresh articles",
+   "version_or_revision": "first train parquet",
+   "split": "DEV 50 articles / TEST 200 articles",
+   "examples": 400000,
+   "sha256": "3e70231a85fdb01d99a92062aea546590f51b1aa72978e0f4b786adfe8536b5c",
+   "license": "CC BY-SA"
+  }
+ ],
+ "training": {
+  "command": "modal run --detach modal_train.py --arm {w2v,wheel,sampled,blind} --d D --lrs ... --seeds 0,1,2 ; python pick.py ; python test_final.py",
+  "working_directory": "projects/word-energy/experiments/w2e/sgns_scale_v1",
+  "config_file": null,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "loss": "shared-error local rule r=mean hub P - label (not the exact gradient of one loss)",
+  "optimizer": "SGD, linear decay",
+  "learning_rate": null,
+  "batch_size": "256 positives x 6",
+  "epochs_or_steps": "2343 steps (600k positives)",
+  "checkpoint_rule": "final"
+ },
+ "environment": {
+  "execution_tier": "thrml_simulator",
+  "device_class": "cpu_gpu_simulator",
+  "backend_and_version": "thrml 0.1.4, jax 0.12.0.1",
+  "where": "Modal (training), laptop (exact checks, lr choice, scoring)",
+  "hardware": "NVIDIA T4, 2 cores, 4 GiB",
+  "python": "3.13",
+  "requirements_file": null,
+  "duration_s": null,
+  "cost_usd_estimated": 2.0,
+  "cost_usd_actual": null
+ },
+ "results": {
+  "evaluation_command": null,
+  "metrics": [],
+  "baselines": [
+   "Word2Vec SGNS, same data, D, seeds"
+  ],
+  "verdict": null,
+  "limitations": [
+   "simulator, not a chip",
+   "parameter updates, negative sampling and the error P-bar - label are computed on CPU",
+   "shared-error rule is not the exact gradient of a single loss",
+   "architecture chosen on the old v1 DEV"
+  ]
+ },
+ "links": {
+  "code_commit": null,
+  "mlflow_run_id": null,
+  "huggingface": null,
+  "graph_figure_before": "graph_before.png",
+  "graph_figure_after": null,
+  "checkpoint_path": "runs/ (local)",
+  "checkpoint_sha256": null,
+  "review_request": null
+ },
+ "license": "CC BY-SA (data)",
+ "unknown": {
+  "code_commit": "filled when protocol is frozen",
+  "learning_rate": "chosen on new DEV",
+  "layers": "not a neural network; graph given instead"
+ },
+ "earlier_failed_runs": [
+  {
+   "what": "sampled D=8, schedule 512/128/64, mediator in the clamped phase, seed 0",
+   "old_dev_gain": {
+    "lr .4": 0.0535,
+    "lr .28": 0.0522
+   },
+   "ratio_to_exact": 0.886,
+   "verdict": "failed the 0.90 rule; protocol was not frozen",
+   "files": "runs/sched512/"
+  }
+ ]
+}

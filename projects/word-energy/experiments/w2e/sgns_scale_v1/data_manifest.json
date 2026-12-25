@@ -1,0 +1,15 @@
+{
+  "fit_pairs": 2116196,
+  "wt2_titles_excluded": 680,
+  "dev": {
+    "articles": 50,
+    "directed_pairs": 505720,
+    "title_sha": "0f1f696781018c9e9aadb3fb9a841956db549ca57c33ad9c1878f1ca2db56ed0"
+  },
+  "test": {
+    "articles": 200,
+    "directed_pairs": 2115432,
+    "title_sha": "13f77a0b2f4095b4e8a800435f9bd313f74f0cc42367d6e65f1a8f0151e80308"
+  },
+  "sha256": "3e70231a85fdb01d99a92062aea546590f51b1aa72978e0f4b786adfe8536b5c"
+}
