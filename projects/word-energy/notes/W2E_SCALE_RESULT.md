@@ -50,4 +50,4 @@ Word2Vec lebih baik pada D = 8 dan 32. Pada D = 64 bezanya tidak dapat dibezakan
 Modal T4, kira-kira USD 2.4 (anggaran daripada masa berjalan; akaun ini ditampung kredit, jadi bil sebenar setakat ini USD 0). Had yang diluluskan: USD 5.
 
 ## Seterusnya
-Track C menunjukkan, dengan gradient tepat, bahawa rantai kuat (K = 1) tanpa perkongsian CPU mencapai .0626 lawan .0541 tanpa rantai (D = 32, DEV lama). Ujian seterusnya: latih versi itu dengan sampel THRML, dengan artikel ujian baharu.
+Versi rantai kuat tanpa purata hub oleh CPU telah dilatih dan disahkan: [W2E_CHAIN_RESULT.md](W2E_CHAIN_RESULT.md).

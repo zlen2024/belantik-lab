@@ -1,12 +1,18 @@
 {
  "name": "w2e-sgns-chain-v1",
- "purpose": "Exploratory (old DEV only): can wheels share evidence through the spin chain alone (K=1, no host averaging of hubs) when trained from THRML samples?",
- "status": "running",
+ "purpose": "Can wheels share evidence through the spin chain alone (K=1, no host averaging of hubs in training) when trained from THRML samples?",
+ "status": "completed",
  "date": "2026-12-26",
  "model": {
   "family": "Ising EBM, chain of W3 wheels",
-  "parameters_total": 48000,
-  "weights_mb_expected": 0.192,
+  "parameters_total": {
+   "D24": 48000,
+   "D48": 96000
+  },
+  "weights_mb_expected": {
+   "D24": 0.192,
+   "D48": 0.384
+  },
   "graph": {
    "D24": {
     "spins": 135,
@@ -14,6 +20,15 @@
     "degree": [
      2,
      3.05,
+     8
+    ]
+   },
+   "D48": {
+    "spins": 271,
+    "edges": 414,
+    "degree": [
+     2,
+     3.06,
      8
     ]
    }
@@ -24,7 +39,7 @@
  },
  "data": {
   "FIT": "WikiText-2, 190 articles, as sgns_scale_v1",
-  "evaluation": "old v1 DEV (already used for design; exploratory)"
+  "evaluation": "TEST-2, 200 unseen WikiText-103 articles (test2_manifest.json); lr on old v1 DEV"
  },
  "training": {
   "command": "modal run --detach modal_train.py --arm {w2v,own,sampled} --d 24 --k {0,1} --lrs ... --seeds 0,1,2",
@@ -40,11 +55,164 @@
  "environment": {
   "execution_tier": "thrml_simulator",
   "hardware": "Modal T4",
-  "cost_usd_estimated": 0.8
+  "cost_usd_estimated": 1.8,
+  "cost_usd_actual": null
  },
- "results": null,
+ "results": {
+  "evaluation_command": "python test_final.py (once)",
+  "passed": {
+   "H1_sampled/exact_D24": true,
+   "H2_chain_sampled_D24": true,
+   "H3_exact/w2v_D24": true,
+   "H1_sampled/exact_D48": true,
+   "H2_chain_sampled_D48": true,
+   "H3_exact/w2v_D48": true,
+   "controls": true
+  },
+  "H1_sampled/exact_D24": {
+   "ratio": 0.9666221448903646,
+   "ci95": [
+    0.9598592814316592,
+    0.9730477308208423
+   ],
+   "per_seed": [
+    0.9614791659114627,
+    0.986013956286173,
+    0.9523536177531726
+   ]
+  },
+  "H2_chain_sampled_D24": {
+   "diff": 0.00817625,
+   "ci95": [
+    0.006812701428126359,
+    0.009552905610957589
+   ],
+   "per_seed": [
+    0.00779487500000009,
+    0.009503999999999957,
+    0.007229874999999941
+   ]
+  },
+  "H3_exact/w2v_D24": {
+   "ratio": 0.9346065701032663,
+   "ci95": [
+    0.9206511451436565,
+    0.9481455993617626
+   ],
+   "per_seed": [
+    0.9362132400647601,
+    0.9287179294838518,
+    0.9389548869028479
+   ]
+  },
+  "sampled/w2v_D24": {
+   "ratio": 0.9034114074218462,
+   "ci95": [
+    0.8880079461867102,
+    0.9174964823179506
+   ],
+   "per_seed": [
+    0.9001495251727336,
+    0.9157288399242758,
+    0.8942170834489482
+   ]
+  },
+  "chain_exact_D24": {
+   "diff": 0.009936833333333334,
+   "ci95": [
+    0.008634138953686513,
+    0.011203265700519532
+   ],
+   "per_seed": [
+    0.009360999999999953,
+    0.01059549999999998,
+    0.009853999999999918
+   ]
+  },
+  "H1_sampled/exact_D48": {
+   "ratio": 0.9697178485254974,
+   "ci95": [
+    0.9631174131536955,
+    0.9762042528520796
+   ],
+   "per_seed": [
+    0.9729099364621501,
+    0.970610883217625,
+    0.9655840084580122
+   ]
+  },
+  "H2_chain_sampled_D48": {
+   "diff": 0.010713625,
+   "ci95": [
+    0.009485409094301915,
+    0.011967802388506237
+   ],
+   "per_seed": [
+    0.010622750000000014,
+    0.011037375000000016,
+    0.010480750000000039
+   ]
+  },
+  "H3_exact/w2v_D48": {
+   "ratio": 0.9573452946473386,
+   "ci95": [
+    0.943312031472087,
+    0.9709219948691294
+   ],
+   "per_seed": [
+    0.9598396225499235,
+    0.9520041469778704,
+    0.9602507373180307
+   ]
+  },
+  "sampled/w2v_D48": {
+   "ratio": 0.9283548194214256,
+   "ci95": [
+    0.9111713039860709,
+    0.9445649799232632
+   ],
+   "per_seed": [
+    0.9338375061889003,
+    0.9240255859250325,
+    0.9272027560643057
+   ]
+  },
+  "chain_exact_D48": {
+   "diff": 0.012493458333333334,
+   "ci95": [
+    0.011068010971847198,
+    0.013877315233272089
+   ],
+   "per_seed": [
+    0.012145374999999903,
+    0.012996875000000019,
+    0.012338124999999978
+   ]
+  },
+  "limitations": [
+   "simulator",
+   "host averages hubs at evaluation",
+   "exact P(y) for gate scores",
+   "sampled lr from two points"
+  ]
+ },
  "unknown": {
-  "results": "not trained yet",
-  "mlflow_run_id": "after evaluation"
+  "cost_usd_actual": "workspace credits cover the bill so far"
+ },
+ "links": {
+  "code_commit": "1832379",
+  "mlflow_run_id": "98e3fc87114f4ee785a4d381944f1a3c",
+  "graph_figure_before": "graph_before.png",
+  "graph_figure_after": "graph_after.png",
+  "checkpoint_path": "runs/many/ (local)",
+  "checkpoint_sha256": {
+   "sampled_D24_K0.0_J1.0_lr.4_s012.npz": "f446997b08a4a5172d1c3aebacf53d98344f655711fe5c43d1aba604128ace80",
+   "sampled_D24_K1.0_J0.0_lr.4_s012.npz": "9d6db45d40d2a80e5512ecb586198aacf1e2a1896c44a409dc3556e5a67d060a",
+   "sampled_D24_K1.0_J1.0_lr.4_s012.npz": "ae343b1b24a47eeac908fddb5ff1f014fde703b17638683fafd51354f992157e",
+   "sampled_D24_K1.0_J1.0_shuf_lr.4_s012.npz": "4c46632cdd42068c76af73cc04514ce23637bae5ea3cfb345e3546ac54ea8dd5",
+   "sampled_D48_K0.0_J1.0_lr.4_s012.npz": "d482fb81667bf9383832e01f5347dd9627c90e8ee3cc385342168065982de8d4",
+   "sampled_D48_K1.0_J1.0_lr.28_s012.npz": "22fb29d2e3882630f7ed9abd7d08eac708aa0b922f33c85dfdaa1e22f68d128a"
+  },
+  "huggingface": null
  }
 }

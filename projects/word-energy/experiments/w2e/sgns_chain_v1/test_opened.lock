@@ -1,0 +1,19 @@
+{
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\test2.npz": "72887c1d5caa567ce8109117ffda46d8931507ed78eb6d0b006d6021e5e16226",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\chain.py": "017ab08b7cc5c3e9904eaa1fb0c4456d47f6613026503aea015092eee8951525",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\test_final.py": "d40de48c7f33440ae3fe4b9db27f429399cb6584095ca2ff09874a134a24187d",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\PROTOCOL.md": "c996cbe7e6ac71070fd7de70dad4adba52f1e2142f4fc9307de2eab3357086ce",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\old_dev_scores.json": "3e16da6d905e8131e86310b2d1a80f9459351f2d780409ffd54a016cefb52769",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\own_D24_K0.0_J1.0_lr.2-.28-.4-.56_s012.npz": "3fb2829fc146db90f75545c05df5304da285a86bf9ab4abb1e1cad439abecc17",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\own_D24_K1.0_J1.0_lr.2-.28-.4-.56_s012.npz": "d1ea09ee9546d51c558492eae8c41b15a20aef8533b317fef1d16ab08324c626",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\own_D48_K0.0_J1.0_lr.2-.28-.4-.56_s012.npz": "5b9308b373a56b3db82e4f1aaf1e7bcc3243009141bc74956d42dcca41a5c8b4",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\own_D48_K1.0_J1.0_lr.2-.28-.4-.56_s012.npz": "f259fe1535ab080c6d0cba54aa5d821f9228677a3ce972391b67430a6406f84d",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\sampled_D24_K0.0_J1.0_lr.4_s012.npz": "f446997b08a4a5172d1c3aebacf53d98344f655711fe5c43d1aba604128ace80",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\sampled_D24_K1.0_J0.0_lr.4_s012.npz": "9d6db45d40d2a80e5512ecb586198aacf1e2a1896c44a409dc3556e5a67d060a",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\sampled_D24_K1.0_J1.0_lr.4_s012.npz": "ae343b1b24a47eeac908fddb5ff1f014fde703b17638683fafd51354f992157e",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\sampled_D24_K1.0_J1.0_shuf_lr.4_s012.npz": "4c46632cdd42068c76af73cc04514ce23637bae5ea3cfb345e3546ac54ea8dd5",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\sampled_D48_K0.0_J1.0_lr.4_s012.npz": "d482fb81667bf9383832e01f5347dd9627c90e8ee3cc385342168065982de8d4",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\sampled_D48_K1.0_J1.0_lr.28_s012.npz": "22fb29d2e3882630f7ed9abd7d08eac708aa0b922f33c85dfdaa1e22f68d128a",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\w2v_D24_K1.0_J1.0_lr.1-.14-.2-.28_s012.npz": "c5824580271af93e0eace3ad8061153e5f35c3e0ac9f7481f50d42238d30a0c7",
+ "C:\\Users\\MuhamadDanielHakimiB\\Desktop\\master\\projects\\word-energy\\experiments\\w2e\\sgns_chain_v1\\runs\\many\\w2v_D48_K1.0_J1.0_lr.1-.14-.2-.28_s012.npz": "ded6eb95608a7634e3307c3a343f4dfcfa38dd8fcede4bd90406b0339ede04a7"
+}
