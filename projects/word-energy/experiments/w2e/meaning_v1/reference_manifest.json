@@ -1,0 +1,8 @@
+{
+ "articles": 1550,
+ "tokens": 4404811,
+ "title_sha": "d1341ae06d6e6b0097dcd4adae65f5e4863d08eb08d54548f3940aa6b273c629",
+ "sha256": "ac875d1485c0b6ac14fc4bea1bf427c601657f114524cfec4a8b6af7f081f904",
+ "method": "PPMI, window 5, context smoothing .75, 1000 context words, cosine",
+ "disjoint_from": "all FIT/DEV/TEST articles of the SGNS studies"
+}
