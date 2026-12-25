@@ -1,0 +1,50 @@
+{
+ "name": "w2e-sgns-chain-v1",
+ "purpose": "Exploratory (old DEV only): can wheels share evidence through the spin chain alone (K=1, no host averaging of hubs) when trained from THRML samples?",
+ "status": "running",
+ "date": "2026-12-26",
+ "model": {
+  "family": "Ising EBM, chain of W3 wheels",
+  "parameters_total": 48000,
+  "weights_mb_expected": 0.192,
+  "graph": {
+   "D24": {
+    "spins": 135,
+    "edges": 206,
+    "degree": [
+     2,
+     3.05,
+     8
+    ]
+   }
+  },
+  "trained": "fields of s and t only",
+  "sampler": "THRML 0.1.4 engine, custom conditional sampler; on 1024/32, off 512/32, free 512/256 (samples/burn-in)",
+  "z1": "ideal grid certificate passed at D=24, 48, 258; not a chip run"
+ },
+ "data": {
+  "FIT": "WikiText-2, 190 articles, as sgns_scale_v1",
+  "evaluation": "old v1 DEV (already used for design; exploratory)"
+ },
+ "training": {
+  "command": "modal run --detach modal_train.py --arm {w2v,own,sampled} --d 24 --k {0,1} --lrs ... --seeds 0,1,2",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "steps": 2343,
+  "batch": "256 x 6",
+  "optimizer": "SGD, linear decay"
+ },
+ "environment": {
+  "execution_tier": "thrml_simulator",
+  "hardware": "Modal T4",
+  "cost_usd_estimated": 0.8
+ },
+ "results": null,
+ "unknown": {
+  "results": "not trained yet",
+  "mlflow_run_id": "after evaluation"
+ }
+}
