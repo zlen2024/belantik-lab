@@ -1,0 +1,41 @@
+{
+ "name": "w2e-sgns-count-v1-pilot",
+ "status": "running",
+ "purpose": "Can SGNS be trained from THRML samples with one hub bit and integer spin counts per pair (no error value, no lr multiplication)?",
+ "model": {
+  "type": "Ising EBM, 8 W3 wheels in an open chain, K=1, J=1",
+  "graph": "../sgns_chain_v1/graph.json (135 spins, 206 edges, degree 2/3.05/8), ideal Z1 grid, not a chip run",
+  "parameters_total": 48000,
+  "dtype": "int16, LSB 2^-10",
+  "weights_mb": 0.096,
+  "couplings_trained": false
+ },
+ "data": {
+  "train": "WikiText-2 FIT pairs, sgns_scale_v1/runs/data.npz",
+  "positives": 2400000,
+  "negatives_per_positive": 5,
+  "development": "old v1 DEV",
+  "licence": "CC BY-SA (WikiText)"
+ },
+ "seeds": [
+  0
+ ],
+ "hyperparameters": {
+  "S": "128 to 8, halved as the run proceeds",
+  "warm_free": 256,
+  "warm_on": 32,
+  "batch": 256
+ },
+ "command": "python pilot.py ref; python pilot.py onebit; python pilot.py score",
+ "environment": "local i5-1335U, Python 3.13, jax 0.12.0.1, thrml 0.1.4 with custom conditional sampler (rw_fast + eng)",
+ "results": null,
+ "links": {
+  "code_commit": null,
+  "mlflow_run_id": null,
+  "huggingface": null
+ },
+ "unknown": {
+  "results": "run in progress",
+  "code_commit": "filled after the run"
+ }
+}
