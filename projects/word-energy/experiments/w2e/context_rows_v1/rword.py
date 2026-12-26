@@ -1,8 +1,8 @@
 """Real words, no human labels (PROTOCOL_R.md).  python rword.py build dev|test ; eval dev|test SEED [sampled] ; jobs test ; combine dev|test"""
 import sys; from core import *; import panel as pn, hashlib; cmd, part = sys.argv[1:3]
 def build(part):
-    J = [w for p in ("dev", "test") for x in json.loads((RUN / f"{p}_pairs_SCORE_ONLY.json").read_text()) for w in x["words"]] + list(json.loads((H.parents[2] / ".tmp/tracks4/E/prereg.json").read_text())["words"]); ban = set(J); hs = lambda w: int(hashlib.sha256(("rword-v1:" + w).encode()).hexdigest()[:12], 16); W_ = [i for i in range(300, V) if ok[i] and str(words[i]) not in ban and len(str(words[i])) > 2]; W_ = [i for i in sorted(W_, key=lambda i: hs(str(words[i]))) if (hs(str(words[i])) % 100 < 25) == (part == "dev")]
-    N = dict(dev=100, test=300)[part]; T = np.fromfile(W / "sgns_vocab5k_v1/runs/data/tok_train.bin", np.uint16); R, art, _, _ = pn.reserved(part); r = np.random.default_rng([31, part == "test"]); w_, tr, tp, L, Rr, Fa, ep = [], [], [], [], [], [], []; skip = 0; end = np.r_[art[1:], len(R)]; us = pn.use_
+    J = [w for p in ("dev", "test") for x in json.loads((RUN / f"{p}_pairs_SCORE_ONLY.json").read_text()) for w in x["words"]] + list(json.loads((H.parents[2] / ".tmp/tracks4/E/prereg.json").read_text())["words"]); ban = set(J) | (set(np.load(RUN / "rword_test.npz")["words"].tolist()) if part == "test2" else set()); hs = lambda w: int(hashlib.sha256(("rword-v1:" + w).encode()).hexdigest()[:12], 16); W_ = [i for i in range(300, V) if ok[i] and str(words[i]) not in ban and i not in ban and len(str(words[i])) > 2]; W_ = [i for i in sorted(W_, key=lambda i: hs(str(words[i]))) if (hs(str(words[i])) % 100 < 25) == (part == "dev")]
+    N = dict(dev=100, test=300, test2=300)[part]; T = np.fromfile(W / "sgns_vocab5k_v1/runs/data/tok_train.bin", np.uint16); R, art, _, _ = pn.reserved(part); r = np.random.default_rng([31, part != "dev"] + [2] * (part == "test2")); w_, tr, tp, L, Rr, Fa, ep = [], [], [], [], [], [], []; skip = 0; end = np.r_[art[1:], len(R)]; us = pn.use_
     for w in W_:
         if len(w_) == N: break
         hide = np.zeros(65536, bool); hide[w] = True; pos = r.permutation(np.flatnonzero(T == w))[:4000]; x, _ = pn.windows(T, pos, hide); x = x[us[x].sum(1) >= pn.MINCTX][:2000]; q = r.permutation(np.flatnonzero(R == w))
@@ -30,10 +30,10 @@ def chooser(P, H2, E, K, lab):
 if __name__ == "__main__":
     if cmd == "build": build(part)
     elif cmd == "jobs":
-        P = RP(part); o = {}
+        P = RP(part); o = {}; pre = "rword2" if part == "test2" else "rword"
         for sd in range(3):
-            for kind, lab in (("rows", P.clusters(sd)), ("random", rnd(P, sd))): j = job(P, tg(P, lab), sd); k = f"rword_{kind}_K1.25_s{sd}"; o.update({k + "|h": j["h"].astype(np.float32), k + "|v": j["v"].astype(np.uint16), k + "|y": j["y"].astype(np.uint8), k + "|E": tabint("reads", 1.25, sd).astype(np.int32)})
-        np.savez_compressed(RUN / "jobs_rword.npz", **o); print("jobs", len(o) // 4)
+            for kind, lab in (("rows", P.clusters(sd)), ("random", rnd(P, sd))): j = job(P, tg(P, lab), sd); k = f"{pre}_{kind}_K1.25_s{sd}"; o.update({k + "|h": j["h"].astype(np.float32), k + "|v": j["v"].astype(np.uint16), k + "|y": j["y"].astype(np.uint8), k + "|E": tabint("reads", 1.25, sd).astype(np.int32)})
+        np.savez_compressed(RUN / f"jobs_{pre}.npz", **o); print("jobs", len(o) // 4)
     elif cmd == "eval":
         sd = int(sys.argv[3]); smp = len(sys.argv) > 4; P = RP(part); lab, rl = P.clusters(sd), rnd(P, sd); E = table("reads", 1.25, sd); O = {}; j, jr = job(P, tg(P, lab), sd), job(P, tg(P, rl), sd); I = P.ev; got = lambda k: np.load(RUN / f"rows_rword_{k}_K1.25_s{sd}.npy") * LSB
         A = [("exact", exact(j, E, 1.25), 1.25, lab), ("random exact", exact(jr, E, 1.25), 1.25, rl), ("K0 rows on K1.25 table", exact(j, E, 0.), 0., lab)] + ([("sampled", got("rows"), 1.25, lab), ("random sampled", got("random"), 1.25, rl)] if smp else [])
