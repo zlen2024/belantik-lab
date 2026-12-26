@@ -1,5 +1,6 @@
 # Keputusan sembilan benchmark: 30,168 perkataan, D = 96 (27 Disember 2026)
 Protokol beku `9c63fd5`, hakim dibuka sekali (`experiments/w2e/sim9_v1/result.json`). Simulator THRML, bukan chip. Exploratory: sembilan set pernah dilihat dalam projek.
+> Pandangan kedua dengan resipi baharu: [W2E_SIM9_SECOND_LOOK.md](W2E_SIM9_SECOND_LOOK.md).
 
 **Ringkas: tidak menang semua.** Model spin mengatasi Gaussian pada 9/9 dan Word2Vec 300 tempatan pada 7/9, tetapi angkanya di bawah v4 pada 6/9. Satu jadual carian di CPU menggantikan rantai dan mendapat skor lebih tinggi.
 

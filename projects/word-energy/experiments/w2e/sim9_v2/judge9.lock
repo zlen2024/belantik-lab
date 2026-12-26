@@ -1,0 +1,57 @@
+{
+ "time": "2026-12-27 06:50:16",
+ "dry": false,
+ "out": "result.json",
+ "judge_sha256": "942606d5f5d14b3f91c1ebe021b792660c36a75233c906d039f629368490a711",
+ "src_sha256": "93aece6a1a3e819c7dd373af66c3260d3db8497dfd5f8368200a9781310df65e",
+ "files": {
+  "soft spin THRML": {
+   "../sim9_v1/runs/soft_K1.25_J1.0_D96_p28M_s1.npy": "4855b8eb2ac661bf7958f9cd2a8e680015f4d546a9dc5cd9f5f2fa0f89889c3b",
+   "../sim9_v1/runs/soft_K1.25_J1.0_D96_p28M_s2.npy": "ddec306b113e5dd12fa2af9f9dcf8645940c362a6ff2dad0c72f84abee7702cf",
+   "../sim9_v1/runs/soft_K1.25_J1.0_D96_p28M_s3.npy": "6873762025cd87db5958377e4382aa6899c0b84c71535d00e8e4938b0804d166"
+  },
+  "v1 spin THRML": {
+   "../sim9_v1/runs/final_K1.25_J1.0_D96_p28M_s0.npy": "faaf84dce22238c0b6d64276b44e79bc03c602ea4b45bbb28412fe0d7a913ac5",
+   "../sim9_v1/runs/final_K1.25_J1.0_D96_p28M_s1.npy": "79ef480536901be0c76375e9903c60e0ce0f80afeadd1f6dd7b31464d002bb99",
+   "../sim9_v1/runs/final_K1.25_J1.0_D96_p28M_s2.npy": "59551875b0e4d57cab8b20bbb9f6592caf1c2f2b216245e25a1854c3e13bf626"
+  },
+  "soft spin exact": {
+   "runs/spin_s1.npy": "7bd3f517ed48f88b491473b243d401de9aa8b018065881147aea0c44cfea0839",
+   "runs/spin_s2.npy": "65756801b309566137e4c34b812bafc3595310c7bfaff692cdabbf06023a17c9",
+   "runs/spin_s3.npy": "657c00fe58b5bd0bf43acac972ddcb445b82fcedc3d64cadb06a5a1c97d30359"
+  },
+  "soft lookup exact": {
+   "runs/lut_s1.npy": "b8d42f5d22027d607f60b5dd14da041fe316ac682caf85831d725b12004df1e4",
+   "runs/lut_s2.npy": "fd3d71a0360e988f98462c17a354668e3b9f2a336e7bbb7e051c9da2361cb30b",
+   "runs/lut_s3.npy": "75b4e28ee8ca0744ca85bee57f04ccec5095f41e5262373354cc81ce418f4554"
+  },
+  "soft no chain exact": {
+   "runs/ncb_s1.npy": "c4fefaa6785b0f864e6bac0ec898c433eb894830456788cb505aa848412c24ea",
+   "runs/ncb_s2.npy": "dc3ee1439385fb38bdfbbaf4beab4fc7adf022858db4c51af97fac648ef8508c",
+   "runs/ncb_s3.npy": "7e566d3acc8c437e8d97d8bf2a26ce790c79d8aac13ec23ebd5c3865d1233a95"
+  },
+  "soft Word2Vec same pairs": {
+   "runs/w2v_s1.npy": "d77d0187b080332fdd1aa01fb2f5e02d393ee804d57fc0eba01e3f7e1c5e2f17",
+   "runs/w2v_s2.npy": "c252a189b35e4dbb27a32d0b839314e0580b2590315295f660bf3d02cae252c1",
+   "runs/w2v_s3.npy": "358fd481e6fbcecc23c6de15baa46057ff690bcdc055fdd2d5ea0471a1e4692b"
+  },
+  "teacher": {
+   "../sim9_v1/runs/teacher_default.npz": "e1a6f12877382b0b09cb97e0bac31c674986eb890f2e88ec696b99f570a48f04"
+  }
+ },
+ "pca": [
+  "96:1",
+  "96:1.5"
+ ],
+ "contrasts": [
+  "soft spin THRML|v1 spin THRML",
+  "soft spin THRML|soft spin exact",
+  "soft spin exact|soft lookup exact",
+  "soft spin exact|soft no chain exact",
+  "soft spin THRML|soft Word2Vec same pairs",
+  "soft spin THRML|v4",
+  "soft spin THRML|v4, centred",
+  "soft spin THRML|Google News, centred"
+ ],
+ "bootstrap": 10000
+}
