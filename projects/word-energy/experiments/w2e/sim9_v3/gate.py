@@ -1,0 +1,6 @@
+"""Frozen decision (PROTOCOL.md): DEV teacher agreement, chain - lookup, both trained from THRML samples. Never reads the nine sets or final_*."""
+import sys, json, numpy as np; from pathlib import Path; H = Path(__file__).resolve().parent; sys.path.insert(0, str(H.parent / "sim9_v2")); from arms import Dev, R, R1, ci
+d = Dev(); f = dict(chain=lambda s: R1 / f"soft_K1.25_J1.0_D96_p28M_s{s}.npy", lookup=lambda s: R1 / f"lut_K0.0_J1.0_D96_p28M_s{s}.npy", lookup_exact=lambda s: R / f"lut_s{s}.npy", chain_exact=lambda s: R / f"spin_s{s}.npy", word2vec=lambda s: R / f"w2v_s{s}.npy")
+S = {k: [d(np.load(g(s))) for s in (1, 2, 3)] for k, g in f.items()}; m = {k: np.mean(v, 0) for k, v in S.items()}; per = [ci(a[0] - b[0]) for a, b in zip(S["chain"], S["lookup"])]; x = ci(m["chain"][0] - m["lookup"][0])
+o = dict(per_seed={k: [v[:, 0].round(2).tolist() for v in q] for k, q in S.items()}, mean={k: dict(teacher=ci(v[0]), human=ci(v[1])) for k, v in m.items()}, chain_minus_lookup=dict(mean=x, per_seed=per, human=ci(m["chain"][1] - m["lookup"][1])), sampled_over_exact=ci(m["lookup"][0] / m["lookup_exact"][0]), chain_better=bool(x[1] > 0 and all(p[0] > 0 for p in per)), lookup_replaces_chain=bool(x[2] < 1))
+(H / "result.json").write_text(json.dumps(o, indent=1)); print(json.dumps(o, indent=1))

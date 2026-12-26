@@ -1,0 +1,154 @@
+{
+ "name": "w2e-sim9-v3-lookup",
+ "purpose": "Is the hub chain still better than a CPU lookup when the lookup is also fed by real THRML counts?",
+ "status": "planned",
+ "date": "2026-12-27",
+ "model": {
+  "family": "Ising EBM: 32 separate W3 wheels per word pair (no chain) + integer host lookup of 1,025 values",
+  "task": "word similarity (cosine of centred fields, computed on the CPU)",
+  "base_model": null,
+  "parameters_total": 2896128,
+  "parameters_trainable": 2896128,
+  "dtype": "int32, one unit = 2^lr",
+  "weights_mb_expected": 11.58,
+  "checkpoint_mb_actual": null,
+  "layers": [
+   {
+    "name": "field table",
+    "type": "embedding lookup: field h of the 96 s spins and of the 96 t spins",
+    "input_shape": [
+     2
+    ],
+    "output_shape": [
+     2,
+     96
+    ],
+    "activation": null,
+    "parameters": 2896128,
+    "mb": 11.58,
+    "trainable": true
+   }
+  ],
+  "graph": {
+   "nodes": 543,
+   "nodes_by_role": {
+    "s": 96,
+    "t": 96,
+    "a": 96,
+    "b": 96,
+    "c": 96,
+    "y": 32,
+    "r": 31
+   },
+   "edges": 768,
+   "edges_by_type": {
+    "helper-field": 384,
+    "a-hub": 96,
+    "b-hub": 96,
+    "c-s": 96,
+    "c-t": 96
+   },
+   "degree_min_mean_max": [
+    2,
+    3.0,
+    6
+   ],
+   "note": "31 former relay spins have no edge; 512 spins are connected"
+  },
+  "ebm": {
+   "energy": "E(z) = -sum_i h_i z_i - sum_(i,j) J_ij z_i z_j; P ~ exp(-E)",
+   "encoding": "{-1,+1}",
+   "beta": 1.0,
+   "sampler": "THRML 0.1.4 block Gibbs, two colours, custom conditional sampler (xoroshiro64**, 16-bit uniforms)",
+   "chains": "one free program per pair at K = 0; clamped hub +1 and hub -1 programs, two replicas each",
+   "burn_in": "free: 8 sweeps; clamped +1: 32",
+   "samples": "free: 32 reads, 8 sweeps apart (256 sweeps); clamped: 512 falling to 32"
+  },
+  "z1": {
+   "intended_for_z1": true,
+   "placement_file": "graph.json",
+   "bounding_box": [
+    194,
+    78
+   ],
+   "auxiliary_spins": 320,
+   "max_degree": 6,
+   "placement_check": "pass on the ideal Z1 grid, not a chip run: {\"sites\": 512, \"edges\": 768, \"max_used_degree\": 6, \"spans\": [194, 78], \"edge_digest\": \"149536e9e8afe6151def0d43dd5747e350f1b9dbf68ec3c48763ff86fdbb5ba9\"}",
+   "ran_on_physical_chip": false
+  }
+ },
+ "data": [
+  {
+   "name": "teacher_default.npz: Google News + v3 + 0.7 v2-wide, centred, PCA-300, spectrum power .5",
+   "version_or_revision": "sim9_v1/base.py",
+   "split": "teacher rows, no benchmark scores",
+   "examples": 30168,
+   "sha256": "e1a6f12877382b0b09cb97e0bac31c674986eb890f2e88ec696b99f570a48f04",
+   "license": null
+  },
+  {
+   "name": "banned_pairs.npy: pairs of the nine sets and the two dev sets, never trained",
+   "version_or_revision": "sim9_v1/base.py",
+   "split": "mask",
+   "examples": 5160,
+   "sha256": "99aa722e61cb79f057c9137a2e4520298633b5a61b999935ed9c2d50b04010b9",
+   "license": null
+  }
+ ],
+ "training": {
+  "command": "modal run --detach modal_sim.py --part lut --yes",
+  "working_directory": "projects/word-energy/experiments/w2e/sim9_v1",
+  "config_file": "../sim9_v1/modal_sim.py (PARTS['lut']), ../sim9_v1/pool_lut.py",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "loss": "local rule, not the gradient of one loss: -(sum over hubs of reads - 8 x target count) x (count with hub on - count with hub off); integers",
+  "optimizer": "none: integer additions",
+  "learning_rate": "LSB 2^-17",
+  "batch_size": 6144,
+  "epochs_or_steps": "113 chunks of 40 updates of 6144 pairs (28M)",
+  "checkpoint_rule": "last chunk; no selection. A run stopped by the time limit or by a field above 4 gives no result"
+ },
+ "environment": {
+  "execution_tier": "thrml_simulator",
+  "device_class": "cpu_gpu_simulator",
+  "backend_and_version": "thrml 0.1.4, jax 0.12.0.1",
+  "where": "modal (sampled arms), local (exact arms)",
+  "hardware": "Modal T4, 2 cores, 4 GiB; local i5-1335U",
+  "python": "3.13",
+  "requirements_file": "pinned in modal_sim.py",
+  "duration_s": null,
+  "cost_usd_estimated": 0.6,
+  "cost_usd_actual": null
+ },
+ "results": {
+  "evaluation_command": "python gate.py",
+  "metrics": [],
+  "verdict": null,
+  "limitations": [
+   "simulator, not a chip",
+   "distilled from pretrained vectors",
+   "host sets targets, sums hubs, updates the table and computes cosine"
+  ]
+ },
+ "links": {
+  "code_commit": null,
+  "mlflow_run_id": null,
+  "huggingface": null,
+  "graph_figure_before": "graph_before.png",
+  "graph_figure_after": null,
+  "checkpoint_path": "../sim9_v1/runs/lut_*.npy (local)",
+  "checkpoint_sha256": null,
+  "review_request": null
+ },
+ "license": "not decided",
+ "unknown": {
+  "data_license": "terms of the teacher vectors not checked",
+  "cost_usd_actual": "Modal bill not checked; estimate from seconds",
+  "huggingface": "not uploaded",
+  "results": "not trained yet",
+  "code_commit": "filled after the freeze commit"
+ }
+}
