@@ -1,4 +1,4 @@
-"""Frozen sampled arms and their jobs.  python arms.py dev|test  writes runs/jobs_<part>.npz (integers only: no words, no sentences)."""
+"""Frozen sampled arms and their jobs.  python rowarms.py dev|test  writes runs/jobs_<part>.npz (integers only: no words, no sentences)."""
 import sys, numpy as np
 ARMS = {"dev": [("rows", 1.25, s) for s in range(3)], "test": [("rows", 1.25, s) for s in range(3)] + [("rows", 0., s) for s in range(3)] + [("one", 1.25, 0), ("random", 1.25, 0)]}
 name = lambda part, a: f"{part}_{a[0]}_K{a[1]}_s{a[2]}"

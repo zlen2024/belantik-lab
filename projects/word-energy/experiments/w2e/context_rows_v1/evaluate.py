@@ -1,15 +1,15 @@
 """python evaluate.py dev|test SEED  -> runs/eval_<part>_s<seed>.npz ; python evaluate.py dev|test combine  -> frozen gates"""
 import sys, json, numpy as np; from pathlib import Path; H = Path(__file__).resolve().parent; part, w = sys.argv[1:3]; RUN = H / "runs"
 if w != "combine":
-    from core import *; import arms; sd = int(w); O = {}
+    from core import *; import rowarms; sd = int(w); O = {}
     if part == "test" and not (RUN / "test_opened.lock").exists(): (RUN / "test_opened.lock").write_text(time.ctime())
-    P = Panel(part); lab = P.clusters(sd); j = job(P, arms.targets(P, "rows", sd), sd); T = {"K1.25": ("own", "reads", 1.25), "K0": ("own", "reads", 0.), "K0 host average": ("hostavg", "hostavg", 0.)}; got = lambda a: np.load(RUN / f"rows_{arms.name(part, a)}.npy").reshape(-1, 48) * LSB
+    P = Panel(part); lab = P.clusters(sd); j = job(P, rowarms.targets(P, "rows", sd), sd); T = {"K1.25": ("own", "reads", 1.25), "K0": ("own", "reads", 0.), "K0 host average": ("hostavg", "hostavg", 0.)}; got = lambda a: np.load(RUN / f"rows_{rowarms.name(part, a)}.npy").reshape(-1, 48) * LSB
     for tag, (arm, tb, K) in T.items(): E = table(tb, K, sd); score(P, O, "exact " + tag, exact(j, E, K, arm).reshape(P.NP, 2, 48), E, K, lab, minima=False)
-    for a in arms.ARMS[part]:
+    for a in rowarms.ARMS[part]:
         if a[2] != sd: continue
         E = table("reads", a[1], sd); h = got(a); tag = f"sampled {'' if a[0] == 'rows' else a[0] + ' '}K{a[1]:g}"
         if a[0] == "one": JE = E[P.cand]; O[tag + "|M rows"] = P.cross({s: P.per(ev((h[P.pid] * s)[:, None], JE, a[1])) for s in (.35, .5, .7, 1.)}); print("one row, quality", O[tag + "|M rows"].mean().round(3)); continue
-        score(P, O, tag, h.reshape(P.NP, 2, 48), E, a[1], arms.labels(P, a[0], sd))
+        score(P, O, tag, h.reshape(P.NP, 2, 48), E, a[1], rowarms.labels(P, a[0], sd))
     rivals(P, O, lab, table("reads", 1.25, sd)); O["has"] = P.has; np.savez(RUN / f"eval_{part}_s{sd}.npz", **O); print(round(time.time() - t0), "s"); sys.exit()
 Z = [np.load(RUN / f"eval_{part}_s{i}.npz") for i in range(3)]; has = Z[0]["has"]; N = int(has.sum()); g = np.random.default_rng(0).integers(0, N, (10000, N)); a = lambda k: np.array([z[k][has] for z in Z if k in z.files])
 def st(x): m = np.asarray(x).mean(0); return dict(mean=round(float(m.mean()), 4), ci=np.percentile(m[g].mean(1), (2.5, 97.5)).round(4).tolist(), seeds=np.asarray(x).mean(1).round(4).tolist())
