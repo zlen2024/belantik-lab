@@ -1,14 +1,295 @@
 {
  "name": "w2e-sgns-distill-v1",
- "status": "running",
+ "status": "completed",
  "purpose": "A word energy embedding: a coupled Ising graph, started from random numbers, learns word meaning from teacher-chosen pairs through THRML samples, and gives each word an energy landscape.",
- "model": {"type": "Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed)", "graph": "graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run", "parameters_total": 240000, "parameters_trained": 240000, "dtype": "int32, LSB 2^-13", "weights_mb": 0.96, "couplings_trained": false},
- "data": {"teacher": "Google News 300D + v3 fields (RoBERTa2Static + Qwen rankings), local", "teacher_sha256": "80ff3699ea1cb05805dd55bbaa9f41ada909ee288479fd48c88ef257945580da", "pairs": 4915200, "judge": "WordNet 3.0 synonyms, manifest hashes c9874a87 (DEV) / 91f5422a (TEST)", "licence": "WordNet licence; redistribution terms of the teacher vectors not checked"},
- "seeds": [0, 1, 2],
- "hyperparameters": {"b": 2, "s": 0.7, "tau": 2, "top": 300, "half": 0.5, "reads": 8, "sweeps_between_reads": 128, "warm_free": 512, "clamped_samples": "512 to 32", "pairs_per_update": 6144, "lsb_exponent": -13, "holdout_pairs": 0.1},
- "command": "python arms.py sampled; python arms.py exact; python test.py --open-test (once)",
- "environment": {"python": "3.13", "jax": "0.12.0.1", "thrml": "0.1.4 with custom conditional sampler", "hardware": "local i5-1335U", "cost_usd": 0},
- "results": null,
- "links": {"code_commit": null, "mlflow_run_id": null, "graph_figure_before": "graph_before.png", "huggingface": null},
- "unknown": {"results": "training not finished", "code_commit": "filled in after the commit"}
+ "model": {
+  "type": "Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed)",
+  "graph": "graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run",
+  "parameters_total": 240000,
+  "parameters_trained": 240000,
+  "dtype": "int32, LSB 2^-13",
+  "weights_mb": 0.96,
+  "couplings_trained": false
+ },
+ "data": {
+  "teacher": "Google News 300D + v3 fields (RoBERTa2Static + Qwen rankings), local",
+  "teacher_sha256": "80ff3699ea1cb05805dd55bbaa9f41ada909ee288479fd48c88ef257945580da",
+  "pairs": 4669440,
+  "judge": "WordNet 3.0 synonyms, manifest hashes c9874a87 (DEV) / 91f5422a (TEST)",
+  "licence": "WordNet licence; redistribution terms of the teacher vectors not checked"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "hyperparameters": {
+  "b": 2,
+  "s": 0.7,
+  "tau": 2,
+  "top": 300,
+  "half": 0.5,
+  "reads": 8,
+  "sweeps_between_reads": 128,
+  "warm_free": 512,
+  "clamped_samples": "512 to 32",
+  "pairs_per_update": 6144,
+  "lsb_exponent": -13,
+  "holdout_pairs": 0.1
+ },
+ "command": "python arms.py exact; python arms.py sampled (or modal run --detach modal_distill.py --yes); python test.py --open-test (once)",
+ "environment": {
+  "python": "3.13",
+  "jax": "0.12.0.1",
+  "thrml": "0.1.4 with custom conditional sampler",
+  "hardware": "seed 0 chain: local i5-1335U; other sampled arms: Modal T4",
+  "modal_gpu_seconds": 1330,
+  "cost_usd_estimated": 0.32
+ },
+ "results": {
+  "split": "WordNet judge TEST, 1,363 queries, opened once",
+  "passed": {
+   "G0": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "G5": true,
+   "G6": false
+  },
+  "gain": {
+   "reads": {
+    "mean": 0.3691,
+    "seeds": [
+     0.3678,
+     0.3707,
+     0.3689
+    ]
+   },
+   "reads_K0": {
+    "mean": 0.2781,
+    "seeds": [
+     0.275,
+     0.2791,
+     0.2802
+    ]
+   },
+   "J0": {
+    "mean": -0.0013,
+    "seeds": [
+     -0.0013
+    ]
+   },
+   "shuffled": {
+    "mean": -0.0148,
+    "seeds": [
+     -0.0148
+    ]
+   },
+   "own": {
+    "mean": 0.3742,
+    "seeds": [
+     0.3733,
+     0.3751,
+     0.3742
+    ]
+   },
+   "own_K0": {
+    "mean": 0.2792,
+    "seeds": [
+     0.2772,
+     0.2774,
+     0.2831
+    ]
+   },
+   "hostavg": {
+    "mean": 0.3125,
+    "seeds": [
+     0.3137,
+     0.3116,
+     0.312
+    ]
+   },
+   "w2v": {
+    "mean": 0.3893,
+    "seeds": [
+     0.3899,
+     0.3895,
+     0.3885
+    ]
+   },
+   "own_gnews": {
+    "mean": 0.336,
+    "seeds": [
+     0.3359,
+     0.3374,
+     0.3346
+    ]
+   },
+   "teacher": {
+    "mean": 0.4167,
+    "seeds": [
+     0.4167
+    ]
+   },
+   "pca48": {
+    "mean": 0.3933,
+    "seeds": [
+     0.3933
+    ]
+   },
+   "pca48_gnews": {
+    "mean": 0.3549,
+    "seeds": [
+     0.3549
+    ]
+   },
+   "scratch": {
+    "mean": 0.1918,
+    "seeds": [
+     0.1931,
+     0.1898,
+     0.1927
+    ]
+   }
+  },
+  "checks": {
+   "G1": {
+    "diff": 0.1773,
+    "ci95": [
+     0.1659,
+     0.1882
+    ],
+    "per_seed": [
+     0.1748,
+     0.181,
+     0.1762
+    ]
+   },
+   "G3": {
+    "ratio": 0.9864,
+    "ci95": [
+     0.9818,
+     0.9912
+    ]
+   },
+   "G4": {
+    "ratio": 0.9695,
+    "ci95": [
+     0.9651,
+     0.9739
+    ]
+   },
+   "G5": [
+    0.3361,
+    0.3379,
+    0.3339
+   ],
+   "G6": {
+    "ratio": 0.9387,
+    "ci95": [
+     0.9238,
+     0.953
+    ]
+   },
+   "G6_diff": {
+    "diff": -0.0241,
+    "ci95": [
+     -0.03,
+     -0.0184
+    ],
+    "per_seed": null
+   },
+   "vs_w2v": {
+    "ratio": 0.9482,
+    "ci95": [
+     0.9384,
+     0.9577
+    ]
+   },
+   "G2": {
+    "diff": 0.0911,
+    "ci95": [
+     0.0842,
+     0.0979
+    ],
+    "per_seed": [
+     0.0929,
+     0.0917,
+     0.0886
+    ]
+   },
+   "vs_hostavg": {
+    "diff": 0.0567,
+    "ci95": [
+     0.0514,
+     0.0621
+    ],
+    "per_seed": [
+     0.0541,
+     0.0591,
+     0.0568
+    ]
+   }
+  },
+  "men": {
+   "reads": 0.692,
+   "reads_K0": 0.468,
+   "own": 0.696,
+   "w2v": 0.767,
+   "teacher": 0.8,
+   "pca48": 0.756,
+   "scratch": 0.508
+  },
+  "simlex": {
+   "reads": 0.365,
+   "reads_K0": 0.219,
+   "own": 0.377,
+   "w2v": 0.424,
+   "teacher": 0.429,
+   "pca48": 0.399,
+   "scratch": 0.176
+  },
+  "wordsim": {
+   "reads": 0.697,
+   "reads_K0": 0.418,
+   "own": 0.707,
+   "w2v": 0.74,
+   "teacher": 0.789,
+   "pca48": 0.7,
+   "scratch": 0.405
+  }
+ },
+ "links": {
+  "code_commit": "8ee2eba",
+  "mlflow_run_id": "65c79e5ffb664102beb1c24d690b80d8",
+  "graph_figure_before": "graph_before.png",
+  "huggingface": null,
+  "graph_figure_after": "graph_after.png",
+  "landscape_figure": "landscape_words.png",
+  "embedding": "runs/word_energy_embedding_v1.npz (local)",
+  "checkpoint_sha256": {
+   "word_energy_embedding_v1.npz": "6c76febe3cd72184a36d9dc333f843801bb37fb01db183c30a94387bafe25080",
+   "final_reads_K1.25_J1.0_gnews+v3_s0.npy": "828a74b5dc915afe16c1eb85d93683899a3237729af3d98ec413f6b3e2045bc8",
+   "final_reads_K1.25_J1.0_gnews+v3_s1.npy": "70f8c5ded2d99c44bd74a23d8502e77d84bdcac1ed8f923dac1ea710ba31ed43",
+   "final_reads_K1.25_J1.0_gnews+v3_s2.npy": "829babec6e41c821dbe98411b4bec22e100dbb2bc48698c657b21d166e074bfd",
+   "final_reads_K0.0_J1.0_gnews+v3_s0.npy": "9528d1113107d8e3ba288921d55af99663e7db783663502891f1cd5e870ada0f",
+   "final_reads_K0.0_J1.0_gnews+v3_s1.npy": "2257d40026c6d1aeb50b04baf082f4288b9bd9b7dea9e16fb0696cccb556cbaa",
+   "final_reads_K0.0_J1.0_gnews+v3_s2.npy": "0d3c437444c2fa342d8517ca611121287fdf5609d32920c725b3e3b39a93b3f1",
+   "final_reads_K1.25_J0.0_gnews+v3_s0.npy": "a3df13b975486ec08f86e40adf4876f1087cfdb3edbc0d765e693bd1c7acc898",
+   "final_reads_K1.25_J1.0_shuf_gnews+v3_s0.npy": "ead553ed54fa5626a585f3bad4225df2a237ed660884eec691efe52d061847a0"
+  }
+ },
+ "unknown": {
+  "cost_usd_actual": "bill not checked",
+  "huggingface": "not uploaded",
+  "teacher_redistribution_terms": "not checked"
+ },
+ "limitations": [
+  "simulator",
+  "PCA of the teacher wins (G6 failed)",
+  "meaning comes from the teacher",
+  "host computes scores, teacher cosines and table updates",
+  "controls 1 seed"
+ ]
 }

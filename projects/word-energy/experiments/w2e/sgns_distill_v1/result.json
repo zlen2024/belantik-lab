@@ -1,0 +1,387 @@
+{
+ "judge": "test",
+ "queries": 1363,
+ "gain": {
+  "reads": {
+   "mean": 0.3691,
+   "seeds": [
+    0.3678,
+    0.3707,
+    0.3689
+   ]
+  },
+  "reads_K0": {
+   "mean": 0.2781,
+   "seeds": [
+    0.275,
+    0.2791,
+    0.2802
+   ]
+  },
+  "J0": {
+   "mean": -0.0013,
+   "seeds": [
+    -0.0013
+   ]
+  },
+  "shuffled": {
+   "mean": -0.0148,
+   "seeds": [
+    -0.0148
+   ]
+  },
+  "own": {
+   "mean": 0.3742,
+   "seeds": [
+    0.3733,
+    0.3751,
+    0.3742
+   ]
+  },
+  "own_K0": {
+   "mean": 0.2792,
+   "seeds": [
+    0.2772,
+    0.2774,
+    0.2831
+   ]
+  },
+  "hostavg": {
+   "mean": 0.3125,
+   "seeds": [
+    0.3137,
+    0.3116,
+    0.312
+   ]
+  },
+  "w2v": {
+   "mean": 0.3893,
+   "seeds": [
+    0.3899,
+    0.3895,
+    0.3885
+   ]
+  },
+  "own_gnews": {
+   "mean": 0.336,
+   "seeds": [
+    0.3359,
+    0.3374,
+    0.3346
+   ]
+  },
+  "teacher": {
+   "mean": 0.4167,
+   "seeds": [
+    0.4167
+   ]
+  },
+  "pca48": {
+   "mean": 0.3933,
+   "seeds": [
+    0.3933
+   ]
+  },
+  "pca48_gnews": {
+   "mean": 0.3549,
+   "seeds": [
+    0.3549
+   ]
+  },
+  "scratch": {
+   "mean": 0.1918,
+   "seeds": [
+    0.1931,
+    0.1898,
+    0.1927
+   ]
+  }
+ },
+ "landscape_reads": {
+  "vector": [
+   0.3678,
+   0.3707,
+   0.3689
+  ],
+  "overlap": [
+   0.3589,
+   0.3571,
+   0.355
+  ],
+  "shape": [
+   0.3584,
+   0.36,
+   0.3553
+  ],
+  "share": [
+   0.3361,
+   0.3379,
+   0.3339
+  ]
+ },
+ "landscape_reads_K0": {
+  "vector": [
+   0.275,
+   0.2791,
+   0.2802
+  ],
+  "overlap": [
+   0.2873,
+   0.2868,
+   0.2879
+  ],
+  "shape": [
+   0.2764,
+   0.2769,
+   0.2783
+  ],
+  "share": [
+   0.2672,
+   0.269,
+   0.2703
+  ]
+ },
+ "checks": {
+  "G1": {
+   "diff": 0.1773,
+   "ci95": [
+    0.1659,
+    0.1882
+   ],
+   "per_seed": [
+    0.1748,
+    0.181,
+    0.1762
+   ]
+  },
+  "G3": {
+   "ratio": 0.9864,
+   "ci95": [
+    0.9818,
+    0.9912
+   ]
+  },
+  "G4": {
+   "ratio": 0.9695,
+   "ci95": [
+    0.9651,
+    0.9739
+   ]
+  },
+  "G5": [
+   0.3361,
+   0.3379,
+   0.3339
+  ],
+  "G6": {
+   "ratio": 0.9387,
+   "ci95": [
+    0.9238,
+    0.953
+   ]
+  },
+  "G6_diff": {
+   "diff": -0.0241,
+   "ci95": [
+    -0.03,
+    -0.0184
+   ],
+   "per_seed": null
+  },
+  "vs_w2v": {
+   "ratio": 0.9482,
+   "ci95": [
+    0.9384,
+    0.9577
+   ]
+  },
+  "G2": {
+   "diff": 0.0911,
+   "ci95": [
+    0.0842,
+    0.0979
+   ],
+   "per_seed": [
+    0.0929,
+    0.0917,
+    0.0886
+   ]
+  },
+  "vs_hostavg": {
+   "diff": 0.0567,
+   "ci95": [
+    0.0514,
+    0.0621
+   ],
+   "per_seed": [
+    0.0541,
+    0.0591,
+    0.0568
+   ]
+  }
+ },
+ "passed": {
+  "G0": true,
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "G4": true,
+  "G5": true,
+  "G6": false
+ },
+ "fidelity_heldout": {
+  "reads": [
+   0.659,
+   0.492
+  ],
+  "reads_K0": [
+   0.448,
+   0.213
+  ],
+  "own": [
+   0.682,
+   0.516
+  ],
+  "w2v": [
+   0.664,
+   0.572
+  ],
+  "pca48": [
+   0.784,
+   0.602
+  ],
+  "scratch": [
+   0.195,
+   0.138
+  ]
+ },
+ "neighbours": {
+  "money": [
+   "cash",
+   "fund",
+   "wealth",
+   "income",
+   "finance",
+   "debt",
+   "loan",
+   "pay"
+  ],
+  "car": [
+   "vehicle",
+   "driver",
+   "bus",
+   "truck",
+   "gun",
+   "motor",
+   "wheel",
+   "cars"
+  ],
+  "river": [
+   "creek",
+   "rivers",
+   "lakes",
+   "valley",
+   "canyon",
+   "water",
+   "lake",
+   "waters"
+  ],
+  "king": [
+   "kings",
+   "prince",
+   "emperor",
+   "sultan",
+   "kingdom",
+   "ruler",
+   "lord",
+   "queen"
+  ],
+  "happy": [
+   "pretty",
+   "nice",
+   "good",
+   "hard",
+   "surprised",
+   "realistic",
+   "sure",
+   "truly"
+  ],
+  "doctor": [
+   "patient",
+   "doctors",
+   "patients",
+   "hospital",
+   "medicine",
+   "person",
+   "woman",
+   "medical"
+  ],
+  "war": [
+   "wars",
+   "conflict",
+   "warfare",
+   "combat",
+   "militia",
+   "troop",
+   "occupation",
+   "rebellion"
+  ],
+  "music": [
+   "musical",
+   "soundtrack",
+   "opera",
+   "piano",
+   "jazz",
+   "symphony",
+   "song",
+   "guitar"
+  ],
+  "red": [
+   "yellow",
+   "blue",
+   "colored",
+   "pink",
+   "gray",
+   "orange",
+   "pale",
+   "bright"
+  ],
+  "run": [
+   "throw",
+   "runs",
+   "climb",
+   "pull",
+   "hold",
+   "win",
+   "push",
+   "drive"
+  ]
+ },
+ "men": {
+  "reads": 0.692,
+  "reads_K0": 0.468,
+  "own": 0.696,
+  "w2v": 0.767,
+  "teacher": 0.8,
+  "pca48": 0.756,
+  "scratch": 0.508
+ },
+ "simlex": {
+  "reads": 0.365,
+  "reads_K0": 0.219,
+  "own": 0.377,
+  "w2v": 0.424,
+  "teacher": 0.429,
+  "pca48": 0.399,
+  "scratch": 0.176
+ },
+ "wordsim": {
+  "reads": 0.697,
+  "reads_K0": 0.418,
+  "own": 0.707,
+  "w2v": 0.74,
+  "teacher": 0.789,
+  "pca48": 0.7,
+  "scratch": 0.405
+ }
+}

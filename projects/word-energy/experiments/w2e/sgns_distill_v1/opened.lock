@@ -1,0 +1,29 @@
+{
+ "time": "Sat Dec 26 18:00:58 2026",
+ "judge": "91f5422a37a7b3c82cb4fc4a4cd15e6e46e2d1e4a036d9750ad9ccb355d01dd9",
+ "checkpoints": {
+  "final_reads_K1.25_J1.0_gnews+v3_s0": "828a74b5dc915afe16c1eb85d93683899a3237729af3d98ec413f6b3e2045bc8",
+  "final_reads_K1.25_J1.0_gnews+v3_s1": "70f8c5ded2d99c44bd74a23d8502e77d84bdcac1ed8f923dac1ea710ba31ed43",
+  "final_reads_K1.25_J1.0_gnews+v3_s2": "829babec6e41c821dbe98411b4bec22e100dbb2bc48698c657b21d166e074bfd",
+  "final_reads_K0.0_J1.0_gnews+v3_s0": "9528d1113107d8e3ba288921d55af99663e7db783663502891f1cd5e870ada0f",
+  "final_reads_K0.0_J1.0_gnews+v3_s1": "2257d40026c6d1aeb50b04baf082f4288b9bd9b7dea9e16fb0696cccb556cbaa",
+  "final_reads_K0.0_J1.0_gnews+v3_s2": "0d3c437444c2fa342d8517ca611121287fdf5609d32920c725b3e3b39a93b3f1",
+  "final_reads_K1.25_J0.0_gnews+v3_s0": "a3df13b975486ec08f86e40adf4876f1087cfdb3edbc0d765e693bd1c7acc898",
+  "final_reads_K1.25_J1.0_shuf_gnews+v3_s0": "ead553ed54fa5626a585f3bad4225df2a237ed660884eec691efe52d061847a0",
+  "final_own_K1.25_J1.0_gnews+v3_s0": "3173159dbc128bff14993f273a48f1ed68cb0dd8ba23983706d161174a1346b4",
+  "final_own_K1.25_J1.0_gnews+v3_s1": "79d9a57f933115078f6e45aaa8744d55a1d8a002001b044c41834a199329eaa1",
+  "final_own_K1.25_J1.0_gnews+v3_s2": "14ca434dbb694acdc69895eeab12e01b6f8d8aad6adde9357faa2d5c30668b90",
+  "final_own_K0.0_J1.0_gnews+v3_s0": "28df320f76f808a77089180ff62fd3a7fd5235fac94dcda32d845478283636a6",
+  "final_own_K0.0_J1.0_gnews+v3_s1": "715f8cdfae996cf1fa86caec389ccc026f4ddb4f950c1b98daec130a72a07716",
+  "final_own_K0.0_J1.0_gnews+v3_s2": "9dd8e5dc52a9c44fee0f839f396308b6d9af49c6b2fea5950a4536eb0b846925",
+  "final_hostavg_K0.0_J1.0_gnews+v3_s0": "5ec3ea3eed33408aa716e3bfbcaa7562c81e02c715e9c5f0edc1cdf6449cacf6",
+  "final_hostavg_K0.0_J1.0_gnews+v3_s1": "4e40e8281d385d7a414baccfd481f67ddec4d751557fb30d538154e267b09dbd",
+  "final_hostavg_K0.0_J1.0_gnews+v3_s2": "a374dbe1fb0ac487486b8abf2db3b5deecd1e5f4a5e6bf76853c6ebcd7b02e04",
+  "final_w2v_K1.25_J1.0_gnews+v3_s0": "c052d0419add36e41b44115291c82ea287637e6729f55cbac58e7e86ccbdc95f",
+  "final_w2v_K1.25_J1.0_gnews+v3_s1": "f321b133c53eaeb0b3cede3cb804613af69639e81d5c2e6220eb3546b4e06b30",
+  "final_w2v_K1.25_J1.0_gnews+v3_s2": "585fa0911687b9a4eddfe7f9635143e3495125ba6ab76a2b1cba5c9cc4b50b2a",
+  "final_own_K1.25_J1.0_gnews_s0": "483d3e34e7efebb886ea54e27f4b1a37019e184216ec79c5ec3fec2cf70897b7",
+  "final_own_K1.25_J1.0_gnews_s1": "19580230133737fb3e6e1aa10e81901ef5d713f7cf1f4a60c26b48c74a879d2d",
+  "final_own_K1.25_J1.0_gnews_s2": "079f16cccb19d73ff9d289b3ddbb6f5135cbba6cbac39bf25ba37c4021c5816b"
+ }
+}
