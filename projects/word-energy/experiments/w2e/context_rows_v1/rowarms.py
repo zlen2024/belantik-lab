@@ -5,6 +5,7 @@ ARMS["real"] = [("rows", 1.25, s) for s in range(3)]
 ARMS["rword"] = [(k, 1.25, s) for s in range(3) for k in ("rows", "random")]
 ARMS["rawc"] = [("rows", 1.25, s) for s in range(3)]
 ARMS["rword2"] = ARMS["rword"]
+ARMS["pack"] = [("rows", 1.25, g) for g in range(16)] + [("random", 1.25, 1), ("random", 1.25, 2)]
 name = lambda part, a: f"{part}_{a[0]}_K{a[1]}_s{a[2]}"
 def labels(P, kind, sd): return np.random.default_rng([sd, 9]).integers(0, 2, len(P.pair)) if kind == "random" else P.clusters(sd)
 def targets(P, kind, sd):

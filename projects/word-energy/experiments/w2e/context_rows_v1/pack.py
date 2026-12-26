@@ -51,6 +51,14 @@ if __name__ == "__main__":
     c = av[0]
     if c == "plan": plan()
     elif c == "build": [build(int(g)) for g in av[1:]]
+    elif c == "prep":                                                           # integer jobs for the sampled runs of these groups
+        for g in map(int, av[1:]):
+            build(g); P = PG(g)
+            for k in (("rows", "random") if g in (1, 2) else ("rows",)): j = job(P, tg(P, P.lab(k)), 100); nm = f"pack_{k}_K1.25_s{g}"; np.savez_compressed(RUN / f"job_{nm}.npz", **{f"{nm}|h": j["h"].astype(np.float32), f"{nm}|v": j["v"].astype(np.uint16), f"{nm}|y": j["y"].astype(np.uint8)}); print("job", nm, len(j["h"]), f"{time.time() - t0:.0f}s", flush=True)
+    elif c == "jobs":
+        import rowarms; o = {}
+        for a in rowarms.ARMS["pack"]: nm = rowarms.name("pack", a); z = np.load(RUN / f"job_{nm}.npz"); o.update({k: z[k] for k in z.files} | {nm + "|E": tabint("reads", 1.25, 0).astype(np.int32)})
+        np.savez(RUN / "jobs_pack.npz", **o); print("jobs", len(o) // 4, "rows", sum(len(v) for k, v in o.items() if k.endswith("|h")))
     elif c == "dev":
         build(0); P = PG(0); h, hr = [exact(job(P, tg(P, P.lab(k)), 100), E, 1.25) for k in ("rows", "random")]; O = allU(P, h, hr, EX); np.savez(RUN / "pack_dev.npz", **O); print({k: round(float(v.mean()), 4) for k, v in O.items()}, "corr held/test", round(float(np.corrcoef(O["held"], O["rows"])[0, 1]), 3), f"{time.time() - t0:.0f}s")
         R = {str(t): gates(O, t) for t in (0., .02, .04)}; [print(t, v) for t, v in R.items()]; good = [t for t in R if R[t]["P1"]["ok"] and R[t]["P2"]["ok"]]; tau = max(good, key=lambda t: R[t]["eligible"]) if good else None; (H / "result_p_dev.json").write_text(json.dumps(dict(tau=tau, words=len(O["rows"]), gates=R), indent=1)); print("TAU", tau)
