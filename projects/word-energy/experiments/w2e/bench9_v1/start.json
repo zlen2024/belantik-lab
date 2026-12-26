@@ -1,0 +1,106 @@
+{
+ "coverage": {
+  "SimLex": {
+   "pairs": 999,
+   "V5000": 398,
+   "V30000": 975
+  },
+  "WordSim": {
+   "pairs": 353,
+   "V5000": 181,
+   "V30000": 337
+  },
+  "WordSim-S": {
+   "pairs": 203,
+   "V5000": 107,
+   "V30000": 194
+  },
+  "WordSim-R": {
+   "pairs": 252,
+   "V5000": 134,
+   "V30000": 244
+  },
+  "MEN": {
+   "pairs": 3000,
+   "V5000": 866,
+   "V30000": 2641
+  },
+  "MC": {
+   "pairs": 30,
+   "V5000": 6,
+   "V30000": 29
+  },
+  "RG": {
+   "pairs": 65,
+   "V5000": 7,
+   "V30000": 62
+  },
+  "YP": {
+   "pairs": 130,
+   "V5000": 8,
+   "V30000": 95
+  },
+  "Rel-122": {
+   "pairs": 122,
+   "V5000": 21,
+   "V30000": 83
+  }
+ },
+ "same_pairs_V5000": {
+  "spin THRML, D48": {
+   "SimLex": 37.54,
+   "WordSim": 70.47,
+   "WordSim-S": 72.56,
+   "WordSim-R": 63.35,
+   "MEN": 68.41,
+   "MC": 90.48,
+   "RG": 90.48,
+   "YP": 23.55,
+   "Rel-122": 47.66
+  },
+  "PCA-48 teacher": {
+   "SimLex": 40.62,
+   "WordSim": 70.96,
+   "WordSim-S": 68.88,
+   "WordSim-R": 61.08,
+   "MEN": 75.08,
+   "MC": 77.14,
+   "RG": 75.0,
+   "YP": 25.15,
+   "Rel-122": 59.48
+  },
+  "teacher": {
+   "SimLex": 43.85,
+   "WordSim": 79.66,
+   "WordSim-S": 77.17,
+   "WordSim-R": 71.6,
+   "MEN": 78.82,
+   "MC": 94.29,
+   "RG": 82.14,
+   "YP": 41.92,
+   "Rel-122": 60.0
+  },
+  "Word2Vec D48, teacher pairs": {
+   "SimLex": 43.28,
+   "WordSim": 74.77,
+   "WordSim-S": 75.22,
+   "WordSim-R": 64.13,
+   "MEN": 75.58,
+   "MC": 84.76,
+   "RG": 83.34,
+   "YP": 23.95,
+   "Rel-122": 61.08
+  },
+  "local Word2Vec 300, same pairs": {
+   "SimLex": 31.5,
+   "WordSim": 74.53,
+   "WordSim-S": 73.84,
+   "WordSim-R": 66.17,
+   "MEN": 76.62,
+   "MC": 77.14,
+   "RG": 64.29,
+   "YP": 32.34,
+   "Rel-122": 60.0
+  }
+ }
+}
