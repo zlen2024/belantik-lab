@@ -1,4 +1,11 @@
-# Keputusan: ayat menentukan lembah mana lebih dalam, tetapi dua vector biasa masih lebih tepat
+# Keputusan: ayat memilih lembah yang betul pada pseudo-word (.685; kebetulan .50). Host yang memilih; dua vector PCA (.736) dan konteks PCA sahaja (.702) lebih tepat
+
+**Pembetulan selepas critic Opus** ([W2E_CONTEXT_ROWS_CRITIC.md](W2E_CONTEXT_ROWS_CRITIC.md)); gate dan nombor asal tidak berubah. Diagnostik di bawah dibuat selepas TEST dibuka.
+- **V1 bukan bukti makna:** kluster rawak juga memberi dua lembah dalam 100% kemunculan (K = 0: 59–62%). Yang bermakna ialah nama berbeza dan V2.
+- **V3 ialah kesan jadual, bukan latihan baris:** pada jadual K = 1.25 yang sama, baris yang dilatih dengan K = 0 memberi V2 .175 lawan .185. Rantai menyumbang kira-kira +.010 [.005, .017] dalam latihan baris konteks; bakinya datang daripada jadual 5,000 perkataan fasa lepas.
+- **"Seri dengan penambahan PCA" hanya pada ×1.** Penambahan ×4 .705, konteks PCA sahaja tanpa perkataan .702. Ujian nama tidak memerlukan perkataan itu.
+- **"Sampel" merujuk latihan sahaja.** Host memilih baris dan membaca kedalaman dengan formula tepat; sampler belum menunjukkan spin bertukar lembah. .098 daripada .184 kekal dengan ayat jauh dalam artikel sama.
+- **Lean** (`TwoRows.lean`, tiada `sorry`): dalam setiap lembah dan bagi setiap ayat, spin yang kedua-dua barisnya bertanda sama mesti mengambil tanda itu. Ayat hanya boleh menggerakkan spin yang dua barisnya tidak bersetuju.
 
 26 Disember 2026. TEST dibuka sekali: 300 pseudo-word baharu (600 perkataan, tiada yang dikongsi dengan DEV), 9,600 ayat, 3 seed. Simulator THRML, bukan chip. Protokol beku `3394ddd`, TEST dibina selepas `6ece3e9`: [PROTOCOL.md](../experiments/w2e/context_rows_v1/PROTOCOL.md). Pelan: [W2E_CONTEXT_PLAN2.md](W2E_CONTEXT_PLAN2.md).
 
@@ -28,8 +35,8 @@
 
 **Bacaan**
 1. Dalam simulator, latihan sampel cukup untuk memberi satu perkataan dua lembah yang dipilih oleh ayat.
-2. Rantai hub membantu **semasa latihan** (jadual dan baris). Ia tidak membantu memilih: Track H.
-3. Model spin **kalah** kepada dua vector biasa (−.050 dan −.055) dan **seri** dengan penambahan PCA ×1 (+.011 [−.004, .025]).
+2. Rantai hub membantu melatih **jadual perkataan**; dalam latihan baris konteks sumbangannya kira-kira .01 (lihat pembetulan). Ia tidak membantu memilih: Track H.
+3. Model spin **kalah** kepada dua vector biasa (−.050 dan −.055) dan seri dengan penambahan PCA ×1 (+.011 [−.004, .025]), tetapi kalah kepada ×2, ×4 dan konteks PCA sahaja.
 4. Kira-kira separuh kesan V2 (.086 daripada .184) hilang apabila ayat diganti dengan bahagian lain artikel yang sama; bakinya boleh diterangkan oleh topik artikel.
 
 **Dibuat oleh host, bukan spin:** mencari dua makna (k-means), sasaran guru, purata konteks, bias kedalaman, p(baris | ayat), dan skor (formula tepat atas field yang dilatih oleh sampel).
