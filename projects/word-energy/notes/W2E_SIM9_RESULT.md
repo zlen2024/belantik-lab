@@ -23,11 +23,11 @@ Protokol beku `9c63fd5`, hakim dibuka sekali (`experiments/w2e/sim9_v1/result.js
 |---|---|---|
 | G0 semakan pepijat (MEN) | J = 0: .8; dikocok: −1.4 | lulus |
 | G1a rantai lawan tanpa rantai ditala | +3.6 [1.7, 6.1]; seed terendah 67.1 > tertinggi 64.4 | lulus |
-| G1b rantai lawan jadual carian | −1.9 [−3.4, −.8] | **gagal** |
+| G1b rantai lawan jadual carian | −1.9 [−3.4, −.8]; rantai lebih rendah pada 9/9 set | **gagal, arah terbalik** |
 | G2 sampel / tepat | .997 [.98, 1.02] | lulus |
 | L1 titik > Word2Vec tempatan dan Gaussian, 9/9 | 7/9 (MC, YP lebih rendah) dan 9/9 | **gagal** |
 | L2 purata lawan v4 ditolak purata (69.8) | −2.2 [−4.6, .2] | **tidak dapat ditentukan** |
-| L3 titik > v4 dan Google News, 9/9 | 3/9 lawan v4 terbitan | **gagal** |
+| L3 titik > v4 dan Google News (cara baca lebih kuat), 9/9 | 1/9 lawan v4 (SimLex sahaja), 4/9 lawan Google News; 3/9 lawan v4 terbitan | **gagal** |
 
 - Beza yang jelas: menang atas Word2Vec tempatan pada SimLex dan MEN; kalah kepada v4 pada MEN (−2.5) dan YP (−9.4).
 - Lawan Word2Vec pada pasangan yang sama: −2.4 [−4.1, −1.0], kalah.
@@ -37,3 +37,9 @@ Protokol beku `9c63fd5`, hakim dibuka sekali (`experiments/w2e/sim9_v1/result.js
 
 ## Had
 Makna datang daripada guru. 171 perkataan ditambah ke vocabulary kerana ia ada dalam senarai ujian. CPU menetapkan sasaran, menjumlah hub, mengemas kini jadual dan mengira cosine. CI tidak meliputi variasi seed. Kos Modal dianggar USD 2.21 daripada had USD 5; bil belum disemak.
+
+## Pembetulan daripada critic Opus (`scale5_tracks/CRITIC_RESULT.md`)
+- G1a membandingkan dua resipi (K, lr, s, bahagian jiran dan siling berubah serentak), jadi ia tidak mengasingkan coupling. Kawalan ditala pada 5,000 perkataan sahaja. Tanpa MC bezanya +2.8.
+- Kedua-dua kekalahan L1 (MC, YP) ialah seri mengikut CI.
+- "28M pasangan" bermaksud 27.8M dicabut dan 25.0M dilatih. J = 0 dan guru dikocok memakai 4.67M pasangan dan mula rawak yang sama.
+- Punca utama jurang dengan PCA-96: sasaran s = .7 terlalu tajam dan latihan belum cukup. D = 96 bukan had utama (guru ke PCA-96 hanya 1.1 mata). Ini diukur pada DEV, satu seed.
