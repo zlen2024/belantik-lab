@@ -1,0 +1,521 @@
+{
+ "name": "context-real-words-R",
+ "status": "completed",
+ "purpose": "Give one word two spin valleys and let the sentence decide which is deeper. Rows trained from random numbers by THRML samples.",
+ "model": {
+  "type": "Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed); two field rows per word mixed by a host-computed p(row|sentence)",
+  "graph": "graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run",
+  "parameters_trained": 28800,
+  "parameters_note": "600 rows x 48 for 300 pseudo-words, per arm; 28,800 context fields from host cluster means; 240,000 fields of the frozen table",
+  "dtype": "int32, LSB 2^-13",
+  "weights_mb": {
+   "trained_rows_per_arm": 0.115,
+   "context_rows": 0.115,
+   "frozen_table": 0.96
+  },
+  "couplings_trained": false
+ },
+ "data": {
+  "rows": "1,920 word pairs per row, integer targets from label-free host clusters of WikiText-103 contexts and the Google News + v3 teacher",
+  "panel": "runs/manifest_dev.json, runs/manifest_test.json",
+  "licence": "WikiText CC BY-SA; redistribution terms of the teacher vectors not checked",
+  "real_word_panels_sha256": {
+   "dev": "f2100c98e99eb2df46585fac959fb0be968c9a4b0ecdd5540c1eb208452bebe8",
+   "test": "7c41f2faddffa3ac5359ad5a9787a8b846bf40ea3359d0696b750aac3ab0af11"
+  }
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "hyperparameters": {
+  "steps": 240,
+  "pairs_per_row_step": 8,
+  "reads": 8,
+  "sweeps_between_reads": 128,
+  "warm_free": 512,
+  "clamped_samples": "512 to 32",
+  "context_scale": 2,
+  "lsb_exponent": -13
+ },
+ "command": "python rword.py build|eval|jobs|combine; modal run modal_rows.py --part rword --yes",
+ "environment": {
+  "python": "3.13",
+  "jax": "0.12.0.1",
+  "thrml": "0.1.4 with custom conditional sampler",
+  "hardware": "Modal T4 (sampled), i5-1335U (exact)",
+  "modal_gpu_seconds": 514,
+  "cost_usd_estimated": 0.162
+ },
+ "results": {
+  "split": "TEST, 300 real words, 4,800 sentences, opened once",
+  "words": 300,
+  "gates": {
+   "R1": {
+    "mean": 0.0422,
+    "ci": [
+     0.0364,
+     0.0479
+    ],
+    "seeds": [
+     0.0416,
+     0.0424,
+     0.0427
+    ],
+    "ok": true
+   },
+   "R2": {
+    "mean": 0.0117,
+    "ci": [
+     0.005,
+     0.0185
+    ],
+    "seeds": [
+     0.0109,
+     0.0124,
+     0.0119
+    ],
+    "ok": true
+   },
+   "R3": {
+    "mean": 0.0333,
+    "ci": [
+     0.027,
+     0.0396
+    ],
+    "seeds": [
+     0.033,
+     0.0318,
+     0.0351
+    ],
+    "ok": true
+   },
+   "R4": {
+    "words": [
+     0.92,
+     0.93,
+     0.947
+    ],
+    "ok": true
+   },
+   "R5 separate": {
+    "mean": -0.0924,
+    "ci": [
+     -0.1011,
+     -0.0838
+    ],
+    "seeds": [
+     -0.0911,
+     -0.0939,
+     -0.0924
+    ],
+    "rival": "addition spin x4",
+    "ok": false
+   },
+   "PASS R1-R4": true,
+   "chain in row training": {
+    "mean": 0.0092,
+    "ci": [
+     0.0065,
+     0.0118
+    ],
+    "seeds": [
+     0.0102,
+     0.0075,
+     0.0098
+    ]
+   },
+   "sampled over exact": 0.976
+  },
+  "addition": "addition spin x4",
+  "U_minus_half": {
+   "exact": {
+    "mean": 0.0433,
+    "ci": [
+     0.0374,
+     0.0491
+    ],
+    "seeds": [
+     0.043,
+     0.042,
+     0.0447
+    ]
+   },
+   "exact|far": {
+    "mean": 0.0299,
+    "ci": [
+     0.0243,
+     0.0354
+    ],
+    "seeds": [
+     0.0303,
+     0.0291,
+     0.0302
+    ]
+   },
+   "random exact": {
+    "mean": 0.0089,
+    "ci": [
+     0.0058,
+     0.0122
+    ],
+    "seeds": [
+     0.0093,
+     0.0095,
+     0.008
+    ]
+   },
+   "random exact|far": {
+    "mean": 0.0061,
+    "ci": [
+     0.0028,
+     0.0095
+    ],
+    "seeds": [
+     0.005,
+     0.0082,
+     0.0052
+    ]
+   },
+   "K0 rows on K1.25 table": {
+    "mean": 0.0341,
+    "ci": [
+     0.0283,
+     0.0398
+    ],
+    "seeds": [
+     0.0329,
+     0.0345,
+     0.0349
+    ]
+   },
+   "K0 rows on K1.25 table|far": {
+    "mean": 0.0241,
+    "ci": [
+     0.0187,
+     0.0294
+    ],
+    "seeds": [
+     0.0233,
+     0.0236,
+     0.0253
+    ]
+   },
+   "sampled": {
+    "mean": 0.0422,
+    "ci": [
+     0.0364,
+     0.0479
+    ],
+    "seeds": [
+     0.0416,
+     0.0424,
+     0.0427
+    ]
+   },
+   "sampled|far": {
+    "mean": 0.0305,
+    "ci": [
+     0.0251,
+     0.036
+    ],
+    "seeds": [
+     0.0307,
+     0.03,
+     0.0309
+    ]
+   },
+   "random sampled": {
+    "mean": 0.0089,
+    "ci": [
+     0.0055,
+     0.0122
+    ],
+    "seeds": [
+     0.0085,
+     0.0105,
+     0.0076
+    ]
+   },
+   "random sampled|far": {
+    "mean": 0.0048,
+    "ci": [
+     0.0015,
+     0.0081
+    ],
+    "seeds": [
+     0.0044,
+     0.0058,
+     0.0043
+    ]
+   },
+   "two vectors spin": {
+    "mean": 0.0603,
+    "ci": [
+     0.054,
+     0.0665
+    ],
+    "seeds": [
+     0.0613,
+     0.0595,
+     0.06
+    ]
+   },
+   "two vectors spin|far": {
+    "mean": 0.0436,
+    "ci": [
+     0.0373,
+     0.05
+    ],
+    "seeds": [
+     0.042,
+     0.0446,
+     0.0443
+    ]
+   },
+   "context only spin": {
+    "mean": 0.1418,
+    "ci": [
+     0.1327,
+     0.151
+    ],
+    "seeds": [
+     0.141,
+     0.1428,
+     0.1416
+    ]
+   },
+   "context only spin|far": {
+    "mean": 0.0978,
+    "ci": [
+     0.0891,
+     0.1065
+    ],
+    "seeds": [
+     0.0964,
+     0.0974,
+     0.0996
+    ]
+   },
+   "addition spin x1": {
+    "mean": 0.0972,
+    "ci": [
+     0.0902,
+     0.1043
+    ],
+    "seeds": [
+     0.0966,
+     0.0969,
+     0.098
+    ]
+   },
+   "addition spin x1|far": {
+    "mean": 0.0691,
+    "ci": [
+     0.0629,
+     0.0756
+    ],
+    "seeds": [
+     0.0687,
+     0.0687,
+     0.07
+    ]
+   },
+   "addition spin x2": {
+    "mean": 0.1232,
+    "ci": [
+     0.1148,
+     0.1317
+    ],
+    "seeds": [
+     0.1219,
+     0.124,
+     0.1238
+    ]
+   },
+   "addition spin x2|far": {
+    "mean": 0.0877,
+    "ci": [
+     0.0798,
+     0.0956
+    ],
+    "seeds": [
+     0.0871,
+     0.0872,
+     0.0888
+    ]
+   },
+   "addition spin x4": {
+    "mean": 0.1347,
+    "ci": [
+     0.1257,
+     0.1436
+    ],
+    "seeds": [
+     0.1326,
+     0.1363,
+     0.1351
+    ]
+   },
+   "addition spin x4|far": {
+    "mean": 0.0945,
+    "ci": [
+     0.0861,
+     0.103
+    ],
+    "seeds": [
+     0.0947,
+     0.0946,
+     0.0944
+    ]
+   },
+   "two vectors pca48": {
+    "mean": 0.0785,
+    "ci": [
+     0.0719,
+     0.085
+    ],
+    "seeds": [
+     0.0792,
+     0.0777,
+     0.0785
+    ]
+   },
+   "two vectors pca48|far": {
+    "mean": 0.0539,
+    "ci": [
+     0.0465,
+     0.0613
+    ],
+    "seeds": [
+     0.055,
+     0.0534,
+     0.0532
+    ]
+   },
+   "context only pca48": {
+    "mean": 0.1891,
+    "ci": [
+     0.1793,
+     0.1985
+    ],
+    "seeds": [
+     0.1891,
+     0.1891,
+     0.1891
+    ]
+   },
+   "context only pca48|far": {
+    "mean": 0.1212,
+    "ci": [
+     0.1113,
+     0.1309
+    ],
+    "seeds": [
+     0.1212,
+     0.1212,
+     0.1212
+    ]
+   },
+   "addition pca48 x1": {
+    "mean": 0.1358,
+    "ci": [
+     0.128,
+     0.1433
+    ],
+    "seeds": [
+     0.1358,
+     0.1358,
+     0.1358
+    ]
+   },
+   "addition pca48 x1|far": {
+    "mean": 0.0892,
+    "ci": [
+     0.0821,
+     0.0964
+    ],
+    "seeds": [
+     0.0892,
+     0.0892,
+     0.0892
+    ]
+   },
+   "addition pca48 x2": {
+    "mean": 0.1669,
+    "ci": [
+     0.158,
+     0.1756
+    ],
+    "seeds": [
+     0.1669,
+     0.1669,
+     0.1669
+    ]
+   },
+   "addition pca48 x2|far": {
+    "mean": 0.1115,
+    "ci": [
+     0.1027,
+     0.12
+    ],
+    "seeds": [
+     0.1115,
+     0.1115,
+     0.1115
+    ]
+   },
+   "addition pca48 x4": {
+    "mean": 0.1798,
+    "ci": [
+     0.1705,
+     0.189
+    ],
+    "seeds": [
+     0.1798,
+     0.1798,
+     0.1798
+    ]
+   },
+   "addition pca48 x4|far": {
+    "mean": 0.1192,
+    "ci": [
+     0.1097,
+     0.1284
+    ],
+    "seeds": [
+     0.1192,
+     0.1192,
+     0.1192
+    ]
+   }
+  }
+ },
+ "links": {
+  "code_commit": "5d3517e",
+  "mlflow_run_id": "b216da2a94c8428496516fd6c83b6446",
+  "graph_figure_before": "graph_before.png",
+  "huggingface": null,
+  "checkpoint_sha256": {
+   "rows_rword_random_K1.25_s0": "cddafa6879bd3ce12112ec7776d5afeaa0ff482ea55b650bf507255ef65b4854",
+   "rows_rword_random_K1.25_s1": "d818735282951cd605f0a18b4e29f96c5286736090555493983c3d299f659be2",
+   "rows_rword_random_K1.25_s2": "f4172224c73d2c44fedee410fac874e573d24c76a1f822c5626f37dd0a550fd1",
+   "rows_rword_rows_K1.25_s0": "a5810f5390f456d920b406b12c6de3f074ff351d440e157fc6357dbb2ff09cbc",
+   "rows_rword_rows_K1.25_s1": "496a4497faaca4c1d6f592bad091d7589a22bd779677414335841fa559b5796f",
+   "rows_rword_rows_K1.25_s2": "6e0f77686c94dd9a592f328fa2594613d1954cca36be5926ca4032cb1ec9ce48"
+  }
+ },
+ "unknown": {
+  "cost_usd_actual": "bill not checked",
+  "teacher_redistribution_terms": "not checked",
+  "huggingface": "not uploaded",
+  "graph_figure_after": "not drawn for this run; same graph as graph_before.png"
+ },
+ "limitations": [
+  "simulator",
+  "R5 fails: context alone and addition are far better",
+  "effect is small and mostly shared with article topic",
+  "host finds senses, picks the row and scores"
+ ]
+}
