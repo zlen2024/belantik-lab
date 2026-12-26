@@ -39,3 +39,8 @@ V = 1,000, D = 24, DEV lama, 1 seed: satu bacaan hub setiap pasangan memberi .06
 - `test_final.py` gagal sekali sebelum TEST dibuka kerana fail percubaan DEV berada dalam `runs/`. Fail itu dipindahkan; skrip beku tidak diubah.
 
 Kos Modal: dianggar USD 1.5 (T4, 8 run + probe); bil sebenar tidak disemak.
+
+## Pembetulan selepas kritikan bebas (26 Disember 2026)
+Sumber: `notes/scale3_tracks/TRACK_F.md`. Nombor dan verdict beku tidak berubah.
+- J = 0 dan data dikocok ialah **semakan sifar**. Ia tidak membuktikan coupling lebih baik daripada cara lain.
+- K = 0 ialah pembanding yang lemah. Bila host mempuratakan P(y) antara hub semasa latihan (gradient tepat, seed 0, DEV sahaja), gain ialah .0858, lawan .0598 bagi K = 0 biasa dan .0956 bagi rantai. Jadi purata mudah oleh CPU memulihkan kira-kira 73% kesan rantai. Versi sampel belum diuji.

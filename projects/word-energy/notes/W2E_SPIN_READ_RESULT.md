@@ -28,3 +28,8 @@ Tapak yang sama seperti latihan; hub dan relay dimatikan (240 spin aktif, 288 ed
 - Membandingkan s dengan t tanpa coupling memerlukan lebih sedikit sampel (Track B), tetapi host perlu membanding setiap pasangan bit.
 - Host masih memilih pasangan, menulis field, menukar program, menormalkan vektor sekali, mengemas kini jadual dan menyusun kiraan.
 - Artikel R1 tidak pernah dilatih, tetapi pernah menyumbang kepada rujukan usage `meaning_v2`. Rujukan R2 sudah digunakan sebelum ini.
+
+## Pembetulan selepas kritikan bebas (26 Disember 2026)
+Sumber: `notes/scale3_tracks/TRACK_F.md`. Nombor dan verdict beku tidak berubah.
+- Skor yang dibaca ialah **dot product tanh**: E[b − a] = pemalar + .289 Σ tanh(h)tanh(g) (enumerasi 2e-8; identiti satu kumpulan disahkan dalam Lean). Ia bacaan vektor biasa oleh spin, bukan bacaan model tenaga rantai.
+- Kehilangan kira-kira 3% itu ialah pada 1,024 sweep, dan kemungkinan besar noise persampelan.

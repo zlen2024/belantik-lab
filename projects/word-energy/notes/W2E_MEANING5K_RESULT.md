@@ -36,3 +36,7 @@ Rantai juga membantu MEN: +.141 [.081, .212], setiap seed > 0 (tidak dapat dibuk
 - SimLex rendah juga bagi rujukan kiraan (.244), jadi konteks tetingkap 5 pada corpus ini sukar membezakan kesamaan daripada perkaitan.
 - lr Word2Vec dipilih untuk tugasan jiran, bukan makna.
 - Jiran terdekat baik bagi `music`, `team`, `red`, tetapi lemah bagi `car`, `money`, `happy` dalam kedua-dua model.
+
+## Pembetulan selepas kritikan bebas (26 Disember 2026)
+Sumber: `notes/scale3_tracks/TRACK_F.md`. Nombor dan verdict beku tidak berubah.
+- Tanpa rantai, usage sudah .528 daripada .674. Baca kesan rantai sebagai **tambahan .145 berbanding K = 0**, bukan sebagai sumber sebahagian besar makna.
