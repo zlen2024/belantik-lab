@@ -44,6 +44,7 @@ E_w(t) atas 48 spin konteks, ditakrif dalam `landscape_v1/landscape.py`. Skor la
 - Landscape **tidak lebih baik** daripada vector untuk mencari sinonim. Rajah: `landscape_words.png` (20 perkataan dipilih tangan, ilustrasi).
 
 ## Had
+- Protokol menulis 4.9 juta pasangan; yang sebenar ialah 4,669,440 (19 chunk penuh), termasuk pasangan simpanan yang dilangkau.
 - Simulator. Skor dan landscape dinilai oleh CPU dengan formula; CPU juga mengira cosine guru, memilih pasangan dan mengemas kini jadual.
 - Guru v3 dahulu dipilih memakai panel sinonim WordNet. Perkataan carian panel itu dibuang, tetapi risiko kecil kekal. Dengan Google News sahaja (gradient tepat): .336, PCA .355.
 - Hanya field dilatih; J dan K tetap. 5,000 perkataan. Satu vektor setiap perkataan: tiada makna mengikut ayat.
