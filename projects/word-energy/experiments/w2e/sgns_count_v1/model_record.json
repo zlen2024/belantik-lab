@@ -1,6 +1,6 @@
 {
  "name": "w2e-sgns-count-v1-pilot",
- "status": "running",
+ "status": "completed",
  "purpose": "Can SGNS be trained from THRML samples with one hub bit and integer spin counts per pair (no error value, no lr multiplication)?",
  "model": {
   "type": "Ising EBM, 8 W3 wheels in an open chain, K=1, J=1",
@@ -28,14 +28,38 @@
  },
  "command": "python pilot.py ref; python pilot.py onebit; python pilot.py score",
  "environment": "local i5-1335U, Python 3.13, jax 0.12.0.1, thrml 0.1.4 with custom conditional sampler (rw_fast + eng)",
- "results": null,
- "links": {
-  "code_commit": null,
-  "mlflow_run_id": null,
-  "huggingface": null
+ "results": {
+  "split": "old v1 DEV, exploratory, 1 seed",
+  "gain": {
+   "w2v": {
+    "0.05": 0.0759,
+    "0.07": 0.0766,
+    "0.1": 0.0763,
+    "0.14": 0.0757
+   },
+   "own": {
+    "0.125": 0.0679,
+    "0.2": 0.0691
+   },
+   "onebit": 0.0638
+  },
+  "onebit_over_exact": 0.923,
+  "onebit_over_w2v": 0.833,
+  "duration_seconds": 2258.681670188904,
+  "cost_usd": 0,
+  "limitations": [
+   "one seed",
+   "exploratory DEV",
+   "simulator",
+   "no control arms"
+  ]
  },
- "unknown": {
-  "results": "run in progress",
-  "code_commit": "filled after the run"
- }
+ "links": {
+  "code_commit": "106891a",
+  "mlflow_run_id": "7cf90a8aedcd4492bee7e21009c8dc08",
+  "huggingface": null,
+  "checkpoint_path": "runs/pilot_onebit_D24_K1_s0.npz (local)",
+  "checkpoint_sha256": "f11d901e84206033af5492b8ac295dba016fc0d54d2fc45e190b1177e8ae2443"
+ },
+ "unknown": {}
 }
