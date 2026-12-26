@@ -1,6 +1,558 @@
-{"name":"w2e-context-rows-v1","status":"planned","purpose":"Give one word two spin valleys and let the sentence decide which is deeper. Rows trained from random numbers by THRML samples.",
-"model":{"type":"Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed); two field rows per word mixed by a host-computed p(row|sentence)","graph":"graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run","parameters_trained":28800,"parameters_note":"600 rows x 48 for 300 pseudo-words, per arm; 28,800 context fields from host cluster means; 240,000 fields of the frozen table","dtype":"int32, LSB 2^-13","weights_mb":{"trained_rows_per_arm":0.115,"context_rows":0.115,"frozen_table":0.96},"couplings_trained":false},
-"data":{"rows":"1,920 word pairs per row, integer targets from label-free host clusters of WikiText-103 contexts and the Google News + v3 teacher","panel":"runs/manifest_dev.json, runs/manifest_test.json","licence":"WikiText CC BY-SA; redistribution terms of the teacher vectors not checked"},
-"seeds":[0,1,2],"hyperparameters":{"steps":240,"pairs_per_row_step":8,"reads":8,"sweeps_between_reads":128,"warm_free":512,"clamped_samples":"512 to 32","context_scale":2,"lsb_exponent":-13},
-"command":"python panel.py test --frozen COMMIT; python far.py test; python rowarms.py test; modal run modal_rows.py --part test --yes; python evaluate.py test 0|1|2; python evaluate.py test combine",
-"environment":{"python":"3.13","jax":"0.12.0.1","thrml":"0.1.4 with custom conditional sampler","hardware":"Modal T4 (sampled), i5-1335U (exact)"},"results":null,"links":{"code_commit":null,"mlflow_run_id":null,"graph_figure_before":"graph_before.png","huggingface":null},"unknown":{"results":"not run yet"}}
+{
+ "name": "w2e-context-rows-v1",
+ "status": "completed",
+ "purpose": "Give one word two spin valleys and let the sentence decide which is deeper. Rows trained from random numbers by THRML samples.",
+ "model": {
+  "type": "Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed); two field rows per word mixed by a host-computed p(row|sentence)",
+  "graph": "graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run",
+  "parameters_trained": 28800,
+  "parameters_note": "600 rows x 48 for 300 pseudo-words, per arm; 28,800 context fields from host cluster means; 240,000 fields of the frozen table",
+  "dtype": "int32, LSB 2^-13",
+  "weights_mb": {
+   "trained_rows_per_arm": 0.115,
+   "context_rows": 0.115,
+   "frozen_table": 0.96
+  },
+  "couplings_trained": false
+ },
+ "data": {
+  "rows": "1,920 word pairs per row, integer targets from label-free host clusters of WikiText-103 contexts and the Google News + v3 teacher",
+  "panel": "runs/manifest_dev.json, runs/manifest_test.json",
+  "licence": "WikiText CC BY-SA; redistribution terms of the teacher vectors not checked",
+  "manifest_test": {
+   "test_train_x.npz": {
+    "bytes": 14595966,
+    "sha256": "01bd16e4192fccd80544c51ea31efbdc0beb58ae3eac244c4bc9339a9ef14e82"
+   },
+   "test_train_key_SCORE_ONLY.npz": {
+    "bytes": 4053652,
+    "sha256": "41977c91cc017d9735c094971aff40b2da7041ea5e3939d5c52328f8dc82941e"
+   },
+   "test_eval_x.npz": {
+    "bytes": 233002,
+    "sha256": "e2d294d686ad75f9ce1e6e247bff3ecd1dfb0b3000116a99ba8ccec60e2d4aa9"
+   },
+   "test_eval_key_SCORE_ONLY.npz": {
+    "bytes": 353943,
+    "sha256": "57d2953100d8712bf182cb9d307df406746e5330064de9de0f8bcd2874c2eec6"
+   },
+   "test_pairs_SCORE_ONLY.json": {
+    "bytes": 94800,
+    "sha256": "0131b9ebb23a0b5c9fbc6e9ffb5ccb8f31be5adea23e1d1999bb758956293c4a"
+   }
+  }
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "hyperparameters": {
+  "steps": 240,
+  "pairs_per_row_step": 8,
+  "reads": 8,
+  "sweeps_between_reads": 128,
+  "warm_free": 512,
+  "clamped_samples": "512 to 32",
+  "context_scale": 2,
+  "lsb_exponent": -13
+ },
+ "command": "python panel.py test --frozen COMMIT; python far.py test; python rowarms.py test; modal run modal_rows.py --part test --yes; python evaluate.py test 0|1|2; python evaluate.py test combine",
+ "environment": {
+  "python": "3.13",
+  "jax": "0.12.0.1",
+  "thrml": "0.1.4 with custom conditional sampler",
+  "hardware": "Modal T4 (sampled), i5-1335U (exact)",
+  "modal_gpu_seconds": 681,
+  "cost_usd_estimated": 0.248
+ },
+ "results": {
+  "split": "TEST, 300 pseudo-words, 9,600 sentences, opened once",
+  "gates": {
+   "V1": {
+    "two_minima": [
+     0.999,
+     0.998,
+     1.0
+    ],
+    "names_differ": [
+     0.927,
+     0.917,
+     0.913
+    ],
+    "ok": true
+   },
+   "V2": {
+    "mean": 0.1842,
+    "ci": [
+     0.1692,
+     0.199
+    ],
+    "seeds": [
+     0.1807,
+     0.1873,
+     0.1846
+    ],
+    "ok": true
+   },
+   "V3": {
+    "sampled K0": {
+     "mean": 0.1153,
+     "ci": [
+      0.1017,
+      0.1289
+     ],
+     "seeds": [
+      0.1099,
+      0.1164,
+      0.1196
+     ]
+    },
+    "exact K0 host average": {
+     "mean": 0.0801,
+     "ci": [
+      0.0689,
+      0.0913
+     ],
+     "seeds": [
+      0.0756,
+      0.0817,
+      0.0829
+     ]
+    },
+    "ok": true
+   },
+   "V4": {
+    "mean": 0.0861,
+    "ci": [
+     0.0747,
+     0.0974
+    ],
+    "seeds": [
+     0.0843,
+     0.0859,
+     0.088
+    ],
+    "ok": true
+   },
+   "V5": {
+    "ratio": 0.9938,
+    "ci": [
+     0.9808,
+     1.0055
+    ],
+    "ok": true
+   },
+   "V6 separate": {
+    "add": {
+     "mean": 0.0353,
+     "ci": [
+      0.0274,
+      0.0432
+     ],
+     "seeds": [
+      0.0344,
+      0.0362,
+      0.0353
+     ]
+    },
+    "shortlist": {
+     "mean": 0.0212,
+     "ci": [
+      0.0138,
+      0.0288
+     ],
+     "seeds": [
+      0.0201,
+      0.0229,
+      0.0206
+     ]
+    },
+    "ok": true
+   },
+   "PASS V1-V5": true
+  },
+  "naming": {
+   "valley exact K1.25": {
+    "true": 0.686,
+    "mean": 0.1853,
+    "ci": [
+     0.1706,
+     0.2
+    ],
+    "seeds": [
+     0.1811,
+     0.1924,
+     0.1825
+    ],
+    "near_far": 0.087
+   },
+   "valley exact K0": {
+    "true": 0.567,
+    "mean": 0.0673,
+    "ci": [
+     0.0556,
+     0.0795
+    ],
+    "seeds": [
+     0.0694,
+     0.0699,
+     0.0627
+    ],
+    "near_far": 0.041
+   },
+   "valley exact K0 host average": {
+    "true": 0.603,
+    "mean": 0.1041,
+    "ci": [
+     0.0916,
+     0.1168
+    ],
+    "seeds": [
+     0.1051,
+     0.1057,
+     0.1017
+    ],
+    "near_far": 0.054
+   },
+   "valley sampled K1.25": {
+    "true": 0.685,
+    "mean": 0.1842,
+    "ci": [
+     0.1692,
+     0.199
+    ],
+    "seeds": [
+     0.1807,
+     0.1873,
+     0.1846
+    ],
+    "near_far": 0.086
+   },
+   "valley sampled K0": {
+    "true": 0.568,
+    "mean": 0.0689,
+    "ci": [
+     0.0572,
+     0.081
+    ],
+    "seeds": [
+     0.0708,
+     0.071,
+     0.065
+    ],
+    "near_far": 0.041
+   },
+   "valley sampled random K1.25": {
+    "true": 0.538,
+    "mean": 0.0337,
+    "ci": [
+     0.0216,
+     0.0459
+    ],
+    "seeds": [
+     0.0337
+    ],
+    "near_far": 0.021
+   },
+   "two vectors spin": {
+    "true": 0.732,
+    "mean": 0.2346,
+    "ci": [
+     0.2186,
+     0.2507
+    ],
+    "seeds": [
+     0.233,
+     0.2361,
+     0.2347
+    ],
+    "near_far": 0.11
+   },
+   "addition spin x0.25": {
+    "true": 0.558,
+    "mean": 0.0593,
+    "ci": [
+     0.0514,
+     0.0672
+    ],
+    "seeds": [
+     0.0582,
+     0.0603,
+     0.0594
+    ],
+    "near_far": 0.027
+   },
+   "addition spin x0.5": {
+    "true": 0.606,
+    "mean": 0.1079,
+    "ci": [
+     0.0974,
+     0.1187
+    ],
+    "seeds": [
+     0.1074,
+     0.1079,
+     0.1083
+    ],
+    "near_far": 0.057
+   },
+   "addition spin x1.0": {
+    "true": 0.644,
+    "mean": 0.1463,
+    "ci": [
+     0.1354,
+     0.1573
+    ],
+    "seeds": [
+     0.1461,
+     0.1469,
+     0.1459
+    ],
+    "near_far": 0.078
+   },
+   "two vectors pca48": {
+    "true": 0.736,
+    "mean": 0.2395,
+    "ci": [
+     0.2235,
+     0.2554
+    ],
+    "seeds": [
+     0.241,
+     0.2398,
+     0.2376
+    ],
+    "near_far": 0.111
+   },
+   "addition pca48 x0.25": {
+    "true": 0.573,
+    "mean": 0.0754,
+    "ci": [
+     0.0636,
+     0.0879
+    ],
+    "seeds": [
+     0.0754,
+     0.0754,
+     0.0754
+    ],
+    "near_far": 0.04
+   },
+   "addition pca48 x0.5": {
+    "true": 0.621,
+    "mean": 0.1239,
+    "ci": [
+     0.1104,
+     0.1374
+    ],
+    "seeds": [
+     0.1239,
+     0.1239,
+     0.1239
+    ],
+    "near_far": 0.06
+   },
+   "addition pca48 x1.0": {
+    "true": 0.675,
+    "mean": 0.1737,
+    "ci": [
+     0.1608,
+     0.1868
+    ],
+    "seeds": [
+     0.1737,
+     0.1737,
+     0.1737
+    ],
+    "near_far": 0.091
+   }
+  },
+  "quality": {
+   "exact K1.25|M rows": {
+    "mean": 0.7361,
+    "ci": [
+     0.7271,
+     0.7452
+    ],
+    "seeds": [
+     0.7347,
+     0.7381,
+     0.7354
+    ]
+   },
+   "exact K0|M rows": {
+    "mean": 0.6197,
+    "ci": [
+     0.6114,
+     0.6279
+    ],
+    "seeds": [
+     0.6179,
+     0.6209,
+     0.6202
+    ]
+   },
+   "exact K0 host average|M rows": {
+    "mean": 0.6543,
+    "ci": [
+     0.6454,
+     0.6635
+    ],
+    "seeds": [
+     0.6548,
+     0.6554,
+     0.6528
+    ]
+   },
+   "sampled K1.25|M rows": {
+    "mean": 0.7359,
+    "ci": [
+     0.7269,
+     0.745
+    ],
+    "seeds": [
+     0.7345,
+     0.738,
+     0.7352
+    ]
+   },
+   "sampled K0|M rows": {
+    "mean": 0.6196,
+    "ci": [
+     0.6114,
+     0.6278
+    ],
+    "seeds": [
+     0.6176,
+     0.6211,
+     0.6199
+    ]
+   },
+   "sampled one K1.25|M rows": {
+    "mean": 0.7002,
+    "ci": [
+     0.6966,
+     0.7037
+    ],
+    "seeds": [
+     0.7002
+    ]
+   },
+   "sampled random K1.25|M rows": {
+    "mean": 0.6778,
+    "ci": [
+     0.6726,
+     0.6828
+    ],
+    "seeds": [
+     0.6778
+    ]
+   },
+   "spin|M add": {
+    "mean": 0.7006,
+    "ci": [
+     0.6959,
+     0.7052
+    ],
+    "seeds": [
+     0.7001,
+     0.7019,
+     0.6999
+    ]
+   },
+   "spin|M shortlist": {
+    "mean": 0.7147,
+    "ci": [
+     0.7091,
+     0.7202
+    ],
+    "seeds": [
+     0.7145,
+     0.7151,
+     0.7146
+    ]
+   },
+   "spin|M two": {
+    "mean": 0.7816,
+    "ci": [
+     0.7718,
+     0.7914
+    ],
+    "seeds": [
+     0.7803,
+     0.7837,
+     0.7809
+    ]
+   },
+   "pca48|M add": {
+    "mean": 0.7306,
+    "ci": [
+     0.7267,
+     0.7345
+    ],
+    "seeds": [
+     0.7306,
+     0.7306,
+     0.7306
+    ]
+   },
+   "pca48|M shortlist": {
+    "mean": 0.7595,
+    "ci": [
+     0.7543,
+     0.765
+    ],
+    "seeds": [
+     0.7595,
+     0.7595,
+     0.7595
+    ]
+   },
+   "pca48|M two": {
+    "mean": 0.8105,
+    "ci": [
+     0.8015,
+     0.8195
+    ],
+    "seeds": [
+     0.8101,
+     0.8111,
+     0.8103
+    ]
+   }
+  }
+ },
+ "links": {
+  "code_commit": "6ece3e9",
+  "mlflow_run_id": "df8700eaf8784746916a78527d95efb1",
+  "graph_figure_before": "graph_before.png",
+  "huggingface": null,
+  "graph_figure_after": "graph_after.png",
+  "checkpoint_sha256": {
+   "rows_dev_rows_K1.25_s0": "7c4986c872e2b67c66dc364a3f49c8c1126f95fb2a43a70293ae4581839969d1",
+   "rows_dev_rows_K1.25_s1": "4c257791654be34ec8836bf329b58c40b7030e83945cec7b8a999ab93ae56934",
+   "rows_dev_rows_K1.25_s2": "b458089cd8394dcecc80714b94bfc0e6583d88d5545a403dc5deac91b502245e",
+   "rows_test_one_K1.25_s0": "5c647d6b2c86cd288319a1f227e5a9543df19366c2d507bf52c949af69560ebd",
+   "rows_test_random_K1.25_s0": "62bd91366d6562288ddfcd2010f798c4b56ab872d19358b2ed25fbfe649d39cf",
+   "rows_test_rows_K0.0_s0": "fb890b061ff78d767cf69a8334136c61d6285b7a23cba784592465a5d2e2d8cd",
+   "rows_test_rows_K0.0_s1": "b4ff54599ba2a855967133ef94bc51f533ee803e5c16b25f036b6fd7a138e73e",
+   "rows_test_rows_K0.0_s2": "558986fb4a1589346a982b81bcb6a5eac74f58f48412236dfa59e2966931d1ad",
+   "rows_test_rows_K1.25_s0": "5c79c2c38b74c2d9d9cc574186e9eac09babd9a2270ed3310598730eca6fab57",
+   "rows_test_rows_K1.25_s1": "ec6e76e52505442e695bfe12e2f65a87f7ea56f1e8f626cf19c8466498aa9d62",
+   "rows_test_rows_K1.25_s2": "51f570630d1707921cf7f809009a72945398ad7c62e5e71c6862761482f68639"
+  }
+ },
+ "unknown": {
+  "cost_usd_actual": "bill not checked",
+  "teacher_redistribution_terms": "not checked",
+  "huggingface": "not uploaded"
+ },
+ "limitations": [
+  "simulator",
+  "two plain vectors win",
+  "pseudo-words",
+  "host finds senses, picks the row and scores",
+  "single-seed controls"
+ ]
+}
