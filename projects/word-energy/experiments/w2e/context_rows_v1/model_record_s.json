@@ -1,0 +1,255 @@
+{
+ "name": "context-spin-pick-S",
+ "status": "completed",
+ "purpose": "Give one word two spin valleys and let the sentence decide which is deeper. Rows trained from random numbers by THRML samples.",
+ "model": {
+  "type": "Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed); two field rows per word mixed by a host-computed p(row|sentence)",
+  "graph": "graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run",
+  "parameters_trained": 28800,
+  "parameters_note": "600 rows x 48 for 300 pseudo-words, per arm; 28,800 context fields from host cluster means; 240,000 fields of the frozen table",
+  "dtype": "int32, LSB 2^-13",
+  "weights_mb": {
+   "trained_rows_per_arm": 0.115,
+   "context_rows": 0.115,
+   "frozen_table": 0.96
+  },
+  "couplings_trained": false
+ },
+ "data": {
+  "rows": "1,920 word pairs per row, integer targets from label-free host clusters of WikiText-103 contexts and the Google News + v3 teacher",
+  "panel": "runs/manifest_dev.json, runs/manifest_test.json",
+  "licence": "WikiText CC BY-SA; redistribution terms of the teacher vectors not checked",
+  "real_word_panels_sha256": {
+   "test2": "ecdf60b6c50629fa75d26aa1b47227b424e20337ba8d48d7e43ade9238be2aa3"
+  }
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "hyperparameters": {
+  "steps": 240,
+  "pairs_per_row_step": 8,
+  "reads": 8,
+  "sweeps_between_reads": 128,
+  "warm_free": 512,
+  "clamped_samples": "512 to 32",
+  "context_scale": 2,
+  "lsb_exponent": -13
+ },
+ "command": "python rword.py build|jobs test2; modal run modal_rows.py --part rword2 --yes; bash runS.sh; python combineS.py",
+ "environment": {
+  "python": "3.13",
+  "jax": "0.12.0.1",
+  "thrml": "0.1.4 with custom conditional sampler",
+  "hardware": "Modal T4 (sampled), i5-1335U (exact)",
+  "modal_gpu_seconds": 508,
+  "cost_usd_estimated": 0.161
+ },
+ "results": {
+  "split": "TEST-2, 300 unused real words, opened once",
+  "words": 300,
+  "gates": {
+   "A1": {
+    "ratio": 1.0342,
+    "ci": [
+     1.0162,
+     1.0533
+    ],
+    "spin": 0.6911,
+    "formula": 0.6848,
+    "ok": true
+   },
+   "A2": {
+    "mean": 0.1821,
+    "ci": [
+     0.1652,
+     0.1986
+    ],
+    "seeds": [
+     0.1828,
+     0.18,
+     0.1834
+    ],
+    "ok": true
+   },
+   "B1": {
+    "mean": 0.0465,
+    "ci": [
+     0.0406,
+     0.0523
+    ],
+    "seeds": [
+     0.0468,
+     0.0462,
+     0.0464
+    ],
+    "ok": true
+   },
+   "B2": {
+    "mean": 0.0234,
+    "ci": [
+     0.0165,
+     0.0301
+    ],
+    "seeds": [
+     0.0232,
+     0.0205,
+     0.0265
+    ],
+    "ok": true
+   },
+   "B3": {
+    "mean": 0.0372,
+    "ci": [
+     0.0306,
+     0.0437
+    ],
+    "seeds": [
+     0.0356,
+     0.039,
+     0.0369
+    ],
+    "ok": true
+   },
+   "B4": {
+    "words": [
+     0.94,
+     0.94,
+     0.94
+    ],
+    "ok": true
+   },
+   "control couplings 0": {
+    "U": 0.5037,
+    "ok": true
+   },
+   "PASS": true
+  },
+  "other": {
+   "rows": {
+    "mean": 0.0465,
+    "ci": [
+     0.0406,
+     0.0523
+    ],
+    "seeds": [
+     0.0468,
+     0.0462,
+     0.0464
+    ]
+   },
+   "rows|far": {
+    "mean": 0.0231,
+    "ci": [
+     0.0175,
+     0.029
+    ],
+    "seeds": [
+     0.0236,
+     0.0258,
+     0.0199
+    ]
+   },
+   "random": {
+    "mean": 0.0093,
+    "ci": [
+     0.0056,
+     0.0131
+    ],
+    "seeds": [
+     0.0111,
+     0.0072,
+     0.0096
+    ]
+   },
+   "random|far": {
+    "mean": 0.0053,
+    "ci": [
+     0.0017,
+     0.0087
+    ],
+    "seeds": [
+     0.006,
+     0.0044,
+     0.0054
+    ]
+   },
+   "context only": {
+    "mean": 0.142,
+    "ci": [
+     0.133,
+     0.1509
+    ],
+    "seeds": [
+     0.1409,
+     0.1452,
+     0.1399
+    ]
+   },
+   "rows minus context only": {
+    "mean": -0.0955,
+    "ci": [
+     -0.1041,
+     -0.0869
+    ],
+    "seeds": [
+     -0.0941,
+     -0.099,
+     -0.0935
+    ]
+   },
+   "pseudo M, read": {
+    "mean": 0.7084,
+    "ci": [
+     0.6972,
+     0.7199
+    ],
+    "seeds": [
+     0.7069,
+     0.71,
+     0.7084
+    ]
+   },
+   "pseudo true, shuffled": {
+    "mean": 0.509,
+    "ci": [
+     0.5009,
+     0.5172
+    ],
+    "seeds": [
+     0.5077,
+     0.5104,
+     0.5089
+    ]
+   }
+  }
+ },
+ "links": {
+  "code_commit": "bf72843",
+  "mlflow_run_id": "9987855744434d68af8054cea4f0571e",
+  "graph_figure_before": "graph_before.png",
+  "huggingface": null,
+  "checkpoint_sha256": {
+   "rows_rword2_random_K1.25_s0": "cc1e3743cf03fdb98383d6450aa3857c37b84c1c9d319c820900ede096d241a6",
+   "rows_rword2_random_K1.25_s1": "8c838553907031810e19114357fc8587c3b2af6a0364017960bd3c82485ed3af",
+   "rows_rword2_random_K1.25_s2": "b8ebf6c58e31e651d6dd8e4b61b5c3d4a595f67d8d056be222bf294d35654c6d",
+   "rows_rword2_rows_K1.25_s0": "8ce14f40e88dec6f08b459029cc6abf8945d315f8c27f608a375cd572d29dcb9",
+   "rows_rword2_rows_K1.25_s1": "9839040637d2b060557b637e838eda70ec5faa06e10bd44188653e62b2a13425",
+   "rows_rword2_rows_K1.25_s2": "66b543d89cbb2eb9aceaade20bf1a6ffd20ff8c4e0b8cb3f71da677cc5d61411"
+  }
+ },
+ "unknown": {
+  "cost_usd_actual": "bill not checked",
+  "teacher_redistribution_terms": "not checked",
+  "huggingface": "not uploaded",
+  "graph_figure_after": "not drawn for this run; same graph as graph_before.png"
+ },
+ "limitations": [
+  "simulator",
+  "context alone wins",
+  "host clusters, pools, writes programs and counts",
+  "A1 used an already opened panel"
+ ]
+}
