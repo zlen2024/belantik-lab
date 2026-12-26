@@ -1,0 +1,50 @@
+{
+ "name": "w2e-spin-read-v1",
+ "status": "completed",
+ "purpose": "Replace the host's score and cosine formulas with spin counts",
+ "model": "no training; embeddings of sgns_vocab5k_v1 (480,000 parameters, 1.92 MB)",
+ "file_sha256": {
+  "PROTOCOL.md": "60ad1dc84509bdb9bc792e454e3d6e306b3b2a5b917e3c334e4d0240ea961b0a",
+  "readout.py": "7cce3bc3fcf3fecce0b55e5bb5270352033a8b6fedd6013afab9178eca32f4fd",
+  "search.py": "b9080c33beaa6745ba3d001cfc2c3b8461bba6832ef960275db289aef669fefa",
+  "test_read.py": "74316c9848426e3dabc965b080d9a0b2ffca9c239463a72e6311b48511122e22",
+  "seed0": "35fa10807208e18a12de774f8e27762c755c4f5110cf3586895415f213a1dc64",
+  "seed1": "8e3b42d511a649566192db7d289e30658d3aa8ec96235f9024e6a91e5a1a4e1a",
+  "seed2": "b928e815af6f9df4f97a712aeec1b8fecad87b9f284b513c7c0786d107780eb2"
+ },
+ "data": {
+  "test": "last 300 titles of the hash-ordered TRAIN list, WikiText-103, never trained on",
+  "title_sha256": "bb2d94d37336ab8ec2cda5172c87c0844a301bb60f5c48be0643ef7fdcc87503",
+  "human": "MEN 899 covered pairs, not committed"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "command": "python test_read.py (once)",
+ "environment": {
+  "python": "3.13",
+  "hardware": "local i5-1335U",
+  "cost_usd": 0
+ },
+ "results": {
+  "passed": {
+   "R1": true,
+   "R2": true,
+   "R3": true,
+   "control": true
+  },
+  "file": "result.json"
+ },
+ "links": {
+  "code_commit": "7ad57a0",
+  "training_commit": "afbdf43",
+  "mlflow_run_id": "29ef52e1e0364caab9bb002668246688",
+  "huggingface": null
+ },
+ "unknown": {
+  "huggingface": "not uploaded",
+  "duration": "per-seed time only in runs/test.log"
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "passed": {
+  "R1": true,
+  "R2": true,
+  "R3": true,
+  "control": true
+ },
+ "R1": {
+  "ratio": 0.9685841187303652,
+  "ci95": [
+   0.9556689244927138,
+   0.9816181304373743
+  ],
+  "per_seed": [
+   0.9653598763879406,
+   0.9813084112149533,
+   0.9590369321276827
+  ]
+ },
+ "spin_over_w2v": {
+  "ratio": 0.8336596736596738,
+  "ci95": [
+   0.817490305885361,
+   0.8509591069692594
+  ]
+ },
+ "gains": {
+  "host": [
+   0.086965625,
+   0.086603125,
+   0.086053125
+  ],
+  "spin": [
+   0.083953125,
+   0.084984375,
+   0.082528125
+  ],
+  "w2v": [
+   0.100215625,
+   0.100996875,
+   0.100428125
+  ]
+ },
+ "R2": {
+  "usage_spin": 0.6648127082624996,
+  "usage_cosine": 0.6746931698792856,
+  "ratio": 0.9853556222919022,
+  "ci95": [
+   0.9838740117929271,
+   0.9868991639777248
+  ],
+  "men_spin": 0.4916287696060772,
+  "men_spin_ci95": [
+   0.3955054384477332,
+   0.5857888175713836
+  ],
+  "men_cosine": 0.5077319743603558
+ },
+ "R3": {
+  "recall10": 0.648,
+  "ci95": [
+   0.6213333333333334,
+   0.6739999999999998
+  ],
+  "per_seed": [
+   0.652,
+   0.676,
+   0.616
+  ]
+ },
+ "control": 3.125e-05,
+ "articles": 300,
+ "title_sha": "bb2d94d37336ab8ec2cda5172c87c0844a301bb60f5c48be0643ef7fdcc87503",
+ "neighbours": {
+  "formally": {
+   "spin": [
+    "socialist",
+    "appointed",
+    "requested",
+    "chancellor",
+    "secretary",
+    "coup"
+   ],
+   "cosine": [
+    "appointed",
+    "socialist",
+    "chancellor",
+    "coup",
+    "secretary",
+    "roosevelt"
+   ]
+  },
+  "channel": {
+   "spin": [
+    "peaked",
+    "february",
+    "january",
+    "november",
+    "aired",
+    "tokyo"
+   ],
+   "cosine": [
+    "peaked",
+    "on",
+    "november",
+    "december",
+    "aired",
+    "october"
+   ]
+  },
+  "heavyweight": {
+   "spin": [
+    "champions",
+    "tna",
+    "nhl",
+    "tournament",
+    "winners",
+    "playoffs"
+   ],
+   "cosine": [
+    "champions",
+    "canucks",
+    "tna",
+    "streak",
+    "championship",
+    "tag"
+   ]
+  },
+  "steve": {
+   "spin": [
+    "greg",
+    "chris",
+    "rob",
+    "tim",
+    "carter",
+    "davies"
+   ],
+   "cosine": [
+    "chris",
+    "tim",
+    "writer",
+    "greg",
+    "songwriter",
+    "moore"
+   ]
+  },
+  "cambridge": {
+   "spin": [
+    "oxford",
+    "ford",
+    "coach",
+    "basketball",
+    "athletic",
+    "prix"
+   ],
+   "cosine": [
+    "oxford",
+    "ford",
+    "coach",
+    "graduated",
+    "basketball",
+    "montreal"
+   ]
+  },
+  "must": {
+   "spin": [
+    "will",
+    "if",
+    "cannot",
+    "should",
+    "matter",
+    "make"
+   ],
+   "cosine": [
+    "if",
+    "will",
+    "does",
+    "cannot",
+    "should",
+    "can"
+   ]
+  },
+  "jan": {
+   "spin": [
+    "poet",
+    "hugh",
+    "acted",
+    "uncle",
+    "grandfather",
+    "nicholas"
+   ],
+   "cosine": [
+    "acted",
+    "poet",
+    "articles",
+    "hugh",
+    "uncle",
+    "grandfather"
+   ]
+  },
+  "nba": {
+   "spin": [
+    "nfl",
+    "nhl",
+    "canucks",
+    "playoffs",
+    "winning",
+    "rookie"
+   ],
+   "cosine": [
+    "nfl",
+    "nhl",
+    "canucks",
+    "rookie",
+    "winning",
+    "championship"
+   ]
+  },
+  "flagship": {
+   "spin": [
+    "uss",
+    "escort",
+    "escorted",
+    "sailed",
+    "parachute",
+    "hms"
+   ],
+   "cosine": [
+    "hms",
+    "sailed",
+    "escort",
+    "uss",
+    "escorted",
+    "commanded"
+   ]
+  },
+  "scenes": {
+   "spin": [
+    "video",
+    "screen",
+    "ign",
+    "musical",
+    "movie",
+    "bad"
+   ],
+   "cosine": [
+    "video",
+    "musical",
+    "featured",
+    "screen",
+    "ign",
+    "songs"
+   ]
+  },
+  "drummer": {
+   "spin": [
+    "guitarist",
+    "dan",
+    "ron",
+    "chris",
+    "solo",
+    "backing"
+   ],
+   "cosine": [
+    "guitarist",
+    "johnny",
+    "tim",
+    "dan",
+    "ron",
+    "rick"
+   ]
+  },
+  "hero": {
+   "spin": [
+    "credited",
+    "voices",
+    "chris",
+    "actress",
+    "portrayal",
+    "jason"
+   ],
+   "cosine": [
+    "chris",
+    "credited",
+    "ron",
+    "voices",
+    "producer",
+    "voice"
+   ]
+  }
+ }
+}
