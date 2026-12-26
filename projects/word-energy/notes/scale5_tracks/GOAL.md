@@ -1,4 +1,4 @@
-# Goal: the coupled-spin word model should win the nine word-similarity sets (27 December 2026 phase)
+# Goal: the coupled-spin word model should win the nine word-similarity sets (26 December 2026 phase)
 **User's request:** continue the research, Opus plans, a swarm works on it, test with the same nine sets used for Word2Energy v4 (SimLex, WordSim, WordSim-S, WordSim-R, MEN, MC, RG, YP, Rel-122), continue until the model wins all of them.
 
 100 x Spearman, full sets, from `hf_release/word2energy-v4/README.md`:
