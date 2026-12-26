@@ -34,7 +34,7 @@ V = 1,000, D = 24, DEV lama, 1 seed: satu bacaan hub setiap pasangan memberi .06
 ## Had
 - Simulator dengan conditional sampler dan RNG sendiri; slope P(y) hub .948, jadi hub sedikit kurang panas.
 - Kawalan satu seed. Gain merentas V tidak boleh dibanding terus.
-- Persamaan makna belum diuji pada V = 5,000.
+- Persamaan makna diuji kemudian: [W2E_MEANING5K_RESULT.md](W2E_MEANING5K_RESULT.md).
 - Sampel / tepat .931 lebih rendah daripada .970 pada D = 48 versi lama; peraturan integer lebih noisy atau K lebih perlahan, tidak diasingkan.
 - `test_final.py` gagal sekali sebelum TEST dibuka kerana fail percubaan DEV berada dalam `runs/`. Fail itu dipindahkan; skrip beku tidak diubah.
 

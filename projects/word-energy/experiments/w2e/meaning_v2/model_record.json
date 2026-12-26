@@ -1,0 +1,63 @@
+{
+ "name": "w2e-meaning-v2",
+ "status": "completed",
+ "purpose": "Do the 5,000-word spin-trained embeddings carry word similarity?",
+ "model": "no training; embeddings of sgns_vocab5k_v1 (480,000 parameters, 1.92 MB)",
+ "weights_sha256": {
+  "w2v_D48_K1.0_J1.0_st0.1_p4792320_s012.npz": "809a22e662da83a662512ae3063c2801ef0eac3a3e9f09f97017bc13b0cf243c",
+  "own_D48_K1.25_J1.0_st0.2_p4792320_s012.npz": "cb27612895a9b5f9ab6a03f2af732e2f0314eb85f3e4d68fad860c770e9ea9db",
+  "own_D48_K0.0_J1.0_st0.28_p4792320_s012.npz": "0c504da293e025404b4c6a7709d416e06c8725645a0cb97b69bbc287025d08ae",
+  "reads_D48_K1.25_J1.0_st-14.0_p4792320_s0.npz": "35fa10807208e18a12de774f8e27762c755c4f5110cf3586895415f213a1dc64",
+  "reads_D48_K1.25_J1.0_st-14.0_p4792320_s1.npz": "8e3b42d511a649566192db7d289e30658d3aa8ec96235f9024e6a91e5a1a4e1a",
+  "reads_D48_K1.25_J1.0_st-14.0_p4792320_s2.npz": "b928e815af6f9df4f97a712aeec1b8fecad87b9f284b513c7c0786d107780eb2",
+  "reads_D48_K0.0_J1.0_st-14.0_p4792320_s0.npz": "ed15d8ea0df729cf5471296a4a2570ebd6009f746eef0b9b1199fbaf7b26ddd6",
+  "reads_D48_K0.0_J1.0_st-14.0_p4792320_s1.npz": "757d9babaf7453bfbda4f196533159533bff602aa7babe6d7274f17ed8b9f170",
+  "reads_D48_K0.0_J1.0_st-14.0_p4792320_s2.npz": "ac0b66fae169ad2f563beb6f0a920d35f6f26b814a0d2d472282919623aa75cb",
+  "reads_D48_K1.25_J0.0_st-14.0_p4792320_s0.npz": "227a36f3c4a307aed9f2cc15da60d4f89c8c307a7563b36f6e57c413e1cfb9be",
+  "reads_D48_K1.25_J1.0_shuf_st-14.0_p4792320_s0.npz": "053bff674fb4593eda9a675336a4282083a3e112476b3ef7e34e9f631df59239"
+ },
+ "data": {
+  "reference": {
+   "articles": 13051,
+   "tokens": 38630813,
+   "title_sha": "49dc7229dee25dcfef964f0398fb3799a23d46f019f3512a425a4ab8a1bc2ad6",
+   "sha256": "76f596d5d23c36eb4b6ed6520f09f226ae3f2b707226a387c0bde53ebbd0956e",
+   "method": "PPMI, window 5, context smoothing .75, 5,000 context words, cosine",
+   "disjoint_from": "training, DEV and TEST articles of sgns_vocab5k_v1 and all earlier studies"
+  },
+  "human": "MEN 899, SimLex-999 398, WordSim-353 178 covered pairs; licence for redistribution not verified, files not committed"
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "command": "python reference.py; python test_meaning.py (once)",
+ "environment": {
+  "python": "3.13",
+  "hardware": "local i5-1335U",
+  "cost_usd": 0
+ },
+ "results": {
+  "passed": {
+   "N1": true,
+   "N2": true,
+   "N3": true,
+   "N4": true
+  },
+  "verdict": {
+   "usage": "tidak konsisten atau tidak dapat dibezakan",
+   "men": "tidak konsisten atau tidak dapat dibezakan"
+  },
+  "file": "result.json"
+ },
+ "links": {
+  "code_commit": "6a1ad25",
+  "training_commit": "afbdf43",
+  "mlflow_run_id": "6f430aa2aaaa49a0b0c166a3048f0c3a",
+  "huggingface": null
+ },
+ "unknown": {
+  "huggingface": "not uploaded"
+ }
+}
