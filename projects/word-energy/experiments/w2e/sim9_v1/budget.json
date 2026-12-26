@@ -27,6 +27,18 @@
     "final_K1.25_J0.0_D96_p4.67M_s0",
     "final_K1.25_J1.0_shuf_D96_p4.67M_s0"
    ]
+  },
+  {
+   "launch": "c9e8a86b66b5@1798317784",
+   "part": "soft",
+   "commit": "960e1ea81b485dd8b55e04edd7d0eed57a068671",
+   "usd": 1.4299,
+   "state": "closed (estimate from seconds, bill not checked)",
+   "arms": [
+    "soft_K1.25_J1.0_D96_p28M_s1",
+    "soft_K1.25_J1.0_D96_p28M_s2",
+    "soft_K1.25_J1.0_D96_p28M_s3"
+   ]
   }
  ]
 }
