@@ -67,3 +67,6 @@ E_w(t) atas 48 spin konteks, ditakrif dalam `landscape_v1/landscape.py`. Skor la
 | Rawak | .002 | 1% |
 
 Jurang dengan PCA lebih besar di sini (82%) daripada pada gain (94%). Tidak setanding dengan panel lama 60 perkataan (v3 .286, v4 .246): vocabulary, carian dan dimensi berbeza.
+
+## Pembetulan 27 Disember 2026: G2 rantai
+Lengan "tanpa rantai" di sini memakai sasaran yang tidak boleh dicapainya: tanpa rantai, P hub paling tinggi kira-kira .52, sedangkan sasaran menghampiri 1 (Track D, `scale5_tracks/TRACK_D.md`). Jadi kelebihan +.091 dan jurang MRR@10 .186 lawan .046 **melebihkan** kesan rantai. Dengan kawalan yang ditala penuh pada 30,168 perkataan, rantai masih mendahului (+3.6 mata pada sembilan set), tetapi satu jadual carian di CPU mengatasi rantai (`W2E_SIM9_RESULT.md`). Angka asal dikekalkan.

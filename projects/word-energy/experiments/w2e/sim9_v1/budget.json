@@ -10,6 +10,23 @@
    "arms": [
     "pilot_K1.25_J1.0_D96_p4.67M_s0"
    ]
+  },
+  {
+   "launch": "080a458fdd66@1798305513",
+   "part": "final",
+   "commit": "9c63fd52e17d0cc69f2b8de730e1ed8d3833c544",
+   "usd": 2.1191,
+   "state": "closed (estimate from seconds, bill not checked)",
+   "arms": [
+    "final_K1.25_J1.0_D96_p28M_s0",
+    "final_K1.25_J1.0_D96_p28M_s1",
+    "final_K1.25_J1.0_D96_p28M_s2",
+    "final_K0.0_J1.0_D96_p28M_s0",
+    "final_K0.0_J1.0_D96_p28M_s1",
+    "final_K0.0_J1.0_D96_p28M_s2",
+    "final_K1.25_J0.0_D96_p4.67M_s0",
+    "final_K1.25_J1.0_shuf_D96_p4.67M_s0"
+   ]
   }
  ]
 }

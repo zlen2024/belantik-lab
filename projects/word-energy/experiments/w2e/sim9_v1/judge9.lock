@@ -1,0 +1,68 @@
+{
+ "time": "2026-12-27 03:29:40",
+ "dry": false,
+ "out": "result.json",
+ "judge_sha256": "942606d5f5d14b3f91c1ebe021b792660c36a75233c906d039f629368490a711",
+ "src_sha256": "93aece6a1a3e819c7dd373af66c3260d3db8497dfd5f8368200a9781310df65e",
+ "files": {
+  "spin THRML": {
+   "runs/final_K1.25_J1.0_D96_p28M_s0.npy": "faaf84dce22238c0b6d64276b44e79bc03c602ea4b45bbb28412fe0d7a913ac5",
+   "runs/final_K1.25_J1.0_D96_p28M_s1.npy": "79ef480536901be0c76375e9903c60e0ce0f80afeadd1f6dd7b31464d002bb99",
+   "runs/final_K1.25_J1.0_D96_p28M_s2.npy": "59551875b0e4d57cab8b20bbb9f6592caf1c2f2b216245e25a1854c3e13bf626"
+  },
+  "no chain tuned THRML": {
+   "runs/final_K0.0_J1.0_D96_p28M_s0.npy": "6285ebbcdee5145e54a7b5dc241c05e87df52ab0c4139ecf34cb8de51405065f",
+   "runs/final_K0.0_J1.0_D96_p28M_s1.npy": "2bdc8074d73cae732cc2d7e58688032e13805683fc990a3d057fc08875e9b799",
+   "runs/final_K0.0_J1.0_D96_p28M_s2.npy": "6ff235652ea7e971fdfb64343471f851c306b489a16e827935e72414b6e2bcda"
+  },
+  "J off": {
+   "runs/final_K1.25_J0.0_D96_p4.67M_s0.npy": "42e0d437d2af762a26f545dcf707401c9711f99b3479d6544d0742d798af1b8d"
+  },
+  "shuffled teacher": {
+   "runs/final_K1.25_J1.0_shuf_D96_p4.67M_s0.npy": "5d14d8e83fd6a33d1d80f56e18f1137c7aff2d31464567683454415fe0905823"
+  },
+  "spin exact": {
+   "runs/exact_spin_s0.npy": "eefc8e1b4a4856755167b820cc7f1bc1da2932b1ee9f8b3bd4de96319ac29ecb",
+   "runs/exact_spin_s1.npy": "49a2ea073184a137a24ec3629a3dec107125954c93880e28dedbb39817126043",
+   "runs/exact_spin_s2.npy": "15ed873e87f858cf5b86236c43e4706fdf3cb22ac825cc19cce49c5293a756b5"
+  },
+  "no chain tuned exact": {
+   "runs/exact_nochain_s0.npy": "2ea98b6ca2dd882a8a3a0cd1738b1135ddf8019714df02f10b6adbc956d913db",
+   "runs/exact_nochain_s1.npy": "875b32966ad102c58d173e3d60b808f7ae682bcff963b8ebee136d850d8ff373",
+   "runs/exact_nochain_s2.npy": "53db595384833872349a8fb2c9d04a1cdb78403c3cfdf2a902d80cb131765245"
+  },
+  "lookup exact": {
+   "runs/exact_lut_s0.npy": "e38e7aa578b73fc3aff586fa7b2dcb8f93edc7ae38bc7a16e9bf8562592ff7c7",
+   "runs/exact_lut_s1.npy": "db50f2f3e6676e72cbfd8d084811c26bb45c8f5c13d081db8c034187ce697020",
+   "runs/exact_lut_s2.npy": "9e6e8bacd74e69d96d7ab297e7e2799496c1ad7c7e4deeea62879d9e0e1dbc15"
+  },
+  "Word2Vec same pairs": {
+   "runs/exact_w2v_s0.npy": "580c10afc3af328a69da66b89eae81c25fc1e649d5ae7f265f30af77f994a655",
+   "runs/exact_w2v_s1.npy": "c0feab788143ccf5dcf6aa3c838310a860763028d7b1f49e43e41cf3be39d742",
+   "runs/exact_w2v_s2.npy": "ffb822717d51985598cb8c85c16662105cc09eed15d1ae9f9bfc6901d46d9968"
+  },
+  "own rule exact": {
+   "runs/exact_own_s0.npy": "6d31eb13043e76f94375a427add16d73511d3d3bc83e6dba77befc8da4084f6d"
+  },
+  "spin exact, no v3": {
+   "runs/exact_nov3_s0.npy": "15c8c4bbf538f48d0be858efdc876201b96815f01519a20235edeea01b847830"
+  },
+  "teacher": {
+   "runs/teacher_default.npz": "e1a6f12877382b0b09cb97e0bac31c674986eb890f2e88ec696b99f570a48f04"
+  }
+ },
+ "pca": [
+  "96:1",
+  "96:1.5"
+ ],
+ "contrasts": [
+  "spin THRML|no chain tuned THRML",
+  "spin exact|lookup exact",
+  "spin THRML|spin exact",
+  "spin THRML|Word2Vec same pairs",
+  "spin THRML|v4",
+  "spin THRML|v4, centred",
+  "spin THRML|Google News, centred"
+ ],
+ "bootstrap": 10000
+}
