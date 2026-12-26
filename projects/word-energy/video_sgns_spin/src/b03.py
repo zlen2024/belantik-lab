@@ -75,18 +75,3 @@ class S10(Doc):
         nb = [w for w in MEANF["neighbours"]["team"]["sampled_K1.0_D48"]]; assert nb == ["coach", "somerset", "win", "their", "match"], nb
         self.wipe(); c = wd("team", BLUE_, 44).move_to([0, 0, 0]); self.show(c, rt=.5); self.wait(self.left(.35)); P = [(-4.2, 1.5), (-4.2, -1.5), (4.2, 1.6), (4.6, 0), (4.2, -1.6)]; N = [wd(w, RED_ if w in ("their", "somerset") else GRN, 34).move_to([x, y, 0]) for w, (x, y) in zip([nb[0], nb[1], nb[2], nb[3], nb[4]], P)]
         self.play(LaggedStart(*[AnimationGroup(FadeIn(n), Create(Line(c.get_center() + (n.get_center() - c.get_center()) * .3, c.get_center() + (n.get_center() - c.get_center()) * .68, color=LINE, stroke_width=4))) for n in N], lag_ratio=.35), run_time=2.2); self.show(T("5 jiran terdekat, sampel spin, D = 48, seed 0", 20, DIM).move_to([0, -3.0, 0]), rt=.3)
-
-
-class S11(Doc):
-    def construct(self):
-        self.say("Adakah ia mengalahkan Word2Vec? Belum. Versi rantai kuat mencapai 90 hingga 93% daripada gain Word2Vec. Versi pertama, yang dibantu CPU, mencapai 94 hingga 99%.")
-        self.title("Apa yang terbukti, dan apa yang belum")
-        self.grow(*self.bars([("Word2Vec", 100, BLUE_), ("rantai kuat, D = 24", 90, CHAIN), ("rantai kuat, D = 48", 93, CHAIN), ("dibantu CPU, D = 8", 94, PUR), ("dibantu CPU, D = 64", 99, PUR)], 100, x=-1.6, y=2.2, w=5.8, h=.55, gap=.32, fmt="{:.0f}%", size=25), rt=2.6); self.show(T("gain berbanding Word2Vec. Dua versi diuji pada artikel yang berlainan.", 20, DIM).move_to([0, -2.6, 0]), rt=.4)
-        self.say("Tugasan ini juga sukar pada data sekecil ini. Kalau diberi satu jiran sebenar dan satu perkataan rawak, Word2Vec sendiri memilih dengan betul lebih kurang 56 kali daripada 100. Teka rambang dapat 50.")
-        self.wipe(); ds = VGroup(*[Square(.3, stroke_width=0).set_fill("#DDE2EA", 1).move_to([-3.4 + (i % 20) * .36, 1.5 - (i // 20) * .36, 0]) for i in range(100)]); self.show(ds, rt=.6); self.wait(self.left(.35)); self.play(*[ds[i].animate.set_fill(BLUE_, 1) for i in range(56)], run_time=1.2); self.show(wd("Word2Vec: 56 betul daripada 100", BLUE_, 32).move_to([0, -.9, 0]), rt=.4); self.wait(self.left(.5)); self.show(wd("teka rambang: 50", DIM, 28).move_to([0, -1.7, 0]), rt=.4)
-        self.say("Ada kerja yang masih dibuat oleh CPU. Ia menulis field, mengira ralat, mengemas kini embedding, dan mempurata y semasa memberi skor. Semuanya pula masih simulasi, dengan 1,000 perkataan sahaja. Jadi langkah seterusnya ialah membesarkan data, dan mengurangkan kerja CPU itu.")
-        self.wipe(); it = VGroup(*[VGroup(wd("•", ORG, 34), T(k, 30)).arrange(RIGHT, buff=.4) for k in ("CPU masih mengemas kini embedding", "simulasi, bukan chip", "1,000 perkataan sahaja", "seterusnya: besarkan data, kurangkan kerja CPU")]).arrange(DOWN, buff=.55, aligned_edge=LEFT).move_to([0, 0, 0])
-        for q, f in zip(it, (.45, .3, .3, .1)): self.show(q, rt=.5); self.wait(self.left(f, 7))
-        self.say("Jadi apa yang kami dapat? Embedding boleh dilatih dari nombor rawak, dengan gradient daripada sampel spin sahaja. Wheel boleh berkongsi maklumat melalui rantai spin. Dan graf itu boleh membesar tanpa melanggar peraturan grid.")
-        self.wipe(); k = VGroup(wd("gradient daripada sampel spin sahaja", BLUE_, 34), wd("wheel berkongsi melalui rantai spin", CHAIN, 34), wd("graf boleh membesar pada grid", PUR, 34)).arrange(DOWN, buff=.7).move_to([0, .1, 0]); self.wait(self.left(.15))
-        for q in k: self.show(q, rt=.6); self.wait(self.left(.32, 4.5))
