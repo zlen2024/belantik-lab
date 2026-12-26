@@ -1,0 +1,507 @@
+{
+ "name": "context-human-RAW-C",
+ "status": "completed",
+ "purpose": "Give one word two spin valleys and let the sentence decide which is deeper. Rows trained from random numbers by THRML samples.",
+ "model": {
+  "type": "Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed); two field rows per word mixed by a host-computed p(row|sentence)",
+  "graph": "graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run",
+  "parameters_trained": 28800,
+  "parameters_note": "600 rows x 48 for 300 pseudo-words, per arm; 28,800 context fields from host cluster means; 240,000 fields of the frozen table",
+  "dtype": "int32, LSB 2^-13",
+  "weights_mb": {
+   "trained_rows_per_arm": 0.115,
+   "context_rows": 0.115,
+   "frozen_table": 0.96
+  },
+  "couplings_trained": false,
+  "this_run": "534 rows x 48 = 25,632 trained parameters per seed (0.10 MB): 200 word rows, 200 random-control rows, 134 new context words"
+ },
+ "data": {
+  "evaluation": "RAW-C (Trott & Bergen 2021), github.com/seantrott/raw-c tree 235ba238",
+  "licence": "none stated in the repository; local evaluation only, not redistributed",
+  "training": "WikiText-103 contexts; teacher vectors gnews+v3",
+  "sha256": {
+   "raw-c.csv": "73bdbe7b63fa47e27b752ad17c8bb71913885bd13647e92af24ffeb7801c7ac0",
+   "panel": "339aeb894749d0363a30c5a2ba7d542a21a5144da248f83d4ccf58aa551888d8"
+  }
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "hyperparameters": {
+  "steps": 240,
+  "pairs_per_row_step": 8,
+  "reads": 8,
+  "sweeps_between_reads": 128,
+  "warm_free": 512,
+  "clamped_samples": "512 to 32",
+  "context_scale": 2,
+  "lsb_exponent": -13
+ },
+ "command": "python rawc.py build|jobs|check|score; modal run modal_rows.py --part rawc --yes",
+ "environment": {
+  "python": "3.13",
+  "jax": "0.12.0.1",
+  "thrml": "0.1.4 with custom conditional sampler",
+  "hardware": "Modal T4 (sampled), i5-1335U (exact)",
+  "modal_gpu_seconds": 240,
+  "cost_usd_estimated": 0.078
+ },
+ "results": {
+  "split": "RAW-C, 530 of 672 pairs, ratings opened once",
+  "pairs": 530,
+  "words": 100,
+  "gates": {
+   "H1": {
+    "rho": 0.2663,
+    "ci": [
+     0.1682,
+     0.3639
+    ],
+    "seeds": [
+     0.2987,
+     0.2343,
+     0.2658
+    ],
+    "ok": true
+   },
+   "H2": {
+    "rho": 0.1486,
+    "ci": [
+     0.0358,
+     0.2634
+    ],
+    "seeds": [
+     0.1486
+    ],
+    "ok": true
+   },
+   "H3": {
+    "rho": 0.2921,
+    "ci": [
+     0.2006,
+     0.3796
+    ],
+    "seeds": [
+     0.3147,
+     0.2673,
+     0.2942
+    ],
+    "ok": true
+   },
+   "H4_separate": {
+    "rho": -0.1891,
+    "ci": [
+     -0.2869,
+     -0.0908
+    ],
+    "seeds": [
+     -0.1891
+    ],
+    "ok": false
+   },
+   "PASS H1-H3": true,
+   "H1 without words used before": {
+    "pairs": 446,
+    "rho": 0.2723
+   },
+   "H1 table words only": {
+    "pairs": 167,
+    "rho": 0.2844
+   }
+  },
+  "methods": {
+   "valley exact": {
+    "all": {
+     "rho": 0.2738,
+     "ci": [
+      0.1758,
+      0.3711
+     ],
+     "seeds": [
+      0.2994,
+      0.2504,
+      0.2716
+     ]
+    },
+    "within_word": {
+     "rho": 0.2988,
+     "ci": [
+      0.2071,
+      0.3862
+     ],
+     "seeds": [
+      0.3267,
+      0.2703,
+      0.2995
+     ]
+    }
+   },
+   "random exact": {
+    "all": {
+     "rho": 0.1233,
+     "ci": [
+      0.0397,
+      0.2054
+     ],
+     "seeds": [
+      0.1362,
+      0.1219,
+      0.1119
+     ]
+    },
+    "within_word": {
+     "rho": 0.1027,
+     "ci": [
+      0.0439,
+      0.1608
+     ],
+     "seeds": [
+      0.0861,
+      0.1033,
+      0.1187
+     ]
+    }
+   },
+   "valley sampled": {
+    "all": {
+     "rho": 0.2663,
+     "ci": [
+      0.1682,
+      0.3639
+     ],
+     "seeds": [
+      0.2987,
+      0.2343,
+      0.2658
+     ]
+    },
+    "within_word": {
+     "rho": 0.2921,
+     "ci": [
+      0.2006,
+      0.3796
+     ],
+     "seeds": [
+      0.3147,
+      0.2673,
+      0.2942
+     ]
+    }
+   },
+   "random sampled": {
+    "all": {
+     "rho": 0.1176,
+     "ci": [
+      0.0348,
+      0.1981
+     ],
+     "seeds": [
+      0.1324,
+      0.1132,
+      0.1073
+     ]
+    },
+    "within_word": {
+     "rho": 0.0978,
+     "ci": [
+      0.0361,
+      0.1576
+     ],
+     "seeds": [
+      0.0807,
+      0.0847,
+      0.128
+     ]
+    }
+   },
+   "context only pca48": {
+    "all": {
+     "rho": 0.4366,
+     "ci": [
+      0.3323,
+      0.5318
+     ],
+     "seeds": [
+      0.4366
+     ]
+    },
+    "within_word": {
+     "rho": 0.564,
+     "ci": [
+      0.4875,
+      0.6327
+     ],
+     "seeds": [
+      0.564
+     ]
+    }
+   },
+   "two vectors pca48 b5": {
+    "all": {
+     "rho": 0.2866,
+     "ci": [
+      0.1729,
+      0.3928
+     ],
+     "seeds": [
+      0.2794,
+      0.2935,
+      0.2869
+     ]
+    },
+    "within_word": {
+     "rho": 0.3292,
+     "ci": [
+      0.2203,
+      0.4299
+     ],
+     "seeds": [
+      0.3335,
+      0.3345,
+      0.3198
+     ]
+    }
+   },
+   "two vectors pca48 b10": {
+    "all": {
+     "rho": 0.2818,
+     "ci": [
+      0.1643,
+      0.3939
+     ],
+     "seeds": [
+      0.2756,
+      0.2856,
+      0.2842
+     ]
+    },
+    "within_word": {
+     "rho": 0.3082,
+     "ci": [
+      0.1991,
+      0.4145
+     ],
+     "seeds": [
+      0.3191,
+      0.3099,
+      0.2957
+     ]
+    }
+   },
+   "two vectors pca48 b20": {
+    "all": {
+     "rho": 0.2627,
+     "ci": [
+      0.1445,
+      0.3779
+     ],
+     "seeds": [
+      0.2584,
+      0.2636,
+      0.266
+     ]
+    },
+    "within_word": {
+     "rho": 0.2787,
+     "ci": [
+      0.1686,
+      0.384
+     ],
+     "seeds": [
+      0.2943,
+      0.2788,
+      0.263
+     ]
+    }
+   },
+   "two vectors pca48 b10000": {
+    "all": {
+     "rho": 0.1364,
+     "ci": [
+      0.0386,
+      0.2379
+     ],
+     "seeds": [
+      0.0872,
+      0.1732,
+      0.1489
+     ]
+    },
+    "within_word": {
+     "rho": 0.2159,
+     "ci": [
+      0.1191,
+      0.312
+     ],
+     "seeds": [
+      0.197,
+      0.2357,
+      0.2149
+     ]
+    }
+   },
+   "addition pca48 x1": {
+    "all": {
+     "rho": 0.4034,
+     "ci": [
+      0.3009,
+      0.5013
+     ],
+     "seeds": [
+      0.4034
+     ]
+    },
+    "within_word": {
+     "rho": 0.5327,
+     "ci": [
+      0.4592,
+      0.5999
+     ],
+     "seeds": [
+      0.5327
+     ]
+    }
+   },
+   "addition pca48 x2": {
+    "all": {
+     "rho": 0.4141,
+     "ci": [
+      0.3126,
+      0.5124
+     ],
+     "seeds": [
+      0.4141
+     ]
+    },
+    "within_word": {
+     "rho": 0.5423,
+     "ci": [
+      0.4698,
+      0.6096
+     ],
+     "seeds": [
+      0.5423
+     ]
+    }
+   },
+   "addition pca48 x4": {
+    "all": {
+     "rho": 0.4268,
+     "ci": [
+      0.326,
+      0.5224
+     ],
+     "seeds": [
+      0.4268
+     ]
+    },
+    "within_word": {
+     "rho": 0.5552,
+     "ci": [
+      0.4816,
+      0.6223
+     ],
+     "seeds": [
+      0.5552
+     ]
+    }
+   },
+   "context only spin": {
+    "all": {
+     "rho": 0.4553,
+     "ci": [
+      0.3656,
+      0.541
+     ],
+     "seeds": [
+      0.4644,
+      0.4437,
+      0.4578
+     ]
+    },
+    "within_word": {
+     "rho": 0.5025,
+     "ci": [
+      0.4156,
+      0.5813
+     ],
+     "seeds": [
+      0.5093,
+      0.4861,
+      0.5121
+     ]
+    }
+   },
+   "BERT (published)": {
+    "all": {
+     "rho": 0.5864,
+     "ci": [
+      0.4845,
+      0.6776
+     ],
+     "seeds": [
+      0.5864
+     ]
+    },
+    "within_word": {
+     "rho": 0.6271,
+     "ci": [
+      0.5484,
+      0.6994
+     ],
+     "seeds": [
+      0.6271
+     ]
+    }
+   },
+   "ELMo (published)": {
+    "all": {
+     "rho": 0.5256,
+     "ci": [
+      0.4398,
+      0.6087
+     ],
+     "seeds": [
+      0.5256
+     ]
+    },
+    "within_word": {
+     "rho": 0.6314,
+     "ci": [
+      0.5649,
+      0.6912
+     ],
+     "seeds": [
+      0.6314
+     ]
+    }
+   }
+  }
+ },
+ "links": {
+  "code_commit": "ca7e35a",
+  "mlflow_run_id": "1378f577af0742c39e2ac03bce3f3260",
+  "graph_figure_before": "graph_before.png",
+  "huggingface": null,
+  "checkpoint_sha256": {
+   "rows_rawc_rows_K1.25_s0": "315c8f8aebb482e491d5f7994e381cb5352a505d0bdec19532a58aea679b2f54",
+   "rows_rawc_rows_K1.25_s1": "64e89e5a31386c5011f3159e2e51c6874dadf0bb84457dc437e2a399f22961ec",
+   "rows_rawc_rows_K1.25_s2": "0276884e9048c63205f81c45d4c89a92e39669ac918e66056f72b2ff69dede4d"
+  }
+ },
+ "unknown": {
+  "cost_usd_actual": "bill not checked",
+  "teacher_redistribution_terms": "not checked",
+  "huggingface": "not uploaded",
+  "graph_figure_after": "not drawn for this run; same graph as graph_before.png"
+ },
+ "limitations": [
+  "simulator",
+  "context alone, addition, BERT and ELMo win",
+  "host finds senses, picks the row and scores",
+  "142 pairs not covered"
+ ]
+}
