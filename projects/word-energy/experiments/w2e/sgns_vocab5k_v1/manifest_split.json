@@ -1,0 +1,21 @@
+{
+ "rule": "sha256('scale2-C-v1:' + casefolded title), ascending: 100 DEV, 300 TEST, rest TRAIN",
+ "wt2_titles_excluded": 680,
+ "old_pool_excluded": 2000,
+ "old_pool_verified": true,
+ "pool": 25451,
+ "titles_seen_twice": 184,
+ "dev": {
+  "articles": 100,
+  "title_sha": "62e5902ec42e84079f2972b4eb7880335405e86d315f1b3e2525cfbe080e5f02"
+ },
+ "test": {
+  "articles": 300,
+  "title_sha": "a7694865042957b47c88da61f74c9879bd213742f830c3c44908cdc9961e44e9",
+  "status": "reserved: never tokenised, never scored"
+ },
+ "train": {
+  "articles": 25051,
+  "title_sha": "60802ff573f4b49d5845b15db598c20c835301659ba276fbd2adee30d1baedfe"
+ }
+}

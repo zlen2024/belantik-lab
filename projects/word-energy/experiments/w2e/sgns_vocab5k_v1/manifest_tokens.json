@@ -1,0 +1,35 @@
+{
+ "train": {
+  "article_texts": 12093,
+  "tokens": 35567394,
+  "sha256": "0294bab7350ec5f2830c3f651b04f0a13cecbcf5baf42967b12e8f18b68060bc"
+ },
+ "dev": {
+  "article_texts": 101,
+  "tokens": 265928,
+  "sha256": "4fed9697fecd65f3dff0e53c413c9cd2c46368e797b2088efeb3030e22b4bccb"
+ },
+ "types": 302883,
+ "by_V": {
+  "1000": {
+   "token_coverage": 0.658,
+   "count_of_last_word": 4014
+  },
+  "5000": {
+   "token_coverage": 0.8366,
+   "count_of_last_word": 703
+  },
+  "10000": {
+   "token_coverage": 0.897,
+   "count_of_last_word": 269
+  },
+  "20000": {
+   "token_coverage": 0.9412,
+   "count_of_last_word": 93
+  },
+  "30000": {
+   "token_coverage": 0.9599,
+   "count_of_last_word": 47
+  }
+ }
+}
