@@ -1,0 +1,8 @@
+{
+ "articles": 13051,
+ "tokens": 38630813,
+ "title_sha": "49dc7229dee25dcfef964f0398fb3799a23d46f019f3512a425a4ab8a1bc2ad6",
+ "sha256": "76f596d5d23c36eb4b6ed6520f09f226ae3f2b707226a387c0bde53ebbd0956e",
+ "method": "PPMI, window 5, context smoothing .75, 5,000 context words, cosine",
+ "disjoint_from": "training, DEV and TEST articles of sgns_vocab5k_v1 and all earlier studies"
+}
