@@ -1,0 +1,290 @@
+{
+ "name": "word-energy-v1-context-package",
+ "status": "completed",
+ "purpose": "Give one word two spin valleys and let the sentence decide which is deeper. Rows trained from random numbers by THRML samples.",
+ "model": {
+  "type": "Ising EBM, 16 W3 wheels in an open chain, K=1.25, J=1 (fixed); two field rows per word mixed by a host-computed p(row|sentence)",
+  "graph": "graph.json (271 spins, 414 edges, degree 2/3.06/8), ideal Z1 grid, not a chip run",
+  "parameters_trained": 28800,
+  "parameters_note": "600 rows x 48 for 300 pseudo-words, per arm; 28,800 context fields from host cluster means; 240,000 fields of the frozen table",
+  "dtype": "int32, LSB 2^-13",
+  "weights_mb": {
+   "trained_rows_per_arm": 0.115,
+   "context_rows": 0.115,
+   "frozen_table": 0.96
+  },
+  "couplings_trained": false,
+  "this_run": "4,579 words x 2 rows x 48 = 439,584 trained fields, plus random-control rows; package keeps 3,892 x 2 x 48 = 373,632 fields and the 240,000-field table",
+  "package_mb": 3.03
+ },
+ "data": {
+  "rows": "1,920 word pairs per row, integer targets from label-free host clusters of WikiText-103 contexts and the Google News + v3 teacher",
+  "panel": "runs/manifest_dev.json, runs/manifest_test.json",
+  "licence": "WikiText CC BY-SA; redistribution terms of the teacher vectors not checked",
+  "pack_groups_sha256": {
+   "g0": "25daf02f70333922b28dc31fa590a1a647c40e2a24c9e15ab20a89fc00e7dec9",
+   "g1": "801b53ec9bc2f0780e53ca5853c449a98bf70bfc6d1f3b01e4eaa3c031b6d33b",
+   "g2": "ebd9951d6d173812787e810c6f2a5207b67ec729bf1852b522c0f84642aa981f",
+   "g3": "6b8fe976e7700e533d0f1ce1edb5429d4d8d39a178c0ffbcaecbac739243878e",
+   "g4": "c778934ba064e4ec5e701a8873424d36938e05a5596adaec6dde27ec5e5c0375",
+   "g5": "3a3d7f66312a6fa7aa55ad44d43fcf66c9d9be7cfa8d998754bf244be74d627b",
+   "g6": "b95eda09f3cc6d0a3788473475f5785f40892879e87132a8453dfe73e3338243",
+   "g7": "e1f3631989aaaddc63e375382b4de333f82682f5498013ec0ae6e7a8c47df298",
+   "g8": "26718094396622d0b18da42a243190165e806cc2874a9229c8876d5d80474515",
+   "g9": "e41fe3efde28a4e5f5abc7b78f11fd9d4f876c0594e5ddd3477c4bbf9de967ba",
+   "g10": "b97824c95eef0508d2ce8c6c7d9ce1dd0711a86aec7e91719079b17ebda2f947",
+   "g11": "adab05f226a8a38cba915d87420798efb6e928b86cb621240c6fdac1243d46f5",
+   "g12": "d5b30bc522ebd28e504a2d19a231bcddd39d1890b097ef585c93d6f7c103171c",
+   "g13": "50f260c347de07bd43f19d512ec438fb0c63f6a105077f56f56e0a955ebcf34c",
+   "g14": "7cb4517c34bb817a51816aafb138f47ea97ed40f0204db28f0746b905edbeb3e",
+   "g15": "bae28399576aea9b15c944f417fb0e792443912814d37c2db14d087d16dbae70"
+  }
+ },
+ "seeds": [
+  0
+ ],
+ "hyperparameters": {
+  "steps": 240,
+  "pairs_per_row_step": 8,
+  "reads": 8,
+  "sweeps_between_reads": 128,
+  "warm_free": 512,
+  "clamped_samples": "512 to 32",
+  "context_scale": 2,
+  "lsb_exponent": -13
+ },
+ "command": "python pack.py plan|dev|prep|jobs|score|held; modal run modal_rows.py --part pack --yes; python pack_finish.py",
+ "environment": {
+  "python": "3.13",
+  "jax": "0.12.0.1",
+  "thrml": "0.1.4 with custom conditional sampler",
+  "hardware": "Modal T4 (sampled), i5-1335U (exact)",
+  "modal_gpu_seconds": 1469,
+  "cost_usd_estimated": 0.472
+ },
+ "results": {
+  "tau": 0.0,
+  "words_test": 591,
+  "words_with_rows": 4579,
+  "two_valleys": 3892,
+  "sampled_over_exact_DEV": 0.973827699018538,
+  "gates": {
+   "eligible": 0.848,
+   "P1": {
+    "mean": 0.053,
+    "ci": [
+     0.0475,
+     0.0588
+    ],
+    "words": 501,
+    "ok": true
+   },
+   "P2": {
+    "mean": 0.019,
+    "ci": [
+     0.0048,
+     0.0335
+    ],
+    "ok": true
+   },
+   "P3": {
+    "random": {
+     "mean": 0.0476,
+     "ci": [
+      0.0402,
+      0.0552
+     ],
+     "words": 501
+    },
+    "far": {
+     "mean": 0.0251,
+     "ci": [
+      0.0186,
+      0.0317
+     ],
+     "words": 501
+    },
+    "ok": true
+   },
+   "P4": {
+    "two_rows": 0.6398,
+    "one_row": 0.6755,
+    "ratio": 0.9472,
+    "ok": true
+   }
+  },
+  "methods": {
+   "rows": {
+    "eligible": {
+     "mean": 0.053,
+     "ci": [
+      0.0473,
+      0.0584
+     ],
+     "words": 501
+    },
+    "all": {
+     "mean": 0.0501,
+     "ci": [
+      0.045,
+      0.0552
+     ],
+     "words": 591
+    }
+   },
+   "far": {
+    "eligible": {
+     "mean": 0.0279,
+     "ci": [
+      0.0226,
+      0.0331
+     ],
+     "words": 501
+    },
+    "all": {
+     "mean": 0.0269,
+     "ci": [
+      0.0221,
+      0.0318
+     ],
+     "words": 591
+    }
+   },
+   "random": {
+    "eligible": {
+     "mean": 0.0054,
+     "ci": [
+      0.0004,
+      0.0105
+     ],
+     "words": 501
+    },
+    "all": {
+     "mean": 0.0058,
+     "ci": [
+      0.0011,
+      0.0103
+     ],
+     "words": 591
+    }
+   },
+   "exact read": {
+    "eligible": {
+     "mean": 0.0532,
+     "ci": [
+      0.0479,
+      0.0585
+     ],
+     "words": 501
+    },
+    "all": {
+     "mean": 0.0508,
+     "ci": [
+      0.0458,
+      0.0557
+     ],
+     "words": 591
+    }
+   },
+   "context only": {
+    "eligible": {
+     "mean": 0.1442,
+     "ci": [
+      0.137,
+      0.1515
+     ],
+     "words": 501
+    },
+    "all": {
+     "mean": 0.143,
+     "ci": [
+      0.1363,
+      0.1498
+     ],
+     "words": 591
+    }
+   },
+   "plain cosine, no spins": {
+    "eligible": {
+     "mean": 0.0536,
+     "ci": [
+      0.0481,
+      0.0589
+     ],
+     "words": 501
+    },
+    "all": {
+     "mean": 0.0513,
+     "ci": [
+      0.0463,
+      0.0564
+     ],
+     "words": 591
+    }
+   },
+   "two vectors pca48": {
+    "eligible": {
+     "mean": 0.0826,
+     "ci": [
+      0.077,
+      0.088
+     ],
+     "words": 501
+    },
+    "all": {
+     "mean": 0.0798,
+     "ci": [
+      0.0748,
+      0.0849
+     ],
+     "words": 591
+    }
+   }
+  },
+  "corr_held_test": 0.237,
+  "PASS P1-P4": true,
+  "package_sha256": "9968c02b83bf913fc02ace6d509b72e06a7a79620867ed1a62fbc42a4aacdeea",
+  "package_mb": 3.03
+ },
+ "links": {
+  "code_commit": "85079a6",
+  "mlflow_run_id": "b11081733507498e813bbd22dc542083",
+  "graph_figure_before": "graph_before.png",
+  "huggingface": null,
+  "checkpoint_sha256": {
+   "rows_pack_random_K1.25_s1": "ff5982bb006cf44ec85dfd2c8fac54e14568b430b7827d643d3f05b515cc6b87",
+   "rows_pack_random_K1.25_s2": "be8155e1d04633802f0ebb971a8241e2282ec44fd2799307957bceed863b96b7",
+   "rows_pack_rows_K1.25_s0": "5f22904605f583ed5b02a30f3f4b95b31c887312a837e18455e5ac70372495df",
+   "rows_pack_rows_K1.25_s1": "57dc0cda18c5433d58789ad6f5f4dc7f89b288f4dd848e7744a309cacbc68c87",
+   "rows_pack_rows_K1.25_s10": "9f19495d25ddde396807d23819ccc6f97d88564c7bb9223e96251922f340fca1",
+   "rows_pack_rows_K1.25_s11": "777849daec139251dd6b3c6b8e868a5ac46a765ab1b938dd9cc024f705c6b0bc",
+   "rows_pack_rows_K1.25_s12": "6efd4a959d8c5d70ee6cb3fde1ff92ef00175e21842276cdd3fee0662981337a",
+   "rows_pack_rows_K1.25_s13": "434ae37e89e5f88bc668eb124eb58eceb6f0b2034cbf36811110513f29a241e0",
+   "rows_pack_rows_K1.25_s14": "8df70ccc5312c824916897bcfdb13831cd67747b94ca20fdbd79399dccfec46f",
+   "rows_pack_rows_K1.25_s15": "fab47454e719eb16feaa0e3216a17e4e8a029c5f328d5b26a1fa61ebe12c122a",
+   "rows_pack_rows_K1.25_s2": "d2774144be3a5e211ed5cdfc70a1bedbde7add6ebd4cf32163154301c3c4a713",
+   "rows_pack_rows_K1.25_s3": "87a3a4b8ce86ab0b2a7b0a5036cb98ba06e835b40821d66ae7785052fbe9ecff",
+   "rows_pack_rows_K1.25_s4": "3445b930953dc7268f3a5d250d7db27bbe2d5ee229c7a8f199389ced0edd9f9a",
+   "rows_pack_rows_K1.25_s5": "8d87040a9a28524af695e07a8be5e17e9ff606dbf6cfece52ad8bcb4d5bc134f",
+   "rows_pack_rows_K1.25_s6": "a508354565349a71f824ceebef507a98a5466fdc56f442cfb7fa729523498add",
+   "rows_pack_rows_K1.25_s7": "e2d4e9d56ea07663dca508795ea8e2c1ff5a08bc4bb0a2be3958c2436827d68e",
+   "rows_pack_rows_K1.25_s8": "4410d304272b8ef0a9484e7b9da4addf1c30d9a2adffaf5c49f23385a9c3c6f0",
+   "rows_pack_rows_K1.25_s9": "5a518f89e0bc99ff1229d22f9ac438318095d2051c60c22eb74beaa70bed8f86"
+  },
+  "graph_figure_after": "graph_after_package.png",
+  "package": "package/word_energy_v1.npz (local)",
+  "package_sha256": "9968c02b83bf913fc02ace6d509b72e06a7a79620867ed1a62fbc42a4aacdeea"
+ },
+ "unknown": {
+  "cost_usd_actual": "bill not checked",
+  "teacher_redistribution_terms": "not checked",
+  "huggingface": "not uploaded"
+ },
+ "limitations": [
+  "simulator",
+  "1 seed",
+  "context alone and two PCA vectors win",
+  "host clusters, pools, picks",
+  "teacher terms not checked"
+ ]
+}

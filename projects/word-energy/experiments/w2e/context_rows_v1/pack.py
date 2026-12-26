@@ -62,3 +62,11 @@ if __name__ == "__main__":
     elif c == "dev":
         build(0); P = PG(0); h, hr = [exact(job(P, tg(P, P.lab(k)), 100), E, 1.25) for k in ("rows", "random")]; O = allU(P, h, hr, EX); np.savez(RUN / "pack_dev.npz", **O); print({k: round(float(v.mean()), 4) for k, v in O.items()}, "corr held/test", round(float(np.corrcoef(O["held"], O["rows"])[0, 1]), 3), f"{time.time() - t0:.0f}s")
         R = {str(t): gates(O, t) for t in (0., .02, .04)}; [print(t, v) for t, v in R.items()]; good = [t for t in R if R[t]["P1"]["ok"] and R[t]["P2"]["ok"]]; tau = max(good, key=lambda t: R[t]["eligible"]) if good else None; (H / "result_p_dev.json").write_text(json.dumps(dict(tau=tau, words=len(O["rows"]), gates=R), indent=1)); print("TAU", tau)
+    elif c == "score":                                                           # one group; 0 = DEV-3 check of sampled rows, 1/2 = TEST-3 (opened once)
+        g = int(av[1]); P = PG(g); h, hr = [np.load(RUN / f"rows_pack_{k}_K1.25_s{g}.npy") * LSB if (RUN / f"rows_pack_{k}_K1.25_s{g}.npy").exists() else None for k in ("rows", "random")]
+        if g == 0: z = P.z; r = valleyU(P, P.C(P.lab()), U_(h), z["ev"], P.fld(z["left"]), P.fld(z["right"]), EX); x = np.load(RUN / "pack_dev.npz")["rows"]; o = dict(sampled=float(r.mean()), exact=float(x.mean()), ratio=float((r.mean() - .5) / (x.mean() - .5)), finite=bool(np.isfinite(h).all())); (RUN / "pack_ratio.json").write_text(json.dumps(o)); print(o); sys.exit()
+        assert json.loads((RUN / "pack_ratio.json").read_text())["ratio"] >= .9; lk = RUN / f"pack_test{g}_opened.lock"; assert not lk.exists(); lk.write_text(time.ctime()); key = jax.random.key(2000 + g); q = [0]
+        def rd(A, B, i, j, w): q[0] += 1; return ro.sampled(jax.random.fold_in(key, q[0]), A, B, i, j, (1024, 256)[w]).astype(float)
+        O = allU(P, h, hr, rd); np.savez(RUN / f"pack_test{g}.npz", **O); print(g, {k: round(float(v.mean()), 4) for k, v in O.items()}, f"{time.time() - t0:.0f}s")
+    elif c == "held":
+        for g in map(int, av[1:]): P = PG(g); h = np.load(RUN / f"rows_pack_rows_K1.25_s{g}.npy"); assert abs(h).max() < 2 ** 16; mc = P.C(P.lab()).reshape(-1, 2, 48); np.savez(RUN / f"pack_final{g}.npz", words=P.w, h=h.reshape(-1, 2, 48), C=mc, mu=P.mu, held=held(P, U_(h * LSB))); print("held", g, len(P.w), f"{time.time() - t0:.0f}s", flush=True)

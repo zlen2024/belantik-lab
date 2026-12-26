@@ -1,0 +1,184 @@
+{
+ "tau": 0.0,
+ "words_test": 591,
+ "words_with_rows": 4579,
+ "two_valleys": 3892,
+ "sampled_over_exact_DEV": 0.973827699018538,
+ "gates": {
+  "eligible": 0.848,
+  "P1": {
+   "mean": 0.053,
+   "ci": [
+    0.0475,
+    0.0588
+   ],
+   "words": 501,
+   "ok": true
+  },
+  "P2": {
+   "mean": 0.019,
+   "ci": [
+    0.0048,
+    0.0335
+   ],
+   "ok": true
+  },
+  "P3": {
+   "random": {
+    "mean": 0.0476,
+    "ci": [
+     0.0402,
+     0.0552
+    ],
+    "words": 501
+   },
+   "far": {
+    "mean": 0.0251,
+    "ci": [
+     0.0186,
+     0.0317
+    ],
+    "words": 501
+   },
+   "ok": true
+  },
+  "P4": {
+   "two_rows": 0.6398,
+   "one_row": 0.6755,
+   "ratio": 0.9472,
+   "ok": true
+  }
+ },
+ "methods": {
+  "rows": {
+   "eligible": {
+    "mean": 0.053,
+    "ci": [
+     0.0473,
+     0.0584
+    ],
+    "words": 501
+   },
+   "all": {
+    "mean": 0.0501,
+    "ci": [
+     0.045,
+     0.0552
+    ],
+    "words": 591
+   }
+  },
+  "far": {
+   "eligible": {
+    "mean": 0.0279,
+    "ci": [
+     0.0226,
+     0.0331
+    ],
+    "words": 501
+   },
+   "all": {
+    "mean": 0.0269,
+    "ci": [
+     0.0221,
+     0.0318
+    ],
+    "words": 591
+   }
+  },
+  "random": {
+   "eligible": {
+    "mean": 0.0054,
+    "ci": [
+     0.0004,
+     0.0105
+    ],
+    "words": 501
+   },
+   "all": {
+    "mean": 0.0058,
+    "ci": [
+     0.0011,
+     0.0103
+    ],
+    "words": 591
+   }
+  },
+  "exact read": {
+   "eligible": {
+    "mean": 0.0532,
+    "ci": [
+     0.0479,
+     0.0585
+    ],
+    "words": 501
+   },
+   "all": {
+    "mean": 0.0508,
+    "ci": [
+     0.0458,
+     0.0557
+    ],
+    "words": 591
+   }
+  },
+  "context only": {
+   "eligible": {
+    "mean": 0.1442,
+    "ci": [
+     0.137,
+     0.1515
+    ],
+    "words": 501
+   },
+   "all": {
+    "mean": 0.143,
+    "ci": [
+     0.1363,
+     0.1498
+    ],
+    "words": 591
+   }
+  },
+  "plain cosine, no spins": {
+   "eligible": {
+    "mean": 0.0536,
+    "ci": [
+     0.0481,
+     0.0589
+    ],
+    "words": 501
+   },
+   "all": {
+    "mean": 0.0513,
+    "ci": [
+     0.0463,
+     0.0564
+    ],
+    "words": 591
+   }
+  },
+  "two vectors pca48": {
+   "eligible": {
+    "mean": 0.0826,
+    "ci": [
+     0.077,
+     0.088
+    ],
+    "words": 501
+   },
+   "all": {
+    "mean": 0.0798,
+    "ci": [
+     0.0748,
+     0.0849
+    ],
+    "words": 591
+   }
+  }
+ },
+ "corr_held_test": 0.237,
+ "PASS P1-P4": true,
+ "package_sha256": "9968c02b83bf913fc02ace6d509b72e06a7a79620867ed1a62fbc42a4aacdeea",
+ "package_mb": 3.03
+}
