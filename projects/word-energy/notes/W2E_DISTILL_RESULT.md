@@ -51,3 +51,19 @@ E_w(t) atas 48 spin konteks, ditakrif dalam `landscape_v1/landscape.py`. Skor la
 - PCA melihat vektor penuh guru, termasuk pasangan yang disembunyikan daripada spin.
 - Kawalan 1 seed. Kos Modal dianggar USD 0.32 (bil belum disemak).
 - Syarat pengedaran vektor guru belum disemak, jadi embedding belum patut diterbitkan.
+
+## Tambahan deskriptif: MRR@10 (selepas TEST dibuka, tiada gate)
+`mrr.py`, 1,363 perkataan carian, 4,997 calon, purata 3.05 sinonim setiap carian (pasangan yang berkongsi 4 huruf awal tidak dikira). Purata 3 seed; CI atas perkataan.
+
+| Model | MRR@10 [95% CI] | Hit@10 |
+|---|---|---|
+| Guru 1,068D | .263 [.245, .281] | 54% |
+| Word2Vec, pasangan guru | .243 [.226, .261] | 46% |
+| PCA-48 guru | .226 [.207, .244] | 44% |
+| **Spin, sampel THRML, dengan rantai** | **.186 [.170, .202]** | 36% |
+| Spin, tanpa rantai | .046 [.039, .054] | 12% |
+| Word2Vec dari kosong | .030 [.024, .036] | 8% |
+| Spin dari kosong | .023 [.018, .028] | 6% |
+| Rawak | .002 | 1% |
+
+Jurang dengan PCA lebih besar di sini (82%) daripada pada gain (94%). Tidak setanding dengan panel lama 60 perkataan (v3 .286, v4 .246): vocabulary, carian dan dimensi berbeza.
