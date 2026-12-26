@@ -35,3 +35,18 @@
 **Dibuat oleh host, bukan spin:** mencari dua makna (k-means), sasaran guru, purata konteks, bias kedalaman, p(baris | ayat), dan skor (formula tepat atas field yang dilatih oleh sampel).
 **Had.** Pseudo-word, bukan polisemi sebenar; k = 2 diberi; vector campuran guru diberi; jadual 5,000 perkataan distilled; calon dan sasaran dari guru yang sama. V3 terhadap purata hub membandingkan sampel dengan kiraan tepat. Artikel TEST pernah dibaca oleh rujukan makna lama dan mungkin oleh guru. Lengan satu baris dan kluster rawak: satu seed.
 **Kos.** Modal T4, 11 lengan (3 DEV + 8 TEST): anggaran USD 0.25; bil belum disemak.
+
+## Tambahan: 12 perkataan sebenar (diagnostik, bukan ujian)
+Perkataan dan 24 ayat ditetapkan oleh Track E sebelum sebarang keputusan dilihat. Resipi sama; 24 baris dilatih oleh sampel THRML (3 seed, Modal, anggaran USD 0.06). Peraturan: lembah betul jika lebih dekat dengan perkataan sauh ayat itu daripada sauh ayat satu lagi. Skrip `real.py`, rajah [landscape_two_sentences.png](../experiments/w2e/context_rows_v1/landscape_two_sentences.png) (bank, plant, rock dipilih sebagai kejayaan, spring sebagai kegagalan).
+
+| Kaedah | Ayat betul / 24 (seed 0, 1, 2) | Kedua-dua ayat betul / 12 |
+|---|---|---|
+| Dua lembah, sampel THRML, K = 1.25 | 19, 18, 18 | 7, 6, 6 |
+| Dua lembah, tepat, K = 0 | 14, 14, 13 | 2, 2, 1 |
+| Dua lembah, tepat, K = 0 purata hub | 14, 16, 14 | 4, 5, 3 |
+| Dua vector PCA-48 / jadual spin | 20, 20, 20 / 18, 19, 17 | 8, 8, 8 / 6, 7, 5 |
+| Penambahan ×.5, PCA-48 / jadual spin | 20, 20, 20 / 17, 18, 18 | 8, 8, 8 / 5, 6, 6 |
+| Penambahan ×1, PCA-48 / jadual spin | 24, 24, 24 / 24, 24, 23 | 12, 12, 12 / 12, 12, 11 |
+
+**Penambahan ×1 hampir sempurna, tetapi sebahagiannya kerana peraturan ini memihak kepadanya:** banyak perkataan sauh juga muncul dalam ayat, dan penambahan menyalin ayat itu terus. Berhasil dengan jelas (seed 0): bank, plant, light, star, court, note, rock. Gagal: spring, bass, match, bar, charge. Contohnya k-means tidak menemui makna ikan bagi `bass`, atau musim dan mata air bagi `spring`.
+12 perkataan terlalu sedikit untuk membuat dakwaan umum.
