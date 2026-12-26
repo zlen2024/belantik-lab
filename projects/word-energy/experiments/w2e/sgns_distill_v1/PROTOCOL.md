@@ -30,3 +30,8 @@
 
 G0–G5 menentukan LULUS bagi matlamat. G6 dilaporkan berasingan: jika had atas (sampel − PCA) < 0, tajuk mesti berkata PCA menang. Word2Vec dan hostavg dilaporkan dengan CI, bukan syarat.
 **Deskriptif:** MEN, SimLex, WordSim (sudah pernah dilihat), fidelity pasangan simpanan, jiran terdekat contoh. Tiada penalaan selepas TEST. Landscape dikira tepat oleh CPU; padanan dengan THRML disemak berasingan pada model akhir.
+
+## Penyelewengan, dicatat sebelum TEST dibuka (26 Disember 2026)
+- Seed 0 berantai dilatih di laptop (CPU). Tujuh lengan sampel lain dilatih di Modal T4 dengan kod, pasangan dan tetapan yang sama, kerana masa. Run laptop yang bertindih dihentikan dan tidak digunakan.
+- `arms.py` menerima indeks pilihan supaya lengan boleh berjalan serentak. Resipi, syarat dan `test.py` tidak berubah.
+- Skor DEV seed 0 berantai (.372) sudah dilihat sebelum lengan lain siap; tiada tetapan diubah selepas itu.
