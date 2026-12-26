@@ -1,0 +1,15 @@
+{
+ "cap_usd": 5.0,
+ "entries": [
+  {
+   "launch": "247925633718@1798304749",
+   "part": "pilot",
+   "commit": "618c71d487f2b9d2e416d6ea4a08de08d7ee729b",
+   "usd": 0.0934,
+   "state": "closed (estimate from seconds, bill not checked)",
+   "arms": [
+    "pilot_K1.25_J1.0_D96_p4.67M_s0"
+   ]
+  }
+ ]
+}

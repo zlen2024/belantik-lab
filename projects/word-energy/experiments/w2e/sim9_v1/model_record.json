@@ -1,0 +1,187 @@
+{
+ "name": "w2e-sim9-v1",
+ "purpose": "Do coupled Ising wheels, taught from pretrained vectors through THRML samples, beat local Word2Vec 300 (and v4) on the nine word-similarity sets?",
+ "status": "planned",
+ "date": "2026-12-27",
+ "model": {
+  "family": "Ising EBM: 32 W3 wheels in one open chain per word pair",
+  "task": "word similarity (cosine of centred fields, computed on the CPU)",
+  "base_model": null,
+  "parameters_total": 2896128,
+  "parameters_trainable": 2896128,
+  "dtype": "int32, one unit = 2^lr",
+  "weights_mb_expected": 11.58,
+  "checkpoint_mb_actual": null,
+  "layers": [
+   {
+    "name": "field table",
+    "type": "embedding lookup: field h of the 96 s spins and of the 96 t spins",
+    "input_shape": [
+     2
+    ],
+    "output_shape": [
+     2,
+     96
+    ],
+    "activation": null,
+    "parameters": 2896128,
+    "mb": 11.58,
+    "trainable": true
+   }
+  ],
+  "graph": {
+   "nodes": 543,
+   "nodes_by_role": {
+    "s": 96,
+    "t": 96,
+    "a": 96,
+    "b": 96,
+    "c": 96,
+    "y": 32,
+    "r": 31
+   },
+   "edges": 830,
+   "edges_by_type": {
+    "helper-field": 384,
+    "a-hub": 96,
+    "b-hub": 96,
+    "c-s": 96,
+    "c-t": 96,
+    "chain": 62
+   },
+   "degree_min_mean_max": [
+    2,
+    3.057,
+    8
+   ]
+  },
+  "ebm": {
+   "energy": "E(z) = -sum_i h_i z_i - sum_(i,j) J_ij z_i z_j; P ~ exp(-E)",
+   "encoding": "{-1,+1}",
+   "beta": 1.0,
+   "sampler": "THRML 0.1.4 block Gibbs, two colours, custom conditional sampler (xoroshiro64**, 16-bit uniforms)",
+   "chains": "one free chain per pair; clamped hub +1 and hub -1 programs, two replicas each",
+   "burn_in": "free: 512 sweeps at K 1.25, 8 at K 0; clamped +1: 32",
+   "samples": "free: 8 reads, 128 sweeps apart (8 at K 0); clamped: 512 falling to 32"
+  },
+  "z1": {
+   "intended_for_z1": true,
+   "placement_file": "graph.json",
+   "bounding_box": [
+    194,
+    78
+   ],
+   "auxiliary_spins": 351,
+   "max_degree": 8,
+   "placement_check": "pass on the ideal Z1 grid, not a chip run: {\"sites\": 543, \"edges\": 830, \"max_used_degree\": 8, \"spans\": [194, 78], \"edge_digest\": \"8a39a8f603088e340e2b6c64f37c4b1afd9a564a5980e404348ff14a6bf58ca0\"}",
+   "ran_on_physical_chip": false
+  }
+ },
+ "data": [
+  {
+   "name": "teacher_default.npz: Google News + v3 + 0.7 v2-wide, centred, PCA-300, spectrum power .5",
+   "version_or_revision": "sim9_v1/base.py",
+   "split": "teacher rows, no benchmark scores",
+   "examples": 30168,
+   "sha256": "e1a6f12877382b0b09cb97e0bac31c674986eb890f2e88ec696b99f570a48f04",
+   "license": null
+  },
+  {
+   "name": "banned_pairs.npy: pairs of the nine sets and the two dev sets, never trained",
+   "version_or_revision": "sim9_v1/base.py",
+   "split": "mask",
+   "examples": 5160,
+   "sha256": "99aa722e61cb79f057c9137a2e4520298633b5a61b999935ed9c2d50b04010b9",
+   "license": null
+  }
+ ],
+ "training": {
+  "command": "modal run --detach modal_sim.py --part pilot --yes; modal run --detach modal_sim.py --part final --yes",
+  "working_directory": null,
+  "config_file": "modal_sim.py (PARTS, LR, PAIRS, UPDATE)",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "loss": "local rule, not the gradient of one loss: -(sum over hubs of reads - 8 x target count) x (count with hub on - count with hub off); integers",
+  "optimizer": "none: integer additions",
+  "learning_rate": null,
+  "batch_size": 6144,
+  "epochs_or_steps": null,
+  "checkpoint_rule": "last chunk; no selection. A run stopped by the time limit or by a field above 4 gives no result"
+ },
+ "environment": {
+  "execution_tier": "thrml_simulator",
+  "device_class": "cpu_gpu_simulator",
+  "backend_and_version": "thrml 0.1.4, jax 0.12.0.1",
+  "where": "modal (sampled arms), local (exact arms)",
+  "hardware": "Modal T4, 2 cores, 4 GiB; local i5-1335U",
+  "python": "3.13",
+  "requirements_file": "pinned in modal_sim.py",
+  "duration_s": null,
+  "cost_usd_estimated": 2.76,
+  "cost_usd_actual": null,
+  "cost_table": [
+   {
+    "pairs": 14000000.0,
+    "expected": 1.57,
+    "worst_timeouts": 2.48,
+    "worst_one_preemption_each": 3.13
+   },
+   {
+    "pairs": 28000000.0,
+    "expected": 2.76,
+    "worst_timeouts": 3.98,
+    "worst_one_preemption_each": 4.63
+   }
+  ]
+ },
+ "results": {
+  "evaluation_command": "",
+  "metrics": [],
+  "baselines": [
+   "local Word2Vec 300",
+   "Gaussian (paper)",
+   "Google News 300",
+   "word2energy v4",
+   "Word2Vec dot product on the same pairs",
+   "PCA-96 of the teacher",
+   "K = 0",
+   "J = 0",
+   "shuffled teacher"
+  ],
+  "verdict": "",
+  "limitations": [
+   "simulator, not a chip",
+   "all nine sets were seen earlier in the project: exploratory",
+   "the vocabulary includes the words of the test sets",
+   "meaning comes from the teacher",
+   "the CPU computes targets, adds hub counts and updates the table"
+  ]
+ },
+ "links": {
+  "code_commit": null,
+  "mlflow_run_id": null,
+  "huggingface": null,
+  "graph_figure_before": "graph_before.png",
+  "graph_figure_after": "",
+  "checkpoint_path": "",
+  "checkpoint_sha256": "",
+  "review_request": null
+ },
+ "license": "not decided",
+ "unknown": {
+  "code_commit": "to be filled after the code is committed",
+  "learning_rate": "Track C/D choose lr for K 1.25 and K 0",
+  "epochs_or_steps": "Track B chooses 14M (56 chunks) or 28M (113 chunks of 40 updates)",
+  "working_directory": "the experiment folder after the files are moved there",
+  "evaluation_command": "Track F delivers judge9.py",
+  "data_license": "terms of the teacher vectors not checked",
+  "duration_s": "run not started",
+  "cost_usd_actual": "run not started; T4 time for D 96 is scaled linearly from D 48",
+  "checkpoint_mb_actual": "run not started",
+  "mlflow_run_id": "run not started",
+  "huggingface": "not uploaded"
+ }
+}
