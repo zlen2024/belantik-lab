@@ -1,7 +1,7 @@
 # Pandangan kedua pada sembilan benchmark: sasaran lebih lembut (27 Disember 2026)
 **Exploratory.** Resipi ini dipilih selepas sembilan set dibuka kali pertama, jadi hasilnya lebih lemah sebagai bukti daripada [v1](W2E_SIM9_RESULT.md). Kedua-duanya diterbitkan bersebelahan. Protokol beku `960e1ea`, syarat masuk `48dd047`, hakim dibuka sekali (`experiments/w2e/sim9_v2/result.json`). Simulator THRML, bukan chip.
 
-**Ringkas:** titik model spin kini di atas Word2Vec 300 tempatan dan Gaussian pada 9/9 set. Puratanya **seri** dengan v4 (69.8 lawan 69.8). Ia belum mengatasi v4 dan Google News pada semua set, dan rantai masih boleh diganti oleh jadual carian CPU.
+**Ringkas:** titik model spin kini di atas Word2Vec 300 tempatan dan Gaussian pada 9/9 set. Beza puratanya dengan v4 **tidak dapat ditentukan** (+.01 [−2.16, 2.22]). Ia belum mengatasi v4 dan Google News pada semua set, dan rantai masih boleh diganti oleh jadual carian CPU.
 
 Perubahan daripada v1: sasaran s .7 → 1.2, LSB 2^-18 → 2^-17, seed 1, 2, 3. Graf, data dan peraturan sama.
 
@@ -30,16 +30,22 @@ Perubahan daripada v1: sasaran s .7 → 1.2, LSB 2^-18 → 2^-17, seed 1, 2, 3. 
 | S1 baharu − v1 | +2.16 [1.11, 3.33]; seed terendah 69.2 > tertinggi 68.4 | lulus |
 | S2 THRML / tepat | .989 [.97, 1.01] | lulus |
 | S3 = L1 titik > Word2Vec tempatan dan Gaussian | 9/9 dan 9/9 | **lulus** |
-| S4 = L2 purata lawan v4 ditolak purata | +.01 [−2.16, 2.22] | **tidak dapat ditentukan (seri)** |
+| S4 = L2 purata lawan v4 ditolak purata | +.01 [−2.16, 2.22] | **tidak dapat ditentukan**; CI atas perkataan [−4.27, 3.73] |
 | S5 = L3 titik > v4 dan Google News, cara baca lebih kuat | 4/9 dan 6/9; kedua-duanya serentak 4/9 (SimLex, WordSim, WS-R, Rel-122) | **gagal** |
 | S6 rantai − jadual carian / rantai − tanpa rantai | −.78 [−1.73, .01] / +5.20 [2.66, 8.36] | **tiada dakwaan "rantai diperlukan"** |
 
 ## Had
 - S3 ialah syarat **titik**. Lawan Word2Vec tempatan (cara baca terbitan), CI melepasi sifar hanya pada 4/9 set (SimLex, WordSim, MEN, Rel-122). Gaussian ialah angka paper, jadi tiada CI berpasangan.
 - Pada subset 30k perkataan kerap sahaja, 8/9 lawan Word2Vec tempatan (YP lebih rendah). Tanpa pasangan Qwen dan Wiktionary, 8/9 lawan titik Gaussian, tetapi titik Gaussian itu untuk set penuh.
-- Lawan v4 ditolak purata: menang jelas pada SimLex, kalah jelas pada MEN.
+- Lawan v4 ditolak purata: lebih tinggi pada SimLex dan lebih rendah pada MEN mengikut CI pasangan sahaja. CI atas perkataan merangkumi 0 ([−.56, 7.57] dan [−2.80, .21]).
 - Lawan Word2Vec pada pasangan yang sama: −.93 [−2.56, .63], tidak lebih baik.
-- Kenaikan 2.2 mata datang daripada resipi (sasaran dan saiz langkah), bukan daripada coupling. Lengan lookup dan tanpa rantai ialah versi tepat, bukan THRML.
+- Tafsiran, bukan ukuran: kenaikan 2.2 mata mungkin datang daripada resipi, sebab lookup turut naik (69.7 → 71.3). Sasaran, saiz langkah dan seed berubah serentak.
+- +5.20 atas "tanpa rantai" membandingkan dua resipi (K, s, lr, bahagian jiran, siling), bukan coupling semata-mata.
+- S3 juga dilepasi oleh v4, guru, PCA-96, Word2Vec pasangan sama dan lookup. Jadi S3 lebih menguji guru daripada spin.
+- **Penyelewengan:** `scale5_tracks/PLAN.md` bahagian 6 melarang run kedua pada sembilan set. Pandangan kedua melanggar pelan itu, walaupun syaratnya dibekukan sebelum skor. Ukuran yang memilih resipi (persetujuan guru) juga dipilih kerana ia berkorelasi dengan sembilan set.
+- Lengan lookup dan tanpa rantai ialah versi tepat, bukan THRML.
 - Guru mengandungi Google News, v3 dan v2-wide, jadi ini distillation. Guru dan PCA-96 masih lebih tinggi. CI tidak meliputi variasi seed.
 - Sembilan set kini telah dibuka dua kali dalam fasa ini. Ia tidak patut dipakai lagi untuk memilih resipi.
 - Kos Modal fasa dianggar USD 3.64 daripada had USD 5; bil belum disemak.
+
+Dibetulkan selepas semakan Opus: [PLAN2.md](scale5_tracks/PLAN2.md).
