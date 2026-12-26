@@ -14,7 +14,8 @@ T0 = dict(s=1.8, half=.3, cap=.5)                                    # Track D: 
 arm = lambda K=1.25, seed=0, pairs=None, **k: dict(BASE, **{**dict(K=K, seed=seed, pairs=pairs or PAIRS, lr=LR[K]), **k})
 name = lambda part, a: f"{part}_K{a['K']}_J{float(a.get('J', 1))}{'_shuf' * a.get('shuffle', 0)}_D{a['D']}_p{a['pairs'] / 1e6:g}M_s{a['seed']}"
 PARTS = dict(pilot=[arm(pairs=4.67e6)],                              # 5,000 rows: 4,500 frequent + the dev words
-             final=[arm(seed=s) for s in range(3)] + [arm(0., seed=s, **T0) for s in range(3)] + [arm(pairs=4.67e6, J=0.), arm(pairs=4.67e6, shuffle=1)])
+             final=[arm(seed=s) for s in range(3)] + [arm(0., seed=s, **T0) for s in range(3)] + [arm(pairs=4.67e6, J=0.), arm(pairs=4.67e6, shuffle=1)],
+             soft=[arm(seed=s, s=1.2, lr=-17) for s in (1, 2, 3)])                # sim9_v2: softer target, exact lr .8 = one unit 2^-17
 SEC48 = {1.25: 255.6, 0.: 101.8}                                     # slowest recorded T4 seconds, D = 48, 4,669,440 pairs, own-rule reads
 def pilot_scale():
     """measured / predicted T4 seconds of the pilot; 1 before the pilot"""
@@ -80,7 +81,7 @@ if __name__ != "__main__":                                           # imported 
         fs = files(part); tag = hashlib.sha256(b"".join(f.read_bytes() for f, _ in fs) + json.dumps(PARTS[part]).encode()).hexdigest()[:12]      # Volume folder: same code, data and settings only
         if fetch: return pull(part, tag)
         pull(part, tag); A, w, wp, bad = plan(part); ok, commit = committed(fs)
-        if part == "final" and not ok: bad.append("code is not committed")
+        if part != "pilot" and not ok: bad.append("code is not committed")
         if not yes: bad.append("--yes is missing")
         assert not bad, "NOT LAUNCHED: " + "; ".join(bad)
         launch = f"{tag}@{int(time.time())}"; L = ledger(); L["entries"].append(dict(launch=launch, part=part, commit=commit, usd=round(wp, 4), state="open", arms=[n for n, _ in A])); LEDGER.write_text(json.dumps(L, indent=1)); print("launch", launch, flush=True)
