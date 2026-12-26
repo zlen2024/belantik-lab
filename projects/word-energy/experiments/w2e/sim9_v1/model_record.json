@@ -1,7 +1,7 @@
 {
  "name": "w2e-sim9-v1",
  "purpose": "Do coupled Ising wheels, taught from pretrained vectors through THRML samples, beat local Word2Vec 300 (and v4) on the nine word-similarity sets?",
- "status": "planned",
+ "status": "completed",
  "date": "2026-12-27",
  "model": {
   "family": "Ising EBM: 32 W3 wheels in one open chain per word pair",
@@ -11,7 +11,7 @@
   "parameters_trainable": 2896128,
   "dtype": "int32, one unit = 2^lr",
   "weights_mb_expected": 11.58,
-  "checkpoint_mb_actual": null,
+  "checkpoint_mb_actual": 11.58,
   "layers": [
    {
     "name": "field table",
@@ -97,7 +97,7 @@
  ],
  "training": {
   "command": "modal run --detach modal_sim.py --part pilot --yes; modal run --detach modal_sim.py --part final --yes",
-  "working_directory": null,
+  "working_directory": "projects/word-energy/experiments/w2e/sim9_v1",
   "config_file": "modal_sim.py (PARTS, LR, PAIRS, UPDATE)",
   "seeds": [
    0,
@@ -106,9 +106,9 @@
   ],
   "loss": "local rule, not the gradient of one loss: -(sum over hubs of reads - 8 x target count) x (count with hub on - count with hub off); integers",
   "optimizer": "none: integer additions",
-  "learning_rate": null,
+  "learning_rate": "LSB 2^-18 (chain), 2^-16 (no chain, tuned)",
   "batch_size": 6144,
-  "epochs_or_steps": null,
+  "epochs_or_steps": "113 chunks of 40 updates of 6144 pairs (28M)",
   "checkpoint_rule": "last chunk; no selection. A run stopped by the time limit or by a field above 4 gives no result"
  },
  "environment": {
@@ -119,8 +119,8 @@
   "hardware": "Modal T4, 2 cores, 4 GiB; local i5-1335U",
   "python": "3.13",
   "requirements_file": "pinned in modal_sim.py",
-  "duration_s": null,
-  "cost_usd_estimated": 2.76,
+  "duration_s": 10874,
+  "cost_usd_estimated": 2.212,
   "cost_usd_actual": null,
   "cost_table": [
    {
@@ -138,8 +138,249 @@
   ]
  },
  "results": {
-  "evaluation_command": "",
-  "metrics": [],
+  "evaluation_command": "bash judge.sh (once)",
+  "metrics": [
+   {
+    "name": "100 x Spearman, SimLex",
+    "spin_thrml": 45.17,
+    "baselines": {
+     "v4": 43.2,
+     "v4, centred": 43.96,
+     "Google News": 44.06,
+     "Google News, centred": 45.42,
+     "Word2Vec 300 local": 36.28,
+     "Word2Vec 300 local, centred": 36.44,
+     "no chain tuned THRML": 43.27,
+     "J off": -0.7,
+     "shuffled teacher": 0.18,
+     "spin exact": 44.86,
+     "no chain tuned exact": 43.28,
+     "lookup exact": 46.01,
+     "Word2Vec same pairs": 47.21,
+     "own rule exact": 43.65,
+     "spin exact, no v3": 39.46,
+     "teacher": 50.3,
+     "PCA-96 p1 of teacher": 45.81,
+     "PCA-96 p1.5 of teacher": 44.75
+    }
+   },
+   {
+    "name": "100 x Spearman, WordSim",
+    "spin_thrml": 71.85,
+    "baselines": {
+     "v4": 72.76,
+     "v4, centred": 72.87,
+     "Google News": 69.47,
+     "Google News, centred": 68.87,
+     "Word2Vec 300 local": 69.35,
+     "Word2Vec 300 local, centred": 68.72,
+     "no chain tuned THRML": 67.4,
+     "J off": 13.5,
+     "shuffled teacher": 8.86,
+     "spin exact": 72.06,
+     "no chain tuned exact": 66.89,
+     "lookup exact": 74.1,
+     "Word2Vec same pairs": 74.32,
+     "own rule exact": 68.64,
+     "spin exact, no v3": 69.04,
+     "teacher": 74.89,
+     "PCA-96 p1 of teacher": 73.66,
+     "PCA-96 p1.5 of teacher": 72.4
+    }
+   },
+   {
+    "name": "100 x Spearman, WordSim-S",
+    "spin_thrml": 77.85,
+    "baselines": {
+     "v4": 79.99,
+     "v4, centred": 79.78,
+     "Google News": 77.61,
+     "Google News, centred": 77.14,
+     "Word2Vec 300 local": 75.97,
+     "Word2Vec 300 local, centred": 75.48,
+     "no chain tuned THRML": 73.99,
+     "J off": 21.29,
+     "shuffled teacher": 16.64,
+     "spin exact": 78.24,
+     "no chain tuned exact": 73.96,
+     "lookup exact": 79.49,
+     "Word2Vec same pairs": 79.36,
+     "own rule exact": 76.19,
+     "spin exact, no v3": 75.98,
+     "teacher": 80.67,
+     "PCA-96 p1 of teacher": 79.45,
+     "PCA-96 p1.5 of teacher": 78.71
+    }
+   },
+   {
+    "name": "100 x Spearman, WordSim-R",
+    "spin_thrml": 66.27,
+    "baselines": {
+     "v4": 66.15,
+     "v4, centred": 66.66,
+     "Google News": 62.49,
+     "Google News, centred": 62.23,
+     "Word2Vec 300 local": 62.42,
+     "Word2Vec 300 local, centred": 61.41,
+     "no chain tuned THRML": 61.49,
+     "J off": 9.32,
+     "shuffled teacher": 9.06,
+     "spin exact": 66.64,
+     "no chain tuned exact": 60.31,
+     "lookup exact": 68.12,
+     "Word2Vec same pairs": 68.1,
+     "own rule exact": 63.3,
+     "spin exact, no v3": 64.97,
+     "teacher": 67.4,
+     "PCA-96 p1 of teacher": 67.01,
+     "PCA-96 p1.5 of teacher": 65.6
+    }
+   },
+   {
+    "name": "100 x Spearman, MEN",
+    "spin_thrml": 75.55,
+    "baselines": {
+     "v4": 78.03,
+     "v4, centred": 78.62,
+     "Google News": 76.25,
+     "Google News, centred": 77.52,
+     "Word2Vec 300 local": 70.89,
+     "Word2Vec 300 local, centred": 71.6,
+     "no chain tuned THRML": 73.83,
+     "J off": 0.83,
+     "shuffled teacher": -1.44,
+     "spin exact": 75.77,
+     "no chain tuned exact": 73.87,
+     "lookup exact": 76.86,
+     "Word2Vec same pairs": 77.48,
+     "own rule exact": 73.92,
+     "spin exact, no v3": 73.45,
+     "teacher": 81.56,
+     "PCA-96 p1 of teacher": 80.5,
+     "PCA-96 p1.5 of teacher": 79.25
+    }
+   },
+   {
+    "name": "100 x Spearman, MC",
+    "spin_thrml": 77.27,
+    "baselines": {
+     "v4": 78.89,
+     "v4, centred": 80.43,
+     "Google News": 78.8,
+     "Google News, centred": 81.36,
+     "Word2Vec 300 local": 78.65,
+     "Word2Vec 300 local, centred": 77.42,
+     "no chain tuned THRML": 67.5,
+     "J off": -6.08,
+     "shuffled teacher": -11.55,
+     "spin exact": 77.91,
+     "no chain tuned exact": 66.2,
+     "lookup exact": 82.84,
+     "Word2Vec same pairs": 82.11,
+     "own rule exact": 74.46,
+     "spin exact, no v3": 73.97,
+     "teacher": 85.79,
+     "PCA-96 p1 of teacher": 88.08,
+     "PCA-96 p1.5 of teacher": 88.53
+    }
+   },
+   {
+    "name": "100 x Spearman, RG",
+    "spin_thrml": 79.76,
+    "baselines": {
+     "v4": 78.37,
+     "v4, centred": 80.65,
+     "Google News": 76.01,
+     "Google News, centred": 78.66,
+     "Word2Vec 300 local": 73.53,
+     "Word2Vec 300 local, centred": 73.4,
+     "no chain tuned THRML": 74.77,
+     "J off": -15.77,
+     "shuffled teacher": 0.97,
+     "spin exact": 80.66,
+     "no chain tuned exact": 75.04,
+     "lookup exact": 82.28,
+     "Word2Vec same pairs": 82.51,
+     "own rule exact": 80.31,
+     "spin exact, no v3": 75.15,
+     "teacher": 84.64,
+     "PCA-96 p1 of teacher": 86.99,
+     "PCA-96 p1.5 of teacher": 86.6
+    }
+   },
+   {
+    "name": "100 x Spearman, YP",
+    "spin_thrml": 46.2,
+    "baselines": {
+     "v4": 55.55,
+     "v4, centred": 56.08,
+     "Google News": 56.98,
+     "Google News, centred": 58.28,
+     "Word2Vec 300 local": 46.83,
+     "Word2Vec 300 local, centred": 47.57,
+     "no chain tuned THRML": 46.18,
+     "J off": -10.98,
+     "shuffled teacher": -17.99,
+     "spin exact": 46.04,
+     "no chain tuned exact": 44.6,
+     "lookup exact": 48.88,
+     "Word2Vec same pairs": 51.4,
+     "own rule exact": 46.94,
+     "spin exact, no v3": 41.34,
+     "teacher": 63.89,
+     "PCA-96 p1 of teacher": 60.22,
+     "PCA-96 p1.5 of teacher": 57.82
+    }
+   },
+   {
+    "name": "100 x Spearman, Rel-122",
+    "spin_thrml": 68.54,
+    "baselines": {
+     "v4": 68.79,
+     "v4, centred": 68.78,
+     "Google News": 68.88,
+     "Google News, centred": 69.66,
+     "Word2Vec 300 local": 59.61,
+     "Word2Vec 300 local, centred": 60.86,
+     "no chain tuned THRML": 67.53,
+     "J off": 0.05,
+     "shuffled teacher": -2.73,
+     "spin exact": 68.13,
+     "no chain tuned exact": 67.09,
+     "lookup exact": 68.65,
+     "Word2Vec same pairs": 67.79,
+     "own rule exact": 70.64,
+     "spin exact, no v3": 69.36,
+     "teacher": 68.13,
+     "PCA-96 p1 of teacher": 65.94,
+     "PCA-96 p1.5 of teacher": 66.64
+    }
+   },
+   {
+    "name": "100 x Spearman, mean9",
+    "spin_thrml": 67.61,
+    "baselines": {
+     "v4": 69.08,
+     "v4, centred": 69.76,
+     "Google News": 67.84,
+     "Google News, centred": 68.79,
+     "Word2Vec 300 local": 63.72,
+     "Word2Vec 300 local, centred": 63.66,
+     "no chain tuned THRML": 64.0,
+     "J off": 1.28,
+     "shuffled teacher": 0.22,
+     "spin exact": 67.81,
+     "no chain tuned exact": 63.47,
+     "lookup exact": 69.69,
+     "Word2Vec same pairs": 70.03,
+     "own rule exact": 66.45,
+     "spin exact, no v3": 64.75,
+     "teacher": 73.03,
+     "PCA-96 p1 of teacher": 71.96,
+     "PCA-96 p1.5 of teacher": 71.14
+    }
+   }
+  ],
   "baselines": [
    "local Word2Vec 300",
    "Gaussian (paper)",
@@ -151,37 +392,223 @@
    "J = 0",
    "shuffled teacher"
   ],
-  "verdict": "",
+  "verdict": "G0, G1a, G2 pass; G1b, L1, L3 fail; L2 undetermined. The model does not win all nine sets.",
   "limitations": [
    "simulator, not a chip",
    "all nine sets were seen earlier in the project: exploratory",
    "the vocabulary includes the words of the test sets",
    "meaning comes from the teacher",
    "the CPU computes targets, adds hub counts and updates the table"
-  ]
+  ],
+  "contrasts": {
+   "spin THRML | no chain tuned THRML": {
+    "diff": 3.61,
+    "ci_pair": [
+     1.71,
+     6.05
+    ],
+    "ci_word": [
+     0.98,
+     7.2
+    ],
+    "ratio": 1.0564,
+    "ratio_ci": [
+     1.03,
+     1.1
+    ],
+    "seeds_a": [
+     68.35,
+     67.41,
+     67.06
+    ],
+    "seeds_b": [
+     64.34,
+     64.43,
+     63.22
+    ],
+    "lowest_a_above_highest_b": true
+   },
+   "spin exact | lookup exact": {
+    "diff": -1.88,
+    "ci_pair": [
+     -3.39,
+     -0.78
+    ],
+    "ci_word": [
+     -4.35,
+     -0.38
+    ],
+    "ratio": 0.973,
+    "ratio_ci": [
+     0.95,
+     0.99
+    ],
+    "seeds_a": [
+     68.4,
+     67.1,
+     67.94
+    ],
+    "seeds_b": [
+     70.5,
+     68.8,
+     69.78
+    ],
+    "lowest_a_above_highest_b": false
+   },
+   "spin THRML | spin exact": {
+    "diff": -0.21,
+    "ci_pair": [
+     -1.55,
+     1.09
+    ],
+    "ci_word": [
+     -2.45,
+     1.83
+    ],
+    "ratio": 0.997,
+    "ratio_ci": [
+     0.98,
+     1.02
+    ],
+    "seeds_a": [
+     68.35,
+     67.41,
+     67.06
+    ],
+    "seeds_b": [
+     68.4,
+     67.1,
+     67.94
+    ],
+    "lowest_a_above_highest_b": false
+   },
+   "spin THRML | Word2Vec same pairs": {
+    "diff": -2.43,
+    "ci_pair": [
+     -4.07,
+     -0.96
+    ],
+    "ci_word": [
+     -5.3,
+     -0.1
+    ],
+    "ratio": 0.9654,
+    "ratio_ci": [
+     0.94,
+     0.99
+    ],
+    "seeds_a": [
+     68.35,
+     67.41,
+     67.06
+    ],
+    "seeds_b": [
+     71.9,
+     68.84,
+     69.36
+    ],
+    "lowest_a_above_highest_b": false
+   },
+   "spin THRML | v4": {
+    "diff": -1.47,
+    "ci_pair": [
+     -3.91,
+     0.79
+    ],
+    "ci_word": [
+     -6.28,
+     2.39
+    ],
+    "ratio": 0.9787,
+    "ratio_ci": [
+     0.94,
+     1.01
+    ],
+    "seeds_a": [
+     68.35,
+     67.41,
+     67.06
+    ],
+    "seeds_b": [
+     69.08
+    ],
+    "lowest_a_above_highest_b": false
+   },
+   "spin THRML | v4, centred": {
+    "diff": -2.15,
+    "ci_pair": [
+     -4.56,
+     0.16
+    ],
+    "ci_word": [
+     -6.93,
+     1.59
+    ],
+    "ratio": 0.9691,
+    "ratio_ci": [
+     0.94,
+     1.0
+    ],
+    "seeds_a": [
+     68.35,
+     67.41,
+     67.06
+    ],
+    "seeds_b": [
+     69.76
+    ],
+    "lowest_a_above_highest_b": false
+   },
+   "spin THRML | Google News, centred": {
+    "diff": -1.19,
+    "ci_pair": [
+     -3.44,
+     1.11
+    ],
+    "ci_word": [
+     -5.15,
+     2.73
+    ],
+    "ratio": 0.9827,
+    "ratio_ci": [
+     0.95,
+     1.02
+    ],
+    "seeds_a": [
+     68.35,
+     67.41,
+     67.06
+    ],
+    "seeds_b": [
+     68.79
+    ],
+    "lowest_a_above_highest_b": false
+   }
+  }
  },
  "links": {
-  "code_commit": null,
-  "mlflow_run_id": null,
+  "code_commit": "9c63fd5",
+  "mlflow_run_id": "f2a40710f296453a8ec3e9eca7db19e6",
   "huggingface": null,
   "graph_figure_before": "graph_before.png",
-  "graph_figure_after": "",
-  "checkpoint_path": "",
-  "checkpoint_sha256": "",
+  "graph_figure_after": "graph_after.png",
+  "checkpoint_path": "runs/final_*.npy (local)",
+  "checkpoint_sha256": {
+   "final_K0.0_J1.0_D96_p28M_s0": "6285ebbcdee5145e54a7b5dc241c05e87df52ab0c4139ecf34cb8de51405065f",
+   "final_K0.0_J1.0_D96_p28M_s1": "2bdc8074d73cae732cc2d7e58688032e13805683fc990a3d057fc08875e9b799",
+   "final_K0.0_J1.0_D96_p28M_s2": "6ff235652ea7e971fdfb64343471f851c306b489a16e827935e72414b6e2bcda",
+   "final_K1.25_J0.0_D96_p4.67M_s0": "42e0d437d2af762a26f545dcf707401c9711f99b3479d6544d0742d798af1b8d",
+   "final_K1.25_J1.0_D96_p28M_s0": "faaf84dce22238c0b6d64276b44e79bc03c602ea4b45bbb28412fe0d7a913ac5",
+   "final_K1.25_J1.0_D96_p28M_s1": "79ef480536901be0c76375e9903c60e0ce0f80afeadd1f6dd7b31464d002bb99",
+   "final_K1.25_J1.0_D96_p28M_s2": "59551875b0e4d57cab8b20bbb9f6592caf1c2f2b216245e25a1854c3e13bf626",
+   "final_K1.25_J1.0_shuf_D96_p4.67M_s0": "5d14d8e83fd6a33d1d80f56e18f1137c7aff2d31464567683454415fe0905823"
+  },
   "review_request": null
  },
  "license": "not decided",
  "unknown": {
-  "code_commit": "to be filled after the code is committed",
-  "learning_rate": "Track C/D choose lr for K 1.25 and K 0",
-  "epochs_or_steps": "Track B chooses 14M (56 chunks) or 28M (113 chunks of 40 updates)",
-  "working_directory": "the experiment folder after the files are moved there",
-  "evaluation_command": "Track F delivers judge9.py",
   "data_license": "terms of the teacher vectors not checked",
-  "duration_s": "run not started",
-  "cost_usd_actual": "run not started; T4 time for D 96 is scaled linearly from D 48",
-  "checkpoint_mb_actual": "run not started",
-  "mlflow_run_id": "run not started",
+  "cost_usd_actual": "Modal bill not checked; estimate from seconds",
   "huggingface": "not uploaded"
  }
 }
