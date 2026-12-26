@@ -18,8 +18,8 @@ def increments(key, h, g, label, K, S, warm):
     gate = jnp.repeat((bit - label[:, None]).astype(jnp.int32), c, 1); gate = jnp.concatenate([gate, gate], 1)
     return -gate * n, bit
 
-def train(fit, noise, configs, D, K=1., J=1., V=1000, positives=2_400_000, batch=256, warm=256, shuffle=False, limit=None, save=None, log=print):
-    """configs: list of seeds, trained side by side. Pairs, negatives and init per seed are drawn as in chain.train."""
+def train(fit, noise, configs, D, K=1., J=1., V=1000, positives=2_400_000, batch=256, warm=256, shuffle=False, limit=None, save=None, resume=None, log=print):
+    """configs: list of seeds, trained side by side. resume: (emb, step) from save; draws depend only on the step, so a resumed run is identical. Pairs, negatives and init per seed are drawn as in chain.train."""
     steps = positives // batch; n = len(configs); W, X, P0 = {}, {}, {}
     for s in configs:
         r = np.random.default_rng([s, 2]); pos = fit[r.integers(0, len(fit), (steps, batch))]; neg = r.choice(V, (steps, batch, KN), p=noise).astype(np.int32)
@@ -30,11 +30,13 @@ def train(fit, noise, configs, D, K=1., J=1., V=1000, positives=2_400_000, batch
         def f(p, a):
             w, x, k = a; w = jnp.repeat(w, KN + 1); d, _ = increments(k, p[0][w] * LSB, p[1][x] * LSB, label, K, S, warm); return (p[0].at[w].add(d[:, :D]), p[1].at[x].add(d[:, D:])), None
         return jax.jit(lambda p, a: jax.lax.scan(f, p, a)[0])
-    p = tuple(jnp.concatenate([jnp.asarray(P0[s][i]) for s in configs]) for i in (0, 1)); keys = jax.random.split(jax.random.key(3000), steps); Ss = S_of(steps); end = min(limit or steps, steps); t0 = time.time(); a = 0; fs = {}; nx = 0
+    p = tuple(jnp.concatenate([jnp.asarray(P0[s][i]) for s in configs]) for i in (0, 1)); keys = jax.random.split(jax.random.key(3000), steps); Ss = S_of(steps); end = min(limit or steps, steps); a0 = 0
+    if resume is not None: p = tuple(jnp.asarray(resume[0][:, i].reshape(n * V, D), jnp.int32) for i in (0, 1)); a0 = int(resume[1])
+    t0 = time.time(); a = nx = a0; fs = {}
     emb = lambda p: np.stack([np.asarray(q).reshape(n, V, D) for q in p], 1)
     with eng.patched(True, True):
         while a < end:
             S = int(Ss[a]); b = min(a + 50, end, a + int((Ss[a:] == S).sum())); q = slice(a, b); p = jax.block_until_ready(fs.setdefault(S, step(S))(p, (ids(W, q), ids(X, q), keys[q]))); a = b
-            if a >= nx: log(f"{a}/{steps} S={S} {(time.time() - t0) / a:.3f} s/update, left {(time.time() - t0) / a * (end - a) / 60:.0f} min", flush=True); nx += max(end // 20, 50); save and save(emb(p), a)
+            if a >= nx: log(f"{a}/{steps} S={S} {(time.time() - t0) / (a - a0):.3f} s/update, left {(time.time() - t0) / (a - a0) * (end - a) / 60:.0f} min", flush=True); nx += max(end // 20, 50); save and save(emb(p), a)
     rw.J = 1.; e = emb(p); assert abs(e).max() < 32767, "int16 overflow"
     return e.astype(np.int16), dict(configs=list(configs), arm="onebit", D=D, V=V, K=K, J=J, shuffle=shuffle, positives=positives, updates=end, batch=batch, warm=warm, S=[int(x) for x in np.unique(Ss)], lsb=LSB, seconds=time.time() - t0, sweeps_per_pair=float(warm + 1 + 32 + 2 * Ss.mean()), device=str(jax.devices()[0]))

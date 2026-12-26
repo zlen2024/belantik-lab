@@ -1,8 +1,11 @@
 """Exploratory pilot on the OLD v1 DEV: one seed, D=24, V=1000, 2.4M positives. python pilot.py onebit | ref | score"""
-import sys, json, onebit as O, chain as C, rw, jax.numpy as jnp, numpy as np
+import os, sys, json, onebit as O, chain as C, rw, jax.numpy as jnp, numpy as np
 X = O.H.parent; z = np.load(X / "sgns_scale_v1/runs/data.npz"); R = O.H / "runs"; R.mkdir(exist_ok=True); w = sys.argv[1]
 if w == "onebit":
-    f = R / "pilot_onebit_D24_K1_s0.npz"; assert not f.exists(); e, i = O.train(z["fit_pairs"], z["noise"], [0], 24, save=lambda e, a: np.savez(R / "pilot_part.npz", emb=e, step=a)); np.savez_compressed(f, emb=e); f.with_suffix(".json").write_text(json.dumps(i, indent=1)); print(i)
+    f = R / "pilot_onebit_D24_K1_s0.npz"; assert not f.exists(); q = R / "pilot_part.npz"; t = R / "pilot_tmp.npz"; rs = None
+    if q.exists(): u = np.load(q); rs = (u["emb"], int(u["step"])); u.close()
+    def save(e, a): np.savez(t, emb=e, step=a); os.replace(t, q)
+    e, i = O.train(z["fit_pairs"], z["noise"], [0], 24, save=save, resume=rs); np.savez_compressed(f, emb=e); f.with_suffix(".json").write_text(json.dumps(i, indent=1)); print(i)
 if w == "ref":
     for arm, lrs in (("own", (.125, .2)), ("w2v", (.05, .07, .1, .14))):
         f = R / f"pilot_{arm}_D24_s0.npz"; e, i = C.train(z["fit_pairs"], z["noise"], [(0, l) for l in lrs], 24, arm, positives=2_400_000); np.savez_compressed(f, emb=e, lrs=np.array(lrs)); print(arm, round(i["seconds"]), "s", flush=True)
