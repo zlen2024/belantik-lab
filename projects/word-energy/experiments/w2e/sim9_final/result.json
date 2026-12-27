@@ -1,0 +1,767 @@
+{
+ "cover": {
+  "simverb": {
+   "file": 2104,
+   "in_table": 1810,
+   "scored": 1810
+  },
+  "mturk771": {
+   "file": 546,
+   "in_table": 524,
+   "scored": 524
+  },
+  "rw": {
+   "file": 1822,
+   "in_table": 384,
+   "scored": 384
+  }
+ },
+ "mean": {
+  "Google News": {
+   "simverb": 39.76,
+   "mturk771": 63.51,
+   "rw": 55.1,
+   "mean3": 52.79
+  },
+  "Google News, centred": {
+   "simverb": 41.05,
+   "mturk771": 65.22,
+   "rw": 56.44,
+   "mean3": 54.24
+  },
+  "Word2Vec 300 local": {
+   "simverb": 28.13,
+   "mturk771": 59.19,
+   "rw": 48.91,
+   "mean3": 45.41
+  },
+  "Word2Vec 300 local, centred": {
+   "simverb": 28.74,
+   "mturk771": 60.54,
+   "rw": 49.85,
+   "mean3": 46.38
+  },
+  "spin THRML": {
+   "simverb": 45.17,
+   "mturk771": 70.91,
+   "rw": 63.57,
+   "mean3": 59.88
+  },
+  "same, exact formula": {
+   "simverb": 46.47,
+   "mturk771": 71.78,
+   "rw": 64.57,
+   "mean3": 60.94
+  },
+  "chain, exact formula": {
+   "simverb": 44.88,
+   "mturk771": 71.25,
+   "rw": 63.87,
+   "mean3": 60.0
+  },
+  "Word2Vec same pairs": {
+   "simverb": 46.85,
+   "mturk771": 72.36,
+   "rw": 65.8,
+   "mean3": 61.67
+  },
+  "teacher": {
+   "simverb": 47.96,
+   "mturk771": 72.96,
+   "rw": 66.75,
+   "mean3": 62.56
+  },
+  "PCA-96 p1 of teacher": {
+   "simverb": 42.53,
+   "mturk771": 69.84,
+   "rw": 63.8,
+   "mean3": 58.72
+  },
+  "PCA-96 p1.5 of teacher": {
+   "simverb": 41.3,
+   "mturk771": 68.19,
+   "rw": 62.38,
+   "mean3": 57.29
+  }
+ },
+ "per_seed": {
+  "Google News": {
+   "simverb": [
+    39.75878124433907
+   ],
+   "mturk771": [
+    63.50768181851189
+   ],
+   "rw": [
+    55.09861254509096
+   ]
+  },
+  "Google News, centred": {
+   "simverb": [
+    41.0458121200079
+   ],
+   "mturk771": [
+    65.22472781059886
+   ],
+   "rw": [
+    56.44492884871341
+   ]
+  },
+  "Word2Vec 300 local": {
+   "simverb": [
+    28.125450850345732
+   ],
+   "mturk771": [
+    59.185409965372024
+   ],
+   "rw": [
+    48.905720745989754
+   ]
+  },
+  "Word2Vec 300 local, centred": {
+   "simverb": [
+    28.73796738994031
+   ],
+   "mturk771": [
+    60.539692537395936
+   ],
+   "rw": [
+    49.8501471571452
+   ]
+  },
+  "spin THRML": {
+   "simverb": [
+    45.22606739220457,
+    44.90921448154392,
+    45.38852735668828
+   ],
+   "mturk771": [
+    71.94231917005933,
+    70.16551738353999,
+    70.62325035532392
+   ],
+   "rw": [
+    62.92992308943366,
+    64.13296465025066,
+    63.645756344002095
+   ]
+  },
+  "same, exact formula": {
+   "simverb": [
+    46.5494930573477,
+    46.862270966011906,
+    46.00313321273388
+   ],
+   "mturk771": [
+    71.83491804438333,
+    71.13706511394061,
+    72.38207410919632
+   ],
+   "rw": [
+    65.29000357360327,
+    64.24601605234005,
+    64.17152802222321
+   ]
+  },
+  "chain, exact formula": {
+   "simverb": [
+    45.26583797866877,
+    45.31359330616802,
+    44.05978605354129
+   ],
+   "mturk771": [
+    71.4021274556338,
+    70.30235227270987,
+    72.04382353438929
+   ],
+   "rw": [
+    64.61365565126066,
+    63.65437190361015,
+    63.35332538781006
+   ]
+  },
+  "Word2Vec same pairs": {
+   "simverb": [
+    46.605460526902384,
+    47.03383223381714,
+    46.914546786959164
+   ],
+   "mturk771": [
+    72.39539395059607,
+    72.80297942932053,
+    71.89079131773144
+   ],
+   "rw": [
+    66.29506741658807,
+    65.86953507210931,
+    65.2344528190333
+   ]
+  },
+  "teacher": {
+   "simverb": [
+    47.960077779000436
+   ],
+   "mturk771": [
+    72.96169155330038
+   ],
+   "rw": [
+    66.75001771121683
+   ]
+  },
+  "PCA-96 p1 of teacher": {
+   "simverb": [
+    42.52647208025889
+   ],
+   "mturk771": [
+    69.83634965612453
+   ],
+   "rw": [
+    63.803167810690866
+   ]
+  },
+  "PCA-96 p1.5 of teacher": {
+   "simverb": [
+    41.29924979818921
+   ],
+   "mturk771": [
+    68.18684952225664
+   ],
+   "rw": [
+    62.38470546793975
+   ]
+  }
+ },
+ "versus": {
+  "Google News": {
+   "simverb": {
+    "diff": 5.42,
+    "ci_pair": [
+     3.31,
+     7.52
+    ],
+    "ci_word": [
+     1.74,
+     9.16
+    ],
+    "verdict": "win"
+   },
+   "mturk771": {
+    "diff": 7.4,
+    "ci_pair": [
+     4.18,
+     10.78
+    ],
+    "ci_word": [
+     1.99,
+     13.63
+    ],
+    "verdict": "win"
+   },
+   "rw": {
+    "diff": 8.47,
+    "ci_pair": [
+     3.64,
+     13.46
+    ],
+    "ci_word": [
+     0.28,
+     17.33
+    ],
+    "verdict": "win"
+   },
+   "mean3": {
+    "diff": 7.1,
+    "ci_pair": [
+     5.03,
+     9.23
+    ],
+    "ci_word": [
+     3.55,
+     10.8
+    ],
+    "verdict": "win"
+   }
+  },
+  "Google News, centred": {
+   "simverb": {
+    "diff": 4.13,
+    "ci_pair": [
+     2.09,
+     6.2
+    ],
+    "ci_word": [
+     0.45,
+     7.82
+    ],
+    "verdict": "win"
+   },
+   "mturk771": {
+    "diff": 5.69,
+    "ci_pair": [
+     2.62,
+     8.91
+    ],
+    "ci_word": [
+     0.48,
+     11.79
+    ],
+    "verdict": "win"
+   },
+   "rw": {
+    "diff": 7.12,
+    "ci_pair": [
+     2.26,
+     12.1
+    ],
+    "ci_word": [
+     -1.22,
+     15.87
+    ],
+    "verdict": "win"
+   },
+   "mean3": {
+    "diff": 5.65,
+    "ci_pair": [
+     3.6,
+     7.78
+    ],
+    "ci_word": [
+     2.12,
+     9.35
+    ],
+    "verdict": "win"
+   }
+  },
+  "Word2Vec 300 local": {
+   "simverb": {
+    "diff": 17.05,
+    "ci_pair": [
+     14.2,
+     20.0
+    ],
+    "ci_word": [
+     11.91,
+     22.36
+    ],
+    "verdict": "win"
+   },
+   "mturk771": {
+    "diff": 11.72,
+    "ci_pair": [
+     7.79,
+     15.79
+    ],
+    "ci_word": [
+     5.19,
+     19.06
+    ],
+    "verdict": "win"
+   },
+   "rw": {
+    "diff": 14.66,
+    "ci_pair": [
+     9.48,
+     20.11
+    ],
+    "ci_word": [
+     5.9,
+     24.39
+    ],
+    "verdict": "win"
+   },
+   "mean3": {
+    "diff": 14.48,
+    "ci_pair": [
+     12.1,
+     16.94
+    ],
+    "ci_word": [
+     10.44,
+     18.84
+    ],
+    "verdict": "win"
+   }
+  },
+  "Word2Vec 300 local, centred": {
+   "simverb": {
+    "diff": 16.44,
+    "ci_pair": [
+     13.67,
+     19.27
+    ],
+    "ci_word": [
+     11.45,
+     21.61
+    ],
+    "verdict": "win"
+   },
+   "mturk771": {
+    "diff": 10.37,
+    "ci_pair": [
+     6.6,
+     14.35
+    ],
+    "ci_word": [
+     4.2,
+     17.38
+    ],
+    "verdict": "win"
+   },
+   "rw": {
+    "diff": 13.72,
+    "ci_pair": [
+     8.64,
+     18.98
+    ],
+    "ci_word": [
+     5.26,
+     23.22
+    ],
+    "verdict": "win"
+   },
+   "mean3": {
+    "diff": 13.51,
+    "ci_pair": [
+     11.2,
+     15.87
+    ],
+    "ci_word": [
+     9.55,
+     17.78
+    ],
+    "verdict": "win"
+   }
+  },
+  "same, exact formula": {
+   "simverb": {
+    "diff": -1.3,
+    "ci_pair": [
+     -2.25,
+     -0.31
+    ],
+    "ci_word": [
+     -3.06,
+     0.39
+    ],
+    "verdict": "loss"
+   },
+   "mturk771": {
+    "diff": -0.87,
+    "ci_pair": [
+     -2.4,
+     0.67
+    ],
+    "ci_word": [
+     -3.51,
+     1.86
+    ],
+    "verdict": "tie-"
+   },
+   "rw": {
+    "diff": -1.0,
+    "ci_pair": [
+     -2.53,
+     0.54
+    ],
+    "ci_word": [
+     -3.76,
+     1.72
+    ],
+    "verdict": "tie-"
+   },
+   "mean3": {
+    "diff": -1.06,
+    "ci_pair": [
+     -1.85,
+     -0.27
+    ],
+    "ci_word": [
+     -2.44,
+     0.34
+    ],
+    "verdict": "loss"
+   }
+  },
+  "chain, exact formula": {
+   "simverb": {
+    "diff": 0.29,
+    "ci_pair": [
+     -0.67,
+     1.31
+    ],
+    "ci_word": [
+     -1.5,
+     2.1
+    ],
+    "verdict": "tie+"
+   },
+   "mturk771": {
+    "diff": -0.34,
+    "ci_pair": [
+     -1.78,
+     1.13
+    ],
+    "ci_word": [
+     -2.86,
+     2.27
+    ],
+    "verdict": "tie-"
+   },
+   "rw": {
+    "diff": -0.3,
+    "ci_pair": [
+     -1.81,
+     1.24
+    ],
+    "ci_word": [
+     -2.94,
+     2.43
+    ],
+    "verdict": "tie-"
+   },
+   "mean3": {
+    "diff": -0.12,
+    "ci_pair": [
+     -0.89,
+     0.67
+    ],
+    "ci_word": [
+     -1.51,
+     1.31
+    ],
+    "verdict": "tie-"
+   }
+  },
+  "Word2Vec same pairs": {
+   "simverb": {
+    "diff": -1.68,
+    "ci_pair": [
+     -2.72,
+     -0.64
+    ],
+    "ci_word": [
+     -3.55,
+     0.12
+    ],
+    "verdict": "loss"
+   },
+   "mturk771": {
+    "diff": -1.45,
+    "ci_pair": [
+     -3.06,
+     0.11
+    ],
+    "ci_word": [
+     -4.3,
+     1.42
+    ],
+    "verdict": "tie-"
+   },
+   "rw": {
+    "diff": -2.23,
+    "ci_pair": [
+     -3.82,
+     -0.65
+    ],
+    "ci_word": [
+     -5.16,
+     0.46
+    ],
+    "verdict": "loss"
+   },
+   "mean3": {
+    "diff": -1.79,
+    "ci_pair": [
+     -2.62,
+     -0.99
+    ],
+    "ci_word": [
+     -3.25,
+     -0.37
+    ],
+    "verdict": "loss"
+   }
+  },
+  "teacher": {
+   "simverb": {
+    "diff": -2.79,
+    "ci_pair": [
+     -4.32,
+     -1.22
+    ],
+    "ci_word": [
+     -5.45,
+     -0.12
+    ],
+    "verdict": "loss"
+   },
+   "mturk771": {
+    "diff": -2.05,
+    "ci_pair": [
+     -4.66,
+     0.53
+    ],
+    "ci_word": [
+     -6.56,
+     2.65
+    ],
+    "verdict": "tie-"
+   },
+   "rw": {
+    "diff": -3.18,
+    "ci_pair": [
+     -6.03,
+     -0.37
+    ],
+    "ci_word": [
+     -8.29,
+     1.5
+    ],
+    "verdict": "loss"
+   },
+   "mean3": {
+    "diff": -2.67,
+    "ci_pair": [
+     -4.09,
+     -1.29
+    ],
+    "ci_word": [
+     -5.07,
+     -0.27
+    ],
+    "verdict": "loss"
+   }
+  },
+  "PCA-96 p1 of teacher": {
+   "simverb": {
+    "diff": 2.65,
+    "ci_pair": [
+     0.97,
+     4.32
+    ],
+    "ci_word": [
+     -0.26,
+     5.66
+    ],
+    "verdict": "win"
+   },
+   "mturk771": {
+    "diff": 1.07,
+    "ci_pair": [
+     -1.37,
+     3.56
+    ],
+    "ci_word": [
+     -2.96,
+     5.47
+    ],
+    "verdict": "tie+"
+   },
+   "rw": {
+    "diff": -0.23,
+    "ci_pair": [
+     -2.92,
+     2.48
+    ],
+    "ci_word": [
+     -4.74,
+     4.56
+    ],
+    "verdict": "tie-"
+   },
+   "mean3": {
+    "diff": 1.16,
+    "ci_pair": [
+     -0.15,
+     2.5
+    ],
+    "ci_word": [
+     -1.08,
+     3.49
+    ],
+    "verdict": "tie+"
+   }
+  },
+  "PCA-96 p1.5 of teacher": {
+   "simverb": {
+    "diff": 3.88,
+    "ci_pair": [
+     2.17,
+     5.57
+    ],
+    "ci_word": [
+     0.92,
+     6.98
+    ],
+    "verdict": "win"
+   },
+   "mturk771": {
+    "diff": 2.72,
+    "ci_pair": [
+     0.22,
+     5.34
+    ],
+    "ci_word": [
+     -1.42,
+     7.4
+    ],
+    "verdict": "win"
+   },
+   "rw": {
+    "diff": 1.18,
+    "ci_pair": [
+     -1.56,
+     3.99
+    ],
+    "ci_word": [
+     -3.42,
+     6.18
+    ],
+    "verdict": "tie+"
+   },
+   "mean3": {
+    "diff": 2.59,
+    "ci_pair": [
+     1.23,
+     3.97
+    ],
+    "ci_word": [
+     0.27,
+     5.06
+    ],
+    "verdict": "win"
+   }
+  }
+ },
+ "F1_beats_google_news": true,
+ "F2_vs_word2vec_same_pairs": "loss",
+ "record": {
+  "time": "2026-12-27 11:30:03",
+  "dry": false,
+  "judge": "0844a9b16c333b4ca0b06fe3e74d00edce18e26dc5af35c591c423fa6afa30b2",
+  "judge9": "942606d5f5d14b3f91c1ebe021b792660c36a75233c906d039f629368490a711",
+  "teacher": "3855d5775c2e47cf9e1f24ad10f3c2a61e21c8f5c3129ec297930d795f6737d3",
+  "files": {
+   "spin THRML": [
+    "3a670928798c18b318926c8d7c74929495e0c56e86005a56c35dccbcbab06554",
+    "00c5066944ef507ee1ab07f8683d0c63da3d3e125f0b89164675944cd5c25122",
+    "945a1a831e25142b066c1d369068e7acff5385534eb4c04866c8d07a3b47e0f9"
+   ],
+   "same, exact formula": [
+    "feb36ba0b2b425d9897b83af7453cc4c21ec74541b4133780bead744110c0b0f",
+    "7b6cd4decf9ead5d3547a701aef161c01211b16eaedb09adca6f7050f4b09d93",
+    "d88a677220eb4cd9c0f293f72f451c4b1450e84c847481d6aa140b8e9fee732a"
+   ],
+   "chain, exact formula": [
+    "3dc5688b6ed53af9f384c27d83c661754405a6d2b057da9dfb9cd5fa655ba80d",
+    "c9f0aa571aef5396622e1657e26dcf5596f5932fb5ddd3601e38137d6989a778",
+    "403b2683277026d69536f963017bb5feb45da466c8264b6043df28cf83395346"
+   ],
+   "Word2Vec same pairs": [
+    "249a6dc893c41b8f547d6575c5f9a4b3c86902e7b73c2908c535f7d7e1b71979",
+    "a8fca2382676bf7076fef2a5370c310b3cfb380e7e20645cc992b3a6e4e78086",
+    "b66e3cbf07e9bbfe0b10bf60b7ce62baac8bb6e19ee5f48ea1e9d6fc9c4e463b"
+   ]
+  }
+ }
+}
