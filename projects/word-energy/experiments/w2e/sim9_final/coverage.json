@@ -1,0 +1,28 @@
+{
+ "simverb": {
+  "file": 2104,
+  "in_v4": 2079,
+  "in_table": 1810,
+  "already_banned": 0,
+  "new_words_needed": 81
+ },
+ "mturk771": {
+  "file": 546,
+  "in_v4": 544,
+  "in_table": 524,
+  "already_banned": 0,
+  "new_words_needed": 19
+ },
+ "rw": {
+  "file": 1822,
+  "in_v4": 1156,
+  "in_table": 384,
+  "already_banned": 0,
+  "new_words_needed": 718
+ },
+ "banned": {
+  "old": 5160,
+  "total": 7876,
+  "sha256": "770a75be82ed70407acc04fd7d3fd0be434a329c77e6970710d24af945bfcd5f"
+ }
+}

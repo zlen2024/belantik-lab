@@ -1,0 +1,34 @@
+{
+ "gnews rho 0.45": {
+  "width_mean3": 3.75,
+  "width_per_set": {
+   "simverb": 3.71,
+   "mturk771": 6.96,
+   "rw": 8.4
+  }
+ },
+ "gnews rho 0.65": {
+  "width_mean3": 3.39,
+  "width_per_set": {
+   "simverb": 3.32,
+   "mturk771": 6.48,
+   "rw": 7.57
+  }
+ },
+ "w2v rho 0.45": {
+  "width_mean3": 2.34,
+  "width_per_set": {
+   "simverb": 2.32,
+   "mturk771": 4.48,
+   "rw": 4.95
+  }
+ },
+ "w2v rho 0.65": {
+  "width_mean3": 2.0,
+  "width_per_set": {
+   "simverb": 2.02,
+   "mturk771": 4.01,
+   "rw": 4.16
+  }
+ }
+}
