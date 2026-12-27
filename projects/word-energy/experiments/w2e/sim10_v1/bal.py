@@ -1,14 +1,14 @@
 """Balanced gate: y=+1 couples s and t with +J, y=-1 with -J, on the unchanged 8-edge gadget. gate(J) = fixed couplings, solved exactly."""
 import sys, itertools; from functools import lru_cache; from pathlib import Path
 H = Path(__file__).resolve().parent; sys.path[:0] = [str(H.parent / "sim9_v2"), str(H.parent / "sim9_v1")]
-import sim, lut, numpy as np, jax, jax.numpy as jnp; from sim import rw, c, R; from scipy.optimize import least_squares
+import arms, sim, lut, numpy as np, jax, jax.numpy as jnp; from sim import rw, c, R; from scipy.optimize import least_squares
 AL = {.5: 1.2, .75: 1.2, 1.: 1.6}
 @lru_cache(None)
 def gate(J):
     S = np.array(list(itertools.product((1, -1), repeat=3))); y, s, t = S.T; lc = lambda x: np.logaddexp(x, -x) - np.log(2); al = AL[J]
     def f(q): ay, a0, e, yb = q; w = lc(al * (s + t) + ay * y + a0) + lc(al * (s + t) - ay * y - a0) + lc(e * (s - t)) + yb * y; return w - w.mean() - J * S.prod(1)
     z = [least_squares(f, np.random.default_rng(r).normal(0, 1.5, 4), xtol=1e-15, ftol=1e-15) for r in range(20)]; z = min((q for q in z if q.cost < 1e-20), key=lambda q: abs(q.x).max()); return dict(al=al, **dict(zip(("ay", "a0", "e", "yb"), map(float, z.x))))
-def log_R(h, g, t): x = t * jnp.tanh(h) * jnp.tanh(g); x = jnp.log1p(x) - jnp.log1p(-x); return x.reshape(*x.shape[:-1], -1, c).sum(-1)
+def log_R(h, g, t): x = 2 * jnp.arctanh(t * jnp.tanh(h) * jnp.tanh(g)); return x.reshape(*x.shape[:-1], -1, c).sum(-1)      # not log1p(x) - log1p(-x): XLA (jax 0.12.0.1, CPU) compiles that to 0 on large batches
 GX, GY = jnp.asarray(lut.x, jnp.float32), jnp.asarray(lut.gx, jnp.float32)
 def make(J, gain=1.):
     """K = 0 hub mean -> fixed host lookup (evidence multiplied by gain), exact moments"""
@@ -30,3 +30,5 @@ if __name__ == "__main__":                      # brute force one real wheel (16
         p = np.exp(e - e.max()); p /= p.sum(); y = X[:, [k for k, i in enumerate(keep) if N[i] == "y0"][0]] > 0; s0 = X[:, [k for k, i in enumerate(keep) if N[i] == "s0"][0]]
         P = p[y].sum(); F = float(jax.nn.sigmoid(log_R(jnp.array(h[None]), jnp.array(g[None]), np.tanh(J)) + lut.f0)[0, 0]); d = (p * s0)[y].sum() / P - (p * s0)[~y].sum() / (1 - P); a, b, t = np.tanh(h[0]), np.tanh(g[0]), np.tanh(J); D = 2 * t * b * (1 - a * a) / (1 - (t * a * b) ** 2)
         print(J, {k: round(v, 4) for k, v in q.items()}, "P(y) err %.1e, moment difference err %.1e" % (abs(P - F), abs(d - D))); assert abs(P - F) < 1e-5 and abs(d - D) < 1e-5
+    h, g = jnp.asarray(r.normal(0, .5, (2, 6144, 96)), jnp.float32); g = g + .5 * h; y = jnp.asarray(r.integers(0, 9, 6144))
+    for n, f in sim.EXACT.items(): a, b = np.asarray(f(None, h, g, y, 1.25, 0)), np.asarray(jax.jit(lambda h, g: f(None, h, g, y, 1.25, 0))(h, g)); print(n, "compiled = plain, max diff %.1e" % abs(a - b).max()); assert abs(a - b).max() < 1e-4

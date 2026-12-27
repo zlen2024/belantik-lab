@@ -16,3 +16,5 @@ Tiga set `final_*` dan sembilan benchmark TIDAK disentuh. Jadi tiada dakwaan bah
 ## Syarat
 - **G1 (formula tepat):** spin - Word2Vec pada UJI, purata 3 seed, bootstrap perkataan: CI > 0 menang, CI < 0 kalah, selain itu tidak dapat dibezakan.
 - **G2 (sampel THRML):** perbandingan sama, latihan daripada kiraan THRML sahaja. Ini yang menentukan jawapan kepada soalan. Latihan berbayar perlu kelulusan pengguna dahulu.
+
+**Pindaan 1 (27 Disember 2026):** semua larian gate seimbang pertama tidak sah. JAX/XLA 0.12.0.1 pada CPU mengkompil `log1p(x) - log1p(-x)` menjadi 0 pada batch besar, jadi P(hub) terkunci pada 1/6. Dikesan kerana dua tetapan lookup memberi jadual sama bit demi bit. Dibetulkan dengan `2 arctanh(x)` dan ujian "compiled = plain" bagi setiap lengan. Lengan lama (lookup, rantai, Word2Vec) diuji dan tidak terjejas. Fail tidak sah disimpan dalam `runs/invalid_xla_bug/`.
