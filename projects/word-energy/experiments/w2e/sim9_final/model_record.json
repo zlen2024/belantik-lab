@@ -1,7 +1,7 @@
 {
  "name": "w2e-sim9-final",
  "purpose": "Final THRML-sampled student of teacher_v3; one-time test on SimVerb, MTurk-771 and Rare Words",
- "status": "running",
+ "status": "completed",
  "date": "2026-12-27",
  "model": {
   "family": "Ising EBM: 32 separate W3 wheels per word pair (no chain) + integer host lookup of 1,025 values",
@@ -11,7 +11,7 @@
   "parameters_trainable": 2896128,
   "dtype": "int32, one unit = 2^lr",
   "weights_mb_expected": 11.58,
-  "checkpoint_mb_actual": null,
+  "checkpoint_mb_actual": 11.58,
   "layers": [
    {
     "name": "field table",
@@ -119,23 +119,127 @@
   "hardware": "Modal T4, 2 cores, 4 GiB; local i5-1335U",
   "python": "3.13",
   "requirements_file": "pinned in modal_sim.py",
-  "duration_s": null,
-  "cost_usd_estimated": 1.1,
+  "duration_s": 5778,
+  "cost_usd_estimated": 1.1107,
   "cost_usd_actual": null
  },
  "results": {
   "evaluation_command": "python judge.py --open",
-  "metrics": []
+  "metrics": [
+   {
+    "name": "100 x Spearman, mean of SimVerb, MTurk-771, Rare Words; 3 seeds",
+    "spin_thrml": {
+     "simverb": 45.17,
+     "mturk771": 70.91,
+     "rw": 63.57,
+     "mean3": 59.88
+    },
+    "baselines": {
+     "Google News": {
+      "simverb": 39.76,
+      "mturk771": 63.51,
+      "rw": 55.1,
+      "mean3": 52.79
+     },
+     "Google News, centred": {
+      "simverb": 41.05,
+      "mturk771": 65.22,
+      "rw": 56.44,
+      "mean3": 54.24
+     },
+     "Word2Vec 300 local": {
+      "simverb": 28.13,
+      "mturk771": 59.19,
+      "rw": 48.91,
+      "mean3": 45.41
+     },
+     "Word2Vec 300 local, centred": {
+      "simverb": 28.74,
+      "mturk771": 60.54,
+      "rw": 49.85,
+      "mean3": 46.38
+     },
+     "same, exact formula": {
+      "simverb": 46.47,
+      "mturk771": 71.78,
+      "rw": 64.57,
+      "mean3": 60.94
+     },
+     "chain, exact formula": {
+      "simverb": 44.88,
+      "mturk771": 71.25,
+      "rw": 63.87,
+      "mean3": 60.0
+     },
+     "Word2Vec same pairs": {
+      "simverb": 46.85,
+      "mturk771": 72.36,
+      "rw": 65.8,
+      "mean3": 61.67
+     },
+     "teacher": {
+      "simverb": 47.96,
+      "mturk771": 72.96,
+      "rw": 66.75,
+      "mean3": 62.56
+     },
+     "PCA-96 p1 of teacher": {
+      "simverb": 42.53,
+      "mturk771": 69.84,
+      "rw": 63.8,
+      "mean3": 58.72
+     },
+     "PCA-96 p1.5 of teacher": {
+      "simverb": 41.3,
+      "mturk771": 68.19,
+      "rw": 62.38,
+      "mean3": 57.29
+     }
+    }
+   }
+  ],
+  "contrasts": {
+   "F1": {
+    "diff": 5.65,
+    "ci_pair": [
+     3.6,
+     7.78
+    ],
+    "ci_word": [
+     2.12,
+     9.35
+    ],
+    "verdict": "win"
+   },
+   "F2": {
+    "diff": -1.79,
+    "ci_pair": [
+     -2.62,
+     -0.99
+    ],
+    "ci_word": [
+     -3.25,
+     -0.37
+    ],
+    "verdict": "loss"
+   }
+  },
+  "verdict": "F1 passed: above Google News (centred). F2 lost: below Word2Vec trained on the same teacher pairs."
  },
  "links": {
-  "code_commit": null,
-  "mlflow_run_id": null,
+  "code_commit": "6738e0e",
+  "mlflow_run_id": "7689139a93cf4b0486bb5b53882703ae",
   "huggingface": null,
-  "graph_figure_before": null,
-  "graph_figure_after": null,
-  "checkpoint_path": null,
-  "checkpoint_sha256": null,
-  "review_request": null
+  "graph_figure_before": "../sim9_v3/graph_before.png",
+  "graph_figure_after": "graph_after.png",
+  "checkpoint_path": "../sim9_v1/runs/fin_*.npy (local)",
+  "checkpoint_sha256": {
+   "fin_K0.0_J1.0_D96_p56M_s1": "3a670928798c18b318926c8d7c74929495e0c56e86005a56c35dccbcbab06554",
+   "fin_K0.0_J1.0_D96_p56M_s2": "00c5066944ef507ee1ab07f8683d0c63da3d3e125f0b89164675944cd5c25122",
+   "fin_K0.0_J1.0_D96_p56M_s3": "945a1a831e25142b066c1d369068e7acff5385534eb4c04866c8d07a3b47e0f9"
+  },
+  "review_request": null,
+  "judge_and_baseline_commit": "62d749f"
  },
  "license": "not decided",
  "unknown": {

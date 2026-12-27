@@ -23,3 +23,9 @@ Keputusan setiap set, bootstrap perkataan (lebih ketat), PCA dan guru dilaporkan
 
 **Pindaan 1 (sebelum ujian dibuka, semasa latihan THRML berjalan):** baseline Word2Vec pasangan sama dengan lr .5 (tetapan 28M) meletup pada 56M (field > 4 pada chunk 40/227). Lr dipilih semula daripada {.18, .25, .35} pada seed 1 mengikut persetujuan guru DEV tertinggi antara run yang selesai, kemudian tiga seed. Ini memihak kepada baseline; resipi spin tidak ditala semula.
 Keputusan pindaan 1: persetujuan guru DEV seed 1 ialah 87.0 / 88.8 / 90.0 bagi lr .18 / .25 / .35; **lr .35** dipilih (kadar stabil terbesar yang diuji; .5 meletup).
+
+**Pindaan 2 (selepas ujian dibuka, hasil semakan Opus; teks beku di atas tidak diubah):**
+1. "Pasangan sama" bermaksud guru, larangan, seed dan peraturan cabutan yang sama. Run THRML di Modal mencabut jiran yang sedikit berbeza daripada run di laptop (jumlah dilatih seed 1: 50,146,701 lawan 50,146,019; sebab mungkin `argpartition` bergantung pada CPU). Hanya lengan formula berkongsi pasangan yang betul-betul sama.
+2. Pendedahan guru dibetulkan: v2-wide dilatih daripada corpus, bukan Wiktionary/Qwen. v3 bermula daripada RoBERTa2Static dan memakai Wiktionary/label Qwen. Tiada pasangan positif latihan dalam ujian, tetapi 34 daripada 2,718 pasangan pernah menjadi calon negatif v3.
+3. Projek ini pernah menskor tiga set yang sama pada 23 Dis untuk v3, v2-wide, v4, v5 dan Google News. Yang baharu bagi set ini ialah student ini, `teacher_v3` dan lapisan Qwen2-VL.
+4. Lebar CI F1 sebenar 4.18, melebihi had 3 dalam PLAN2.
