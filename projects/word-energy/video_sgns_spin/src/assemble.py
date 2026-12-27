@@ -2,7 +2,7 @@
 import json, subprocess, wave
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; B, O = R / "build", R / "out"; LEAD = .9
-CH = ["Perkataan jadi nombor", "Permainan teka", "Spin, field, coupling, sampling", "Embedding menjadi field", "Dari satu y ke rantai wheel", "Buang segi tiga, letak pada grid", "Masalah noise", "Dari 89% ke lulus", "Rantai yang betul-betul bekerja", "Adakah makna muncul?", "Dari 1,000 ke 5,000 perkataan", "Spin memberi skor sendiri", "Terbukti dan belum terbukti", "Ayat memilih lembah", "Dua lembah: hasil dan had"]
+CH = ["Perkataan jadi nombor", "Permainan teka", "Spin, field, coupling, sampling", "Embedding menjadi field", "Dari satu y ke rantai wheel", "Buang segi tiga, letak pada grid", "Masalah noise", "Dari 89% ke lulus", "Rantai yang betul-betul bekerja", "Adakah makna muncul?", "Dari 1,000 ke 5,000 perkataan", "Spin memberi skor sendiri", "Terbukti dan belum terbukti", "Ayat memilih lembah", "Dua lembah: hasil dan had", "Lebih 30,000 perkataan", "Apa maksud semua ini?"]
 CH = [c for i, c in enumerate(CH, 1) if (B / "clip_l" / f"S{i:02d}.mp4").exists()]; N = len(CH)
 run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
 dur = lambda f: float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)]))

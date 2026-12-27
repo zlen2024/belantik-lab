@@ -37,7 +37,7 @@ WORDS = [("tanh", "tan h"), ("cosh", "kosh"), ("SVD", "S V D"), ("WordSim-R", "W
          ("Word2Energy", "Word to Energy"), ("Word2Vec", "Word to Vec"), ("IB2", "I B dua"), ("B2-d6", "B dua d enam"), ("B2", "B dua"),
          ("THRML", "thermal"), ("TORX", "torks"), ("Z1", "Z satu"), ("E1", "E satu"), ("S1b", "S satu b"), ("Text8", "Text eight"),
          ("W2E-", "W to E "), ("v1", "versi satu"), ("v2", "versi dua"), ("v3", "versi tiga"), ("v4", "versi empat"), ("RoBERTa2Static", "Roberta to Static"), ("V1", "versi satu"), ("KL", "K L"), ("Hit@10", "hit at sepuluh"), ("MRR@10", "M R R at sepuluh"), ("MRR", "M R R"), ("AUC", "A U C"), ("CPU", "C P U"), ("GPU", "G P U"), ("EBM", "E B M"), ("SGNS", "S G N S"), ("WT103", "WikiText seratus tiga"),
-         ("p-bit", "pi bit"), ("top-10", "top sepuluh")]
+         ("PCA", "P C A"), ("MTurk", "M Turk"), ("p-bit", "pi bit"), ("top-10", "top sepuluh")]
 
 
 def speak(s):
