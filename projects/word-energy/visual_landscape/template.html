@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy landscape setiap perkataan: Word2Energy</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--mute:#666;--line:#dcdcdc;--soft:#f5f5f5;--accent:#2370cd;--neg:#257de0;--mid:#efefef;--pos:#ec4647}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--mute:#9c9c9c;--line:#3a3a3a;--soft:#242424;--accent:#6aabf1;--neg:#338ced;--mid:#383838;--pos:#eb6263}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 20px 60px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:44px 0 6px}h3{font-size:16px;margin:0 0 4px}
+p{max-width:72ch;margin:6px 0 12px}.mute{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:14px 0}
+label{font-size:14px;color:var(--mute);display:grid;gap:3px}input,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px}input{width:170px}
+button{cursor:pointer}button:hover{background:var(--soft)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+canvas{width:100%;display:block;touch-action:pan-y;cursor:grab}.key{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.key i{width:180px;height:10px;border-radius:5px}
+.cells{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:6px 0 12px}@media(max-width:760px){.cells{grid-template-columns:repeat(12,1fr)}}
+.cells>*{aspect-ratio:1;min-width:0;border:0;border-radius:4px;padding:0;font-size:12px;display:grid;place-items:center}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:13px;display:none;z-index:9;max-width:240px}
+#err{color:var(--pos);font-size:14px;min-height:1.4em}
+</style></head><body><main>
+<h1>Setiap perkataan ada energy landscape sendiri</h1>
+<p>Halaman ini mengira terus daripada model <b>word2energy</b> di Hugging Face: 5,000 perkataan, 48 nombor setiap satu. Lembah yang dalam bermaksud model menjangka perkataan itu muncul berdekatan dengan perkataan yang dipilih.</p>
+
+<h2>Daripada skip-gram kepada embedding</h2>
+<div class="scroll"><table><tr><th></th><th>Word2Vec</th><th>Word2Energy</th></tr>
+<tr><th>Kuiz semasa latihan</th><td>Pasangan perkataan ini sebenar atau rawak?</td><td>Soalan yang sama, dijawab oleh spin hub <i>y</i></td></tr>
+<tr><th>Diketepikan selepas latihan</th><td>Jadual konteks dan kuiz</td><td>Jadual konteks <i>g</i> dan kuiz</td></tr>
+<tr><th>Embedding yang tinggal</th><td>Satu titik: senarai nombor</td><td>48 field <i>h</i>. Bersama graf spin yang sama untuk semua perkataan, ia menjadi satu fungsi tenaga E(t)</td></tr></table></div>
+<p class="mute">Fail di Hugging Face menyimpan kedua-dua jadual, <i>h</i> dan <i>g</i>. Di bawah, <i>g</i> digunakan hanya untuk meletakkan 5,000 perkataan lain di dalam landscape.</p>
+
+<h2>Bandingkan dua landscape</h2>
+<div class="row"><label>Perkataan kiri<input id="wa" list="voc" value="music" autocomplete="off"></label><label>Perkataan kanan<input id="wb" list="voc" value="war" autocomplete="off"></label><datalist id="voc"></datalist><span id="ex" class="row" style="margin:0"></span></div>
+<div id="err" role="alert"></div>
+<div class="two"><div><h3 id="ta"></h3><canvas id="ca" tabindex="0" role="img"></canvas></div><div><h3 id="tb"></h3><canvas id="cb" tabindex="0" role="img"></canvas></div></div>
+<div class="row"><span class="key">Lembah, tenaga rendah <i id="ramp"></i> Tanah tinggi</span><span class="mute">Seret untuk memutar kedua-dua peta. Hala tetikus pada peta untuk membaca satu perkataan.</span></div>
+<p class="mute">Kedudukan perkataan pada peta sama di kiri dan kanan, disusun dengan t-SNE supaya perkataan yang serupa berdekatan. Titik ialah tenaga sebenar. Permukaan dilicinkan daripada titik berdekatan dan condong kepada yang paling rendah, jadi ia ilustrasi. Skala tinggi dan warna sama untuk semua perkataan.</p>
+<div class="two"><div class="scroll"><table id="la"></table></div><div class="scroll"><table id="lb"></table></div></div>
+<p class="mute">Tenaga rendah bermaksud <b>muncul berdekatan</b>, bukan semestinya sinonim. Lajur kanan ialah carian biasa: cosine antara vector h + g.</p>
+
+<h2>Embedding itu sendiri: 48 field dan 48 spin</h2>
+<p>Baris pertama ialah 48 nombor milik <b class="wa"></b>. Baris kedua ialah 48 spin konteks. Klik satu spin untuk membalikkannya, dan lihat tenaganya berubah.</p>
+<h3>Field h</h3><div class="cells" id="fields"></div><h3>Spin konteks t</h3><div class="cells" id="spins"></div>
+<div class="row"><button id="rand">Rawakkan spin</button><button id="run">Sampling pada suhu latihan</button><button id="cool">Sejukkan perlahan-lahan</button><button id="best">Pergi ke dasar</button><span>Tenaga sekarang <b id="now"></b>, dasar <b id="low"></b></span></div>
+<canvas id="cl" style="cursor:default" role="img" aria-label="Tenaga mengikut langkah sampling"></canvas>
+<p><b>Kenapa spin tidak terus jatuh ke dasar?</b> Pada suhu latihan, spin masih banyak bergoyang dan tenaganya berlegar dekat 0, sebab corak rawak jauh lebih banyak daripada corak di dasar. Bila disejukkan perlahan-lahan (annealing), goyangan berkurang dan spin turun ke lembah. Penyejukan ini hanya untuk tunjuk bentuk landscape; ia tidak digunakan semasa latihan.</p>
+<p class="mute">Merah: positif atau +1. Biru: negatif atau −1. Semua kiraan dibuat dalam browser dengan formula tepat; tiada chip digunakan. Tenaga 0 ialah aras purata corak rawak.</p>
+</main><div id="tip"></div>
+<script>
+const D=/*DATA*/;
+const $=q=>document.getElementById(q),dec=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new Int16Array(b.buffer)};
+const W=D.words,N=W.length,ix=new Map(W.map((w,i)=>[w,i])),h=Float64Array.from(dec(D.h),x=>x*D.uh),g=Float64Array.from(dec(D.g),x=>x*D.ug),P=Float64Array.from(dec(D.map),x=>x/32767);
+const th=h.map(Math.tanh),tg=g.map(Math.tanh),lae=(a,b)=>a>b?a+Math.log1p(Math.exp(b-a)):b+Math.log1p(Math.exp(a-b));
+function logZ(u){let a=0,b=u[0];for(let i=1;i<16;i++){const c=lae(a+D.K,b-D.K),d=lae(a-D.K,b+D.K)+u[i];a=c;b=d}return lae(a,b)}
+const Z0=logZ(Array(16).fill(D.f)),U=new Float64Array(16);
+function energy(w,t,o=0){for(let b=0;b<16;b++){let s=D.f;for(let k=0;k<3;k++){const i=3*b+k;s+=Math.log1p(D.tJ*th[48*w+i]*t[o+i])}U[b]=s}return Z0-logZ(U)}
+const V=new Float64Array(N*48);{const m=new Float64Array(48);for(let i=0;i<N*48;i++)m[i%48]+=(h[i]+g[i])/N;for(let w=0;w<N;w++){let n=0;for(let k=0;k<48;k++){const x=h[48*w+k]+g[48*w+k]-m[k];V[48*w+k]=x;n+=x*x}n=Math.sqrt(n);for(let k=0;k<48;k++)V[48*w+k]/=n}}
+const near=w=>{const s=[];for(let v=0;v<N;v++){let c=0;for(let k=0;k<48;k++)c+=V[48*w+k]*V[48*v+k];if(v!=w)s.push([c,v])}return s.sort((a,b)=>b[0]-a[0]).slice(0,8)};
+// surface: local soft minimum (Gaussian weights near every grid point); places without words are not drawn
+const G=76,BW=.026,BT=5,wt=[];for(let y=0;y<G;y++)for(let x=0;x<G;x++){const gx=-1+2*x/(G-1),gy=-1+2*y/(G-1),l=[];let s=0;for(let v=0;v<N;v++){const d=((P[2*v]-gx)**2+(P[2*v+1]-gy)**2)/(2*BW*BW);if(d<5){const e=Math.exp(-d);l.push(v,e);s+=e}}wt.push([l,s])}
+const S={a:{},b:{}};let yaw=.6,pit=.85;const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),dark=()=>matchMedia('(prefers-color-scheme:dark)').matches;
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),L=['#0e3d7e','#1757ac','#257de0','#6aabf1','#b6d5f8','#e6f0fb'],K=['#cce3fd','#84b9f3','#338ced','#1b64be','#0f4a96','#1d2c40'];
+function mix(a,x){x=Math.min(.9999,Math.max(0,x))*(a.length-1);const i=x|0,p=hex(a[i]),q=hex(a[i+1]);return p.map((c,j)=>c+(q[j]-c)*(x-i))}
+const LO=-1.3,HI=.45,ZS=.36,col=e=>mix(dark()?K:L,(e-LO)/(HI-LO));
+function set(k,w){const s=S[k];s.w=w;s.e=new Float64Array(N);for(let v=0;v<N;v++)s.e[v]=energy(w,tg,48*v);s.z=wt.map(([l,n])=>{let q=0;for(let i=0;i<l.length;i+=2)q+=l[i+1]*Math.exp(-BT*s.e[l[i]]);return n>.25?-Math.log(q/n)/BT:NaN});s.top=[...s.e.keys()].sort((a,b)=>s.e[a]-s.e[b]).slice(0,8);
+ $('t'+k).textContent=W[w];$('c'+k).setAttribute('aria-label','Energy landscape untuk '+W[w]+'. Lembah paling dalam: '+s.top.map(v=>W[v]).join(', '));const n=near(w);
+ $('l'+k).innerHTML='<tr><th>Lembah paling dalam</th><th>Tenaga</th><th>Vector paling serupa</th><th>Cosine</th></tr>'+s.top.map((v,i)=>`<tr><td>${W[v]}</td><td class=n>${s.e[v].toFixed(2).replace('-','−')}</td><td>${W[n[i][1]]}</td><td class=n>${n[i][0].toFixed(2)}</td></tr>`).join('')}
+function fit(c,r){const w=c.clientWidth,d=devicePixelRatio||1,H=w*r|0;if(c.width!=(w*d|0)||c.height!=(H*d|0)){c.style.height=H+'px';c.width=w*d|0;c.height=H*d|0}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,H);return[x,w,H]}
+function proj(x,y,e,w,H){const c=Math.cos(yaw),s=Math.sin(yaw),X=x*c-y*s,Y=x*s+y*c;return[w/2+X*w*.345,H*.37+Y*Math.sin(pit)*w*.345-e*ZS*Math.cos(pit)*w*.6,Y]}
+function draw(k){const s=S[k],[c,w,H]=fit($('c'+k),.86),q=[],pt=[];for(let i=0;i<G*G;i++)pt.push(proj(-1+2*(i%G)/(G-1),-1+2*(i/G|0)/(G-1),s.z[i],w,H));
+ for(let y=0;y<G-1;y++)for(let x=0;x<G-1;x++){const i=y*G+x;if(isNaN(s.z[i]+s.z[i+1]+s.z[i+G]+s.z[i+G+1]))continue;q.push([pt[i][2]+pt[i+G+1][2],i])}q.sort((a,b)=>a[0]-b[0]);
+ for(const[,i]of q){const e=(s.z[i]+s.z[i+1]+s.z[i+G]+s.z[i+G+1])/4,sh=1+Math.max(-.22,Math.min(.22,(s.z[i+1]-s.z[i])*.9+(s.z[i]-s.z[i+G])*.5)),r=`rgb(${col(e).map(v=>Math.min(255,v*sh)|0)})`;c.fillStyle=c.strokeStyle=r;c.lineWidth=.7;c.beginPath();for(const j of[i,i+1,i+G+1,i+G])c.lineTo(pt[j][0],pt[j][1]);c.closePath();c.fill();c.stroke()}
+ c.font='600 14px "Segoe UI",system-ui,sans-serif';c.textBaseline='middle';const used=[],ink=css('--ink'),bg=css('--bg');
+ const at=s.top.slice(0,6).map(v=>{const a=P[2*v],b=P[2*v+1],j=Math.round((b+1)/2*(G-1))*G+Math.round((a+1)/2*(G-1));return[proj(a,b,s.e[v],w,H),proj(a,b,isNaN(s.z[j])?s.e[v]:s.z[j],w,H),v]}).sort((a,b)=>a[0][1]-b[0][1]);
+ for(const[p,u,v]of at){c.strokeStyle=ink;c.lineWidth=1;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(u[0],u[1]);c.stroke();c.fillStyle=ink;c.strokeStyle=bg;c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],5,0,7);c.fill();c.stroke()}
+ for(const[p,,v]of at){const m=c.measureText(W[v]).width;let x=p[0]+24,y=p[1];if(x+m>w)x=p[0]-24-m;while(used.some(b=>x<b[0]+b[2]+4&&x+m+4>b[0]&&Math.abs(y-b[1])<17))y+=4;used.push([x,y,m,v,p])}const over=Math.max(0,...used.map(b=>b[1]-H+10));for(let[x,y,m,v,p]of used){y-=over;c.strokeStyle=ink;c.lineWidth=1;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(x<p[0]?x+m+2:x-2,y);c.stroke();c.lineWidth=4;c.lineJoin='round';c.strokeStyle=bg;c.strokeText(W[v],x,y);c.fillStyle=ink;c.fillText(W[v],x,y)}}
+const both=()=>{draw('a');draw('b')};let drag=null;
+for(const k of'ab'){const c=$('c'+k);c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);$('tip').style.display='none'};c.onpointerup=c.onpointercancel=()=>drag=null;c.onpointerleave=()=>$('tip').style.display='none';
+ c.onkeydown=e=>{const d={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(d){e.preventDefault();yaw+=d[0];pit=Math.min(1.45,Math.max(.35,pit+d[1]));both()}};
+ c.onpointermove=e=>{if(drag){yaw-=(e.clientX-drag[0])*.008;pit=Math.min(1.45,Math.max(.35,pit+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];both();return}
+  const r=c.getBoundingClientRect(),s=S[k];let m=400,j=-1;for(let v=0;v<N;v++){const i=Math.round((P[2*v+1]+1)/2*(G-1))*G+Math.round((P[2*v]+1)/2*(G-1)),p=proj(P[2*v],P[2*v+1],s.top.slice(0,6).includes(v)||isNaN(s.z[i])?s.e[v]:s.z[i],r.width,r.height),d=(p[0]-e.clientX+r.left)**2+(p[1]-e.clientY+r.top)**2;if(d<m){m=d;j=v}}
+  const t=$('tip');if(j<0){t.style.display='none';return}t.textContent=`${W[j]}: tenaga ${s.e[j].toFixed(2).replace('-','−')} dalam landscape ${W[s.w]}`;t.style.display='block';t.style.left=Math.min(innerWidth-250,e.clientX+14)+'px';t.style.top=e.clientY+16+'px'}}
+// the 48 spins
+let t=new Float64Array(48),hist=[],timer=null;const dv=x=>{x=Math.max(-1,Math.min(1,x));const m=hex(css('--mid')),p=hex(css(x<0?'--neg':'--pos'));return`rgb(${m.map((c,i)=>c+(p[i]-c)*Math.abs(x)|0)})`},fmt=x=>x.toFixed(2).replace('-','−');
+const rnd=()=>{for(let i=0;i<48;i++)t[i]=Math.random()<.5?1:-1},ground=w=>Float64Array.from({length:48},(_,i)=>h[48*w+i]<0?-1:1);
+for(let i=0;i<48;i++){$('fields').append(document.createElement('div'));const b=document.createElement('button');b.onclick=()=>{stop();t[i]*=-1;hist.push(energy(S.a.w,t));spins()};$('spins').append(b)}
+function fields(){document.querySelectorAll('.wa').forEach(e=>e.textContent=W[S.a.w]);[...$('fields').children].forEach((e,i)=>{const x=h[48*S.a.w+i];e.style.background=dv(x/1.5);e.title=`field ${i}: ${fmt(x)}`});$('low').textContent=fmt(energy(S.a.w,ground(S.a.w)))}
+function spins(){[...$('spins').children].forEach((e,i)=>{e.style.background=dv(t[i]);e.style.color='#fff';e.textContent=t[i]>0?'+':'−';e.setAttribute('aria-label',`spin ${i}: ${t[i]>0?'+1':'−1'}`)});$('now').textContent=fmt(energy(S.a.w,t));line()}
+function line(){const[c,w,H]=fit($('cl'),innerWidth<760?.5:.2),lo=energy(S.a.w,ground(S.a.w)),hi=Math.max(1,...hist),X=i=>44+(w-60)*i/Math.max(60,hist.length-1),Y=e=>12+(H-40)*(hi-e)/(hi-lo+.01);c.font='13px "Segoe UI",system-ui,sans-serif';c.textBaseline='middle';
+ for(const[e,s]of[[0,'0'],[lo,'dasar']]){c.strokeStyle=css('--line');c.lineWidth=1;c.beginPath();c.moveTo(44,Y(e));c.lineTo(w-16,Y(e));c.stroke();c.fillStyle=css('--mute');c.fillText(s,2,Y(e))}c.fillText('langkah sampling (satu langkah = semua 48 spin sekali)',44,H-8);
+ c.strokeStyle=css('--accent');c.lineWidth=2;c.lineJoin='round';c.beginPath();hist.forEach((e,i)=>c.lineTo(X(i),Y(e)));c.stroke();const n=hist.length-1;c.fillStyle=css('--accent');c.beginPath();c.arc(X(n),Y(hist[n]),5,0,7);c.fill()}
+function stop(){clearInterval(timer);timer=null;$('run').textContent='Sampling pada suhu latihan';$('cool').textContent='Sejukkan perlahan-lahan'}
+function sweep(B){for(let i=0;i<48;i++){t[i]=1;const a=energy(S.a.w,t);t[i]=-1;const b=energy(S.a.w,t);t[i]=Math.random()<1/(1+Math.exp(B*(a-b)))?1:-1}hist.push(energy(S.a.w,t));spins()}
+$('rand').onclick=()=>{stop();rnd();hist=[energy(S.a.w,t)];spins()};$('best').onclick=()=>{stop();t=ground(S.a.w);hist.push(energy(S.a.w,t));spins()};
+for(const[id,B]of[['run',()=>1],['cool',n=>1+11*n/60]])$(id).onclick=()=>{const was=timer&&$(id).textContent=='Berhenti';stop();if(was)return;rnd();hist=[energy(S.a.w,t)];let n=0;$(id).textContent='Berhenti';timer=setInterval(()=>{sweep(B(++n));if(n>=70)stop()},80)};
+function pick(k,x){x=x.trim().toLowerCase();if(!ix.has(x)){$('err').textContent=`"${x}" tiada dalam 5,000 perkataan model. Cuba perkataan Inggeris yang lebih biasa.`;return}$('err').textContent='';$('w'+k).value=x;set(k,ix.get(x));draw(k);if(k=='a'){stop();rnd();hist=[energy(S.a.w,t)];fields();spins()}}
+$('voc').innerHTML=W.map(w=>`<option value="${w}">`).join('');$('wa').onchange=e=>pick('a',e.target.value);$('wb').onchange=e=>pick('b',e.target.value);
+for(const[a,b]of[['music','war'],['river','team'],['king','doctor'],['car','food']]){const q=document.createElement('button');q.textContent=a+' / '+b;q.onclick=()=>{pick('a',a);pick('b',b)};$('ex').append(q)}
+const theme=()=>{$('ramp').style.background=`linear-gradient(90deg,${(dark()?K:L).join(',')})`;both();fields();spins()};pick('a','music');pick('b','war');theme();addEventListener('resize',()=>{both();line()});matchMedia('(prefers-color-scheme:dark)').onchange=theme;
+</script></body></html>
