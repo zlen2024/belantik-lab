@@ -2,8 +2,8 @@
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energy landscape setiap perkataan: Word2Energy</title>
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#191919;--mute:#666;--line:#dcdcdc;--soft:#f5f5f5;--accent:#2370cd;--neg:#257de0;--mid:#efefef;--pos:#ec4647}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--mute:#9c9c9c;--line:#3a3a3a;--soft:#242424;--accent:#6aabf1;--neg:#338ced;--mid:#383838;--pos:#eb6263}}
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--mute:#666;--line:#dcdcdc;--soft:#f5f5f5;--cell:#ededed;--accent:#2370cd;--neg:#257de0;--mid:#efefef;--pos:#ec4647}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--mute:#9c9c9c;--line:#3a3a3a;--soft:#242424;--cell:#272727;--accent:#6aabf1;--neg:#338ced;--mid:#383838;--pos:#eb6263}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
 main{max-width:1120px;margin:auto;padding:28px 20px 60px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:44px 0 6px}h3{font-size:16px;margin:0 0 4px}
 p{max-width:72ch;margin:6px 0 12px}.mute{color:var(--mute);font-size:14px}
@@ -13,8 +13,7 @@ label{font-size:14px;color:var(--mute);display:grid;gap:3px}input,button{font:in
 button{cursor:pointer}button:hover{background:var(--soft)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 canvas{width:100%;display:block;touch-action:pan-y;cursor:grab}.key{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}.key i{width:180px;height:10px;border-radius:5px}
-.cells{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:6px 0 12px}@media(max-width:760px){.cells{grid-template-columns:repeat(12,1fr)}}
-.cells>*{aspect-ratio:1;min-width:0;border:0;border-radius:4px;padding:0;font-size:12px;display:grid;place-items:center}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px}.lg{display:flex;align-items:center;gap:6px}.lg i{width:12px;height:12px;border-radius:50%}.wheel{margin-top:18px}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:13px;display:none;z-index:9;max-width:240px}
 #err{color:var(--pos);font-size:14px;min-height:1.4em}
 </style></head><body><main>
@@ -37,13 +36,20 @@ canvas{width:100%;display:block;touch-action:pan-y;cursor:grab}.key{display:flex
 <div class="two"><div class="scroll"><table id="la"></table></div><div class="scroll"><table id="lb"></table></div></div>
 <p class="mute">Tenaga rendah bermaksud <b>muncul berdekatan</b>, bukan semestinya sinonim. Lajur kanan ialah carian biasa: cosine antara vector h + g.</p>
 
-<h2>Embedding itu sendiri: 48 field dan 48 spin</h2>
-<p>Baris pertama ialah 48 nombor milik <b class="wa"></b>. Baris kedua ialah 48 spin konteks. Klik satu spin untuk membalikkannya, dan lihat tenaganya berubah.</p>
-<h3>Field h</h3><div class="cells" id="fields"></div><h3>Spin konteks t</h3><div class="cells" id="spins"></div>
-<div class="row"><button id="rand">Rawakkan spin</button><button id="run">Sampling pada suhu latihan</button><button id="cool">Sejukkan perlahan-lahan</button><button id="best">Pergi ke dasar</button><span>Tenaga sekarang <b id="now"></b>, dasar <b id="low"></b></span></div>
-<canvas id="cl" style="cursor:default" role="img" aria-label="Tenaga mengikut langkah sampling"></canvas>
-<p><b>Kenapa spin tidak terus jatuh ke dasar?</b> Pada suhu latihan, spin masih banyak bergoyang dan tenaganya berlegar dekat 0, sebab corak rawak jauh lebih banyak daripada corak di dasar. Bila disejukkan perlahan-lahan (annealing), goyangan berkurang dan spin turun ke lembah. Penyejukan ini hanya untuk tunjuk bentuk landscape; ia tidak digunakan semasa latihan.</p>
-<p class="mute">Merah: positif atau +1. Biru: negatif atau −1. Semua kiraan dibuat dalam browser dengan formula tepat; tiada chip digunakan. Tenaga 0 ialah aras purata corak rawak.</p>
+<h2>Graf spin sebenar di atas papan catur Z1</h2>
+<p>Inilah model bagi <b class="wa"></b>: 271 spin pada tapak masing-masing, disambung oleh 414 coupling. Yang berubah mengikut perkataan hanya 48 field pada spin <b>s</b>. Tempat spin dan kekuatan coupling sama untuk semua perkataan.</p>
+<div class="row"><button id="rand">Rawakkan spin</button><button id="run">Sampling pada suhu latihan</button><button id="cool">Sejukkan perlahan-lahan</button><button id="best">Pergi ke dasar</button>
+<label>Warna spin<select id="mode"><option value="x">Keadaan sekarang, +1 atau −1</option><option value="f">Field, iaitu nombor yang disimpan</option></select></label><span>Tenaga sekarang <b id="now"></b>, dasar <b id="low"></b></span></div>
+<canvas id="cg" style="cursor:pointer" role="img" aria-label="Papan Z1 dengan 271 spin dan 414 coupling"></canvas>
+<div class="row mute"><span class="lg"><i style="background:var(--pos)"></i> +1 atau field positif</span><span class="lg"><i style="background:var(--neg)"></i> −1 atau field negatif</span><span class="lg"><svg width="34" height="8"><path d="M1 4H33" stroke="currentColor" stroke-width="2.5"/></svg> coupling positif, mahu sama</span><span class="lg"><svg width="34" height="8"><path d="M1 4H33" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/></svg> coupling negatif, mahu berlawanan</span><span>Garis lebih tebal: |J| lebih besar</span></div>
+<p class="mute">Petak gelap dan cerah ialah dua kumpulan yang dikemas kini bergilir-gilir. Setiap coupling menghubungkan petak gelap dengan petak cerah. Klik satu kumpulan pada papan untuk membesarkannya.</p>
+<div class="two wheel"><div><canvas id="cz" style="cursor:pointer" role="img"></canvas></div><div><div class="row" style="margin-top:0"><button id="prev" aria-label="Wheel sebelumnya">←</button><h3 id="zt" style="margin:0"></h3><button id="next" aria-label="Wheel seterusnya">→</button></div>
+<p id="zs"></p><p class="mute" style="margin-bottom:4px">Klik untuk membalikkan spin konteks:</p><div class="row" id="flip" style="margin-top:4px"></div>
+<div class="scroll"><table id="jt"></table></div></div></div>
+<h3 style="margin-top:20px">Tenaga E(t) mengikut langkah</h3><canvas id="cl" style="cursor:default" role="img" aria-label="Tenaga mengikut langkah sampling"></canvas>
+<p><b>Kenapa spin tidak terus jatuh ke dasar?</b> Pada suhu latihan, spin masih banyak bergoyang dan tenaganya berlegar dekat 0, sebab corak rawak jauh lebih banyak daripada corak di dasar. Butang itu menjalankan block Gibbs pada seluruh graf, 8 pusingan setiap langkah.</p>
+<p class="mute">Penyejukan pula menurunkan suhu pada E(t), iaitu tenaga 48 spin konteks selepas spin lain dijumlahkan. Spin lain kemudian diisi mengikut kebarangkalian sebenar. Ia hanya untuk menunjukkan bentuk landscape dan tidak digunakan semasa latihan. Menyejukkan seluruh graf terus tidak sampai ke dasar dalam ujian kami, sebab banyak hub tertutup.</p>
+<p class="mute">Kedudukan ini lulus semakan pada grid Z1 ideal. Ini bukan larian pada chip; semua kiraan dibuat dalam browser. Tenaga 0 ialah aras purata corak rawak.</p>
 </main><div id="tip"></div>
 <script>
 const D=/*DATA*/;
@@ -82,18 +88,47 @@ for(const k of'ab'){const c=$('c'+k);c.onpointerdown=e=>{drag=[e.clientX,e.clien
 // the 48 spins
 let t=new Float64Array(48),hist=[],timer=null;const dv=x=>{x=Math.max(-1,Math.min(1,x));const m=hex(css('--mid')),p=hex(css(x<0?'--neg':'--pos'));return`rgb(${m.map((c,i)=>c+(p[i]-c)*Math.abs(x)|0)})`},fmt=x=>x.toFixed(2).replace('-','−');
 const rnd=()=>{for(let i=0;i<48;i++)t[i]=Math.random()<.5?1:-1},ground=w=>Float64Array.from({length:48},(_,i)=>h[48*w+i]<0?-1:1);
-for(let i=0;i<48;i++){$('fields').append(document.createElement('div'));const b=document.createElement('button');b.onclick=()=>{stop();t[i]*=-1;hist.push(energy(S.a.w,t));spins()};$('spins').append(b)}
-function fields(){document.querySelectorAll('.wa').forEach(e=>e.textContent=W[S.a.w]);[...$('fields').children].forEach((e,i)=>{const x=h[48*S.a.w+i];e.style.background=dv(x/1.5);e.title=`field ${i}: ${fmt(x)}`});$('low').textContent=fmt(energy(S.a.w,ground(S.a.w)))}
-function spins(){[...$('spins').children].forEach((e,i)=>{e.style.background=dv(t[i]);e.style.color='#fff';e.textContent=t[i]>0?'+':'−';e.setAttribute('aria-label',`spin ${i}: ${t[i]>0?'+1':'−1'}`)});$('now').textContent=fmt(energy(S.a.w,t));line()}
+// the real graph: n = [name,x,y,colour], e = [u,v,J]
+const Q=D.graph,M=Q.n.length,at={},nb=Q.n.map(()=>[]),X=new Float64Array(M),F=new Float64Array(M);Q.n.forEach((n,i)=>at[n[0]]=i);Q.e.forEach(([u,v,J])=>{nb[u].push([v,J]);nb[v].push([u,J])});
+const role=i=>Q.n[i][0][0],num=i=>+Q.n[i][0].slice(1),wheelOf=i=>'yr'.includes(role(i))?num(i):num(i)/3|0,ids=c=>Q.n.map((n,i)=>i).filter(i=>Q.n[i][3]==c),COL=[ids(0),ids(1)],sg=x=>1/(1+Math.exp(-x)),coin=p=>Math.random()<p?1:-1;
+const loc=i=>{let a=F[i];for(const[j,J]of nb[i])a+=J*X[j];return a},pull=()=>{for(let i=0;i<48;i++)t[i]=X[at['t'+i]]};
+function gibbs(k){while(k--)for(const c of COL){for(const i of c)X[i]=coin(sg(2*loc(i)))}}
+// all other spins drawn exactly from their distribution given the 48 context spins
+function fill(){const w=S.a.w,u=[];for(let b=0;b<16;b++){let q=D.f;for(let k=0;k<3;k++)q+=Math.log1p(D.tJ*th[48*w+3*b+k]*t[3*b+k]);u.push(q)}
+ const B=Array(16);B[15]=[0,0];for(let b=14;b>=0;b--){const m=B[b+1][0],p=B[b+1][1]+u[b+1];B[b]=[lae(D.K+m,p-D.K),lae(m-D.K,D.K+p)]}
+ let y=0;for(let b=0;b<16;b++){y=coin(sg(u[b]+B[b][1]-B[b][0]+2*D.K*y));X[at['y'+b]]=y;for(let k=0;k<3;k++){const i=3*b+k;X[at['t'+i]]=t[i];X[at['s'+i]]=coin(sg(2*(h[48*w+i]+(y>0?D.J*t[i]:0))))}}
+ for(let i=0;i<M;i++)if('abcr'.includes(role(i)))X[i]=coin(sg(2*loc(i)))}
+let zoom=0,hot=-1;const TY={s:'perkataan',t:'konteks',y:'hub',a:'pembantu',b:'pembantu',c:'pembantu',r:'penyambung hub'},isF=()=>$('mode').value=='f',shade=i=>dv(isF()?F[i]/1.5:X[i]);
+const xs=Q.n.map(n=>n[1]),ys=Q.n.map(n=>n[2]),BX=[Math.min(...xs)-1,Math.max(...xs)+1,Math.min(...ys)-1,Math.max(...ys)+1],near2=b=>Q.n.map((n,i)=>i).filter(i=>wheelOf(i)==b||role(i)=='r'&&nb[i].some(([j])=>j==at['y'+b])||role(i)=='y'&&nb[i].some(([j])=>nb[j].some(([l])=>l==at['y'+b])&&role(j)=='r'));
+const boxOf=b=>{const q=Q.n.map((n,i)=>i).filter(i=>wheelOf(i)==b&&role(i)!='r');return[Math.min(...q.map(i=>xs[i]))-1,Math.max(...q.map(i=>xs[i]))+1,Math.min(...q.map(i=>ys[i]))-1,Math.max(...q.map(i=>ys[i]))+1]};
+function cells(id,b){const c=$(id),W1=b[1]-b[0]+1,H1=b[3]-b[2]+1,[x,w,H]=fit(c,H1/W1),u=w/W1;x.fillStyle=css('--cell');for(let i=0;i<W1;i++)for(let j=0;j<H1;j++)if((i+j+b[0]+b[3])&1)x.fillRect(i*u,j*u,u+.3,u+.3);return[x,u,i=>[(xs[i]-b[0]+.5)*u,(b[3]-ys[i]+.5)*u]]}
+function edge(x,p,q,J,k){x.lineWidth=k*(.4+Math.abs(J));x.setLineDash(J<0?[4*k+2,3*k+2]:[]);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();x.setLineDash([])}
+function board(){const[x,u,p]=cells('cg',BX);x.strokeStyle=css('--mute');for(const[a,b,J]of Q.e)edge(x,p(a),p(b),J,.9);for(let i=0;i<M;i++){const[a,b]=p(i);x.fillStyle=shade(i);x.strokeStyle=css('--ink');x.lineWidth=.6;x.beginPath();x.arc(a,b,u*(role(i)=='y'?.62:.44),0,7);x.fill();x.stroke()}
+ const z=boxOf(zoom);x.strokeStyle=css('--accent');x.lineWidth=2.5;x.strokeRect((z[0]-BX[0])*u,(BX[3]-z[3])*u,(z[1]-z[0]+1)*u,(z[3]-z[2]+1)*u);wheel()}
+function wheel(){const z=boxOf(zoom),[x,u,p]=cells('cz',z),on=i=>xs[i]>=z[0]&&xs[i]<=z[1]&&ys[i]>=z[2]&&ys[i]<=z[3],mine=i=>wheelOf(i)==zoom&&role(i)!='r',keep=i=>mine(i)||'yr'.includes(role(i))&&nb[i].some(([j])=>j==at['y'+zoom]);
+ for(const[a,b,J]of Q.e){if(!keep(a)||!keep(b))continue;const h=a==hot||b==hot;x.strokeStyle=css(h?'--accent':'--mute');x.globalAlpha=hot<0||h?1:.25;edge(x,p(a),p(b),J,2.4)}x.globalAlpha=1;x.textAlign='center';x.textBaseline='middle';const fs=Math.max(10,u*.34);
+ for(let i=0;i<M;i++)if(keep(i)&&on(i)){const[a,b]=p(i),f=shade(i);x.fillStyle=f;x.strokeStyle=css(i==hot?'--accent':'--ink');x.lineWidth=i==hot?3:1.2;x.beginPath();x.arc(a,b,u*.44,0,7);x.fill();x.stroke();x.font=`600 ${fs}px "Segoe UI",system-ui,sans-serif`;x.fillStyle=!isF()||Math.abs(F[i])>.9?'#fff':css('--ink');x.fillText(Q.n[i][0],a,b)}
+ if(hot>=0)for(const[j,J]of nb[hot]){if(!keep(j)||!on(j))continue;const a=p(hot),b=p(j),X0=a[0]+(b[0]-a[0])*.42,Y0=a[1]+(b[1]-a[1])*.42;x.font=`600 ${fs}px "Segoe UI",system-ui,sans-serif`;x.lineWidth=4;x.strokeStyle=css('--bg');x.strokeText(fmt(J),X0,Y0);x.fillStyle=css('--ink');x.fillText(fmt(J),X0,Y0)}
+ const b=zoom,y=X[at['y'+b]];$('zt').textContent=`Wheel ${b+1} daripada 16`;$('zs').innerHTML=`Hub y${b} sekarang <b>${y>0?'+1':'−1'}</b>: coupling antara s dan t ${y>0?'<b>terbuka</b>, kesannya J = 1':'<b>tertutup</b>, kesannya 0'}. Field perkataan: ${[0,1,2].map(k=>`s${3*b+k} = ${fmt(F[at['s'+(3*b+k)]])}`).join(', ')}.`;
+ $('cz').setAttribute('aria-label',$('zt').textContent+'. '+$('zs').textContent);[...$('flip').children].forEach((e,k)=>{const v=X[at['t'+(3*b+k)]];e.textContent=`t${3*b+k}: ${v>0?'+1':'−1'}`})}
+const flip=i=>{stop();t[i]*=-1;fill();hist.push(energy(S.a.w,t));spins()};for(let k=0;k<3;k++){const b=document.createElement('button');b.onclick=()=>flip(3*zoom+k);$('flip').append(b)}
+$('prev').onclick=()=>{zoom=(zoom+15)%16;hot=-1;board()};$('next').onclick=()=>{zoom=(zoom+1)%16;hot=-1;board()};$('mode').onchange=board;
+{const T={},say={'as':'perkataan ke pembantu','at':'konteks ke pembantu','ay':'pembantu ke hub','bs':'perkataan ke pembantu','bt':'konteks ke pembantu','by':'pembantu ke hub','cs':'perkataan ke pembantu','ct':'konteks ke pembantu','ry':'hub ke hub melalui r'};for(const[a,b,J]of Q.e){const k=[role(a),role(b)].sort().join('');(T[k]??=[J,0])[1]++}$('jt').innerHTML='<tr><th>Coupling</th><th>J</th><th>Bilangan</th><th>Menghubungkan</th></tr>'+Object.entries(T).map(([k,[J,n]])=>`<tr><td>${k[0]}–${k[1]}</td><td class=n>${J>0?'+':''}${fmt(J)}</td><td class=n>${n}</td><td>${say[k]}</td></tr>`).join('')}
+const hit=(id,b,e)=>{const r=$(id).getBoundingClientRect(),u=r.width/(b[1]-b[0]+1);let m=(id=='cz'?.6:1.1)**2,o=-1;for(let i=0;i<M;i++){const d=((e.clientX-r.left)/u-.5-xs[i]+b[0])**2+((e.clientY-r.top)/u-.5-b[3]+ys[i])**2;if(d<m){m=d;o=i}}return o};
+const say2=(i,e)=>{const q=$('tip');if(i<0){q.style.display='none';return}q.textContent=`${Q.n[i][0]} (${TY[role(i)]}) di tapak (${fmt0(xs[i])}, ${fmt0(ys[i])}): ${X[i]>0?'+1':'−1'}, field ${fmt(F[i])}, ${nb[i].length} coupling`;q.style.display='block';q.style.left=Math.min(innerWidth-250,e.clientX+14)+'px';q.style.top=e.clientY+16+'px'},fmt0=x=>String(x).replace('-','−');
+$('cg').onpointermove=e=>say2(hit('cg',BX,e),e);$('cg').onpointerleave=()=>$('tip').style.display='none';$('cg').onclick=e=>{const i=hit('cg',BX,e);if(i>=0){zoom=Math.min(15,wheelOf(i));hot=-1;board()}};
+$('cz').onpointermove=e=>{const i=hit('cz',boxOf(zoom),e);say2(i,e);if(i!=hot){hot=i;wheel()}};$('cz').onpointerleave=()=>{$('tip').style.display='none';hot=-1;wheel()};$('cz').onclick=e=>{const i=hit('cz',boxOf(zoom),e);if(i>=0&&role(i)=='t')flip(num(i))};
+function fields(){document.querySelectorAll('.wa').forEach(e=>e.textContent=W[S.a.w]);for(let i=0;i<M;i++){const c=role(i);F[i]=c=='s'?h[48*S.a.w+num(i)]:c=='t'?0:D.aux[c]}$('low').textContent=fmt(energy(S.a.w,ground(S.a.w)));fill()}
+function spins(){$('now').textContent=fmt(energy(S.a.w,t));board();line()}
 function line(){const[c,w,H]=fit($('cl'),innerWidth<760?.5:.2),lo=energy(S.a.w,ground(S.a.w)),hi=Math.max(1,...hist),X=i=>44+(w-60)*i/Math.max(60,hist.length-1),Y=e=>12+(H-40)*(hi-e)/(hi-lo+.01);c.font='13px "Segoe UI",system-ui,sans-serif';c.textBaseline='middle';
- for(const[e,s]of[[0,'0'],[lo,'dasar']]){c.strokeStyle=css('--line');c.lineWidth=1;c.beginPath();c.moveTo(44,Y(e));c.lineTo(w-16,Y(e));c.stroke();c.fillStyle=css('--mute');c.fillText(s,2,Y(e))}c.fillText('langkah sampling (satu langkah = semua 48 spin sekali)',44,H-8);
+ for(const[e,s]of[[0,'0'],[lo,'dasar']]){c.strokeStyle=css('--line');c.lineWidth=1;c.beginPath();c.moveTo(44,Y(e));c.lineTo(w-16,Y(e));c.stroke();c.fillStyle=css('--mute');c.fillText(s,2,Y(e))}c.fillText('langkah sampling (satu langkah = satu kemas kini pada papan)',44,H-8);
  c.strokeStyle=css('--accent');c.lineWidth=2;c.lineJoin='round';c.beginPath();hist.forEach((e,i)=>c.lineTo(X(i),Y(e)));c.stroke();const n=hist.length-1;c.fillStyle=css('--accent');c.beginPath();c.arc(X(n),Y(hist[n]),5,0,7);c.fill()}
 function stop(){clearInterval(timer);timer=null;$('run').textContent='Sampling pada suhu latihan';$('cool').textContent='Sejukkan perlahan-lahan'}
-function sweep(B){for(let i=0;i<48;i++){t[i]=1;const a=energy(S.a.w,t);t[i]=-1;const b=energy(S.a.w,t);t[i]=Math.random()<1/(1+Math.exp(B*(a-b)))?1:-1}hist.push(energy(S.a.w,t));spins()}
-$('rand').onclick=()=>{stop();rnd();hist=[energy(S.a.w,t)];spins()};$('best').onclick=()=>{stop();t=ground(S.a.w);hist.push(energy(S.a.w,t));spins()};
-for(const[id,B]of[['run',()=>1],['cool',n=>1+11*n/60]])$(id).onclick=()=>{const was=timer&&$(id).textContent=='Berhenti';stop();if(was)return;rnd();hist=[energy(S.a.w,t)];let n=0;$(id).textContent='Berhenti';timer=setInterval(()=>{sweep(B(++n));if(n>=70)stop()},80)};
+function sweep(B){for(let i=0;i<48;i++){t[i]=1;const a=energy(S.a.w,t);t[i]=-1;const b=energy(S.a.w,t);t[i]=Math.random()<1/(1+Math.exp(B*(a-b)))?1:-1}fill();hist.push(energy(S.a.w,t));spins()}
+$('rand').onclick=()=>{stop();rnd();fill();hist=[energy(S.a.w,t)];spins()};$('best').onclick=()=>{stop();t=ground(S.a.w);fill();hist.push(energy(S.a.w,t));spins()};
+for(const id of['run','cool'])$(id).onclick=()=>{const was=timer&&$(id).textContent=='Berhenti';stop();if(was)return;rnd();for(let i=0;i<M;i++)X[i]=coin(.5);for(let i=0;i<48;i++)X[at['t'+i]]=t[i];hist=[energy(S.a.w,t)];let n=0;$(id).textContent='Berhenti';timer=setInterval(()=>{n++;if(id=='run'){gibbs(8);pull();hist.push(energy(S.a.w,t));spins()}else sweep(1+11*n/60);if(n>=70)stop()},110)};
 function pick(k,x){x=x.trim().toLowerCase();if(!ix.has(x)){$('err').textContent=`"${x}" tiada dalam 5,000 perkataan model. Cuba perkataan Inggeris yang lebih biasa.`;return}$('err').textContent='';$('w'+k).value=x;set(k,ix.get(x));draw(k);if(k=='a'){stop();rnd();hist=[energy(S.a.w,t)];fields();spins()}}
 $('voc').innerHTML=W.map(w=>`<option value="${w}">`).join('');$('wa').onchange=e=>pick('a',e.target.value);$('wb').onchange=e=>pick('b',e.target.value);
 for(const[a,b]of[['music','war'],['river','team'],['king','doctor'],['car','food']]){const q=document.createElement('button');q.textContent=a+' / '+b;q.onclick=()=>{pick('a',a);pick('b',b)};$('ex').append(q)}
-const theme=()=>{$('ramp').style.background=`linear-gradient(90deg,${(dark()?K:L).join(',')})`;both();fields();spins()};pick('a','music');pick('b','war');theme();addEventListener('resize',()=>{both();line()});matchMedia('(prefers-color-scheme:dark)').onchange=theme;
+const theme=()=>{$('ramp').style.background=`linear-gradient(90deg,${(dark()?K:L).join(',')})`;both();fields();spins()};pick('a','music');pick('b','war');theme();addEventListener('resize',()=>{both();board();line()});matchMedia('(prefers-color-scheme:dark)').onchange=theme;
 </script></body></html>
