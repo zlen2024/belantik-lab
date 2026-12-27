@@ -1,0 +1,270 @@
+% Compile from projects/word-energy:  pdflatex -output-directory=thesis thesis/chapter_spin_sgns.tex  (twice)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,float}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks,breaklinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\abovecaptionskip}{6pt}\setlength{\belowcaptionskip}{6pt}
+\newcommand{\on}{\mathrm{on}}
+\newcommand{\off}{\mathrm{off}}
+\newcommand{\pone}{P(y_b{=}{+}1)}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Training Word Embeddings with Samples from Coupled Spins\par}
+\vspace{4pt}
+{\large Results chapter, working draft, 27 December 2026\par}
+\end{center}
+
+\section*{Abstract}
+Skip-gram with negative sampling (SGNS) learns word embeddings by asking whether a pair of words is real or random. This chapter asks whether that question can be answered, and the gradient estimated, by samples of coupled binary spins on a sparse graph. Each embedding coordinate becomes the field of one spin, and a small gated circuit, the wheel, turns the coupling between two words on or off. Trained from random numbers on 5,000 words, with gradients from simulated spin samples only, the model reaches 87\% of the gain of Word2Vec on 300 unseen articles. Links between wheels are useful there: without them the gain falls by about a third, although simple averaging by the host computer recovers about 73\% of this loss in a one-seed check. A second model with 30,168 words is taught by existing vectors. It scores 59.9 on three human-judgement tests, against 54.2 for Google News vectors, but Word2Vec with the same teacher scores 61.7. The results show that spin samples are sufficient to train embeddings in simulation. They do not show an advantage over Word2Vec, and nothing was run on a physical chip.
+
+\section{Question and scope}
+SGNS \citep{mikolov2013} gives each word a vector and trains it to separate word--context pairs seen in text from pairs drawn at random. The computation is a dot product followed by a sigmoid. Probabilistic hardware offers another primitive: a p-bit, a binary variable that fluctuates with a probability set by its bias and its neighbours \citep{camsari2017}. Extropic describes its Z1 chip as a fixed sparse graph with at most 16 couplings per p-bit \citep{verdon2026}.
+
+The chapter addresses three questions.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item Can SGNS embeddings be trained from random numbers when the gradient comes only from spin samples?
+\item Can this be done on a graph whose degree stays bounded as the embedding grows?
+\item How does the result compare with Word2Vec trained on the same pairs?
+\end{enumerate}
+
+All sampling was done with THRML, a simulator that updates blocks of unconnected spins in turn, known as block Gibbs sampling \citep{thrml}. ``Trained from samples'' means that the spin statistics used in each update came from the simulator. Closed-form calculations were used for checks, for exact-gradient reference models, for choosing learning rates, and for evaluation. Speed and energy were not measured.
+
+\section{Model}
+\subsection{From SGNS to spins}
+A word $w$ has $D$ fields $h_1,\dots,h_D$, and a context word $v$ has $D$ fields $g_1,\dots,g_D$. For each dimension there is a spin $s_d\in\{-1,+1\}$ with field $h_d$ and a spin $t_d$ with field $g_d$. The dimensions are divided into groups of three. Each group $b$ has a hub spin $y_b$, which represents the answer ``real'' ($+1$) or ``random'' ($-1$). The hub gates the coupling between $s_d$ and $t_d$:
+\begin{equation}
+-E=\sum_d (h_d s_d+g_d t_d)+\sum_b\sum_{d\in b} J\,\frac{1+y_b}{2}\,s_d t_d+\frac{f'}{2}\sum_b y_b+K\sum_{b} y_b y_{b+1},\quad P\propto e^{-E}.
+\label{eq:energy}
+\end{equation}
+Here $J=1$ is fixed and shared by all words, $K$ links neighbouring hubs, and $f'=f-3\log\cosh J$ is a fixed offset. Its second part cancels the normalisation of the gated coupling in the three dimensions of a group. The first part, $f$, makes the mean of $\pone$ equal to $1/6$ when there is no evidence, because training uses five random pairs for each real pair. Only the fields are learned.
+
+Summing over $s_d$ and $t_d$ leaves a distribution over the hubs alone. The evidence that group $b$ gives for ``real'' is
+\begin{equation}
+u_b=f+\sum_{d\in b}\log\bigl(1+\tanh J\,\tanh h_d\,\tanh g_d\bigr).
+\label{eq:evidence}
+\end{equation}
+Fields with the same sign therefore push the hub towards ``real'', and fields with opposite signs push it away. This plays the part of the dot product in SGNS. It is bounded, because $\tanh$ saturates.
+
+\subsection{The wheel: removing triangles}
+The gated term $y_b s_d t_d$ involves three spins, whereas the hardware graph allows only pairwise couplings between two alternating update groups. The term is replaced by three auxiliary spins $a$, $b'$ and $c$ per dimension (the spin $b'$ is unrelated to the group index $b$):
+\begin{equation}
+1.2\,(a+b')(s+t)+0.794\,c\,(s-t)+(a-b')(1.455-0.705\,y).
+\label{eq:gadget}
+\end{equation}
+Summing over the auxiliary spins gives an $s$--$t$ coupling of exactly 1 when $y=+1$ and 0 when $y=-1$, with no induced field on $s$ or $t$. A constant field on $y$ cancels the remaining offset. Enumeration confirms the coupling to numerical precision. One hub with its three dimensions is called a wheel.
+
+\subsection{The chain and its placement}
+The degree of a spin is its number of couplings. A single hub connected to every dimension needs a degree proportional to $D$. Here each hub serves three dimensions only, and wheels are joined in an open chain through one relay spin per link (Figure~\ref{fig:graph}). For $D=48$ the graph has 16 wheels, 271 spins and 414 couplings. Its maximum degree is 8, and this does not change as wheels are added. The graph has two colours, and a program verified that every coupling uses an offset allowed on an ideal Z1 grid. This check concerns geometry only. It does not cover precision, coupling range or unused sites on a device.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{thesis/figures/graph_chain.png}
+\caption{Graph used for the 5,000-word model, drawn from its actual edge list, with positions on an ideal Z1 grid. Green links form the chain; red couplings are negative. It was not run on a chip.}
+\label{fig:graph}
+\end{figure}
+
+\subsection{Learning rule}
+For a pair with label $l\in\{0,1\}$, the loss is $-\log P(\text{all } y_b\text{ equal the label})$. Its gradient for a field in group $b$ is a product of two quantities that can both be sampled:
+\begin{equation}
+\frac{\partial L}{\partial h_d}=\bigl(\pone-l\bigr)\bigl(\mathbb E[s_d\mid y_b{=}{+}1]-\mathbb E[s_d\mid y_b{=}{-}1]\bigr),
+\label{eq:grad}
+\end{equation}
+and similarly for $g_d$ with $t_d$. With $J=0$ the second factor is zero, so nothing can be learned without the coupling.
+
+The first factor is read from a free run, in which the hubs fluctuate. The second comes from two clamped runs, in which the hubs are held at $+1$ and $-1$. In a clamped run the value of $y$ is known, so the gate is not needed. The existing $s$--$a$ and $t$--$b'$ couplings are reprogrammed to carry $J$ directly, and this gives the same distribution of $(s,t)$ with less correlated samples. Training therefore uses three programs on one placement, not one fixed energy function.
+
+The host computer applies the update with integers only. It reads each hub eight times. For every read that disagrees with the label, it adds or subtracts the difference between the two clamped spin counts. The number of clamped samples falls from 512 to 32 during training, which replaces a decaying learning rate.
+
+\section{Experiment 1: training from random numbers}
+\subsection{Setup}
+The corpus was 12,000 articles from WikiText-103 \citep{merity2017}, with a vocabulary of 5,000 words, a window of five words and five random pairs per real pair. Training used 4.8 million real pairs and $D=48$, which gives 480,000 trainable fields. Every model started from random numbers, and models with the same seed received the same pairs. No pretrained vector was used.
+
+Word2Vec was trained with the same dimension, pairs and seeds. Learning rates for Word2Vec and the exact-gradient models were chosen on 100 development articles. The main measure is \emph{gain}, defined as AUC $-\,0.5$. AUC, the area under the ROC curve, is the probability that a model scores a real context word above a word drawn from the same distribution of context words. Word frequency alone therefore gives a gain of about zero. Pass criteria were frozen before the test articles were opened, and the 300 test articles were scored once. Intervals are 95\% bootstrap intervals over articles, using the mean of three seeds.
+
+\subsection{Results}
+\begin{table}[H]
+\centering
+\caption{Gain on 300 unseen articles, vocabulary 5,000, $D=48$. Means of three seeds, except the null checks (one seed).}
+\label{tab:gain}
+\begin{tabular}{lcc}
+\toprule
+Model & Exact gradient & THRML samples\\
+\midrule
+Word2Vec & .0981 & --\\
+Chain of wheels, $K=1.25$ & .0913 & \textbf{.0850}\\
+Separate wheels, $K=0$ & .0588 & .0579\\
+Coupling removed, $J=0$ & -- & .0006\\
+Contexts shuffled & -- & $-.0001$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All frozen criteria passed.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \textbf{Samples against exact gradient:} the ratio is .931 [.924, .938].
+\item \textbf{Exact gradient against Word2Vec:} the ratio is .931 [.923, .939].
+\item \textbf{Effect of the chain, with samples:} $+.0271$ [.0252, .0289].
+\end{itemize}
+The sampled model reached .866 [.855, .877] of the Word2Vec gain. Absolute gains are small for every model: Word2Vec itself ranks the real word first about 60\% of the time.
+
+The same embeddings were then compared with human ratings and with patterns of word use in other articles (Table~\ref{tab:meaning}). Against Word2Vec, the sampled model is close on similarity of use ($-.018$), lower on MEN ($-.031$ [$-.059$, $-.005$]) and clearly lower on WordSim-353 ($-.087$ [$-.162$, $-.016$]). The difference on SimLex-999 is not conclusive. The order on similarity of use depends on the readout: with word fields alone, the sampled model is higher (.681 against .645). SimLex-999 \citep{hill2015} rewards similarity rather than association, and both models score low on it.
+
+\begin{table}[H]
+\centering
+\caption{Spearman correlation after removing the effect of word frequency. Word vectors are the sum of word and context fields, centred, meaning that the average vector is subtracted first.}
+\label{tab:meaning}
+\begin{tabular}{lccc}
+\toprule
+Measure (pairs) & Word2Vec & Chain, samples & No chain, samples\\
+\midrule
+Similarity of use (12.5 million) & .692 & .674 & .528\\
+MEN, relatedness (899) & .539 & .508 & .367\\
+WordSim-353 (178) & .492 & .405 & .299\\
+SimLex-999 (398) & .182 & .176 & .161\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the chain contributes}
+Without links, each wheel must judge the pair from three dimensions alone. With links, wheels share evidence through the spins. This raised both the gain and the correlation with word use ($+.145$ [.140, .151]).
+
+The comparison with $K=0$ is a weak one, however. In a later check with exact gradients, one seed and development data, the host averaged $\pone$ over the hubs of separate wheels. The gain rose from .0598 to .0858, against .0956 for the chain. Simple averaging thus recovered about 73\% of the effect. The chain is a working way to share evidence between wheels, but it is not the only one.
+
+\section{Experiment 2: a larger vocabulary taught by vectors}
+\subsection{Setup}
+The second experiment asks whether the sampled rule still works for a larger table, and how it compares on standard tests. It is a distillation experiment. The targets come from an existing set of vectors, the teacher, and any knowledge of meaning comes from there.
+
+The teacher combines Google News Word2Vec vectors, one layer of Qwen2-VL-2B, and two earlier models from this project. One of those was trained on WikiText-103. The other started from RoBERTa-derived static vectors and used labels from Wiktionary and a Qwen model. The student has 30,168 words and $D=96$, or 2.9 million integers (11.6\,MB). The target for a pair is a sigmoid of its cosine similarity in the teacher. About 50 million pairs were trained per seed.
+
+This model has no chain. In a development comparison at 28 million drawn pairs, a fixed 1,025-entry lookup table on the host, which converts the total hub count into one shared error, was compared with the chain. The chain was not better on agreement with the teacher ($-.90$ points [$-2.36$, .50]). On human ratings the difference leaned the other way ($+1.75$ [$-.20$, 3.86]) and was not conclusive. The lookup design was used because it needs fewer sampling sweeps, although it needs more hub reads. This rule uses one error for all wheels. It is a local rule, not the exact gradient of equation~(\ref{eq:grad}). In this experiment, ``exact expectations'' therefore means the same rule with closed-form averages in place of samples. Couplings inside each wheel are still used. The graph has 32 separate wheels with 768 couplings and a maximum degree of 6 (Figure~\ref{fig:graph2}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{thesis/figures/graph_wheels.png}
+\caption{Graph of the second model: separate wheels, with the lookup table held on the host. Ideal Z1 grid, not a chip run.}
+\label{fig:graph2}
+\end{figure}
+
+Three tests were used: SimVerb \citep{gerz2016}, MTurk-771 \citep{halawi2012} and Rare Words \citep{luong2013}. The project uses cleaned versions of these sets, and only pairs whose words are both in the vocabulary were scored: 1,810 of 2,104, 524 of 546 and 384 of 1,822. The scores are therefore not comparable with published ones. All these pairs were excluded from the student's training. The criteria were frozen first, and this student was scored once. Earlier models of the project had been scored on these sets, so the sets were new to this student but not to the project.
+
+\subsection{Results}
+\begin{table}[H]
+\centering
+\caption{$100\times$ Spearman correlation with human ratings. All models are scored on the same test pairs. Trained models are means of three seeds.}
+\label{tab:final}
+\begin{tabular}{lcccc}
+\toprule
+Model & SimVerb & MTurk-771 & Rare Words & Mean\\
+ & (1,810) & (524) & (384) & \\
+\midrule
+Teacher, 300-d & 48.0 & 73.0 & 66.8 & 62.6\\
+Word2Vec, same teacher, 96-d & 46.9 & 72.4 & 65.8 & 61.7\\
+Wheels, exact expectations, 96-d & 46.5 & 71.8 & 64.6 & 60.9\\
+\textbf{Wheels, THRML samples, 96-d} & \textbf{45.2} & \textbf{70.9} & \textbf{63.6} & \textbf{59.9}\\
+PCA (linear compression) of the teacher, 96-d & 42.5 & 69.8 & 63.8 & 58.7\\
+Google News, centred, 300-d & 41.1 & 65.2 & 56.4 & 54.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \textbf{Against Google News:} $+5.65$ points [3.60, 7.78]. The student is higher.
+\item \textbf{Against Word2Vec with the same teacher:} $-1.79$ [$-2.62$, $-.99$]. The student is lower.
+\item \textbf{Against PCA of the teacher:} $+1.16$ [$-.15$, 2.50]. This is not conclusive.
+\end{itemize}
+
+The first result must be read with the other two. Google News is part of the teacher, and both Word2Vec and PCA derived from that teacher also exceed Google News. The advantage therefore reflects the teacher more than the spins.
+
+The loss to Word2Vec can be divided, after the fact, into two parts. The difference between samples and exact expectations is $-1.06$ [$-1.85$, $-.27$]. Sampling noise is a plausible cause, but the interval that resamples words includes zero [$-2.44$, .34], and the two models drew slightly different training pairs. The remaining $-.73$ [$-1.44$, $-.02$] persists with exact expectations. Saturation of the wheels and an untuned step size are possible causes, but the data cannot separate them.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{thesis/figures/results.png}
+\caption{Main results. Green marks the main sampled model. Panels use different tasks and cannot be compared with each other.}
+\label{fig:results}
+\end{figure}
+
+\subsection{Comparison with Gaussian embeddings}
+Gaussian embeddings \citep{vilnis2015} also represent a word by a distribution. An earlier version of the student, with a chain and 28 million drawn pairs, was compared with the best published 50-dimensional variant on each of nine test sets (Table~\ref{tab:gauss}). The student is higher on all nine. This comparison is exploratory: the training recipe was chosen after the sets had been opened once, against the original plan, the published model learned from text alone, and the student has more dimensions and a teacher. The student is not the strongest model in the table: the teacher, its PCA and Word2Vec all have a higher mean.
+
+\begin{table}[H]
+\centering
+\caption{$100\times$ Spearman on nine sets, exploratory. Gaussian values are the best published 50-d variant per set. WS-S and WS-R are the similarity and relatedness parts of WordSim-353; MC, RG and YP are the Miller--Charles, Rubenstein--Goodenough and Yang--Powers sets.}
+\label{tab:gauss}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+ & SimLex & WordSim & WS-S & WS-R & MEN & MC & RG & YP & Rel-122 & Mean\\
+\midrule
+Teacher, 300-d & 50.3 & 74.9 & 80.7 & 67.4 & 81.6 & 85.8 & 84.6 & 63.9 & 68.1 & 73.0\\
+PCA of teacher, 96-d & 45.8 & 73.7 & 79.5 & 67.0 & 80.5 & 88.1 & 87.0 & 60.2 & 65.9 & 72.0\\
+Student (chain) & 47.3 & 74.1 & 79.4 & 68.1 & 77.3 & 80.2 & 79.5 & 51.9 & 70.1 & 69.8\\
+Word2Vec, same pairs & 47.8 & 73.8 & 78.9 & 67.3 & 78.2 & 84.2 & 82.7 & 55.5 & 68.1 & 70.7\\
+Google News & 44.1 & 69.5 & 77.6 & 62.5 & 76.3 & 78.8 & 76.0 & 57.0 & 68.9 & 67.8\\
+Gaussian & 32.2 & 65.5 & 76.2 & 59.0 & 71.3 & 70.4 & 77.0 & 42.6 & 53.7 & 60.9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Designs that failed}
+Three designs failed on the way to these results.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \textbf{No offset on the hub.} With exact gradients, the first model (one hub, $D=8$, $J=0.5$) reached 76\% of the Word2Vec gain, below the frozen threshold of 90\%. Later development runs traced this to a poor learning-rate rule and a missing hub offset. Separately, its hub already had degree 16, so the design could not grow.
+\item \textbf{A weak chain with a shared error.} In an earlier 1,000-word study the host averaged the hubs during training. Removing the chain then made almost no difference, because the host was already sharing the evidence. The chain mattered in the next design, where each wheel learned from its own hub and the links were stronger.
+\item \textbf{Letting spins choose between two meanings.} Sixteen selector spins either disagreed, when weakly coupled, or became stuck, when strongly coupled. No tested setting met both requirements.
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \textbf{Simulation only.} The sampler used THRML's block Gibbs engine with a custom conditional sampler. In Experiment 1 the sampled hub probabilities were slightly less responsive than the formula (slope $.948\pm.010$). Nothing is known about accuracy, speed or energy on a device.
+\item \textbf{The host still does much of the work.} It selects pairs, writes fields, changes programs, stores the table, adds counts and computes the final scores.
+\item \textbf{Statistical coverage.} Three seeds were used in the main comparisons. Intervals cover articles or word pairs, not seeds. In Experiment 2 the wider interval that resamples words still excludes zero for the mean against Google News [2.12, 9.35], but not for Rare Words alone.
+\item \textbf{Rare Words is not a rare-word test here.} Only 384 of its 1,822 pairs were in the vocabulary, and nearly all contain frequent words.
+\item \textbf{Teacher contamination cannot be excluded.} The pretraining data of Google News and Qwen cannot be audited against the test sets. In addition, 34 of the 2,718 test pairs had been negative candidates when one teacher component was trained.
+\item \textbf{Deviations.} The planned limit on interval width was exceeded for the Google News comparison, and this was declared before the scores were opened. The planned comparator, an earlier project model (v4), was replaced by Google News after nine-set results against v4 were inconclusive ($+.01$ [$-2.16$, 2.22]). Google News had the lower mean there, and no claim is made against v4. The Word2Vec learning rate was chosen again on development data after the protocol was frozen, because the first setting diverged. The simulator drew slightly different training pairs in the cloud than on the laptop, under the same rules.
+\end{itemize}
+
+\section{Conclusion}
+In simulation, samples from coupled spins are sufficient to train SGNS embeddings from random numbers, on a sparse graph whose degree does not grow with the embedding size. At 5,000 words the sampled model keeps 87\% of the gain of Word2Vec. With a teacher, the same principle extends to 30,168 words and comes within two points of Word2Vec on three human-judgement tests.
+
+Word2Vec remained better in both experiments. The case for the spin formulation therefore depends on what a physical device can offer in speed or energy, which this chapter does not measure. The next step that could change the conclusion is a measurement on hardware, starting with one wheel whose exact probabilities are known.
+
+\section*{Reproducibility}
+\small
+All paths are relative to \texttt{projects/word-energy}. Each folder holds its frozen protocol and code. The two graphs are in \path{sgns_vocab5k_v1/graph.json} and \path{sim9_v3/graph.json}.
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item Experiment 1: \path{experiments/w2e/sgns_vocab5k_v1} (protocol commit \texttt{afbdf43}); word similarity in \path{experiments/w2e/meaning_v2} (\texttt{6a1ad25}).
+\item Experiment 2: \path{experiments/w2e/sim9_final} (protocol \texttt{6738e0e}, baseline \texttt{62d749f}, test \texttt{2c4be3e}); chain against lookup in \path{experiments/w2e/sim9_v3} (\texttt{8d002d5}).
+\item Nine-set comparison: \path{experiments/w2e/sim9_v2} (\texttt{960e1ea}).
+\item Independent review: \path{notes/scale5_tracks/CRITIC_FINAL.md} and \path{notes/scale3_tracks/TRACK_F.md}.
+\end{itemize}
+\normalsize
+
+\begin{thebibliography}{99}
+\bibitem[Camsari et~al.(2017)]{camsari2017} Camsari, K. Y., Faria, R., Sutton, B. M. and Datta, S. (2017). Stochastic $p$-bits for invertible logic. \emph{Physical Review X}, 7, 031014.
+\bibitem[Extropic(2025)]{thrml} Extropic (2025). THRML: a JAX library for block Gibbs sampling. Software repository. \url{https://github.com/extropic-ai/thrml}
+\bibitem[Gerz et~al.(2016)]{gerz2016} Gerz, D., Vuli\'c, I., Hill, F., Reichart, R. and Korhonen, A. (2016). SimVerb-3500: a large-scale evaluation set of verb similarity. \emph{Proceedings of EMNLP}, 2173--2182.
+\bibitem[Halawi et~al.(2012)]{halawi2012} Halawi, G., Dror, G., Gabrilovich, E. and Koren, Y. (2012). Large-scale learning of word relatedness with constraints. \emph{Proceedings of KDD}, 1406--1414.
+\bibitem[Hill et~al.(2015)]{hill2015} Hill, F., Reichart, R. and Korhonen, A. (2015). SimLex-999: evaluating semantic models with (genuine) similarity estimation. \emph{Computational Linguistics}, 41(4), 665--695.
+\bibitem[Luong et~al.(2013)]{luong2013} Luong, T., Socher, R. and Manning, C. D. (2013). Better word representations with recursive neural networks for morphology. \emph{Proceedings of CoNLL}, 104--113.
+\bibitem[Merity et~al.(2017)]{merity2017} Merity, S., Xiong, C., Bradbury, J. and Socher, R. (2017). Pointer sentinel mixture models. \emph{International Conference on Learning Representations}.
+\bibitem[Mikolov et~al.(2013)]{mikolov2013} Mikolov, T., Sutskever, I., Chen, K., Corrado, G. and Dean, J. (2013). Distributed representations of words and phrases and their compositionality. \emph{Advances in Neural Information Processing Systems}, 26.
+\bibitem[Verdon et~al.(2026)]{verdon2026} Verdon, G., Neagoe, A., Lockwood, O. and Morton, S. (2026). Z1T: sparse transformer-like models for probabilistic hardware. Extropic research article, 4 September. \url{https://extropic.ai/writing/z1t/}
+\bibitem[Vilnis and McCallum(2015)]{vilnis2015} Vilnis, L. and McCallum, A. (2015). Word representations via Gaussian embedding. \emph{International Conference on Learning Representations}. arXiv:1412.6623.
+\end{thebibliography}
+\end{document}
