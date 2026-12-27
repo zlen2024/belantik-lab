@@ -71,7 +71,7 @@ Training is a quiz about pairs, as in skip-gram. After training the quiz and the
 - Some landscapes are shallow. For `car` the model learned little.
 - `nearest` and `compare` do not use this energy. They use ordinary vectors, `h + g`, because that is the reading that was evaluated. The landscape itself has not been evaluated as a similarity measure for this model.
 
-[`energy_landscape.html`](energy_landscape.html) is an interactive view of any two words, in Malay. Download it and open it in a browser; it works offline. The marked points are model energies, and the surface between them is smoothed for illustration.
+[`energy_landscape.html`](energy_landscape.html) is an interactive view of any two words, and of the 271 spins and 414 couplings on the ideal Z1 grid with live sampling in the browser (not a chip run). It is in English, with a button for Malay. Download it and open it in a browser; it works offline. The marked points are model energies, and the surface between them is smoothed for illustration.
 
 ## Results
 
@@ -121,4 +121,4 @@ These use the covered subset of each set and a frequency correction, so they are
 | `graph.json` | spins, couplings and ideal Z1 positions |
 | `config.json` | constants and training settings |
 | `w2e.py` | loader and command line |
-| `energy_landscape.html` | interactive landscapes of two words (Malay, offline) |
+| `energy_landscape.html` | interactive landscapes and spin graph (English and Malay, offline) |
