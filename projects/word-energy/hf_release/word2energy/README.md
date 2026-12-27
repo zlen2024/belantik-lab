@@ -26,6 +26,7 @@ python w2e.py verify
 python w2e.py nearest music
 python w2e.py pair music song
 python w2e.py sample music song
+python w2e.py landscape music
 ```
 
 ```python
@@ -36,6 +37,8 @@ m.nearest("music", 5)
 m.compare("music", "song")
 m.pair("music", "song")       # P(real pair), exact formula
 m.sample("music", "song")     # the same, per hub, from spin samples
+m.energy("music", t)          # energy of 48 context spins t (-1 or +1)
+m.landscape("music")          # energy of all 5,000 words in the landscape of "music"
 ```
 
 `sample` is a small NumPy sampler for demonstration. It is separate from the THRML code used in training.
@@ -55,6 +58,20 @@ m.sample("music", "song")     # the same, per hub, from spin samples
 | Trained part | fields only; couplings are fixed and shared by all words |
 
 `graph.json` lists every spin and coupling, with positions on an ideal Extropic Z1 grid. The placement was checked for geometry only, not for precision, coupling range or behaviour on a device.
+
+## Energy landscape of a word
+
+Training is a quiz about pairs, as in skip-gram. After training the quiz and the context table can be set aside. What is left for each word is 48 word fields, and together with the fixed graph they define an energy for every pattern of 48 context spins:
+
+`E_word(t) = -log Σ_y exp(K Σ_b y_b y_(b+1)) Π_b [e^f Π_(i in b) (1 + tanh J · tanh h_i · t_i)]^[y_b = +1] + constant`
+
+`energy` gives this value. `landscape` places the other words in it: the energy of word v is `-log mean exp(-E_word(t))`, with t drawn from the context fields of v. This is the evidence that training used for the pair, up to a constant.
+
+- A deep valley means **expected nearby in text**, not a synonym. The deepest valleys of `river` include `highway` and `road`.
+- Some landscapes are shallow. For `car` the model learned little.
+- `nearest` and `compare` do not use this energy. They use ordinary vectors, `h + g`, because that is the reading that was evaluated. The landscape itself has not been evaluated as a similarity measure for this model.
+
+[`energy_landscape.html`](energy_landscape.html) is an interactive view of any two words, in Malay. Download it and open it in a browser; it works offline. The marked points are model energies, and the surface between them is smoothed for illustration.
 
 ## Results
 
@@ -104,3 +121,4 @@ These use the covered subset of each set and a frequency correction, so they are
 | `graph.json` | spins, couplings and ideal Z1 positions |
 | `config.json` | constants and training settings |
 | `w2e.py` | loader and command line |
+| `energy_landscape.html` | interactive landscapes of two words (Malay, offline) |

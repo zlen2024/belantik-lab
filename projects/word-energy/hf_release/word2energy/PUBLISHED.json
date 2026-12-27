@@ -1,12 +1,13 @@
 {
  "repo": "nel020513/word2energy",
- "revision": "c23085022f26cfcb03c342983d6d2cee1b3019d3",
+ "revision": "020e602db32650472bd32fe295b6e547777904c8",
  "url": "https://huggingface.co/nel020513/word2energy",
  "private": false,
  "files": [
   "README.md",
   "SHA256SUMS",
   "config.json",
+  "energy_landscape.html",
   "graph.json",
   "model.safetensors",
   "requirements.txt",

@@ -144,8 +144,8 @@
    "reads_D48_K1.25_J1.0_st-14.0_p4792320_s1.npz": "8e3b42d511a649566192db7d289e30658d3aa8ec96235f9024e6a91e5a1a4e1a",
    "reads_D48_K1.25_J1.0_st-14.0_p4792320_s2.npz": "b928e815af6f9df4f97a712aeec1b8fecad87b9f284b513c7c0786d107780eb2"
   },
-  "huggingface_revision": "c23085022f26cfcb03c342983d6d2cee1b3019d3",
-  "huggingface_note": "seed 0, public since 2026-12-27"
+  "huggingface_revision": "020e602db32650472bd32fe295b6e547777904c8",
+  "huggingface_note": "seed 0, public since 2026-12-27; same weights, landscape functions and page added later that day"
  },
  "unknown": {
   "cost_usd_actual": "bill not checked"

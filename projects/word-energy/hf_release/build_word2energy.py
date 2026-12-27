@@ -14,7 +14,7 @@ put("vocab.json", words); put("graph.json", g); q = rw.Q
 put("config.json", dict(model="Word2Energy", vocabulary=5000, dimensions=48, wheels=M, dimensions_per_wheel=c, unit=2. ** -14, J=1., K=K, offset=rw.field_f(M, K),
     energy="E(z) = -sum_i f_i z_i - sum_(ij) J_ij z_i z_j, z in {-1,+1}, P ~ exp(-E)", auxiliary_fields=dict(a=q["a0"], b=-q["a0"], c=0., r=0., y=rw.field_f(M, K) / 2 + c * (-.5 * float(np.log(np.cosh(1.))) + q["yb"])),
     training=dict(source="WikiText-103, 12,000 articles", positives=4792320, negatives_per_positive=5, window=5, seed=0, sampler="THRML 0.1.4 block Gibbs, simulator", hub_reads=8, clamped_samples="512 falling to 32", teacher=None), source_checkpoint_sha256=sha(ck)))
-F = ["README.md", "config.json", "graph.json", "model.safetensors", "requirements.txt", "vocab.json", "w2e.py"]
+F = ["README.md", "config.json", "energy_landscape.html", "graph.json", "model.safetensors", "requirements.txt", "vocab.json", "w2e.py"]
 (O / "SHA256SUMS").write_text("".join(f"{sha(O / f)}  {f}\n" for f in F), newline="\n")
 # The package must give the training code's own probabilities.
 sys.path.insert(0, str(O)); import jax.numpy as jnp; from w2e import Word2Energy, verify

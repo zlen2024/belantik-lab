@@ -4,6 +4,7 @@ python w2e.py nearest music          words with the most similar embedding
 python w2e.py compare music song     cosine similarity
 python w2e.py pair music song        P(real pair), exact, averaged over the 16 hubs (first word, then context)
 python w2e.py sample music song      the same number from block Gibbs samples of the 271-spin graph (NumPy, not a chip)
+python w2e.py landscape music        deepest valleys in the energy landscape of one word
 python w2e.py verify                 check files, graph and equations
 """
 import argparse, hashlib, json
@@ -62,6 +63,32 @@ class Word2Energy:
     def pair(self, word, context):
         return float(self.hub_probabilities(word, context).mean())
 
+    def _log_partition(self, u):
+        """log sum_y exp(K sum_b y_b y_b+1) prod_b exp(u_b)^[y_b = +1], over the open chain of hubs."""
+        K, a, b = self.cfg["K"], np.zeros(u.shape[:-1]), u[..., 0]
+        for i in range(1, u.shape[-1]): a, b = np.logaddexp(a + K, b - K), np.logaddexp(a - K, b + K) + u[..., i]
+        return np.logaddexp(a, b)
+
+    def _landscape(self, word, x):
+        u = np.log1p(np.tanh(self.cfg["J"]) * np.tanh(self.h[self.id(word)]) * x)
+        u = u.reshape(*u.shape[:-1], -1, 3).sum(-1) + self.cfg["offset"]
+        return self._log_partition(np.full(u.shape[-1], self.cfg["offset"])) - self._log_partition(u)
+
+    def energy(self, word, t):
+        """The energy embedding: E_word(t) for context spins t in {-1,+1}, shape (..., 48).
+        Uses only the 48 word fields and the fixed graph. 0 is the level where random patterns have average weight."""
+        t = np.asarray(t, float); assert t.shape[-1] == 48 and np.all(np.abs(t) == 1), "t must hold 48 values of -1 or +1"
+        return self._landscape(word, t)
+
+    def ground_state(self, word):
+        """The pattern of lowest energy: every spin follows the sign of its word field."""
+        return np.where(self.h[self.id(word)] < 0, -1, 1)
+
+    def landscape(self, word):
+        """Energy of all 5,000 words inside the landscape of `word`: -log mean exp(-E_word(t)), t drawn from each word's context fields.
+        Low means the model expects the two words near each other in text, not that they are synonyms."""
+        return self._landscape(word, np.tanh(self.g))
+
     def sample(self, word, context, chains=256, warm=1500, sweeps=1500, seed=0):
         """Two-colour block Gibbs on the full pairwise graph. Returns the sampled P(y_b = +1) of every hub."""
         N = self.graph["nodes"]; at = {n["name"]: i for i, n in enumerate(N)}; J = np.zeros((len(N), len(N)))
@@ -95,12 +122,13 @@ def verify(folder=HERE):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("command", choices=("nearest", "compare", "pair", "sample", "verify")); a.add_argument("words", nargs="*"); z = a.parse_args()
-    if len(z.words) != dict(nearest=1, verify=0).get(z.command, 2): a.error("wrong number of words")
+    a.add_argument("command", choices=("nearest", "compare", "pair", "sample", "landscape", "verify")); a.add_argument("words", nargs="*"); z = a.parse_args()
+    if len(z.words) != dict(nearest=1, landscape=1, verify=0).get(z.command, 2): a.error("wrong number of words")
     if z.command == "verify": verify(); raise SystemExit
     m = Word2Energy()
     try:
         if z.command == "nearest": [print(f"{s:.3f}  {w}") for w, s in m.nearest(*z.words)]
+        elif z.command == "landscape": e = m.landscape(*z.words); [print(f"{e[i]:+.3f}  {m.words[i]}") for i in np.argsort(e)[:10]]
         elif z.command == "compare": print(f"{m.compare(*z.words):.3f}")
         elif z.command == "pair": print(f"{m.pair(*z.words):.4f}   (0.17 = no evidence either way)")
         else: print(f"sampled {m.sample(*z.words).mean():.4f}   exact {m.pair(*z.words):.4f}")
