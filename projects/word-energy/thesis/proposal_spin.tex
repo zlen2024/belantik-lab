@@ -1,0 +1,378 @@
+% Compile from projects/word-energy:  xelatex -output-directory=thesis thesis/proposal_spin.tex  (twice)
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,array,longtable,booktabs,graphicx,float}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks,breaklinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\setlength{\belowcaptionskip}{6pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\confirm}{[to confirm with supervisor]}
+\newcommand{\chapterhead}[1]{\refstepcounter{section}\section*{Chapter \thesection: #1}\addcontentsline{toc}{section}{Chapter \thesection: #1}}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\LARGE\bfseries Word2Energy: Training Word Embeddings with Samples from Coupled Spins on Sparse Probabilistic Hardware, Using THRML\par}
+\vspace{2cm}
+{\Large Daniel Nel\par}
+\vspace{1cm}
+{\large Master's Research Proposal\\[4pt] Chapters 1--3 (working draft)\par}
+\vfill
+{Institution, faculty and programme: \confirm\\
+Student number: \confirm\\
+Supervisor: \confirm\\
+Submission date: \confirm\par}
+\end{titlepage}
+
+\section*{Abstract}
+Word embeddings are usually trained by multiplying vectors on a conventional processor. Skip-gram with negative sampling (SGNS), the method behind Word2Vec, scores a pair of words with a dot product and learns to tell real pairs from random ones. Probabilistic chips offer a different operation: they draw samples from networks of coupled binary units, and each unit can be coupled to only a few others. This study asks whether SGNS can be trained with such samples. It proposes Word2Energy, in which every embedding coordinate is the field of one spin, and the couplings between spins carry the comparison of two words. A hub spin represents the answer ``real'' or ``random'', and the learning signal is estimated from samples of the spins. The study will derive the model on a graph whose number of couplings per spin does not grow with the embedding size. It will train the model from random numbers in simulation, compare it with Word2Vec on the same word pairs, and measure how many samples are needed. It will also account for the work that remains on the host computer. The study uses the THRML simulator only and makes no claim about the speed or energy of a physical chip.
+
+\textbf{Keywords:} word embeddings; skip-gram; negative sampling; Ising model; Gibbs sampling; probabilistic computing; THRML.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\chapterhead{Introduction}
+\subsection{Background}
+Language models represent words as vectors learned from the contexts in which the words appear. In skip-gram with negative sampling (SGNS), a word and a neighbouring word from a text form a real pair, and the same word with a randomly drawn word forms a random pair \citep{mikolov2013}. Training adjusts the vectors so that the two kinds of pair can be told apart. Words used in similar contexts receive similar vectors as a result. The task given to the model is therefore a yes-or-no question, and meaning is a by-product of answering it well.
+
+Probabilistic computers use a different basic operation. Their unit, the p-bit, is a random binary variable whose probability depends on its own bias and on the units coupled to it \citep{camsari2017}. A set of coupled p-bits draws samples from an Ising model, a probability distribution over binary spins. Some machines couple every unit to every other \citep{yang2026}. Others are sparse, which lets many units update in parallel \citep{aadit2022,niazi2024}. Extropic's Z1 is sparse: its fixed graph allows at most 16 couplings per p-bit \citep{amico2026,verdon2026}.
+
+A yes-or-no question suits a binary random unit. This suggests that a spin could represent the answer in SGNS, and that samples of the spins could provide the learning signal.
+
+\subsection{Problem Statement}
+Three difficulties stand between SGNS and a sparse sampler.
+
+\textbf{The comparison is dense.} The dot product of two vectors with $D$ coordinates combines $D$ products into one score. If one spin had to collect all of them, it would need a number of couplings that grows with $D$, while a Z1 p-bit offers 16 (Figure~\ref{fig:problem}).
+
+\textbf{The comparison involves three spins at a time.} Whether two coordinates agree matters only in relation to the answer. The natural energy term therefore multiplies three spins: one from each word and the answer. The hardware provides couplings between pairs only.
+
+\textbf{The learning signal is computed, not sampled.} In standard SGNS the gradient is an exact arithmetic result. On a sampler it must be estimated from a limited number of noisy, correlated samples. It is not known how much embedding quality this costs.
+
+Existing work on sparse hardware adapts the network around the embedding: in Extropic's Z1T, sparse projections run on the chip while the embedding is handled by a conventional processor \citep{verdon2026}. If the embedding is trained by conventional arithmetic and only stored or compared as spins afterwards, the sampler plays no part in learning. This study therefore requires the learning signal itself to come from spin samples.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{proposal/figures/problem_sparse.pdf}
+\caption{The coupling limit. (a) In a dense layer each output reads all $d$ inputs. (b) A Z1 p-bit couples to at most 16 others. (c) For $d=300$, a single p-bit cannot couple directly to 284 of the inputs. Each drawn line in (c) stands for about 20 inputs. Schematic, not the Z1 layout.}
+\label{fig:problem}
+\end{figure}
+
+\subsection{Research Aim}
+To determine whether word embeddings can be trained with samples from coupled spins on a sparse graph, and at what cost in quality, sampling and host computation compared with Word2Vec.
+
+\subsection{Research Questions and Objectives}
+\begin{table}[H]
+\centering
+\caption{Research questions and objectives.}
+\begin{tabular}{@{}L{.49\linewidth}L{.47\linewidth}@{}}
+\toprule
+\textbf{Research question} & \textbf{Research objective} \\
+\midrule
+\textbf{RQ1 (Formulation).} How can the SGNS decision be written as an Ising model with pairwise couplings and a fixed limit on couplings per spin, and which operations remain on the host? & \textbf{RO1.} Derive the energy function, graph and learning rule; check them against exact calculation; check placement on the published Z1 pattern; and list the host's work. \\
+\textbf{RQ2 (Learning from samples).} How close do embeddings trained from random numbers with sampled gradients come to those trained with exact gradients and to Word2Vec on the same pairs, and what do the couplings contribute? & \textbf{RO2.} Train all models on matched data, compare them on unseen text and human ratings, and remove or replace the couplings in control models. \\
+\textbf{RQ3 (Sampling cost and growth).} How does quality change with the number of samples, the embedding size and the vocabulary? & \textbf{RO3.} Vary each factor in turn and measure quality, sampling effort and host work. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scope and Delimitations}
+The study concerns static embeddings of English words, with one representation per word. Training starts from random numbers, and no pretrained vector is used in the main experiments. Sampling is done in THRML, a simulator \citep{thrml}. Z1 is the reference design for the coupling limit and for placement, but no physical chip is required by any research question. Speed and energy are not measured.
+
+Two extensions are outside the main questions: teaching the model with existing vectors in order to reach a larger vocabulary, and letting a sentence change the representation of a word. If either is attempted, it will be reported separately, because knowledge taken from existing vectors is not evidence of learning from text.
+
+\subsection{Significance and Expected Contribution}
+The expected contributions are (i) a formulation of SGNS as a sparse, pairwise spin model, (ii) a controlled measurement of what is lost when exact gradients are replaced by spin samples, and (iii) an account of the division of work between the sampler and the host. For designers of probabilistic hardware, this describes a language task that uses sampling for learning and not only for inference. A negative result is also informative: if the model needs too many samples, or if couplings add nothing beyond what the host can do by averaging, this will show where the approach fails.
+
+\subsection{Operational Definitions}
+\begin{table}[H]
+\centering
+\caption{Operational definitions.}
+\begin{tabular}{@{}L{.24\linewidth}L{.72\linewidth}@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning in this proposal} \\
+\midrule
+Spin, p-bit & A binary model variable with value $-1$ or $+1$; the physical or simulated unit that samples it. \\
+Field, coupling & A parameter acting on one spin; a parameter acting on a pair of spins. \\
+Hub & The spin whose value represents the answer ``real'' ($+1$) or ``random'' ($-1$). \\
+Wheel & One hub with the small group of embedding dimensions that it judges. \\
+Free run, clamped run & Sampling with the hubs free to change; sampling with the hubs held at a chosen value. \\
+Trained from samples & Every spin average used in a parameter update comes from the sampler. Exact calculation is used only for checks, reference models and evaluation. \\
+Host & The conventional computer that performs what the sampler does not. \\
+Degree & The number of spins coupled directly to a given spin. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapterhead{Literature Review}
+The review is organised around one question: which parts of embedding training can be done by a sampler with few couplings per unit?
+
+\subsection{Skip-Gram with Negative Sampling}
+\citet{mikolov2013} replaced a costly prediction over the whole vocabulary with a set of binary decisions, each separating an observed word pair from a sampled one. \citet{levy2014} showed that this objective implicitly factorises a shifted word--context association matrix. The information learned is therefore determined largely by the pairs and by the negative-sampling distribution. A comparison between two models is informative only when they receive the same corpus, vocabulary and pairs. This principle decides the main baseline here: Word2Vec trained on the pairs given to the spin model.
+
+Later work treats the pair decision as an explicit probability model of binary observations \citep{rudolph2017}. The decision is probabilistic in these models, but the computation is not: scores and gradients are still obtained by arithmetic.
+
+\subsection{Words as Distributions and as Binary Codes}
+A word can also be represented by a distribution. \citet{vilnis2015} embed words as Gaussian densities, so that comparison becomes a question about distributions and not only about points. Word2Energy shares the idea that a word defines a distribution, but its variables are binary and its distribution is sampled. At the other extreme, \citet{tissier2019} convert trained vectors into binary codes with a small reported loss of quality. The codes are binary, but learning takes place before they are made. Neither approach obtains the learning signal from a sampler.
+
+\subsection{Energy-Based Models and Learning from Samples}
+An energy-based model gives lower-energy states higher probability, and its likelihood gradient is a difference between averages, which can be estimated by sampling \citep{song2021}. \citet{dahl2012} trained restricted Boltzmann machines on words with a large vocabulary, and \citet{hinton2009} modelled the words of a document. In these models, spins describe the words observed in a text, and the sampling difficulty comes from the size of the vocabulary. In the present proposal the spins belong to the two words being compared, so the size of the sampled graph does not depend on the vocabulary.
+
+The energy term needed here lets one variable switch the interaction between two others. Such three-way terms are known in gated Boltzmann machines \citep{memisevic2010}. They cannot be mapped directly to hardware that offers pairwise couplings only.
+
+\subsection{Sparse Probabilistic Hardware}
+Sparse Ising machines gain parallel updates \citep{aadit2022} and have been used to train deep Boltzmann networks, with the machine supplying samples and a conventional computer updating the parameters \citep{niazi2024}. The same division of work is assumed here. When a problem needs more couplings than the hardware offers, extra spins can be added to carry the interaction, as studied for quantum annealing \citep{choi2008} and for sparse Ising machines \citep{sajeeb2025}. This has a price: more units and, when copies of a spin are tied strongly together, slower sampling. A limit on degree is also only a necessary condition, because the graph must still be placed on a fixed pattern \citep{amico2026}.
+
+\subsection{Embeddings on Unconventional Hardware}
+The closest work found so far uses quantum circuits. \citet{harvey2024} adapt SGNS to complex-valued and circuit-based embeddings, and \citet{karanjai2025} train circuits with a contrastive skip-gram objective. Both are gate-based models and do not address a sparse Ising sampler. Quantum annealers have supplied samples for training neural networks \citep{adachi2015}, but not, in that study, for word embeddings.
+
+\begin{longtable}{@{}L{.25\linewidth}L{.23\linewidth}L{.22\linewidth}L{.23\linewidth}@{}}
+\caption{Approaches closest to this study.}\label{tab:related}\\
+\toprule
+\textbf{Approach} & \textbf{What represents a word} & \textbf{Source of the learning signal} & \textbf{Open point for this study} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Approach} & \textbf{What represents a word} & \textbf{Source of the learning signal} & \textbf{Open point for this study} \\
+\midrule
+\endhead
+SGNS \citep{mikolov2013} & Real vector & Exact arithmetic & No sampler \\
+Gaussian embedding \citep{vilnis2015} & Gaussian density & Exact arithmetic & No sampler, not binary \\
+Binary codes \citep{tissier2019} & Bits & Existing vectors & Learning is separate \\
+Word RBM \citep{dahl2012} & Weights to hidden units & Sampling in software & No hardware degree limit \\
+Sparse Boltzmann networks \citep{niazi2024} & (not a word model) & Samples from a sparse machine & Not applied to words \\
+Circuit-based SGNS \citep{harvey2024} & Complex vector or circuit & Classical simulation & Not an Ising sampler \\
+Z1T \citep{verdon2026} & Conventional embedding & (network projections) & Embedding is not a spin model \\
+Word2Energy (proposed) & Fields of spins & Samples of coupled spins & To be tested \\
+\bottomrule
+\end{longtable}
+
+\subsection{Evaluating Embeddings}
+Two kinds of evidence are needed. The first is the training task on unseen text: does the model rank a word that really occurred above a random one? The second is agreement with human judgement. SimLex-999 measures similarity in a strict sense \citep{hill2015}, and Multi-SimLex extends this kind of rating to more pairs and word classes \citep{vulic2020}. A model may do well on one kind of evidence and poorly on the other, so both will be reported.
+
+\subsection{Synthesis and Research Gap}
+SGNS defines a binary decision but answers it by arithmetic. In the sources found, Boltzmann machines applied to words are not restricted to a hardware graph, and sparse Ising machines used for learning are not applied to word embeddings. No study was found that trains SGNS embeddings with gradients estimated from samples of a degree-limited Ising model. This statement rests on the scoping search in Appendix~\ref{app:search}, which is not exhaustive. The first work package will extend that search before novelty is claimed.
+
+\subsection{Conceptual Framework}
+The study changes how the learning signal is obtained and holds the learning task fixed. The independent variables are the source of the gradient (exact or sampled), the coupling structure (linked, separate or removed), the number of samples, the embedding size and the vocabulary. The dependent variables are quality on unseen text, agreement with human ratings, sampling effort and host work. Corpus, pairs, starting values and seeds are matched across models.
+
+\chapterhead{Research Methodology}
+\subsection{Research Design}
+The study is a quantitative computational experiment in three parts: formulation and exact verification (RQ1), a controlled comparison of trained models (RQ2), and a study of sampling cost and growth (RQ3). Each part must pass its checks before the next begins. Choices marked \confirm\ are provisional.
+
+\subsection{Proposed Model}\label{sec:model}
+\textbf{Words as fields.} A word $w$ has $D$ trainable fields $h_1,\dots,h_D$, and a context word $v$ has $D$ trainable fields $g_1,\dots,g_D$. As in SGNS, each vocabulary entry has one set of values as a word and another as a context. When a pair is presented, spin $s_d$ receives $h_d$ and spin $t_d$ receives $g_d$.
+
+\textbf{Wheels.} The dimensions are divided into small groups. Group $b$, with $c$ dimensions, has a hub spin $y_b$ that represents the answer. The hub switches the coupling between $s_d$ and $t_d$ on when $y_b=+1$ and off when $y_b=-1$:
+\begin{equation}
+-E=\sum_d (h_d s_d+g_d t_d)+\sum_b\sum_{d\in b} J\,\frac{1+y_b}{2}\,s_d t_d+\frac{f-c\log\cosh J}{2}\sum_b y_b+K\sum_{b} y_b y_{b+1}.
+\label{eq:energy}
+\end{equation}
+The probability of a state is proportional to $e^{-E}$. Here $J$ is a coupling shared by all words, $K$ links neighbouring hubs in an open chain, and $f$ is an offset that accounts for the ratio of random to real pairs. Only the fields are trained.
+
+\textbf{Why this answers the SGNS question.} Summing over $s_d$ and $t_d$ gives the evidence that group $b$ contributes to ``real'':
+\begin{equation}
+u_b=f+\sum_{d\in b}\log\bigl(1+\tanh J\,\tanh h_d\,\tanh g_d\bigr).
+\label{eq:evidence}
+\end{equation}
+Fields of the same sign favour ``real'' and fields of opposite sign favour ``random''. This takes the place of the dot product. With $J=0$ the evidence does not depend on the words at all, so the coupling is necessary for learning.
+
+\textbf{Limiting the degree.} Each hub serves only its own group, so its degree does not grow with $D$. A larger embedding uses more wheels, not larger ones. The links $K$ let wheels share evidence through the spins.
+
+\textbf{Removing the triangle.} The term $y_b s_d t_d$ involves three spins. Each such term will be replaced by three auxiliary spins with pairwise couplings only (Figure~\ref{fig:wheel}). The coupling values will be chosen so that, after summing over the auxiliary spins, the effective coupling between $s_d$ and $t_d$ is $J$ when $y_b=+1$ and zero when $y_b=-1$. This will be verified by listing every state.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{thesis/figures/proposal_wheel.pdf}
+\caption{One embedding dimension of a wheel. (a) The gate involves the hub $y$ and the two word spins $s$ and $t$ together. (b) Three auxiliary spins $a$, $b'$ and $c$ reproduce the gate with couplings between pairs. The spins form two groups that can be updated in turn. Schematic.}
+\label{fig:wheel}
+\end{figure}
+
+\textbf{Learning rule.} For a pair with label $l=1$ (real) or $l=0$ (random), the loss is the negative log-probability that all hubs give the correct answer. For a field in group $b$, its gradient is
+\begin{equation}
+\frac{\partial L}{\partial h_d}=\bigl(P(y_b{=}{+}1)-l\bigr)\bigl(\mathbb E[s_d\mid y_b{=}{+}1]-\mathbb E[s_d\mid y_b{=}{-}1]\bigr),
+\label{eq:grad}
+\end{equation}
+with the same form for $g_d$ and $t_d$. Both factors are averages over spins and can be estimated by sampling: the first from a free run, the second from two clamped runs (Figure~\ref{fig:loop}). The two factors will be estimated from separate runs, so that their errors are independent.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{thesis/figures/proposal_loop.pdf}
+\caption{Proposed training loop. The sampler supplies the evidence and the learning signal; the host supplies pairs and stores the table of fields. In this study the sampler is a simulator.}
+\label{fig:loop}
+\end{figure}
+
+\subsection{Division of Work between Sampler and Host}\label{sec:host}
+A spin model gives little reason to use a sampler if the host does the learning. The division in Table~\ref{tab:host} is therefore part of the method. For every experiment, the number of host operations per training pair and the data moved in each direction will be reported. In the main model, the host will not compute the score, the sigmoid or the averages used in an update.
+
+\begin{table}[htbp]
+\centering
+\caption{Planned division of work.}\label{tab:host}
+\begin{tabular}{@{}L{.38\linewidth}L{.16\linewidth}L{.40\linewidth}@{}}
+\toprule
+\textbf{Operation} & \textbf{Done by} & \textbf{Comment} \\
+\midrule
+Combining evidence across dimensions & Sampler & Replaces the dot product and sigmoid \\
+Averages in equation~(\ref{eq:grad}) & Sampler & Counted from spin values \\
+Choosing pairs, storing the table & Host & Same as in Word2Vec \\
+Writing fields, changing between runs & Host & Cost on a chip not measured here \\
+Updating the table & Host & Aim: integer additions of spin counts only \\
+Scoring for evaluation & Host & Exact formula, stated as such; a sampled score will be tested separately \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data}
+\begin{itemize}
+\item \textbf{Training corpus:} articles from WikiText-103 \citep{merity2017}, with one fixed tokenisation and vocabulary, a context window of five words and five random pairs for each real pair. Starting vocabulary: 5,000 words \confirm.
+\item \textbf{Development:} a separate set of articles and SimLex-999 \citep{hill2015}, used for all choices of settings.
+\item \textbf{Final test, text:} articles that have not been used for training, development or any earlier test. The list will be fixed in the protocol.
+\item \textbf{Final test, human ratings:} the English part of Multi-SimLex \citep{vulic2020}, after removing pairs that occur in resources already used. Coverage of the vocabulary will be checked without reading the scores. If too few pairs remain for a useful interval, the result will be reported as exploratory \confirm.
+\item \textbf{Separation:} each final test will be scored once, after models and criteria are fixed.
+\end{itemize}
+
+\subsection{Comparisons and Controls}
+Table~\ref{tab:arms} lists the models to be trained. \begin{table}[htbp]
+\centering
+\caption{Experimental arms. All arms receive the same pairs and, for a given seed, matched starting values.}\label{tab:arms}
+\begin{tabular}{@{}L{.40\linewidth}L{.56\linewidth}@{}}
+\toprule
+\textbf{Arm} & \textbf{Purpose} \\
+\midrule
+Word2Vec (SGNS), same dimension & Main reference \\
+Linked wheels, exact gradient & Quality of the formulation without sampling noise \\
+\textbf{Linked wheels, sampled gradient} & \textbf{Main model} \\
+Separate wheels ($K=0$), sampled gradient & Effect of the links between wheels \\
+Separate wheels, hubs averaged by the host & Tests whether links do more than simple averaging \\
+Coupling removed ($J=0$) & Must fail; otherwise information is leaking \\
+Contexts shuffled & Must fail; checks the evaluation \\
+\bottomrule
+\end{tabular}
+\end{table}
+The host-averaging arm is the stricter control for the links. If it matches the main model, the links will be described as one way to share evidence and not as a necessary one.
+
+\subsection{Procedure}
+\begin{enumerate}
+\item \textbf{Exact check.} On graphs small enough to list every state, verify equations~(\ref{eq:energy})--(\ref{eq:grad}) and the auxiliary-spin replacement. Compare THRML averages with exact values.
+\item \textbf{Placement check.} Verify by program that the graph has two groups, a bounded degree, and only couplings allowed by the published Z1 pattern \citep{amico2026}.
+\item \textbf{Exact training.} Train the linked wheels with exact gradients and compare with Word2Vec on development articles. If the formulation itself falls well short, revise it before any sampled training.
+\item \textbf{Sampled training.} Train all sampled arms from random numbers. Every average used in an update comes from THRML.
+\item \textbf{Final test.} Fix models, criteria and analysis in a dated protocol, then score each final test once.
+\item \textbf{Cost and growth (RQ3).} Vary the number of samples per run, then $D$, then the vocabulary, one factor at a time.
+\end{enumerate}
+
+\subsection{Measures and Analysis}
+\begin{itemize}
+\item \textbf{Primary (RQ2):} \emph{gain}, defined as AUC $-\,0.5$ on unseen articles. AUC is the probability that the model scores a word that really occurred above a word drawn from the same distribution of context words. Word frequency alone therefore gives a gain near zero.
+\item \textbf{Secondary (RQ2):} Spearman rank correlation with human ratings.
+\item \textbf{Decision rules} \confirm: (a) sampling is considered sufficient if the sampled model keeps at least 90\% of the exact-gradient gain and the lower limit of the 95\% interval is at least 85\%; (b) an effect of the links is claimed only if the interval of the difference excludes zero and every seed agrees; (c) the ratio to Word2Vec is reported with its interval whatever its value.
+\item \textbf{Sampling (RQ3):} bias and variance of the sampled gradient against exact values, the number of samples needed to meet rule (a), and correlation between successive samples.
+\item \textbf{Hardware-oriented (RQ1, RQ3):} spins, couplings, maximum degree, placement result, values written and read per pair, and host operations per pair.
+\item \textbf{Variation:} at least three seeds, reported individually. Bootstrap intervals are taken over articles or word pairs and kept separate from variation between seeds.
+\end{itemize}
+
+\subsection{Alignment Matrix}
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Alignment matrix.}
+\begin{tabular}{@{}L{.17\linewidth}L{.05\linewidth}L{.16\linewidth}L{.15\linewidth}L{.16\linewidth}L{.17\linewidth}@{}}
+\toprule
+\textbf{Gap} & \textbf{RQ, RO} & \textbf{Method} & \textbf{Data} & \textbf{Measure} & \textbf{Output} \\
+\midrule
+No sparse pairwise spin form of SGNS found & 1 & Derivation, enumeration, placement check & Small graphs; Z1 pattern & Error against exact values; degree; host work & Model, graph and work table \\
+Quality of sampled training unknown & 2 & Controlled comparison of arms & WikiText-103; Multi-SimLex & Gain, Spearman, intervals, seeds & Comparison with Word2Vec and controls \\
+Sampling cost and growth unknown & 3 & One factor varied at a time & Same corpus & Gradient error; samples needed; quality & Cost and growth curves \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Timeline and Outputs}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{thesis/figures/proposal_timeline.pdf}
+\caption{Provisional 18-month plan \confirm. M1: protocol fixed. M2: comparison with Word2Vec complete. M3: cost study complete. M4: thesis submitted.}
+\label{fig:timeline}
+\end{figure}
+
+\subsection{Risks and Alternatives}
+\begin{table}[H]
+\centering
+\caption{Risks and alternatives.}
+\begin{tabular}{@{}L{.32\linewidth}L{.24\linewidth}L{.40\linewidth}@{}}
+\toprule
+\textbf{Risk} & \textbf{Effect} & \textbf{Response} \\
+\midrule
+Bounded evidence in equation~(\ref{eq:evidence}) limits quality & Lower ceiling than Word2Vec & Report the exact-gradient ceiling; vary $J$ and group size on development data \\
+Linked spins change slowly & Correlated samples, biased averages & Longer runs; compare with exact values; report samples needed \\
+Links add nothing beyond averaging & Weaker case for coupling between wheels & Report it; use separate wheels, which need fewer couplings \\
+Host work dominates & Weaker case for a sampler & Report the count; move scoring to the sampler where possible \\
+Placement passes but precision or coupling range does not & Weaker hardware relevance & Test sensitivity to rounding; make no chip claim \\
+Simulation is too slow & Fewer words or seeds & Reduce the vocabulary or $D$ and state the limit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Research Quality, Ethics and Data Management}
+Code, settings, data versions, seeds and outputs will be recorded for every run, including failed runs. Exploratory and pilot work preceded this draft and informed the design, the starting settings and the decision rules. Its results are not reported in Chapters 1--3, and data scored in it will not be used as a final test. The study involves no human participants. Corpora, rating sets and software will be used within their licences. Institutional requirements for research data will be followed \confirm.
+
+\subsection{Summary}
+The study keeps the learning task of Word2Vec and changes the operation that solves it. A sparse network of coupled spins judges whether a word pair is real, and samples of those spins supply the learning signal. The formulation is checked against exact values first. The trained model is then compared with Word2Vec on the same pairs, and the cost in samples and host work is measured.
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem[Aadit et~al.(2022)]{aadit2022} Aadit, N. A., Grimaldi, A., Carpentieri, M., Theogarajan, L., Martinis, J. M., Finocchio, G. and Camsari, K. Y. (2022). Massively parallel probabilistic computing with sparse Ising machines. \emph{Nature Electronics}, 5, 460--468. \url{https://doi.org/10.1038/s41928-022-00774-2}
+\bibitem[Adachi and Henderson(2015)]{adachi2015} Adachi, S. H. and Henderson, M. P. (2015). Application of quantum annealing to training of deep neural networks. arXiv:1510.06356. \url{https://arxiv.org/abs/1510.06356}
+\bibitem[Amico et~al.(2026)]{amico2026} Amico, M., Jelin\v{c}i\v{c}, A., Nancarrow, C. O., Tyrpak, L., Roberts, D., Morton, S., Sakthivadivel, D., Gopal, A. and Verdon, G. (2026). Thermalizing stochastic programs. arXiv:2608.01615. \url{https://arxiv.org/abs/2608.01615}
+\bibitem[Camsari et~al.(2017)]{camsari2017} Camsari, K. Y., Faria, R., Sutton, B. M. and Datta, S. (2017). Stochastic $p$-bits for invertible logic. \emph{Physical Review X}, 7, 031014. \url{https://doi.org/10.1103/PhysRevX.7.031014}
+\bibitem[Choi(2008)]{choi2008} Choi, V. (2008). Minor-embedding in adiabatic quantum computation: I. The parameter setting problem. \emph{Quantum Information Processing}, 7, 193--209. \url{https://doi.org/10.1007/s11128-008-0082-9}
+\bibitem[Dahl et~al.(2012)]{dahl2012} Dahl, G. E., Adams, R. P. and Larochelle, H. (2012). Training restricted Boltzmann machines on word observations. \emph{Proceedings of ICML}. arXiv:1202.5695. \url{https://arxiv.org/abs/1202.5695}
+\bibitem[Extropic(2025)]{thrml} Extropic (2025). THRML: a JAX library for block Gibbs sampling. Software repository. \url{https://github.com/extropic-ai/thrml}
+\bibitem[Harvey et~al.(2024)]{harvey2024} Harvey, C., Clark, S., Brown, D. and Meichanetzidis, K. (2024). Learning complex word embeddings in classical and quantum spaces. arXiv:2412.13745. \url{https://arxiv.org/abs/2412.13745}
+\bibitem[Hill et~al.(2015)]{hill2015} Hill, F., Reichart, R. and Korhonen, A. (2015). SimLex-999: evaluating semantic models with (genuine) similarity estimation. \emph{Computational Linguistics}, 41(4), 665--695. \url{https://aclanthology.org/J15-4004/}
+\bibitem[Hinton and Salakhutdinov(2009)]{hinton2009} Hinton, G. E. and Salakhutdinov, R. R. (2009). Replicated softmax: an undirected topic model. \emph{Advances in Neural Information Processing Systems}, 22, 1607--1614.
+\bibitem[Karanjai et~al.(2025)]{karanjai2025} Karanjai, R., Madhavarao, H. H., Xu, L. and Shi, W. (2025). QuCoWE: quantum contrastive word embeddings with variational circuits for near-term quantum devices. arXiv:2511.10179. \url{https://arxiv.org/abs/2511.10179}
+\bibitem[Levy and Goldberg(2014)]{levy2014} Levy, O. and Goldberg, Y. (2014). Neural word embedding as implicit matrix factorization. \emph{Advances in Neural Information Processing Systems}, 27.
+\bibitem[Memisevic and Hinton(2010)]{memisevic2010} Memisevic, R. and Hinton, G. E. (2010). Learning to represent spatial transformations with factored higher-order Boltzmann machines. \emph{Neural Computation}, 22(6), 1473--1492.
+\bibitem[Merity et~al.(2017)]{merity2017} Merity, S., Xiong, C., Bradbury, J. and Socher, R. (2017). Pointer sentinel mixture models. \emph{International Conference on Learning Representations}. \url{https://arxiv.org/abs/1609.07843}
+\bibitem[Mikolov et~al.(2013)]{mikolov2013} Mikolov, T., Sutskever, I., Chen, K., Corrado, G. and Dean, J. (2013). Distributed representations of words and phrases and their compositionality. \emph{Advances in Neural Information Processing Systems}, 26. \url{https://arxiv.org/abs/1310.4546}
+\bibitem[Niazi et~al.(2024)]{niazi2024} Niazi, S., Chowdhury, S., Aadit, N. A., Mohseni, M., Qin, Y. and Camsari, K. Y. (2024). Training deep Boltzmann networks with sparse Ising machines. \emph{Nature Electronics}, 7, 610--619. \url{https://doi.org/10.1038/s41928-024-01182-4}
+\bibitem[Rudolph and Blei(2017)]{rudolph2017} Rudolph, M. and Blei, D. (2017). Dynamic Bernoulli embeddings for language evolution. arXiv:1703.08052. \url{https://arxiv.org/abs/1703.08052}
+\bibitem[Sajeeb et~al.(2025)]{sajeeb2025} Sajeeb, M. M. H., Aadit, N. A., Chowdhury, S., Wu, T., Smith, C., Chinmay, D., Raut, A., Camsari, K. Y., Delacour, C. and Srimani, T. (2025). Scalable connectivity for Ising machines: dense to sparse. arXiv:2503.01177. \url{https://arxiv.org/abs/2503.01177}
+\bibitem[Song and Kingma(2021)]{song2021} Song, Y. and Kingma, D. P. (2021). How to train your energy-based models. arXiv:2101.03288. \url{https://arxiv.org/abs/2101.03288}
+\bibitem[Tissier et~al.(2019)]{tissier2019} Tissier, J., Gravier, C. and Habrard, A. (2019). Near-lossless binarization of word embeddings. \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 33. \url{https://arxiv.org/abs/1803.09065}
+\bibitem[Verdon et~al.(2026)]{verdon2026} Verdon, G., Neagoe, A., Lockwood, O. and Morton, S. (2026). Z1T: sparse transformer-like models for probabilistic hardware. Extropic research article, 4 September. \url{https://extropic.ai/writing/z1t/}
+\bibitem[Vilnis and McCallum(2015)]{vilnis2015} Vilnis, L. and McCallum, A. (2015). Word representations via Gaussian embedding. \emph{International Conference on Learning Representations}. \url{https://arxiv.org/abs/1412.6623}
+\bibitem[Vuli\'c et~al.(2020)]{vulic2020} Vuli\'c, I., Baker, S., Ponti, E. M., Petti, U., Leviant, I., Wing, K., Majewska, O., Bar, E., Malone, M., Poibeau, T., Reichart, R. and Korhonen, A. (2020). Multi-SimLex: a large-scale evaluation of multilingual and crosslingual lexical semantic similarity. \emph{Computational Linguistics}, 46(4), 847--897. \url{https://doi.org/10.1162/coli_a_00391}
+\bibitem[Yang et~al.(2026)]{yang2026} Yang, S., Grimaldi, A., Bao, Y., Raimondo, E., Si, J., Finocchio, G. and Yang, H. (2026). 250 magnetic tunnel junctions-based probabilistic Ising machine. \emph{Nature Communications}, 17, 5368. \url{https://doi.org/10.1038/s41467-026-72020-8}
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Scoping Search Record}\label{app:search}
+The search so far is a scoping search, not a systematic review. It started from an existing bibliography, with targeted web searches on 22--23 December 2026. Four further web searches on 27 December 2026 looked for word embeddings trained on Ising machines, p-bit computers, quantum annealers, thermodynamic hardware or gated Boltzmann machines.
+
+\begin{longtable}{@{}L{.48\linewidth}L{.48\linewidth}@{}}
+\toprule
+\textbf{Concepts searched} & \textbf{Sources retained} \\
+\midrule
+Skip-gram and negative sampling; probability models of word pairs & \citet{mikolov2013,levy2014,rudolph2017} \\
+Distributional and binary word representations & \citet{vilnis2015,tissier2019} \\
+Boltzmann machines on words; gated and energy-based models & \citet{dahl2012,hinton2009,memisevic2010,song2021} \\
+p-bits; sparse Ising machines; graph embedding; Z1 & \citet{camsari2017,aadit2022,niazi2024,sajeeb2025,choi2008,yang2026,amico2026,verdon2026} \\
+Embeddings and training on quantum hardware & \citet{harvey2024,karanjai2025,adachi2015} \\
+Evaluation resources and corpus & \citet{hill2015,vulic2020,merity2017} \\
+\bottomrule
+\end{longtable}
+Work package 1 will repeat the search in named databases (Google Scholar, ACL Anthology, arXiv, IEEE Xplore), record each query, date and number of results, and screen for work that would overturn the gap stated in Chapter~2.
+\end{document}
