@@ -20,3 +20,5 @@ Keputusan setiap set, bootstrap perkataan (lebih ketat), PCA dan guru dilaporkan
 **Pendedahan:** guru mengandungi v3 dan v2-wide (dilatih dengan Wiktionary dan label Qwen); pasangan latihan mereka sudah dibuang daripada fail ujian (`manifest.json`). Data pralatihan Qwen dan Google News tidak boleh diaudit. Fail ujian pernah dilihat untuk v4 dan v5. Google News ialah sebahagian daripada guru, jadi menang F1 tidak bermaksud spin menemui makna sendiri.
 **Tidak boleh didakwa:** kelajuan atau tenaga chip; kelebihan rantai; menang ke atas v4.
 **Kos:** dijangka USD 1.10, terburuk 1.77, had kelulusan USD 2.
+
+**Pindaan 1 (sebelum ujian dibuka, semasa latihan THRML berjalan):** baseline Word2Vec pasangan sama dengan lr .5 (tetapan 28M) meletup pada 56M (field > 4 pada chunk 40/227). Lr dipilih semula daripada {.18, .25, .35} pada seed 1 mengikut persetujuan guru DEV tertinggi antara run yang selesai, kemudian tiga seed. Ini memihak kepada baseline; resipi spin tidak ditala semula.
