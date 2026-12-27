@@ -1,0 +1,5 @@
+s=open("surr.py").read()
+s=s.replace('''    if kind == "prod":''','''    if kind == "blk":   # n hub snapshots, each gates its own block of the clamped phases (totals a[0]/a[1])
+        y = sum(hubs(q, u) for q in jax.random.split(k[3], a[2]))/a[2]-L; return rep(y)*d+jnp.sqrt(rep(abs(y)))*(dh(a[0], a[1])-d)
+    if kind == "prod":''')
+open("surr.py","w").write(s)

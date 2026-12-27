@@ -1,0 +1,18 @@
+"""Draft figure. Rows and words fixed by rule: bank (first of prereg.json) with the present table; first DEV pseudo-word pair, first occurrence of each sense, ORACLE fields."""
+import sys,json; from pathlib import Path; H=Path(__file__).parent; sys.path.insert(0,str(H)); from valley import *; from panel import *; import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, matplotlib.patheffects as pe
+Wd=json.loads((H/"prereg.json").read_text())["words"]; ix={x:i for i,x in enumerate(words.tolist())}; bad=np.flatnonzero(~ok); mu=E.mean(0)
+q=Wd["bank"]; u=lambda l:[x for x in l]; jobs=[("“bank”, jadual sekarang",E[ix["bank"]],[np.array([ix[x] for x in s["ctx"]]) for s in q],[[ix[x] for x in s["anchors"]] for s in q],[ix["bank"]])]
+p=panel(); a,b=p["pairs"][0]; i,j=[int(np.flatnonzero((p["s"]==x)&(p["o"]==y))[0]) for x,y in ((a,b),(b,a))]; jobs.append((f"pseudo-word “{words[a]}/{words[b]}”, field ORACLE",fields(p,"ORACLE")[i],[p["ctx"][i],p["ctx"][j]],[list(p["cand"][i][:6]),list(p["cand"][j][:6])],[a,b]))
+fig,ax=plt.subplots(2,3,figsize=(17,11),layout="constrained")
+for row,(title,h,c,A,ban) in zip(ax,jobs):
+    A[1]=[x for x in A[1] if x not in A[0]]; Y=np.r_[A[0],A[1]]; m0,m1=E[A[0]].mean(0),E[A[1]].mean(0); o=(m0+m1)/2; v1=m0-m1; v1/=np.linalg.norm(v1); Z=E[Y]-o; Z2=Z-np.outer(Z@v1,v1); v2=np.linalg.svd(Z2-Z2.mean(0),full_matrices=False)[2][0]; v2-=v1*(v1@v2); v2/=np.linalg.norm(v2)
+    xy=np.c_[Z@v1,Z@v2]; ex=(xy.var(0).sum())/Z.var(0).sum(); r=abs(xy).max()*1.7; gx=np.linspace(-r,r,70); X_,Y_=np.meshgrid(gx,gx); F=(o+X_.ravel()[:,None]*v1+Y_.ravel()[:,None]*v2).astype(np.float32); hh=np.stack([h,h]).astype(float); g=3*pool(E,c).astype(float); L=-score_words(hh,g,F,1.25).reshape(2,70,70); P_=-score_words(hh,g,E,1.25)
+    lo,hi=min(L.min(),P_[:,Y].min()),max(L.max(),P_[:,Y].max()); lv=np.linspace(lo,hi,22); bn=[np.unique(np.r_[bad,ban,q_]).astype(int) for q_ in c]; low=[words[np.where(np.isin(np.arange(V),bn[k]),1e9,P_[k]).argmin()] for k in range(2)]
+    for k in range(3):
+        s=row[k]; dw=(P_[0]-P_[1])[Y]; of=dw.mean(); D=L[0]-L[1]-of; dw=dw-of; M=abs(np.r_[D.ravel(),dw]).max(); val=P_[k][Y] if k<2 else dw; kw=dict(cmap="viridis",vmin=lo,vmax=hi) if k<2 else dict(cmap="RdBu_r",vmin=-M,vmax=M)
+        im=s.contourf(X_,Y_,L[k] if k<2 else D,lv if k<2 else np.linspace(-M,M,22),**kw); s.scatter(xy[:len(A[0]),0],xy[:len(A[0]),1],c=val[:len(A[0])],s=110,marker="o",edgecolors="k",linewidths=1.2,**kw); s.scatter(xy[len(A[0]):,0],xy[len(A[0]):,1],c=val[len(A[0]):],s=110,marker="s",edgecolors="k",linewidths=1.2,**kw)
+        if k<2: y0,x0=np.unravel_index(L[k].argmin(),D.shape); s.plot(gx[x0],gx[y0],"*",ms=20,c="#ff7f50",mec="k")
+        for t,(x_,y_) in zip(Y,xy): s.annotate(words[t],(x_,y_),xytext=(8,4),textcoords="offset points",color="w",fontsize=10,path_effects=[pe.withStroke(linewidth=2.2,foreground="#222")])
+        s.set_xticks([]); s.set_yticks([]); s.set_xlabel("← makna 2 (□)        makna 1 (○) →"); s.set_title([f"{title}\nayat {k+1}: "+", ".join(words[x] for x in c[k][:6])+f"\nlembah terendah dalam semua perkataan: {low[k]}" if k<2 else f"BEZA: tenaga ayat 1 − ayat 2\npurata titik ({of:+.2f}) ditolak; biru = ayat 1 lebih memihak ke sini"][0],fontsize=10.5); fig.colorbar(im,ax=s,shrink=.7)
+    row[0].set_ylabel(f"satah mengandungi {ex:.0%} varians perkataan ini",fontsize=10)
+fig.suptitle("Satu perkataan, dua ayat: satah dan skala warna sama dalam setiap baris. Latar = tenaga TEPAT pada satah; isi titik = tenaga perkataan itu dalam 48-D penuh; ★ = terendah pada satah\nLadder K = 1.25, konteks ×3, simulator (bukan chip). DRAF",fontsize=12); fig.savefig(H/"draft_two_sentences.png",dpi=80)
