@@ -1,0 +1,10 @@
+"""UJI words, once. G1: exact spin rule against Word2Vec, 3 seeds, bootstrap over query words. Old formula and old THRML tables are described next to them."""
+import run, bal, arms as A, numpy as np, json, sys, hashlib; from concurrent.futures import ThreadPoolExecutor; H = bal.H; O = H / "runs"; out, lock = H / "result_exact.json", H / "judge.lock"; assert not out.exists() and not lock.exists(), "already opened"
+n = lambda u, l, s: O / f"lr{l}_pairs56000000_s1.2_seed{s}_update{u}.npy"; L = H.parent / "sim9_final/runs"
+F = dict(spin=[n("agr0.5_1.0", .5, s) for s in (1, 2, 3)], w2v=[n("w2v", .46, s) for s in (1, 2, 3)], old_formula=[L / f"lut_s{s}.npy" for s in (1, 2, 3)], old_thrml=[A.R1 / f"fin_K0.0_J1.0_D96_p56M_s{s}.npy" for s in (1, 2, 3)]); assert all(f.exists() for v in F.values() for f in v), "a run is missing"
+lock.write_text(json.dumps({f.name: hashlib.sha256(f.read_bytes()).hexdigest() for v in F.values() for f in v}, indent=1)); X = A.cen(np.load(H.parent / "sim9_v3/runs/teacher_v3.npz")["X"].astype(np.float32)); sel = set(np.random.default_rng(3).permutation(len(X))[:500].tolist())
+J = [(k, f) for k, v in F.items() for f in v]
+with ThreadPoolExecutor(4) as p: R = list(p.map(lambda j: run.fid(np.load(j[1]).astype(np.float32), X, 2000, 77, sel)[0], J))
+M = {k: np.array([r for (q, _), r in zip(J, R) if q == k]) for k in F}; W = np.random.default_rng(5).integers(0, 2000, (4000, 2000)); ci = lambda d: [float(d.mean()), *np.percentile(d[W].mean(1), (2.5, 97.5)).tolist()]
+o = dict(per_seed={k: v.mean(1).tolist() for k, v in M.items()}, mean={k: v.mean((0, 1)).tolist() for k, v in M.items()}, diff={m: {k: dict(ci=ci((M["spin"] - M[k]).mean(0)[:, i]), per_seed=(M["spin"] - M[k]).mean(1)[:, i].tolist()) for k in ("w2v", "old_formula", "old_thrml")} for i, m in enumerate(("rho", "r10"))})
+c = o["diff"]["rho"]["w2v"]["ci"]; o["G1"] = "win" if c[1] > 0 else "loss" if c[2] < 0 else "undetermined"; out.write_text(json.dumps(o, indent=1)); print(json.dumps(o, indent=1))

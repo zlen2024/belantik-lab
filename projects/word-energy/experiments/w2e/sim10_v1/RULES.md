@@ -25,3 +25,9 @@ Tiga set `final_*` dan sembilan benchmark TIDAK disentuh. Jadi tiada dakwaan bah
 
 **Pindaan 4 (sebelum larian berkenaan):** 56M seed 1, formula: gate seimbang + logistik beta 32: .5933; beta 16: .5789; J .5 beta 16: .5717; beta 8: .5456; gate lama + logistik 8: .5450; gate seimbang + lookup lama: .5173. Beta besar menguatkan noise kiraan hub (anggaran beberapa unit logit), jadi cara bacaan kedua diuji.
 **Bacaan sehaluan:** skor = kiraan s_d = t_d dalam sampel fasa +J dan -J yang sama jenis dengan yang dipakai untuk gradient: E_on[st] + E_off[st] = 2 ab (1 - t^2)/(1 - t^2 a^2 b^2). P = sigmoid(G * jumlah ab/(1 - (t a b)^2) - log 5); G ditetapkan oleh CPU. Pertukaran yang mesti dilaporkan: spin hub y tidak lagi disampel bebas semasa latihan; ia hanya dikepit pada +1 dan -1, dan CPU membuat keputusan daripada kiraan. Word2Vec juga mendapat lr tambahan (.42).
+
+**Pindaan 5 (sebelum larian berkenaan):** 56M seed 1: Word2Vec lr .42 .6122; sehaluan J .5: G .5 lr .5 .5970, G 1 lr .38 .5948, G .5 lr .38 .5846, G .25 .5620; J 1 G .5 .5880. Kedua-dua pihak dicari lagi pada lr lebih tinggi. Lengan `surr` ialah model noise untuk merancang sahaja, bukan keputusan.
+
+**Pindaan 6: resipi dibekukan (sebelum seed 2, 3 dan sebelum UJI dibuka).** Seed 1, PILIH: Word2Vec lr .46 .6126 (.42: .6122); sehaluan J .5 G 1 lr .5 .6051 (.6: .6018); G .5 lr .5 .5970; model noise: G .5 .5864, G 1 .5782.
+- G1 (formula): `agr0.5_1.0` lr .5 lawan `w2v` lr .46, seed 1-3, `judge.py`, 2,000 perkataan UJI (seed 77, tidak bertindih dengan PILIH), sekali.
+- G2 (THRML): jika dilatih, G .5 lr .5 (terbaik di bawah noise), LSB 2^-21, 256 sweep setiap fasa.

@@ -4,7 +4,7 @@ Score of one replica: n = agreements(+J) + agreements(-J) over D pairs and SW sw
 count difference of replica 2 and the reverse, so error and moment come from independent chains. The host only adds, looks up and multiplies integers."""
 import bal, numpy as np, jax, jax.numpy as jnp; from sim import rw, c; from big import F
 from thrml.observers import AbstractObserver; import equinox as eqx
-J, G, LR, SW, WARM, LSB = .5, .5, .375, 256, 16, -21
+J, G, LR, SW, WARM, LSB = .5, .5, .5, 256, 16, -21
 class Obs(AbstractObserver):
     D: int = eqx.field(static=True)
     def init(s, N): return jnp.zeros((4 * s.D, N), jnp.uint16), jnp.zeros((2, N), jnp.int32)
