@@ -5,7 +5,7 @@
 Sent: code, teacher rows as numbers, banned pairs as row numbers. Not sent: words, benchmark or dev scores, sentences, secrets."""
 import json, sys, time, hashlib, subprocess, math; from pathlib import Path
 USD_S = .000150 + 2 * .0000131 + 4 * .00000222                      # modal.com/pricing, read 26 Dec 2026: T4 + 2 cores + 4 GiB
-CAP, MAX_ARMS, ATTEMPTS, START, GAP = 6.2176, 8, 2, 180, 150             # phase cap in USD; startup limit and longest checkpoint gap, seconds
+CAP, MAX_ARMS, ATTEMPTS, START, GAP = 7.3283, 8, 2, 180, 150             # phase cap in USD; startup limit and longest checkpoint gap, seconds
 PAIRS = 28e6                                                         # Track B decides: 28e6 or 14e6
 UPDATE = "pool:sampled"                                             # Track C: pool.py copied beside this file; sampled(key, h, g, y, K, S), integers only
 LR = {1.25: -18, 0.: -16}                                          # one unit = 2^lr. Track C/D decide; None blocks the launch

@@ -31,3 +31,5 @@ Tiga set `final_*` dan sembilan benchmark TIDAK disentuh. Jadi tiada dakwaan bah
 **Pindaan 6: resipi dibekukan (sebelum seed 2, 3 dan sebelum UJI dibuka).** Seed 1, PILIH: Word2Vec lr .46 .6126 (.42: .6122); sehaluan J .5 G 1 lr .5 .6051 (.6: .6018); G .5 lr .5 .5970; model noise: G .5 .5864, G 1 .5782.
 - G1 (formula): `agr0.5_1.0` lr .5 lawan `w2v` lr .46, seed 1-3, `judge.py`, 2,000 perkataan UJI (seed 77, tidak bertindih dengan PILIH), sekali.
 - G2 (THRML): jika dilatih, G .5 lr .5 (terbaik di bawah noise), LSB 2^-21, 256 sweep setiap fasa.
+
+**Pindaan 7 (sebelum latihan THRML dilancarkan; pengguna meluluskan maksimum USD 2):** G2 = `judge_thrml.py`, sekali, 2,000 perkataan UJI yang sama seperti G1. Tiga seed `agree:sampled` (J .5, G .5, lr .5, 256 sweep setiap fasa) lawan Word2Vec lr .46. CI > 0 menang, CI < 0 kalah. Jangkaan sebelum latihan: kalah, sekitar .586. Kawalan tanpa coupling: 4.67M pasangan, seed 1. Tiada seed ganti jika larian gagal.
