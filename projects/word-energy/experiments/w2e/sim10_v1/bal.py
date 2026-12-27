@@ -29,6 +29,15 @@ def make_log(J, beta):
     return up
 for J in (0., .5, 1.):
     for beta in (4., 8., 16., 32.): sim.EXACT[f"log{J}_{beta}"] = make_log(J, beta)
+def make_agree(J, G):
+    """score read as the s = t agreement in the two coupled phases (+J, -J), instead of from free hubs"""
+    t0 = float(np.tanh(J))
+    def up(key, h, g, y, K, S):
+        a, b = jnp.tanh(h), jnp.tanh(g); z = 1 - (t0 * a * b) ** 2; r = (jax.nn.sigmoid(G * (a * b / z).sum(1) + lut.f0) - y / R)[:, None]
+        return -jnp.concatenate([r * 2 * t0 * b * (1 - a * a) / z, r * 2 * t0 * a * (1 - b * b) / z], 1)
+    return up
+for J in (.5, 1.):
+    for G in (.25, .5, 1.): sim.EXACT[f"agr{J}_{G}"] = make_agree(J, G)
 def weights(J):
     q = gate(J); return {"a": {"s": q["al"], "t": q["al"], "y": q["ay"]}, "b": {"s": q["al"], "t": q["al"], "y": -q["ay"]}, "c": {"s": q["e"], "t": -q["e"]}}
 if __name__ == "__main__":                      # brute force one real wheel (16 spins) from the placed graph against the formulas
