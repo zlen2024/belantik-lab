@@ -38,6 +38,14 @@ def make_agree(J, G):
     return up
 for J in (.5, 1.):
     for G in (.25, .5, 1.): sim.EXACT[f"agr{J}_{G}"] = make_agree(J, G)
+def make_surr(J, G, sx=.49, sm=.1):
+    """PLANNING ONLY, never a result: agreement rule with Gaussian noise of the size measured in check2.py (256 sweeps, two replicas)"""
+    t0 = float(np.tanh(J))
+    def up(key, h, g, y, K, S):
+        k = jax.random.split(key, 2); a, b = jnp.tanh(h), jnp.tanh(g); z = 1 - (t0 * a * b) ** 2; x = (a * b / z).sum(1) + sx * jax.random.normal(k[0], (2, len(h))); r = (jax.nn.sigmoid(G * x + lut.f0) - y / R)[..., None]
+        d = jnp.concatenate([2 * t0 * b * (1 - a * a) / z, 2 * t0 * a * (1 - b * b) / z], 1) + sm * jax.random.normal(k[1], (2, len(h), 2 * h.shape[1])); return -(r[0] * d[1] + r[1] * d[0]) / 2
+    return up
+for G in (.25, .5, 1.): sim.EXACT[f"surr0.5_{G}"] = make_surr(.5, G)
 def weights(J):
     q = gate(J); return {"a": {"s": q["al"], "t": q["al"], "y": q["ay"]}, "b": {"s": q["al"], "t": q["al"], "y": -q["ay"]}, "c": {"s": q["e"], "t": -q["e"]}}
 if __name__ == "__main__":                      # brute force one real wheel (16 spins) from the placed graph against the formulas
@@ -50,4 +58,4 @@ if __name__ == "__main__":                      # brute force one real wheel (16
         P = p[y].sum(); F = float(jax.nn.sigmoid(log_R(jnp.array(h[None]), jnp.array(g[None]), np.tanh(J)) + lut.f0)[0, 0]); d = (p * s0)[y].sum() / P - (p * s0)[~y].sum() / (1 - P); a, b, t = np.tanh(h[0]), np.tanh(g[0]), np.tanh(J); D = 2 * t * b * (1 - a * a) / (1 - (t * a * b) ** 2)
         print(J, {k: round(v, 4) for k, v in q.items()}, "P(y) err %.1e, moment difference err %.1e" % (abs(P - F), abs(d - D))); assert abs(P - F) < 1e-5 and abs(d - D) < 1e-5
     h, g = jnp.asarray(r.normal(0, .5, (2, 6144, 96)), jnp.float32); g = g + .5 * h; y = jnp.asarray(r.integers(0, 9, 6144))
-    for n, f in sim.EXACT.items(): a, b = np.asarray(f(None, h, g, y, 1.25, 0)), np.asarray(jax.jit(lambda h, g: f(None, h, g, y, 1.25, 0))(h, g)); print(n, "compiled = plain, max diff %.1e" % abs(a - b).max()); assert abs(a - b).max() < 1e-4
+    for n, f in ((n, f) for n, f in sim.EXACT.items() if "surr" not in n): a, b = np.asarray(f(None, h, g, y, 1.25, 0)), np.asarray(jax.jit(lambda h, g: f(None, h, g, y, 1.25, 0))(h, g)); print(n, "compiled = plain, max diff %.1e" % abs(a - b).max()); assert abs(a - b).max() < 1e-4
