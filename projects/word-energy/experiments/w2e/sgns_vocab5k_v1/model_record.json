@@ -132,7 +132,7 @@
   "mlflow_run_id": "7f44a033be4d43a8820122306036c384",
   "graph_figure_before": "graph_before.png",
   "graph_figure_after": "graph_after.png",
-  "huggingface": null,
+  "huggingface": "https://huggingface.co/nel020513/word2energy",
   "checkpoint_path": "runs/ (local)",
   "checkpoint_sha256": {
    "reads_D48_K0.0_J1.0_st-14.0_p4792320_s0.npz": "ed15d8ea0df729cf5471296a4a2570ebd6009f746eef0b9b1199fbaf7b26ddd6",
@@ -143,10 +143,11 @@
    "reads_D48_K1.25_J1.0_st-14.0_p4792320_s0.npz": "35fa10807208e18a12de774f8e27762c755c4f5110cf3586895415f213a1dc64",
    "reads_D48_K1.25_J1.0_st-14.0_p4792320_s1.npz": "8e3b42d511a649566192db7d289e30658d3aa8ec96235f9024e6a91e5a1a4e1a",
    "reads_D48_K1.25_J1.0_st-14.0_p4792320_s2.npz": "b928e815af6f9df4f97a712aeec1b8fecad87b9f284b513c7c0786d107780eb2"
-  }
+  },
+  "huggingface_revision": "c23085022f26cfcb03c342983d6d2cee1b3019d3",
+  "huggingface_note": "seed 0, private at upload"
  },
  "unknown": {
-  "cost_usd_actual": "bill not checked",
-  "huggingface": "not uploaded"
+  "cost_usd_actual": "bill not checked"
  }
 }

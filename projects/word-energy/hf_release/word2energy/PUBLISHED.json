@@ -1,0 +1,17 @@
+{
+ "repo": "nel020513/word2energy",
+ "revision": "c23085022f26cfcb03c342983d6d2cee1b3019d3",
+ "url": "https://huggingface.co/nel020513/word2energy",
+ "private": true,
+ "files": [
+  "README.md",
+  "SHA256SUMS",
+  "config.json",
+  "graph.json",
+  "model.safetensors",
+  "requirements.txt",
+  "vocab.json",
+  "w2e.py"
+ ],
+ "verification": "all files, sizes and hashes verified"
+}

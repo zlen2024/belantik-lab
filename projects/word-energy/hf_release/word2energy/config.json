@@ -1,0 +1,31 @@
+{
+ "model": "Word2Energy",
+ "vocabulary": 5000,
+ "dimensions": 48,
+ "wheels": 16,
+ "dimensions_per_wheel": 3,
+ "unit": 6.103515625e-05,
+ "J": 1.0,
+ "K": 1.25,
+ "offset": -0.22153173750285973,
+ "energy": "E(z) = -sum_i f_i z_i - sum_(ij) J_ij z_i z_j, z in {-1,+1}, P ~ exp(-E)",
+ "auxiliary_fields": {
+  "a": 1.455056021824509,
+  "b": -1.455056021824509,
+  "c": 0.0,
+  "r": 0.0,
+  "y": 1.4042870094764293
+ },
+ "training": {
+  "source": "WikiText-103, 12,000 articles",
+  "positives": 4792320,
+  "negatives_per_positive": 5,
+  "window": 5,
+  "seed": 0,
+  "sampler": "THRML 0.1.4 block Gibbs, simulator",
+  "hub_reads": 8,
+  "clamped_samples": "512 falling to 32",
+  "teacher": null
+ },
+ "source_checkpoint_sha256": "35fa10807208e18a12de774f8e27762c755c4f5110cf3586895415f213a1dc64"
+}
