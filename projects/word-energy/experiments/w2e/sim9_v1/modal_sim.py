@@ -17,6 +17,7 @@ PARTS = dict(pilot=[arm(pairs=4.67e6)],                              # 5,000 row
              final=[arm(seed=s) for s in range(3)] + [arm(0., seed=s, **T0) for s in range(3)] + [arm(pairs=4.67e6, J=0.), arm(pairs=4.67e6, shuffle=1)],
              soft=[arm(seed=s, s=1.2, lr=-17) for s in (1, 2, 3)],
              lut=[arm(0., seed=s, s=1.2, lr=-17, update="pool_lut:sampled") for s in (1, 2, 3)],
+             agr=[arm(0., seed=s, s=1.2, lr=-21, pairs=56e6, update="agree:sampled") for s in (1, 2, 3)] + [arm(0., seed=1, s=1.2, lr=-21, pairs=4.67e6, J=0., update="agree:sampled")],   # sim10_v1: balanced gate, agreement readout
              fin=[arm(0., seed=s, s=1.2, lr=-17, pairs=56e6, update="pool_lut:sampled") for s in (1, 2, 3)])   # sim9_final: teacher_v3, final_* pairs banned
 # sim9_v2: softer target, exact lr .8 = one unit 2^-17
 SEC48 = {1.25: 255.6, 0.: 101.8}                                     # slowest recorded T4 seconds, D = 48, 4,669,440 pairs, own-rule reads
@@ -24,7 +25,7 @@ def pilot_scale():
     """measured / predicted T4 seconds of the pilot; 1 before the pilot"""
     f = OUT / f"{name('pilot', PARTS['pilot'][0])}.json"; i = json.loads(f.read_text()) if f.exists() else None; return i["seconds"] / (SEC48[i["K"]] * i["pairs"] / 4669440 * i["D"] / 48) if i else 1.
 def expected(a):
-    if a["update"].startswith("pool_lut"): return 60 + 8.4 * a["pairs"] / 245760             # measured on the three 28M runs: 7.58 s per chunk of 245,760 pairs plus overhead
+    if a["update"].startswith(("pool_lut", "agree")): return 60 + 8.4 * a["pairs"] / 245760             # measured on the three 28M runs: 7.58 s per chunk of 245,760 pairs plus overhead
     return SEC48[a["K"]] * pilot_scale() * a["pairs"] / 4669440 * a["D"] / 48 + 60       # linear in D and pairs: an inference until the pilot; 60 s set-up
 def limit(a): return int(math.ceil((1.25 * expected(a) + 60) / 30) * 30)
 def worst(a): return (limit(a) + 60 + START) * USD_S                  # hard Modal timeout + longest startup, one attempt
@@ -38,10 +39,11 @@ def files(part):
     r = [(P / f, f"{ROOT}/{f}") for f in ["scripts/w2e_z1_layout.py", f"{E2}/sgns_count_v1/eng.py", f"{E2}/sgns_vocab5k_v1/big.py", f"{E2}/sgns_distill_v1/distill.py"] + [f"{E2}/sgns_scale_v1/{f}" for f in ("rw.py", "rw_fast.py", "graphs.py", "blocks.py", "periodic_c3_L2.json")]]
     r += [(H / "sim.py", f"{ROOT}/{E2}/sim9_v1/sim.py"), (OUT / f"payload_{part}.npz", f"{ROOT}/{E2}/sim9_v1/payload.npz")]; u = H / (UPDATE.split(":")[0] + ".py")
     if part in ("lut", "fin"): r += [(H / "pool_lut.py", f"{ROOT}/{E2}/sim9_v1/pool_lut.py")]
+    if part == "agr": r += [(S9.parent / "sim10_v1/agree.py", f"{ROOT}/{E2}/sim9_v1/agree.py")]
     return r + ([(u, f"{ROOT}/{E2}/sim9_v1/{u.name}")] if ":" in UPDATE and u.exists() else [])
 def payload(part, teacher=None):
     """X (float16) and banned row pairs. No words. pilot: 4,500 frequent rows + the words of the two dev lists (their scores are not read)."""
-    import numpy as np; fin = part == "fin"; z = np.load(teacher or (S9.parent / "sim9_v3/runs/teacher_v3.npz" if fin else S9 / "runs/teacher_default.npz")); X, w = z["X"], z["words"].tolist(); b = np.load(S9.parent / "sim9_final/runs/banned_final.npy" if fin else S9 / "runs/banned_pairs.npy")
+    import numpy as np; fin = part in ("fin", "agr"); z = np.load(teacher or (S9.parent / "sim9_v3/runs/teacher_v3.npz" if fin else S9 / "runs/teacher_default.npz")); X, w = z["X"], z["words"].tolist(); b = np.load(S9.parent / "sim9_final/runs/banned_final.npy" if fin else S9 / "runs/banned_pairs.npy")
     if part == "pilot":
         ix = {x: i for i, x in enumerate(w)}; q = [l.split("\t")[:2] for n in ("mturk287", "simverb") for l in (P / f"data/similarity_v4/clean/dev_{n}.tsv").read_text(encoding="utf8").splitlines()]; dev = [ix[x] for p in q for x in p if x in ix]
         r = np.array(sorted(set(range(4500)) | set(dev))); inv = np.full(len(w), -1); inv[r] = np.arange(len(r)); X, b = X[r], inv[b]; b = b[(b >= 0).all(1)]; np.save(OUT / "pilot_rows.npy", r)

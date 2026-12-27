@@ -1,4 +1,4 @@
-import agree as Q, bal, numpy as np, jax, jax.numpy as jnp; from sim import eng
+import bal, agree as Q, numpy as np, jax, jax.numpy as jnp; from sim import eng, rw; rw.J = 1.
 r = np.random.default_rng(1); n = 256; t = float(np.tanh(Q.J))
 with eng.patched(True, True):
     for sd in (.35, .8):
