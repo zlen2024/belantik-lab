@@ -1,0 +1,359 @@
+{
+ "name": "w2e-sim10-agreement-thrml",
+ "purpose": "Same comparison trained from THRML spin counts only",
+ "status": "completed",
+ "date": "2026-12-27",
+ "model": {
+  "family": "Ising EBM: 96 s-t couplings of +J (hub +1) or -J (hub -1), J = .5; host logistic table G = 1",
+  "task": "word similarity (cosine of centred fields, computed on the CPU)",
+  "base_model": null,
+  "parameters_total": 2896128,
+  "parameters_trainable": 2896128,
+  "dtype": "int32, one unit = 2^-21",
+  "weights_mb_expected": 11.58,
+  "checkpoint_mb_actual": 11.58,
+  "layers": [
+   {
+    "name": "field table",
+    "type": "embedding lookup: field h of the 96 s spins and of the 96 t spins",
+    "input_shape": [
+     2
+    ],
+    "output_shape": [
+     2,
+     96
+    ],
+    "activation": null,
+    "parameters": 2896128,
+    "mb": 11.58,
+    "trainable": true
+   }
+  ],
+  "graph": {
+   "gate": "graph.json: 543 spins, 768 edges, degree 2/3/6",
+   "sampled_rule": "graph_agreement.json: 384 spins, 192 edges, degree 1, 192 couplers programmed 0"
+  },
+  "ebm": {
+   "energy": "E(z) = -sum_i h_i z_i - sum_(i,j) J_ij z_i z_j; P ~ exp(-E)",
+   "encoding": "{-1,+1}",
+   "beta": 1.0,
+   "sampler": "THRML 0.1.4 block Gibbs, two colours, custom conditional sampler (xoroshiro64**, 16-bit uniforms)",
+   "chains": "two phases (+J, -J), two replicas each, per pair",
+   "burn_in": 16,
+   "samples": "256 sweeps per phase"
+  },
+  "z1": {
+   "intended_for_z1": true,
+   "placement_file": "graph_agreement.json",
+   "bounding_box": null,
+   "auxiliary_spins": 192,
+   "max_degree": 1,
+   "placement_check": "pass on the ideal Z1 grid with 192 couplers at 0, not a chip run",
+   "ran_on_physical_chip": false
+  }
+ },
+ "data": [
+  {
+   "name": "teacher_v3.npz: Google News + v3 + 0.7 v2-wide + Qwen2-VL-2B layer 7, centred, PCA-300, power .5",
+   "version_or_revision": "sim9_v3/teacher_save.py",
+   "split": "teacher rows, no scores",
+   "examples": 30168,
+   "sha256": "3855d5775c2e47cf9e1f24ad10f3c2a61e21c8f5c3129ec297930d795f6737d3",
+   "license": null
+  },
+  {
+   "name": "banned_final.npy: nine sets, DEV and final_* pairs, never trained",
+   "version_or_revision": "pairs.py",
+   "split": "mask",
+   "examples": 7876,
+   "sha256": "770a75be82ed70407acc04fd7d3fd0be434a329c77e6970710d24af945bfcd5f",
+   "license": null
+  }
+ ],
+ "training": {
+  "command": "modal run --detach modal_sim.py --part agr --yes",
+  "working_directory": "projects/word-energy/experiments/w2e/sim9_v1",
+  "config_file": "modal_sim.py (PARTS['agr']), ../sim10_v1/agree.py",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "loss": "local rule: (table[agreement count] - target) x (count with +J - count with -J), integers",
+  "optimizer": "none: integer additions",
+  "learning_rate": "table scale 4096 falling to 256, LSB 2^-21",
+  "batch_size": 6144,
+  "epochs_or_steps": "227 chunks of 40 updates of 6144 pairs (56M)",
+  "checkpoint_rule": "last chunk; no selection. A run stopped by the time limit or by a field above 4 gives no result"
+ },
+ "environment": {
+  "execution_tier": "thrml_simulator",
+  "device_class": "cpu_gpu_simulator",
+  "backend_and_version": "thrml 0.1.4, jax 0.12.0.1",
+  "where": "modal",
+  "hardware": "T4, 2 cores, 4 GiB",
+  "python": "3.13",
+  "requirements_file": "pinned in modal_sim.py",
+  "duration_s": 5778,
+  "cost_usd_estimated": 1.1107,
+  "cost_usd_actual": null
+ },
+ "results": {
+  "per_seed": {
+   "spin": [
+    [
+     0.5890303848962928,
+     0.6647000000000006
+    ],
+    [
+     0.5897288792916497,
+     0.6640000000000005
+    ],
+    [
+     0.5884876938577559,
+     0.6652000000000006
+    ]
+   ],
+   "exact_G1": [
+    [
+     0.6073886147094767,
+     0.68205
+    ],
+    [
+     0.6077216976226801,
+     0.6806999999999992
+    ],
+    [
+     0.6075548010207449,
+     0.6779499999999992
+    ]
+   ],
+   "w2v": [
+    [
+     0.6141646010275871,
+     0.6847499999999994
+    ],
+    [
+     0.6138847498826192,
+     0.68335
+    ],
+    [
+     0.6147223719599726,
+     0.6816499999999989
+    ]
+   ],
+   "old_formula": [
+    [
+     0.5452435591531904,
+     0.6396499999999988
+    ],
+    [
+     0.5441483213148567,
+     0.6399
+    ],
+    [
+     0.5439240167316823,
+     0.6395999999999991
+    ]
+   ],
+   "old_thrml": [
+    [
+     0.49928353784489393,
+     0.5964500000000009
+    ],
+    [
+     0.5002952053439087,
+     0.5961500000000005
+    ],
+    [
+     0.5003793816170851,
+     0.5964000000000013
+    ]
+   ]
+  },
+  "mean": {
+   "spin": [
+    0.5890823193485676,
+    0.664633333333328
+   ],
+   "exact_G1": [
+    0.6075550377843008,
+    0.6802333333333314
+   ],
+   "w2v": [
+    0.6142572409567258,
+    0.6832499999999977
+   ],
+   "old_formula": [
+    0.5444386323999094,
+    0.6397166666666596
+   ],
+   "old_thrml": [
+    0.49998604160196214,
+    0.5963333333333288
+   ]
+  },
+  "diff": {
+   "rho": {
+    "w2v": {
+     "ci": [
+      -0.025174921608160226,
+      -0.02577765582651513,
+      -0.02457340453620242
+     ],
+     "per_seed": [
+      -0.02513421613129497,
+      -0.024155870590969852,
+      -0.026234678102215827
+     ]
+    },
+    "exact_G1": {
+     "ci": [
+      -0.018472718435734628,
+      -0.019056939703283076,
+      -0.0179037170387688
+     ],
+     "per_seed": [
+      -0.018358229813183684,
+      -0.017992818331031064,
+      -0.019067107162989188
+     ]
+    },
+    "old_formula": {
+     "ci": [
+      0.04464368694865553,
+      0.04389397111468171,
+      0.04536794258051274
+     ],
+     "per_seed": [
+      0.0437868257431007,
+      0.04558055797679281,
+      0.04456367712607323
+     ]
+    },
+    "old_thrml": {
+     "ci": [
+      0.08909627774660248,
+      0.08832747834690906,
+      0.08987846251553593
+     ],
+     "per_seed": [
+      0.08974684705139646,
+      0.08943367394774084,
+      0.08810831224066981
+     ]
+    }
+   },
+   "r10": {
+    "w2v": {
+     "ci": [
+      -0.018616666666666667,
+      -0.021517083333333333,
+      -0.015716249999999998
+     ],
+     "per_seed": [
+      -0.020050000000000054,
+      -0.019350000000000023,
+      -0.016450000000000038
+     ]
+    },
+    "exact_G1": {
+     "ci": [
+      -0.0156,
+      -0.018416666666666668,
+      -0.012783333333333336
+     ],
+     "per_seed": [
+      -0.017350000000000008,
+      -0.01670000000000003,
+      -0.012750000000000023
+     ]
+    },
+    "old_formula": {
+     "ci": [
+      0.024916666666666667,
+      0.021666249999999998,
+      0.02810041666666667
+     ],
+     "per_seed": [
+      0.02505000000000009,
+      0.02410000000000009,
+      0.02560000000000011
+     ]
+    },
+    "old_thrml": {
+     "ci": [
+      0.0683,
+      0.0649,
+      0.07175
+     ],
+     "per_seed": [
+      0.06824999999999969,
+      0.0678499999999997,
+      0.06879999999999972
+     ]
+    }
+   }
+  },
+  "G2": "loss",
+  "coupling_off_4.67M_seed1": [
+   -0.00011253724150403718,
+   0.003599999999999996
+  ]
+ },
+ "checkpoints_sha256": {
+  "agr_K0.0_J0.0_D96_p4.67M_s1.npy": "be005fe8dbb23393c7d7fd334626ebd68cf82816ccad015637eb4d77003e47c5",
+  "agr_K0.0_J1.0_D96_p56M_s1.npy": "0cee081dc9962d998e4d1e97a39d24cadd2ebb96d647c70ed92fd2ef7d6a7142",
+  "agr_K0.0_J1.0_D96_p56M_s2.npy": "404a9868c7ab0d055e840e3456a60d36d9f902009c1529144f3f1eb5690b65de",
+  "agr_K0.0_J1.0_D96_p56M_s3.npy": "124ad746c6d092fe9bd94bec4cf486b7f55d8bd248d8fec892ff8e385122340a"
+ },
+ "checkpoint_path": "../sim9_v1/runs/ (local, not in Git)",
+ "links": {
+  "code_commit": "9344b84",
+  "mlflow_run_id": "9cea30e56561400a88a94dedda26799b",
+  "huggingface": null,
+  "note": "../../../notes/W2E_BALANCED_GATE_RESULT.md"
+ },
+ "limitations": [
+  "THRML simulator, not a chip",
+  "hub clamped; the host turns counts into a probability",
+  "teacher fidelity, not human scores",
+  "control: one seed, 4.67M pairs"
+ ],
+ "unknown": {
+  "huggingface": "not uploaded",
+  "teacher_licence": "Google News vector terms not confirmed",
+  "cost_usd_actual": "bill not checked"
+ },
+ "runs": {
+  "agr_K0.0_J0.0_D96_p4.67M_s1": {
+   "status": "finished",
+   "wall": 125.3,
+   "max_field": 1.029,
+   "pairs_trained": 4197832,
+   "attempts": 1
+  },
+  "agr_K0.0_J1.0_D96_p56M_s1": {
+   "status": "finished",
+   "wall": 1434.0,
+   "max_field": 2.093,
+   "pairs_trained": 50146701,
+   "attempts": 1
+  },
+  "agr_K0.0_J1.0_D96_p56M_s2": {
+   "status": "finished",
+   "wall": 1477.3,
+   "max_field": 2.103,
+   "pairs_trained": 50143408,
+   "attempts": 1
+  },
+  "agr_K0.0_J1.0_D96_p56M_s3": {
+   "status": "finished",
+   "wall": 1437.5,
+   "max_field": 2.09,
+   "pairs_trained": 50146520,
+   "attempts": 1
+  }
+ },
+ "cost_usd_estimated": 0.8725
+}

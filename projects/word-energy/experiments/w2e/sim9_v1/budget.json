@@ -63,6 +63,19 @@
     "fin_K0.0_J1.0_D96_p56M_s2",
     "fin_K0.0_J1.0_D96_p56M_s3"
    ]
+  },
+  {
+   "launch": "b62a4cb12655@1798371750",
+   "part": "agr",
+   "commit": "9344b8408766e1113220acbfb1418bdfc29a35d5",
+   "usd": 0.8725,
+   "state": "closed (estimate from seconds, bill not checked)",
+   "arms": [
+    "agr_K0.0_J1.0_D96_p56M_s1",
+    "agr_K0.0_J1.0_D96_p56M_s2",
+    "agr_K0.0_J1.0_D96_p56M_s3",
+    "agr_K0.0_J0.0_D96_p4.67M_s1"
+   ]
   }
  ],
  "cap_note": "27 Dec 2026: user approved up to USD 2 more on top of 4.2176 spent (estimate)"
