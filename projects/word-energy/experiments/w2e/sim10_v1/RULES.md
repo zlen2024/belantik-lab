@@ -18,3 +18,7 @@ Tiga set `final_*` dan sembilan benchmark TIDAK disentuh. Jadi tiada dakwaan bah
 - **G2 (sampel THRML):** perbandingan sama, latihan daripada kiraan THRML sahaja. Ini yang menentukan jawapan kepada soalan. Latihan berbayar perlu kelulusan pengguna dahulu.
 
 **Pindaan 1 (27 Disember 2026):** semua larian gate seimbang pertama tidak sah. JAX/XLA 0.12.0.1 pada CPU mengkompil `log1p(x) - log1p(-x)` menjadi 0 pada batch besar, jadi P(hub) terkunci pada 1/6. Dikesan kerana dua tetapan lookup memberi jadual sama bit demi bit. Dibetulkan dengan `2 arctanh(x)` dan ujian "compiled = plain" bagi setiap lengan. Lengan lama (lookup, rantai, Word2Vec) diuji dan tidak terjejas. Fail tidak sah disimpan dalam `runs/invalid_xla_bug/`.
+
+**Pindaan 2 (sebelum larian berkenaan):** saringan sah pertama, 14M, seed 1: gate seimbang terbaik .388 (J .5, lr .4), gate lama .414, Word2Vec .424 (lr .45). Gate seimbang dengan lookup lama tidak membantu. Pusingan seterusnya menguji bentuk lookup: P = sigmoid(beta x - log 5), x = bukti purata hub; bagi gate lama dan gate seimbang.
+
+**Pindaan 3 (sebelum larian berkenaan):** pada 56M, tiga seed lama: Word2Vec .6077, formula .5419, THRML .4974 (rho, 500 perkataan PILIH; julat seed kira-kira .002). Jurang tidak kelihatan pada 14M, jadi saringan dipindahkan ke 56M seed 1. Skala lr bagi gate seimbang dipadankan dengan Word2Vec .35: lr = .35 / (2 tanh J).

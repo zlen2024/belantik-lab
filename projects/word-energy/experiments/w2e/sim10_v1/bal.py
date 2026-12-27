@@ -19,6 +19,16 @@ def make(J, gain=1.):
     return up
 for J in AL:
     for gain in (.5, 1., 2.): sim.EXACT[f"bal{J}_{gain}"] = make(J, gain)
+def make_log(J, beta):
+    """same, but the host table is a plain logistic curve of the hub-mean evidence. J = 0 means the OLD gate (couplings J = 1 / 0)."""
+    t0 = float(np.tanh(J or 1.))
+    def up(key, h, g, y, K, S):
+        a, b = jnp.tanh(h), jnp.tanh(g); L = log_R(h, g, t0) if J else rw.log_R(h, g, c); p = jax.nn.sigmoid(L + lut.f0).mean(1); P = jax.nn.sigmoid(beta * (jnp.log(p) - jnp.log1p(-p) - lut.f0) + lut.f0); r = (P - y / R)[:, None]
+        if J: z = 1 - (t0 * a * b) ** 2; return -jnp.concatenate([r * 2 * t0 * b * (1 - a * a) / z, r * 2 * t0 * a * (1 - b * b) / z], 1)
+        z = 1 + t0 * a * b; return -jnp.concatenate([r * ((a + t0 * b) / z - a), r * ((b + t0 * a) / z - b)], 1)
+    return up
+for J in (0., .5, 1.):
+    for beta in (4., 8., 16., 32.): sim.EXACT[f"log{J}_{beta}"] = make_log(J, beta)
 def weights(J):
     q = gate(J); return {"a": {"s": q["al"], "t": q["al"], "y": q["ay"]}, "b": {"s": q["al"], "t": q["al"], "y": -q["ay"]}, "c": {"s": q["e"], "t": -q["e"]}}
 if __name__ == "__main__":                      # brute force one real wheel (16 spins) from the placed graph against the formulas
