@@ -1,7 +1,7 @@
 {
  "name": "w2e-sim9-v3-lookup",
  "purpose": "Is the hub chain still better than a CPU lookup when the lookup is also fed by real THRML counts?",
- "status": "planned",
+ "status": "completed",
  "date": "2026-12-27",
  "model": {
   "family": "Ising EBM: 32 separate W3 wheels per word pair (no chain) + integer host lookup of 1,025 values",
@@ -11,7 +11,7 @@
   "parameters_trainable": 2896128,
   "dtype": "int32, one unit = 2^lr",
   "weights_mb_expected": 11.58,
-  "checkpoint_mb_actual": null,
+  "checkpoint_mb_actual": 11.58,
   "layers": [
    {
     "name": "field table",
@@ -119,36 +119,128 @@
   "hardware": "Modal T4, 2 cores, 4 GiB; local i5-1335U",
   "python": "3.13",
   "requirements_file": "pinned in modal_sim.py",
-  "duration_s": null,
-  "cost_usd_estimated": 0.6,
+  "duration_s": 2885,
+  "cost_usd_estimated": 0.5752,
   "cost_usd_actual": null
  },
  "results": {
   "evaluation_command": "python gate.py",
-  "metrics": [],
-  "verdict": null,
+  "metrics": [
+   {
+    "name": "DEV teacher, mean of 3 seeds [95% CI]",
+    "lookup_thrml": [
+     82.51,
+     79.05,
+     85.12
+    ],
+    "baselines": {
+     "chain": [
+      81.61,
+      77.89,
+      84.45
+     ],
+     "lookup_exact": [
+      83.47,
+      79.99,
+      86.07
+     ],
+     "chain_exact": [
+      82.85,
+      79.24,
+      85.58
+     ],
+     "word2vec": [
+      85.82,
+      82.8,
+      88.06
+     ]
+    }
+   },
+   {
+    "name": "DEV human, mean of 3 seeds [95% CI]",
+    "lookup_thrml": [
+     53.97,
+     47.97,
+     59.02
+    ],
+    "baselines": {
+     "chain": [
+      55.71,
+      50.04,
+      60.65
+     ],
+     "lookup_exact": [
+      54.66,
+      48.73,
+      59.96
+     ],
+     "chain_exact": [
+      55.36,
+      49.45,
+      60.54
+     ],
+     "word2vec": [
+      55.39,
+      49.47,
+      60.65
+     ]
+    }
+   }
+  ],
+  "verdict": "Chain is not better; the lookup replaces it under the frozen rule (upper CI .50 < 1). Human DEV leans to the chain, CI includes 0.",
   "limitations": [
    "simulator, not a chip",
    "distilled from pretrained vectors",
    "host sets targets, sums hubs, updates the table and computes cosine"
-  ]
+  ],
+  "contrasts": {
+   "mean": [
+    -0.9,
+    -2.36,
+    0.5
+   ],
+   "per_seed": [
+    [
+     -0.37,
+     -2.7,
+     1.81
+    ],
+    [
+     -1.74,
+     -4.0,
+     0.48
+    ],
+    [
+     -0.59,
+     -2.75,
+     1.54
+    ]
+   ],
+   "human": [
+    1.75,
+    -0.2,
+    3.86
+   ]
+  }
  },
  "links": {
-  "code_commit": null,
-  "mlflow_run_id": null,
+  "code_commit": "8d002d5",
+  "mlflow_run_id": "252c2b9d6f004336932cf06ee380cf86",
   "huggingface": null,
   "graph_figure_before": "graph_before.png",
-  "graph_figure_after": null,
+  "graph_figure_after": "graph_after.png",
   "checkpoint_path": "../sim9_v1/runs/lut_*.npy (local)",
-  "checkpoint_sha256": null,
+  "checkpoint_sha256": {
+   "lut_K0.0_J1.0_D96_p28M_s1": "4aa35554d0fcbf96bf21e66e40c0bad9712db0dfdc1e30f04f2821ceb460c307",
+   "lut_K0.0_J1.0_D96_p28M_s2": "1b5955a2fe7f3bdbcef18dbd57b5ec4b863291d356ae8104ee0d2ec5cf13cd64",
+   "lut_K0.0_J1.0_D96_p28M_s3": "5d16c641a1544fc988c8da8727cea87e2cd3ccbd016b1efc08a798967b171334"
+  },
   "review_request": null
  },
  "license": "not decided",
  "unknown": {
   "data_license": "terms of the teacher vectors not checked",
   "cost_usd_actual": "Modal bill not checked; estimate from seconds",
-  "huggingface": "not uploaded",
-  "results": "not trained yet",
-  "code_commit": "filled after the freeze commit"
+  "huggingface": "not uploaded"
  }
 }

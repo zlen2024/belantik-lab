@@ -39,6 +39,18 @@
     "soft_K1.25_J1.0_D96_p28M_s2",
     "soft_K1.25_J1.0_D96_p28M_s3"
    ]
+  },
+  {
+   "launch": "e203cff17ee8@1798327066",
+   "part": "lut",
+   "commit": "8d002d5c7eb583575bf4e2bb61f2ed7b44df5763",
+   "usd": 0.5752,
+   "state": "closed (estimate from seconds, bill not checked)",
+   "arms": [
+    "lut_K0.0_J1.0_D96_p28M_s1",
+    "lut_K0.0_J1.0_D96_p28M_s2",
+    "lut_K0.0_J1.0_D96_p28M_s3"
+   ]
   }
  ]
 }
