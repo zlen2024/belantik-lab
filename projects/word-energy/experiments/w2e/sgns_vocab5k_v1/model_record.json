@@ -145,7 +145,7 @@
    "reads_D48_K1.25_J1.0_st-14.0_p4792320_s2.npz": "b928e815af6f9df4f97a712aeec1b8fecad87b9f284b513c7c0786d107780eb2"
   },
   "huggingface_revision": "c23085022f26cfcb03c342983d6d2cee1b3019d3",
-  "huggingface_note": "seed 0, private at upload"
+  "huggingface_note": "seed 0, public since 2026-12-27"
  },
  "unknown": {
   "cost_usd_actual": "bill not checked"
