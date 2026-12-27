@@ -51,6 +51,18 @@
     "lut_K0.0_J1.0_D96_p28M_s2",
     "lut_K0.0_J1.0_D96_p28M_s3"
    ]
+  },
+  {
+   "launch": "052ab10709cb@1798339664",
+   "part": "fin",
+   "commit": "6738e0ef5642c21149d134dda37c6a9742e735f8",
+   "usd": 1.1107,
+   "state": "closed (estimate from seconds, bill not checked)",
+   "arms": [
+    "fin_K0.0_J1.0_D96_p56M_s1",
+    "fin_K0.0_J1.0_D96_p56M_s2",
+    "fin_K0.0_J1.0_D96_p56M_s3"
+   ]
   }
  ],
  "cap_note": "27 Dec 2026: user approved up to USD 2 more on top of 4.2176 spent (estimate)"
