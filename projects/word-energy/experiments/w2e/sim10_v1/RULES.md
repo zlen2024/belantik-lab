@@ -1,0 +1,18 @@
+# sim10_v1: gate seimbang lawan Word2Vec, guru sama (beku sebelum latihan pertama, 27 Disember 2026)
+**Soalan:** bolehkah model spin menyamai atau mengalahkan Word2Vec yang belajar daripada guru, pasangan, dimensi (96) dan seed yang sama?
+
+**Diagnosis (tanpa latihan):** field student lama tepu: 49% (formula) dan 63% (THRML) melebihi 1, lawan 0.1% bagi Word2Vec. Gate lama hidup (+J) atau mati (0): skor satu dimensi terhad kepada [-1.43, +.57].
+**Perubahan utama:** gate seimbang. Hub +1 memberi +J, hub -1 memberi -J antara s dan t. Skor satu dimensi = log((1 + t a b)/(1 - t a b)), t = tanh J, a = tanh h, b = tanh g. Graf dan tapak Z1 sama; nilai coupling tetap sahaja berubah.
+
+## Ukuran
+1. **Utama: persetujuan guru pada pasangan yang tidak pernah dilatih** (10% pasangan mengikut hash): Spearman bagi setiap perkataan pertanyaan, dan top-10. PILIH: 500 perkataan pertanyaan (seed 3). UJI: 2,000 perkataan lain (seed 77), dibuka sekali selepas resipi beku.
+2. Kedua: skor manusia pada dua set DEV. Dilaporkan, tidak digunakan untuk memilih.
+Tiga set `final_*` dan sembilan benchmark TIDAK disentuh. Jadi tiada dakwaan baharu "menang benchmark manusia" boleh dibuat daripada kajian ini; itu perlukan set manusia baharu.
+
+## Carian yang adil
+- Saringan 14M pasangan, seed 1, momen tepat. Pemilihan akhir pada 56M, seed 1. Kemudian seed 2 dan 3.
+- Word2Vec mendapat carian lr dan s (kecerunan sasaran) sekurang-kurangnya sebanyak lengan spin. Teknik umum (contohnya purata jadual) mesti diberi kepada kedua-dua pihak.
+- Semua lengan yang dicuba direkod dalam `runs/dev.jsonl`, termasuk yang gagal.
+## Syarat
+- **G1 (formula tepat):** spin - Word2Vec pada UJI, purata 3 seed, bootstrap perkataan: CI > 0 menang, CI < 0 kalah, selain itu tidak dapat dibezakan.
+- **G2 (sampel THRML):** perbandingan sama, latihan daripada kiraan THRML sahaja. Ini yang menentukan jawapan kepada soalan. Latihan berbayar perlu kelulusan pengguna dahulu.
