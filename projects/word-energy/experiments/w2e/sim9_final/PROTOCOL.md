@@ -22,3 +22,4 @@ Keputusan setiap set, bootstrap perkataan (lebih ketat), PCA dan guru dilaporkan
 **Kos:** dijangka USD 1.10, terburuk 1.77, had kelulusan USD 2.
 
 **Pindaan 1 (sebelum ujian dibuka, semasa latihan THRML berjalan):** baseline Word2Vec pasangan sama dengan lr .5 (tetapan 28M) meletup pada 56M (field > 4 pada chunk 40/227). Lr dipilih semula daripada {.18, .25, .35} pada seed 1 mengikut persetujuan guru DEV tertinggi antara run yang selesai, kemudian tiga seed. Ini memihak kepada baseline; resipi spin tidak ditala semula.
+Keputusan pindaan 1: persetujuan guru DEV seed 1 ialah 87.0 / 88.8 / 90.0 bagi lr .18 / .25 / .35; **lr .35** dipilih (kadar stabil terbesar yang diuji; .5 meletup).

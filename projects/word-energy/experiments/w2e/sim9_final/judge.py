@@ -2,7 +2,7 @@
   judge.py --dry    random vectors AND random gold through the whole path     judge.py --open    writes judge.lock first; a second run is refused"""
 import sys, json, time, hashlib; from pathlib import Path; H = Path(__file__).resolve().parent; sys.path[:0] = [str(H), str(H.parent / "sim9_v2")]
 import numpy as np, judge9 as J; from pairs import F; P = H.parents[2]; R1 = H.parent / "sim9_v1/runs"; O = H / "runs"; TEACH = H.parent / "sim9_v3/runs/teacher_v3.npz"
-A = {"spin THRML": [R1 / f"fin_K0.0_J1.0_D96_p56M_s{s}.npy" for s in (1, 2, 3)], "same, exact formula": [O / f"lut_s{s}.npy" for s in (1, 2, 3)], "chain, exact formula": [O / f"spin_s{s}.npy" for s in (1, 2, 3)], "Word2Vec same pairs": [O / f"w2v_s{s}.npy" for s in (1, 2, 3)]}
+A = {"spin THRML": [R1 / f"fin_K0.0_J1.0_D96_p56M_s{s}.npy" for s in (1, 2, 3)], "same, exact formula": [O / f"lut_s{s}.npy" for s in (1, 2, 3)], "chain, exact formula": [O / f"spin_s{s}.npy" for s in (1, 2, 3)], "Word2Vec same pairs": [O / f"w2vlr35_s{s}.npy" for s in (1, 2, 3)]}
 G, W, N = "Google News, centred", "Word2Vec same pairs", "spin THRML"; dry = "--dry" in sys.argv; assert dry or "--open" in sys.argv
 def main():
     lock, out = H / "judge.lock", H / "result.json"; assert dry or not (lock.exists() or out.exists()), "REFUSED: already opened"
