@@ -1,0 +1,4 @@
+audio/
+build/
+out/
+__pycache__/
