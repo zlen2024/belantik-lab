@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/.gitmodules
 !/README.md
 !/AGENT.md
 !/AGENTS.md
@@ -19,7 +20,6 @@
 # Skill source is versioned except nested Git repos; junctions use a portable manifest.
 /.agents/*
 !/.agents/skills/
-/.agents/skills/thrml/
 /.claude/*
 !/.claude/skills/
 /.claude/skills/*

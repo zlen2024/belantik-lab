@@ -1,0 +1,3 @@
+[submodule ".agents/skills/thrml"]
+	path = .agents/skills/thrml
+	url = https://github.com/extropic-ai/thrml-skill.git
